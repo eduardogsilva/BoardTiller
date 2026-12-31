@@ -34,14 +34,17 @@ REQUEST_LIMIT_MESSAGE = gettext_lazy('Too many messages requested. Try again lat
 def sign_up(request):
     if request.user.is_authenticated:
         return redirect('home')
-    if settings.SIGN_UP_MODE == 'invite_only':
-        return render(request, 'accounts/sign_up_closed.html', {'page_title': _('Create account')}, status=403)
-    if request.method == 'POST' and settings.EMAILS_ENABLED:
+    if settings.EMAILS_ENABLED:
         services.delete_unverified_accounts()
+    if not services.is_sign_up_open():
+        return render(request, 'accounts/sign_up_closed.html', {'page_title': _('Create account')}, status=403)
     form = SignUpForm(request.POST or None)
     if form.is_valid():
         ip_address = Actor.from_request(request).ip_address
         with transaction.atomic():
+            services.lock_first_account()
+            if not services.is_sign_up_open():
+                return redirect('sign_up')
             user = form.save()
             create_account(Actor(user=user, ip_address=ip_address), user)
         if services.needs_verification(user):
@@ -98,7 +101,7 @@ class SignInView(LoginView):
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            has_recovery=settings.EMAILS_ENABLED, has_sign_up=settings.SIGN_UP_MODE == 'open', **kwargs)
+            has_recovery=settings.EMAILS_ENABLED, has_sign_up=services.is_sign_up_open(), **kwargs)
 
     def form_valid(self, form):
         user = form.get_user()

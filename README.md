@@ -25,7 +25,7 @@ Requirements: Docker with Compose, and a reverse proxy with HTTPS.
 Sign-in attempts and API requests are not rate limited yet. Do not make the server available on the Internet before
 adding this protection.
 
-To prevent anyone from creating an account, set `SIGN_UP_MODE=invite_only` in `.env`.
+To close the sign-up after the first account, set `SIGN_UP_MODE=invite_only` in `.env`.
 
 ## Email
 

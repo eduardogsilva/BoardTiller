@@ -187,3 +187,21 @@ class WithoutServerTests(EmailTestCase):
         self.assertNotContains(self.client.get(reverse('login')), 'Forgot password?')
         self.assertRedirects(self.client.get(reverse('recover_password')), reverse('login'))
         self.assertEqual(mail.outbox, [])
+
+
+@override_settings(SIGN_UP_MODE='invite_only')
+class ClosedSignUpTests(EmailTestCase):
+    def test_nobody_creates_an_account_without_an_invitation(self):
+        self.assertNotContains(self.client.get(reverse('login')), reverse('sign_up'))
+        self.assertEqual(self.client.get(reverse('sign_up')).status_code, 403)
+        self.assertEqual(self.sign_up().status_code, 403)
+        self.assertFalse(User.objects.filter(username='carla').exists())
+
+    def test_first_account_is_created_and_verified(self):
+        User.objects.all().delete()
+        self.assertContains(self.client.get(reverse('login')), reverse('sign_up'))
+        self.assertRedirects(self.sign_up(), reverse('unverified_email'))
+        self.assertFalse(self.is_signed_in())
+        self.assertEqual(self.sign_up('daniel', 'daniel@example.com').status_code, 403)
+        self.post(self.get_link())
+        self.assertTrue(self.is_signed_in())
