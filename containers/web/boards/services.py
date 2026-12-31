@@ -195,7 +195,7 @@ def update_card(actor, card, values, version=None):
     if version is not None and version != card.version:
         latest = ActivityEntry.objects.filter(object_uuid=card.uuid).first()
         raise ConflictError(
-            _('%(name)s changed this card in the meantime.') % {'name': latest.user_name if latest else _('Someone')},
+            _('%(name)s changed this card while you were editing it.') % {'name': latest.user_name if latest else _('Someone')},
             card,
         )
     check_card_relations(card.scope_board, values)

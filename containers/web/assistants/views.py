@@ -70,7 +70,7 @@ def assistant_delete(request, assistant_uuid):
     consequences = [_('Its comments and history remain available.')]
     if keys:
         consequences.insert(0, ngettext(
-            '%(count)d API key will stop working.', '%(count)d API keys will stop working.', keys) % {'count': keys})
+            '%(count)d API key will be revoked.', '%(count)d API keys will be revoked.', keys) % {'count': keys})
     if cards:
         consequences.insert(0, ngettext(
             'It will be unassigned from %(count)d card.', 'It will be unassigned from %(count)d cards.', cards,
