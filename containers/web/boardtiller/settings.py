@@ -147,6 +147,9 @@ if EMAIL_SECURITY not in ('starttls', 'ssl', 'none'):
 EMAIL_USE_TLS = EMAIL_SECURITY == 'starttls'
 EMAIL_USE_SSL = EMAIL_SECURITY == 'ssl'
 EMAIL_TIMEOUT = 10
+EMAIL_BACKEND = 'core.mail.EmailBackend'
+# Accepts a self-signed certificate, but only the one with this fingerprint.
+EMAIL_CERTIFICATE_SHA256 = os.environ.get('EMAIL_CERTIFICATE_SHA256', '').replace(':', '').strip().lower()
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '')
 # Without a server and a sender, there is no email verification or password recovery.
 EMAILS_ENABLED = bool(EMAIL_HOST and DEFAULT_FROM_EMAIL)
