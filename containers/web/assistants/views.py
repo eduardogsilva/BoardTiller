@@ -1,0 +1,113 @@
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
+from django.views.decorators.cache import never_cache
+
+from assistants.forms import ApiKeyForm, AssistantForm
+from assistants.models import ApiKey, Assistant
+from assistants.services import create_api_key, delete_assistant, revoke_api_key, save_assistant
+from core.actor import Actor
+from core.http import parse_uuid
+from core.permissions import ASSISTANTS_MANAGE
+from tenancy.access import require_permission
+from tenancy.models import Organization
+
+
+@login_required
+def assistant_detail(request, assistant_uuid):
+    assistant = Assistant.objects.get_accessible_or_404(request.user, uuid=assistant_uuid)
+    return render(request, 'assistants/detail.html', get_detail_context(assistant))
+
+
+def get_detail_context(assistant):
+    return {
+        'page_title': str(assistant), 'assistant': assistant, 'api_keys': assistant.api_keys.all(),
+        'assignments': assistant.user.role_assignments.select_related('organization', 'board'),
+    }
+
+
+@login_required
+def assistant_manage(request, assistant_uuid=None):
+    if assistant_uuid:
+        assistant = Assistant.objects.get_editable_or_404(request.user, uuid=assistant_uuid)
+        organization = assistant.organization
+        initial = {'name': assistant.user.name, 'color': assistant.user.color, 'description': assistant.description}
+        cancel_url = reverse('assistant_detail', args=[assistant.uuid])
+    else:
+        assistant = None
+        initial = {}
+        organization = Organization.objects.get_accessible_or_404(
+            request.user, uuid=parse_uuid(request.GET.get('organization')))
+        require_permission(request.user, ASSISTANTS_MANAGE, organization)
+        cancel_url = reverse('organization_detail', args=[organization.uuid])
+    form = AssistantForm(request.POST or None, initial=initial)
+    if form.is_valid():
+        saved = save_assistant(Actor.from_request(request), organization, assistant, **form.cleaned_data)
+        messages.success(request, _('Assistant saved.') if assistant else _(
+            'Assistant created. Create an API key and share a board or the organization with it.'))
+        return redirect('assistant_detail', saved.uuid)
+    return render(request, 'generic_form.html', {
+        'form': form, 'page_title': _('Edit assistant') if assistant else _('New assistant'),
+        'cancel_url': cancel_url,
+        'delete_url': reverse('assistant_delete', args=[assistant.uuid]) if assistant else '',
+        'help_template': 'assistants/help/assistant.html',
+    })
+
+
+@login_required
+def assistant_delete(request, assistant_uuid):
+    assistant = Assistant.objects.get_editable_or_404(request.user, uuid=assistant_uuid)
+    if request.method == 'POST':
+        organization = assistant.organization
+        delete_assistant(Actor.from_request(request), assistant)
+        messages.success(request, _('Assistant deleted.'))
+        return redirect('organization_detail', organization.uuid)
+    keys = sum(api_key.is_active for api_key in assistant.api_keys.all())
+    cards = assistant.user.assigned_cards.count()
+    consequences = [_('Its comments and history remain available.')]
+    if keys:
+        consequences.insert(0, ngettext(
+            '%(count)d API key will stop working.', '%(count)d API keys will stop working.', keys) % {'count': keys})
+    if cards:
+        consequences.insert(0, ngettext(
+            'It will be unassigned from %(count)d card.', 'It will be unassigned from %(count)d cards.', cards,
+        ) % {'count': cards})
+    return render(request, 'generic_delete_confirmation.html', {
+        'object_type': _('Assistant'), 'object_name': str(assistant), 'consequences': consequences,
+        'cancel_url': reverse('assistant_manage', args=[assistant.uuid]),
+    })
+
+
+@never_cache
+@login_required
+def api_key_manage(request, assistant_uuid):
+    assistant = Assistant.objects.get_editable_or_404(request.user, uuid=assistant_uuid)
+    form = ApiKeyForm(request.POST or None)
+    if form.is_valid():
+        api_key, full_key = create_api_key(Actor.from_request(request), assistant, **form.cleaned_data)
+        # Shown in this response only: the full key is not stored anywhere.
+        return render(request, 'assistants/key_created.html', {
+            'page_title': _('API key created'), 'assistant': assistant, 'api_key': api_key, 'full_key': full_key,
+        })
+    return render(request, 'generic_form.html', {
+        'form': form, 'page_title': _('New API key'), 'submit_label': _('Create key'),
+        'cancel_url': reverse('assistant_detail', args=[assistant.uuid]),
+    })
+
+
+@login_required
+def api_key_revoke(request, api_key_uuid):
+    api_key = ApiKey.objects.get_editable_or_404(request.user, uuid=api_key_uuid)
+    detail_url = reverse('assistant_detail', args=[api_key.assistant.uuid])
+    if request.method == 'POST':
+        revoke_api_key(Actor.from_request(request), api_key)
+        messages.success(request, _('API key revoked.'))
+        return redirect(detail_url)
+    return render(request, 'generic_delete_confirmation.html', {
+        'object_type': _('API key'), 'object_name': api_key.name, 'cancel_url': detail_url,
+        'confirm_label': _('Revoke'), 'confirm_icon': 'ti-ban',
+        'consequences': [_('%(name)s loses API access through this key.') % {'name': api_key.assistant}],
+    })

@@ -1,0 +1,29 @@
+{% extends base_template %}
+{% load i18n crispy_forms_tags %}
+
+{% block content %}
+<form method="post" action="{% if label %}{% url 'label_manage' board.uuid label.uuid %}{% else %}{% url 'label_list' board.uuid %}{% endif %}" class="mb-4" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="row g-2 align-items-start">
+    <div class="col-12 col-sm">{{ form.name|as_crispy_field }}</div>
+    <div class="col-12 col-sm-4">{{ form.color|as_crispy_field }}</div>
+  </div>
+  <button type="submit" class="btn btn-primary">{% if label %}{% translate "Save label" %}{% else %}{% translate "Add label" %}{% endif %}</button>
+  {% if label %}<a href="{% url 'label_list' board.uuid %}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>{% endif %}
+</form>
+{% if labels %}
+<ul class="list-unstyled mb-0">
+  {% for item in labels %}
+  <li class="member-row">
+    <span class="badge bg-{{ item.color }}-lt fs-4">{{ item.name }}</span>
+    <span class="text-secondary flex-fill">{% blocktranslate count total=item.cards_total %}{{ total }} card{% plural %}{{ total }} cards{% endblocktranslate %}</span>
+    <a href="{% url 'label_manage' board.uuid item.uuid %}" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=item.name %}Edit {{ name }}{% endblocktranslate %}"><i class="ti ti-pencil" aria-hidden="true"></i></a>
+    <a href="{% url 'label_delete' item.uuid %}" class="btn btn-icon btn-ghost-danger" aria-label="{% blocktranslate with name=item.name %}Delete {{ name }}{% endblocktranslate %}"><i class="ti ti-trash" aria-hidden="true"></i></a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{% include "includes/empty.html" with icon="ti-tags" title=_("No labels yet") text=_("Labels group cards by subject, priority or type.") %}
+{% endif %}
+{% endblock %}

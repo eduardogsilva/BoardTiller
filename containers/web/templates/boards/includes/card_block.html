@@ -1,0 +1,113 @@
+{% load i18n core_tags %}
+<div class="card-view" data-card-title="{{ card.title }}">
+  {% if not is_active %}
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="status">
+      <span><i class="ti ti-archive me-2" aria-hidden="true"></i>{% if card.archived_at %}{% translate "This card is archived." %}{% else %}{% translate "This card is in an archived column." %}{% endif %}</span>
+    </div>
+  {% endif %}
+  <h2 class="card-view-title">{{ card.title }}</h2>
+  <p class="text-secondary">{% blocktranslate with column=card.column.name board=board.name %}In {{ column }}, {{ board }}{% endblocktranslate %}</p>
+  {% if can_edit %}
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{% url 'card_manage' card.uuid %}" class="btn btn-primary"><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit" %}</a>
+    <a href="{% url 'card_move' card.uuid %}" class="btn"><i class="ti ti-arrows-move me-2" aria-hidden="true"></i>{% translate "Move" %}</a>
+    <form method="post" action="{% url 'card_complete' card.uuid %}">
+      {% csrf_token %}
+      <input type="hidden" name="completed" value="{% if card.completed %}false{% else %}true{% endif %}">
+      <button type="submit" class="btn">{% if card.completed %}<i class="ti ti-rotate me-2" aria-hidden="true"></i>{% translate "Reopen" %}{% else %}<i class="ti ti-check me-2" aria-hidden="true"></i>{% translate "Complete" %}{% endif %}</button>
+    </form>
+    <form method="post" action="{% url 'item_archive' 'card' card.uuid %}">
+      {% csrf_token %}
+      <button type="submit" class="btn"><i class="ti ti-archive me-2" aria-hidden="true"></i>{% translate "Archive" %}</button>
+    </form>
+  </div>
+  {% endif %}
+  <dl class="card-facts">
+    {% if card.completed %}<div><dt>{% translate "Status" %}</dt><dd><span class="badge bg-green-lt">{% translate "Completed" %}</span></dd></div>{% endif %}
+    {% if card.assignees.all %}<div><dt>{% translate "Assignees" %}</dt><dd class="d-flex flex-wrap gap-2">{% for person in card.assignees.all %}<span class="d-inline-flex align-items-center gap-1">{% avatar person 'xs' %}{{ person }}{% if person.is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}</span>{% endfor %}</dd></div>{% endif %}
+    {% if card.labels.all %}<div><dt>{% translate "Labels" %}</dt><dd class="d-flex flex-wrap gap-1">{% for label in card.labels.all %}<span class="badge bg-{{ label.color }}-lt">{{ label.name }}</span>{% endfor %}</dd></div>{% endif %}
+    {% if card.start_date %}<div><dt>{% translate "Start date" %}</dt><dd>{{ card.start_date|date:"SHORT_DATE_FORMAT" }}</dd></div>{% endif %}
+    {% if card.due_date %}<div><dt>{% translate "Due date" %}</dt><dd><span class="due due-{{ card.due_status }}">{{ card.due_date|date:"SHORT_DATE_FORMAT" }}{% if card.due_status == 'overdue' %} ({% translate "Overdue" %}){% endif %}</span></dd></div>{% endif %}
+  </dl>
+  {% if card.description %}
+  <section class="mb-4">
+    <h3>{% translate "Description" %}</h3>
+    <div class="markdown">{{ card.description|markdown }}</div>
+  </section>
+  {% endif %}
+  {% for checklist in checklists %}
+  <section class="mb-4" id="checklist-{{ checklist.uuid }}">
+    <div class="d-flex align-items-center gap-2">
+      <h3 class="mb-0 text-break"><i class="ti ti-checkbox me-2" aria-hidden="true"></i>{{ checklist.title }}</h3>
+      {% if can_edit %}<a href="{% url 'checklist_delete' checklist.uuid %}" class="btn btn-icon btn-ghost-secondary ms-auto" aria-label="{% blocktranslate with name=checklist.title %}Delete {{ name }}{% endblocktranslate %}"><i class="ti ti-trash" aria-hidden="true"></i></a>{% endif %}
+    </div>
+    <ul class="list-unstyled mb-2">
+      {% for item in checklist.items.all %}
+      <li class="checklist-item" id="item-{{ item.uuid }}">
+        {% if can_edit %}
+        <form method="post" action="{% url 'checklist_item_complete' item.uuid %}">
+          {% csrf_token %}
+          <input type="hidden" name="completed" value="{% if item.completed %}false{% else %}true{% endif %}">
+          <button type="submit" class="checklist-toggle" role="checkbox" aria-checked="{% if item.completed %}true{% else %}false{% endif %}"><i class="ti {% if item.completed %}ti-square-check-filled text-primary{% else %}ti-square text-secondary{% endif %}" aria-hidden="true"></i><span{% if item.completed %} class="text-secondary text-decoration-line-through"{% endif %}>{{ item.text }}</span></button>
+        </form>
+        <a href="{% url 'checklist_item_delete' item.uuid %}" class="btn btn-icon btn-ghost-secondary ms-auto" aria-label="{% blocktranslate with name=item.text %}Delete {{ name }}{% endblocktranslate %}"><i class="ti ti-x" aria-hidden="true"></i></a>
+        {% else %}
+        <span><i class="ti {% if item.completed %}ti-square-check-filled text-primary{% else %}ti-square text-secondary{% endif %} me-2" aria-hidden="true"></i><span class="visually-hidden">{% if item.completed %}{% translate "Completed" %}{% else %}{% translate "Not completed" %}{% endif %}</span>{{ item.text }}</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if can_edit %}
+    <form method="post" action="{% url 'checklist_item_create' checklist.uuid %}" class="d-flex gap-2" id="add-item-{{ checklist.uuid }}">
+      {% csrf_token %}
+      <input type="text" name="text" class="form-control" maxlength="250" required placeholder="{% translate 'Add an item' %}" aria-label="{% blocktranslate with name=checklist.title %}Add an item to {{ name }}{% endblocktranslate %}" autocomplete="off">
+      <button type="submit" class="btn btn-icon" aria-label="{% translate 'Add item' %}"><i class="ti ti-plus" aria-hidden="true"></i></button>
+    </form>
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% if can_edit %}
+  <details class="mb-4" id="new-checklist">
+    <summary class="btn"><i class="ti ti-checkbox me-2" aria-hidden="true"></i>{% translate "Add checklist" %}</summary>
+    <form method="post" action="{% url 'checklist_create' card.uuid %}" class="d-flex gap-2 mt-2">
+      {% csrf_token %}
+      <input type="text" name="title" class="form-control" maxlength="100" required placeholder="{% translate 'Checklist title' %}" aria-label="{% translate 'Checklist title' %}" autocomplete="off">
+      <button type="submit" class="btn">{% translate "Add" %}</button>
+    </form>
+  </details>
+  {% endif %}
+  <section>
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <h3 class="mb-0">{% translate "Comments" %}</h3>
+      <a href="{% url 'history' 'card' card.uuid %}" class="btn btn-ghost-secondary ms-auto"><i class="ti ti-history me-2" aria-hidden="true"></i>{% translate "History" %}</a>
+    </div>
+    <ul class="list-unstyled mb-0">
+      {% for entry in comments %}{% with comment=entry.comment %}
+      <li class="comment" id="comment-{{ comment.uuid }}">
+        {% if comment.author %}{% avatar comment.author %}{% else %}<span class="avatar avatar-sm rounded-circle"><i class="ti ti-user" aria-hidden="true"></i></span>{% endif %}
+        <div class="flex-fill comment-body">
+          <div class="d-flex flex-wrap align-items-center gap-1">
+            <strong>{% firstof comment.author comment.author_name %}</strong>{% if comment.author_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}
+            <span class="text-secondary small">{{ comment.created|date:"SHORT_DATETIME_FORMAT" }}{% if comment.edited_at %} ({% translate "edited" %}){% endif %}</span>
+            {% if can_comment %}<span class="ms-auto">
+              {% if comment.author == user %}<a href="{% url 'comment_manage' comment.uuid %}" class="btn btn-icon btn-ghost-secondary" aria-label="{% translate 'Edit comment' %}"><i class="ti ti-pencil" aria-hidden="true"></i></a>{% endif %}
+              {% if entry.can_delete %}<a href="{% url 'comment_delete' comment.uuid %}" class="btn btn-icon btn-ghost-secondary" aria-label="{% translate 'Delete comment' %}"><i class="ti ti-trash" aria-hidden="true"></i></a>{% endif %}
+            </span>{% endif %}
+          </div>
+          <div class="markdown">{{ comment.text|markdown }}</div>
+        </div>
+      </li>
+      {% endwith %}{% empty %}
+      <li class="text-secondary mb-3">{% translate "No comments yet." %}</li>
+      {% endfor %}
+    </ul>
+    {% if can_comment %}
+    <form method="post" action="{% url 'comment_create' card.uuid %}" id="add-comment">
+      {% csrf_token %}
+      <label class="form-label" for="new-comment">{% translate "New comment" %}</label>
+      <textarea name="text" id="new-comment" class="form-control mb-2" rows="3" maxlength="10000" required placeholder="{% translate 'Supports Markdown' %}"></textarea>
+      <button type="submit" class="btn btn-primary">{% translate "Comment" %}</button>
+    </form>
+    {% endif %}
+  </section>
+</div>

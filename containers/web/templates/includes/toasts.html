@@ -1,0 +1,11 @@
+{% load i18n %}<div id="toasts" class="toast-container position-fixed end-0 p-3" aria-live="polite"{% if is_dialog %} hx-swap-oob="true"{% endif %}>
+  {% for message in messages %}
+    <div class="toast show" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}" data-autohide="{% if message.level_tag == 'error' %}10000{% else %}5000{% endif %}">
+      <div class="toast-body d-flex align-items-start gap-2">
+        <i class="ti {% if message.level_tag == 'error' %}ti-alert-circle text-danger{% else %}ti-circle-check text-success{% endif %} fs-2" aria-hidden="true"></i>
+        <span class="me-auto">{{ message }}</span>
+        <button type="button" class="btn-close" data-toast-close aria-label="{% translate 'Close' %}"></button>
+      </div>
+    </div>
+  {% endfor %}
+</div>

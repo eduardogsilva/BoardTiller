@@ -1,0 +1,35 @@
+{% load static i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  {% include "base_head.html" %}
+</head>
+<body class="d-flex flex-column">
+<main class="page page-center">
+  <div class="container container-tight py-4">
+    <div class="text-center mb-4 d-flex align-items-center justify-content-center gap-2 fs-1 fw-bold">
+      <img src="{% static 'img/icon.svg' %}" alt="" width="40" height="40">{{ app_name }}
+    </div>
+    {% block content %}{% endblock %}
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+      <select class="form-select w-auto" id="theme-select" aria-label="{% translate 'Theme' %}">
+        <option value="auto">{% translate "Automatic theme" %}</option>
+        <option value="light">{% translate "Light" %}</option>
+        <option value="dark">{% translate "Dark" %}</option>
+      </select>
+      <form method="post" action="{% url 'set_language' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <select class="form-select w-auto" name="language" data-submit-on-change aria-label="{% translate 'Language' %}">
+          <option value="">{% translate "Automatic language" %}</option>
+          {% for code, name in languages %}
+            <option value="{{ code }}"{% if code == chosen_language %} selected{% endif %} lang="{{ code }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+  </div>
+</main>
+{% include "includes/shared_body.html" %}
+</body>
+</html>

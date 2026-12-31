@@ -1,0 +1,565 @@
+(function () {
+    'use strict';
+
+    var THEME_KEY = 'boardtiller-theme';
+    var CONNECTION_CHECK_SECONDS = 5;
+    var REFRESH_TIMEOUT_MS = 15000;
+    var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    var loadedAt = new Date();
+    var isOffline = false;
+    var isDragging = false;
+    var installPrompt = null;
+    var bootstrap = window.bootstrap || window.tabler;
+
+    function text(name) {
+        return document.getElementById('texts').dataset[name];
+    }
+
+    // Messages
+
+    function hideToast(toast) {
+        toast.remove();
+    }
+
+    function setupToasts() {
+        document.querySelectorAll('.toast[data-autohide]').forEach(function (toast) {
+            if (!toast.hideTimer) {
+                toast.hideTimer = window.setTimeout(hideToast, parseInt(toast.dataset.autohide, 10), toast);
+            }
+        });
+    }
+
+    function showToast(message, isError, button) {
+        var toast = document.createElement('div');
+        toast.className = 'toast show';
+        toast.setAttribute('role', isError ? 'alert' : 'status');
+        if (!button) {
+            toast.dataset.autohide = isError ? '10000' : '5000';
+        }
+        var body = document.createElement('div');
+        body.className = 'toast-body d-flex align-items-center gap-2';
+        var icon = document.createElement('i');
+        icon.className = 'ti fs-2 ' + (isError ? 'ti-alert-circle text-danger' : 'ti-info-circle text-primary');
+        icon.setAttribute('aria-hidden', 'true');
+        var content = document.createElement('span');
+        content.className = 'me-auto';
+        content.textContent = message;
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'btn-close';
+        close.setAttribute('data-toast-close', '');
+        close.setAttribute('aria-label', text('close'));
+        body.append(icon, content);
+        if (button) {
+            body.append(button);
+        }
+        body.append(close);
+        toast.append(body);
+        document.getElementById('toasts').append(toast);
+        setupToasts();
+    }
+
+    // Theme
+
+    function getThemeChoice() {
+        var saved = document.documentElement.dataset.themeChoiceSaved;
+        if (saved) {
+            return saved;
+        }
+        try {
+            return localStorage.getItem(THEME_KEY) || 'auto';
+        } catch (error) {
+            return 'auto';
+        }
+    }
+
+    function applyTheme() {
+        var choice = getThemeChoice();
+        var theme = choice === 'auto' ? (darkQuery.matches ? 'dark' : 'light') : choice;
+        document.documentElement.setAttribute('data-bs-theme', theme);
+        var select = document.getElementById('theme-select');
+        if (select) {
+            select.value = choice;
+        }
+    }
+
+    function saveTheme(choice) {
+        try {
+            if (choice === 'auto') {
+                localStorage.removeItem(THEME_KEY);
+            } else {
+                localStorage.setItem(THEME_KEY, choice);
+            }
+        } catch (error) {
+            // Storage blocked: the browser setting applies.
+        }
+        applyTheme();
+    }
+
+    // Connection
+
+    function setOffline() {
+        if (isOffline) {
+            return;
+        }
+        isOffline = true;
+        var block = document.querySelector('[data-refresh-since]');
+        var date = block ? new Date(block.dataset.refreshSince) : loadedAt;
+        document.getElementById('offline-time').textContent = date.toLocaleTimeString(
+            document.documentElement.lang, {hour: '2-digit', minute: '2-digit'});
+        document.getElementById('offline-notice').hidden = false;
+        window.setTimeout(checkConnection, CONNECTION_CHECK_SECONDS * 1000);
+    }
+
+    function setOnline() {
+        if (!isOffline) {
+            return;
+        }
+        isOffline = false;
+        document.getElementById('offline-notice').hidden = true;
+        refreshAll();
+    }
+
+    function ping() {
+        return fetch('/ping/', {cache: 'no-store', signal: AbortSignal.timeout(5000)}).then(function (response) {
+            // A proxy that answers for a stopped server also means there is no connection.
+            if (response.status !== 204) {
+                throw new Error('Server not reachable');
+            }
+        });
+    }
+
+    function checkConnection() {
+        ping().then(setOnline, function () {
+            if (isOffline) {
+                window.setTimeout(checkConnection, CONNECTION_CHECK_SECONDS * 1000);
+            } else {
+                setOffline();
+            }
+        });
+    }
+
+    // Automatic refresh. The view decides which pages have it, and at which pace.
+
+    function isEdited(field) {
+        if (field.type === 'checkbox' || field.type === 'radio') {
+            return field.checked !== field.defaultChecked;
+        }
+        if (field.tagName === 'SELECT') {
+            return false;
+        }
+        return field.type !== 'hidden' && field.value !== field.defaultValue;
+    }
+
+    function mayRefresh(block) {
+        var active = document.activeElement;
+        return document.visibilityState === 'visible' && !isOffline && !isDragging && !block.isRefreshing
+            && !block.querySelector('.dropdown-menu.show, .htmx-request')
+            && !(active && block.contains(active) && active.matches('input, textarea, select'))
+            && !Array.from(block.querySelectorAll('input, textarea, select')).some(isEdited);
+    }
+
+    function stopRefresh(block, message) {
+        block.removeAttribute('data-refresh-every');
+        showToast(message, true);
+    }
+
+    function applyRefresh(block, response, html) {
+        var details = Array.from(block.querySelectorAll('details[open][id]')).map(function (element) {
+            return element.id;
+        });
+        window.Idiomorph.morph(block, html, {morphStyle: 'innerHTML'});
+        details.forEach(function (id) {
+            var element = document.getElementById(id);
+            if (element) {
+                element.open = true;
+            }
+        });
+        block.dataset.refreshVersion = response.headers.get('X-Refresh-Version');
+        block.dataset.refreshSince = response.headers.get('X-Refresh-Since');
+        window.htmx.process(block);
+        setupSorting();
+        var notice = decodeURIComponent(response.headers.get('X-Refresh-Notice') || '');
+        // With a dialog open, both blocks may notice the same change.
+        if (notice && (block.id === 'dialog-refresh' || !document.getElementById('dialog-refresh'))) {
+            showToast(notice);
+        }
+    }
+
+    function refresh(block) {
+        var headers = {
+            'X-Refresh-Version': block.dataset.refreshVersion, 'X-Refresh-Since': block.dataset.refreshSince,
+        };
+        if (block.closest('#dialog')) {
+            headers['X-Dialog'] = 'true';
+        }
+        block.isRefreshing = true;
+        block.checkedAt = Date.now();
+        fetch(block.dataset.refreshUrl, {
+            headers: headers, cache: 'no-store', signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
+        }).then(function (response) {
+            block.failures = 0;
+            var signIn = response.headers.get('HX-Redirect');
+            if (signIn || response.redirected) {
+                window.location.href = signIn || response.url;
+            } else if (response.status === 404 || response.status === 403) {
+                stopRefresh(block, text('gone'));
+            } else if (response.status === 200) {
+                return response.text().then(function (html) {
+                    block.isRefreshing = false;
+                    // The person may have started to type while the request was running.
+                    if (block.isConnected && mayRefresh(block)) {
+                        applyRefresh(block, response, html);
+                    }
+                });
+            } else if (!response.ok) {
+                block.failures = 3;
+            }
+        }).catch(function () {
+            block.failures = (block.failures || 0) + 1;
+            checkConnection();
+        }).finally(function () {
+            block.isRefreshing = false;
+        });
+    }
+
+    function refreshAll() {
+        document.querySelectorAll('[data-refresh-every]').forEach(function (block) {
+            if (mayRefresh(block)) {
+                refresh(block);
+            }
+        });
+    }
+
+    function refreshDue() {
+        document.querySelectorAll('[data-refresh-every]').forEach(function (block) {
+            block.checkedAt = block.checkedAt || Date.now();
+            // After a failure, the next attempts are slower.
+            var interval = parseInt(block.dataset.refreshEvery, 10) * 1000 * (1 + (block.failures || 0));
+            if (Date.now() - block.checkedAt >= interval && mayRefresh(block)) {
+                refresh(block);
+            }
+        });
+    }
+
+    // Dragging of cards and columns
+
+    function sendMove(event, values) {
+        var next = event.item.nextElementSibling;
+        while (next && !next.dataset.uuid) {
+            next = next.nextElementSibling;
+        }
+        if (next) {
+            values.before = next.dataset.uuid;
+        }
+        var origin = {parent: event.from, next: event.originalNext};
+        var columns = event.item.closest('.board-columns');
+        columns.revertMove = function () {
+            origin.parent.insertBefore(event.item, origin.next);
+        };
+        window.htmx.ajax('POST', event.item.dataset.moveUrl, {
+            source: columns, target: '#auto-refresh', select: '#auto-refresh', swap: 'morph:outerHTML', values: values,
+        });
+    }
+
+    function createSorting(element, options) {
+        if (element.hasSorting) {
+            return;
+        }
+        element.hasSorting = true;
+        var originalNext = null;
+        window.Sortable.create(element, Object.assign({
+            animation: 150,
+            // On touch screens, a short press starts dragging, so a swipe still scrolls.
+            delay: 250,
+            delayOnTouchOnly: true,
+            touchStartThreshold: 5,
+            onStart: function (event) {
+                isDragging = true;
+                originalNext = event.item.nextElementSibling;
+            },
+            onEnd: function (event) {
+                isDragging = false;
+                if (event.from !== event.to || event.oldIndex !== event.newIndex) {
+                    event.originalNext = originalNext;
+                    sendMove(event, options.getValues(event));
+                }
+            },
+        }, options.sortable));
+    }
+
+    function setupSorting() {
+        document.querySelectorAll('[data-sort-cards]').forEach(function (element) {
+            createSorting(element, {
+                sortable: {group: 'cards', draggable: '.card-tile'},
+                getValues: function (event) {
+                    return {column: event.to.dataset.column};
+                },
+            });
+        });
+        document.querySelectorAll('[data-sort-columns]').forEach(function (element) {
+            createSorting(element, {
+                sortable: {draggable: '.board-column[data-uuid]', handle: '.drag-handle'},
+                getValues: function () {
+                    return {};
+                },
+            });
+        });
+    }
+
+    // Dialog
+
+    function openDialog(url) {
+        var dialog = document.getElementById('dialog');
+        window.htmx.ajax('GET', url, {target: '#dialog-content', swap: 'innerHTML'}).then(function () {
+            if (document.getElementById('dialog-content').childElementCount) {
+                bootstrap.Modal.getOrCreateInstance(dialog).show();
+            }
+        });
+    }
+
+    function getBoardBlock() {
+        return document.getElementById('auto-refresh');
+    }
+
+    // Installation
+
+    function isInstalled() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isIos() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent)
+            || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function setupInstallButton() {
+        var button = document.getElementById('install-button');
+        if (button) {
+            button.hidden = isInstalled() || !(installPrompt || isIos());
+        }
+    }
+
+    function install() {
+        if (installPrompt) {
+            installPrompt.prompt();
+            installPrompt = null;
+            setupInstallButton();
+        } else {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('install-dialog')).show();
+        }
+    }
+
+    function offerUpdate(worker) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-primary btn-sm';
+        button.textContent = text('updateButton');
+        button.addEventListener('click', function () {
+            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                window.location.reload();
+            });
+            worker.postMessage('activate');
+        });
+        showToast(text('update'), false, button);
+    }
+
+    function setupServiceWorker() {
+        if (!('serviceWorker' in navigator)) {
+            return;
+        }
+        navigator.serviceWorker.register('/sw.js').then(function (registration) {
+            if (registration.waiting && navigator.serviceWorker.controller) {
+                offerUpdate(registration.waiting);
+            }
+            registration.addEventListener('updatefound', function () {
+                var worker = registration.installing;
+                worker.addEventListener('statechange', function () {
+                    if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                        offerUpdate(worker);
+                    }
+                });
+            });
+        }).catch(function () {
+            // The application works as a regular site without it.
+        });
+    }
+
+    function retry() {
+        if (window.location.pathname === '/offline/') {
+            window.location.href = '/';
+        } else {
+            window.location.reload();
+        }
+    }
+
+    // Runs after every page or block change.
+    function setupContent() {
+        setupToasts();
+        setupSorting();
+        setupInstallButton();
+        applyTheme();
+    }
+
+    // Events. They are attached to the document once, so they keep working when the content is replaced.
+
+    document.addEventListener('click', function (event) {
+        var link = event.target.closest('a[data-dialog]');
+        if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            openDialog(link.href);
+            return;
+        }
+        var close = event.target.closest('[data-toast-close]');
+        if (close) {
+            hideToast(close.closest('.toast'));
+        }
+        var copy = event.target.closest('[data-copy]');
+        if (copy) {
+            var source = document.querySelector(copy.dataset.copy);
+            source.select();
+            navigator.clipboard.writeText(source.value).then(function () {
+                showToast(text('copied'));
+            });
+        }
+        if (event.target.closest('#install-button')) {
+            install();
+        }
+        if (event.target.closest('#retry-button')) {
+            retry();
+        }
+    }, true);
+
+    document.addEventListener('change', function (event) {
+        if (event.target.id === 'theme-select') {
+            saveTheme(event.target.value);
+        } else if (event.target.matches('[data-submit-on-change]')) {
+            event.target.form.requestSubmit();
+        }
+    });
+
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        var isBoosted = form.closest('[hx-boost]') && form.closest('[hx-boost]').getAttribute('hx-boost') === 'true';
+        if (form.classList.contains('htmx-request')) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        } else if (!isBoosted && !form.isVerified) {
+            // A regular submission without connection would replace the page and lose what was typed.
+            event.preventDefault();
+            var submitter = event.submitter;
+            ping().then(function () {
+                form.isVerified = true;
+                form.requestSubmit(submitter);
+                form.isVerified = false;
+            }, function () {
+                setOffline();
+                showToast(text('offlineForm'), true);
+            });
+        }
+    }, true);
+
+    document.addEventListener('htmx:configRequest', function (event) {
+        if (event.detail.target && event.detail.target.closest('#dialog')) {
+            event.detail.headers['X-Dialog'] = 'true';
+        }
+    });
+
+    document.addEventListener('htmx:beforeRequest', function () {
+        document.getElementById('loading-bar').classList.add('active');
+    });
+
+    document.addEventListener('htmx:afterRequest', function (event) {
+        var bar = document.getElementById('loading-bar');
+        if (bar) {
+            bar.classList.remove('active');
+        }
+        var target = event.detail.target;
+        if (event.detail.successful && event.detail.requestConfig.verb !== 'get' && target.closest('#dialog')) {
+            var block = getBoardBlock();
+            if (block && block.dataset.refreshEvery) {
+                refresh(block);
+            }
+        }
+    });
+
+    document.addEventListener('htmx:beforeSwap', function (event) {
+        if (event.detail.target === document.body) {
+            // An open dialog leaves these on the body, which is kept when its content is replaced.
+            document.body.classList.remove('modal-open');
+            document.body.style.removeProperty('overflow');
+            document.body.style.removeProperty('padding-right');
+            loadedAt = new Date();
+        }
+    });
+
+    document.addEventListener('htmx:afterSwap', function (event) {
+        if (event.detail.target.id === 'dialog-content') {
+            var body = document.querySelector('#dialog-content .modal-body');
+            if (event.detail.requestConfig.verb === 'get' && body) {
+                body.scrollTop = 0;
+            }
+        }
+    });
+
+    document.addEventListener('htmx:afterSettle', setupContent);
+
+    function handleConnectionError(event) {
+        revertMove(event);
+        setOffline();
+        var isForm = event.detail.requestConfig && event.detail.requestConfig.verb !== 'get';
+        showToast(text(isForm ? 'offlineForm' : 'offlineLink'), true);
+    }
+
+    function revertMove(event) {
+        var columns = event.detail.elt;
+        if (columns && columns.revertMove) {
+            columns.revertMove();
+            columns.revertMove = null;
+        }
+    }
+
+    document.addEventListener('htmx:sendError', handleConnectionError);
+    document.addEventListener('htmx:timeout', handleConnectionError);
+    document.addEventListener('htmx:responseError', function (event) {
+        revertMove(event);
+        var status = event.detail.xhr.status;
+        showToast(text(status === 403 ? 'forbidden' : status === 404 ? 'gone' : 'error'), true);
+    });
+
+    document.addEventListener('hidden.bs.modal', function (event) {
+        if (event.target.id === 'dialog') {
+            document.getElementById('dialog-content').replaceChildren();
+        }
+    });
+
+    document.addEventListener('visibilitychange', refreshAll);
+    window.addEventListener('offline', checkConnection);
+    window.addEventListener('online', checkConnection);
+    window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        installPrompt = event;
+        setupInstallButton();
+    });
+    window.addEventListener('appinstalled', setupInstallButton);
+    darkQuery.addEventListener('change', applyTheme);
+
+    function start() {
+        setupContent();
+        setupServiceWorker();
+        window.setInterval(refreshDue, 1000);
+        if (document.getElementById('offline-page')) {
+            // This page is shown in place of another one, so reloading opens the original address.
+            window.setInterval(function () {
+                ping().then(retry, function () {});
+            }, CONNECTION_CHECK_SECONDS * 1000);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+})();

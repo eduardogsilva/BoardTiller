@@ -1,0 +1,8 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block breadcrumb %}<a href="{% url 'board_detail' board.uuid %}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ board.name }}</a>{% endblock %}
+
+{% block page_title %}{% translate "Card" %}{% endblock %}
+
+{% block content %}{{ auto_refresh_block }}{% endblock %}

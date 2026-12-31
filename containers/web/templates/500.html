@@ -1,0 +1,19 @@
+{% load static i18n %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% translate "Something went wrong" %} - BoardTiller</title>
+  <script src="{% static 'js/theme-init.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'vendor/tabler-core/css/tabler.min.css' %}">
+</head>
+<body>
+<main class="page page-center">
+  <div class="container-tight py-4 text-center">
+    <h1>{% translate "Something went wrong" %}</h1>
+    <p class="text-secondary">{% translate "Try again in a few minutes." %}</p>
+    <a href="/" class="btn">{% translate "Go to boards" %}</a>
+  </div>
+</main>
+</body>
+</html>

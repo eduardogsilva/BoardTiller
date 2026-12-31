@@ -1,0 +1,48 @@
+{% load i18n core_tags %}
+{% if can_share or can_manage or can_view_activity %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% if can_share %}<a href="{% url 'members' 'organization' organization.uuid %}" class="btn btn-primary" data-dialog><i class="ti ti-user-plus me-2" aria-hidden="true"></i>{% translate "Share" %}</a>{% endif %}
+  {% if can_manage %}<a href="{% url 'organization_manage' organization.uuid %}" class="btn"><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit" %}</a>{% endif %}
+  {% if can_view_activity %}<a href="{% url 'history' 'organization' organization.uuid %}" class="btn"><i class="ti ti-history me-2" aria-hidden="true"></i>{% translate "History" %}</a>{% endif %}
+</div>
+{% endif %}
+<div class="row g-3">
+  <div class="col-12 col-lg-8">
+    <h2 class="h3">{% translate "Boards" %}</h2>
+    {% include "tenancy/includes/board_grid.html" %}
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header"><h2 class="card-title">{% translate "Members" %}</h2></div>
+      <div class="list-group list-group-flush">
+        {% for member in members %}
+          <div class="list-group-item d-flex align-items-center gap-2">
+            {% avatar member.user %}
+            <span class="text-break">{{ member.user }}</span>{% if member.user.is_assistant %}{% include "includes/ai_badge.html" %}{% endif %}
+            <span class="ms-auto text-secondary">{{ member.role_label }}</span>
+            {% if member.user == user and not member.is_owner %}<a href="{% url 'leave' 'organization' organization.uuid %}" class="btn btn-sm btn-ghost-danger">{% translate "Leave" %}</a>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% if can_manage_assistants %}
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">{% translate "Assistants" %}</h2>
+        <div class="card-actions"><a href="{% url 'assistant_create' %}?organization={{ organization.uuid }}" class="btn btn-sm"><i class="ti ti-plus me-1" aria-hidden="true"></i>{% translate "New assistant" %}</a></div>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for assistant in assistants %}
+          <a href="{% url 'assistant_detail' assistant.uuid %}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+            {% avatar assistant.user %}
+            <span class="text-break">{{ assistant }}{% if assistant.description %}<br><span class="text-secondary small">{{ assistant.description }}</span>{% endif %}</span>
+            <i class="ti ti-chevron-right ms-auto" aria-hidden="true"></i>
+          </a>
+        {% empty %}
+          <div class="list-group-item text-secondary">{% translate "Connect an AI to work on your boards with its own identity." %}</div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>

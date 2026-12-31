@@ -1,0 +1,10 @@
+{% load i18n %}<section class="mb-4">
+  <div class="d-flex align-items-center gap-2 mb-2">
+    <h2 class="h3 mb-0 text-break">
+      {% if group.can_open %}<a href="{% url 'organization_detail' group.organization.uuid %}" class="text-reset">{{ group.organization.name }}</a>{% else %}{{ group.organization.name }}{% endif %}
+      {% if not group.is_own %}<span class="text-secondary fw-normal">{% blocktranslate with name=group.organization.tenant.owner %}by {{ name }}{% endblocktranslate %}</span>{% endif %}
+    </h2>
+    {% if group.can_open %}<a href="{% url 'organization_detail' group.organization.uuid %}" class="btn btn-ghost-secondary btn-sm ms-auto">{% translate "Open organization" %}</a>{% endif %}
+  </div>
+  {% include "tenancy/includes/board_grid.html" with boards=group.boards organization=group.organization can_create=group.can_create %}
+</section>

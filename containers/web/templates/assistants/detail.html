@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load i18n core_tags %}
+
+{% block breadcrumb %}<a href="{% url 'organization_detail' assistant.organization.uuid %}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ assistant.organization }}</a>{% endblock %}
+{% block page_title %}{% avatar assistant.user 'sm' %} {{ assistant }} {% include "includes/ai_badge.html" %}{% endblock %}
+{% block page_actions %}
+<a href="{% url 'history' 'assistant' assistant.uuid %}" class="btn"><i class="ti ti-history me-2" aria-hidden="true"></i>{% translate "History" %}</a>
+<a href="{% url 'assistant_manage' assistant.uuid %}" class="btn"><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit" %}</a>
+{% endblock %}
+
+{% block content %}
+{% if assistant.description %}<p class="text-secondary">{{ assistant.description }}</p>{% endif %}
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">{% translate "API keys" %}</h2>
+        <div class="card-actions"><a href="{% url 'api_key_create' assistant.uuid %}" class="btn btn-primary btn-sm"><i class="ti ti-key me-1" aria-hidden="true"></i>{% translate "New API key" %}</a></div>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for api_key in api_keys %}
+          <div class="list-group-item d-flex align-items-center gap-2">
+            <div class="flex-fill text-break">
+              <strong>{{ api_key.name }}</strong> <code>{{ api_key.prefix }}...</code>
+              <div class="text-secondary small">
+                {% if api_key.last_used_at %}{% blocktranslate with date=api_key.last_used_at|date:"SHORT_DATETIME_FORMAT" %}Last used {{ date }}{% endblocktranslate %}{% else %}{% translate "Never used" %}{% endif %}{% if api_key.expires_at %} | {% blocktranslate with date=api_key.expires_at|date:"SHORT_DATE_FORMAT" %}Expires {{ date }}{% endblocktranslate %}{% endif %}
+              </div>
+            </div>
+            {% if api_key.revoked_at %}<span class="badge bg-red-lt">{% translate "Revoked" %}</span>
+            {% elif api_key.is_expired %}<span class="badge bg-yellow-lt">{% translate "Expired" %}</span>
+            {% else %}<a href="{% url 'api_key_revoke' api_key.uuid %}" class="btn btn-sm btn-ghost-danger">{% translate "Revoke" %}</a>{% endif %}
+          </div>
+        {% empty %}
+          <div class="list-group-item text-secondary">{% translate "The assistant needs an API key to access its boards." %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">{% translate "Access" %}</h2>
+        <div class="card-actions"><a href="{% url 'members' 'organization' assistant.organization.uuid %}" class="btn btn-sm" data-dialog>{% translate "Share organization" %}</a></div>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for assignment in assignments %}
+          <div class="list-group-item d-flex gap-2">
+            {% if assignment.board %}<a href="{% url 'board_detail' assignment.board.uuid %}" class="text-break">{{ assignment.board }}</a>{% else %}<span>{% translate "All boards" %}</span>{% endif %}
+            <span class="ms-auto text-secondary">{{ assignment.get_role_display }}</span>
+          </div>
+        {% empty %}
+          <div class="list-group-item text-secondary">{% translate "No access yet. Use Share in a board, or share the organization to include all boards." %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

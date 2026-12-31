@@ -1,0 +1,23 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block content %}
+{% if is_dialog and back_url %}<a href="{{ back_url }}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Back" %}</a>{% endif %}
+{% if fields %}
+<form method="get" class="mb-3">
+  <label class="form-label" for="history-field">{% translate "Field" %}</label>
+  <select name="field" id="history-field" class="form-select" data-submit-on-change>
+    <option value="">{% translate "All changes" %}</option>
+    {% for value, label in fields %}<option value="{{ value }}"{% if value == selected_field %} selected{% endif %}>{% translate label %}</option>{% endfor %}
+  </select>
+</form>
+{% endif %}
+<div class="card">
+  {% if page.object_list %}
+    <ul class="activity-list">{% for entry in page %}{% include "activity/includes/entry.html" %}{% endfor %}</ul>
+    {% include "includes/pagination.html" %}
+  {% else %}
+    {% include "includes/empty.html" with icon="ti-history" title=_("No activity yet") %}
+  {% endif %}
+</div>
+{% endblock %}

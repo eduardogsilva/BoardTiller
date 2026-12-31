@@ -1,0 +1,1 @@
+{% load i18n %}<span class="avatar avatar-{{ size }} rounded-circle bg-{{ person.color }} text-white{% if person.is_assistant %} avatar-assistant{% endif %}" title="{{ person }}{% if person.is_assistant %} ({% translate 'AI' %}){% endif %}">{{ person.initials }}</span>

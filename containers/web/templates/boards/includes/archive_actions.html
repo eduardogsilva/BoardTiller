@@ -1,0 +1,5 @@
+{% load i18n %}<form method="post" action="{% url 'item_restore' item_type item.uuid %}">
+  {% csrf_token %}
+  <button type="submit" class="btn">{% translate "Restore" %}</button>
+</form>
+<a href="{% url 'item_delete' item_type item.uuid %}" class="btn btn-icon btn-ghost-danger" aria-label="{% blocktranslate with name=item %}Delete {{ name }}{% endblocktranslate %}"><i class="ti ti-trash" aria-hidden="true"></i></a>

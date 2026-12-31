@@ -1,0 +1,17 @@
+{% load i18n core_tags %}<li class="activity-entry">
+  {% if entry.user %}{% avatar entry.user %}{% else %}<span class="avatar avatar-sm rounded-circle"><i class="ti ti-user" aria-hidden="true"></i></span>{% endif %}
+  <div class="flex-fill">
+    <div class="text-break"><strong>{{ entry.user_name|translate_text }}</strong>{% if entry.user_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %} {{ entry|sentence }}</div>
+    {% if entry.changes and entry.object_type != 'roleassignment' %}
+      <ul class="activity-changes">
+        {% for change in entry.changes %}{% if change.field != 'name' or change.before %}
+          {% change_value change 'before' as before %}{% change_value change 'after' as after %}
+          <li><span class="text-secondary">{{ change.label|translate_text }}:</span>
+            {% if before %}<del>{{ before|truncatechars:200 }}</del>{% endif %}
+            {% if after %}<span>{{ after|truncatechars:200 }}</span>{% endif %}</li>
+        {% endif %}{% endfor %}
+      </ul>
+    {% endif %}
+    <div class="text-secondary small">{{ entry.created|date:"SHORT_DATETIME_FORMAT" }}{% if show_place and entry.board_name %} | {{ entry.board_name }}{% endif %} | {{ entry.get_origin_display }}{% if show_place %}{% if entry.api_key_name %} ({{ entry.api_key_name }}){% endif %}{% if entry.ip_address %} | {{ entry.ip_address }}{% endif %}{% endif %}</div>
+  </div>
+</li>

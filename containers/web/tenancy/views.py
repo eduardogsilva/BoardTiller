@@ -1,0 +1,208 @@
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
+from django.views.decorators.http import require_POST
+
+from assistants.models import Assistant
+from boards.models import Board, Card
+from core.actor import Actor
+from core.forms import add_validation_errors
+from core.http import redirect_page
+from core.permissions import (
+    ACTIVITY_VIEW, ASSISTANTS_MANAGE, BOARDS_CREATE, MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, RoleChoices,
+)
+from core.refresh import AutoRefresh
+from tenancy.access import require_permission, user_can
+from tenancy.forms import OrganizationForm, ShareForm
+from tenancy.models import Organization, RoleAssignment
+from tenancy.services import delete_organization, get_members, grant_role, revoke_role, save_organization
+
+SCOPES = {'organization': Organization, 'board': Board}
+
+
+@login_required
+def home(request):
+    organizations = Organization.objects.accessible_by(request.user).select_related('tenant__owner')
+    boards = Board.objects.accessible_by(request.user).select_related('organization__tenant__owner')
+    auto_refresh = AutoRefresh(request, AutoRefresh.UPDATED, querysets=[
+        organizations, boards, RoleAssignment.objects.filter(user=request.user),
+    ])
+    creatable = set(Organization.objects.allowing(request.user, BOARDS_CREATE).values_list('uuid', flat=True))
+    groups = {
+        organization.uuid: {
+            'organization': organization, 'boards': [], 'can_open': True, 'can_create': organization.uuid in creatable,
+            'is_own': organization.tenant.owner == request.user,
+        } for organization in organizations
+    }
+    for board in boards:
+        group = groups.setdefault(board.organization.uuid, {
+            'organization': board.organization, 'boards': [], 'can_open': False, 'can_create': False, 'is_own': False,
+        })
+        group['boards'].append(board)
+    return auto_refresh.render('tenancy/home.html', 'tenancy/includes/home_block.html', {
+        'page_title': _('Boards'),
+        'own_groups': [group for group in groups.values() if group['is_own']],
+        'shared_groups': [group for group in groups.values() if not group['is_own']],
+    })
+
+
+@login_required
+def organization_detail(request, organization_uuid):
+    organization = Organization.objects.get_accessible_or_404(request.user, uuid=organization_uuid)
+    boards = Board.objects.accessible_by(request.user).filter(organization=organization)
+    assistants = Assistant.objects.accessible_by(request.user).filter(organization=organization).select_related('user')
+    auto_refresh = AutoRefresh(request, AutoRefresh.UPDATED, querysets=[
+        Organization.objects.accessible_by(request.user).filter(uuid=organization.uuid), boards, assistants,
+        RoleAssignment.objects.filter(organization=organization),
+    ])
+    return auto_refresh.render('tenancy/organization.html', 'tenancy/includes/organization_block.html', {
+        'page_title': organization.name, 'organization': organization, 'boards': boards, 'assistants': assistants,
+        'members': get_members(organization),
+        'can_manage': user_can(request.user, ORGANIZATIONS_MANAGE, organization),
+        'can_share': user_can(request.user, MEMBERS_MANAGE, organization),
+        'can_create': user_can(request.user, BOARDS_CREATE, organization),
+        'can_manage_assistants': user_can(request.user, ASSISTANTS_MANAGE, organization),
+        'can_view_activity': user_can(request.user, ACTIVITY_VIEW, organization),
+    })
+
+
+@login_required
+def organization_manage(request, organization_uuid=None):
+    organization = None
+    if organization_uuid:
+        organization = Organization.objects.get_editable_or_404(request.user, uuid=organization_uuid)
+    form = OrganizationForm(request.POST or None, instance=organization)
+    if form.is_valid():
+        if organization:
+            # The form already changed the object, and the service compares it with the saved values.
+            organization.refresh_from_db()
+        try:
+            saved = save_organization(Actor.from_request(request), organization, form.cleaned_data['name'])
+        except ValidationError as error:
+            add_validation_errors(form, error)
+        else:
+            messages.success(request, _('Organization saved.'))
+            return redirect('organization_detail', saved.uuid)
+    return render(request, 'generic_form.html', {
+        'form': form, 'page_title': _('Edit organization') if organization else _('New organization'),
+        'cancel_url': reverse('organization_detail', args=[organization.uuid]) if organization else reverse('home'),
+        'delete_url': reverse('organization_delete', args=[organization.uuid]) if organization else '',
+    })
+
+
+@login_required
+def organization_delete(request, organization_uuid):
+    organization = Organization.objects.get_editable_or_404(request.user, uuid=organization_uuid)
+    if request.method == 'POST':
+        try:
+            delete_organization(Actor.from_request(request), organization)
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+            return redirect('organization_detail', organization.uuid)
+        messages.success(request, _('Organization deleted.'))
+        return redirect('home')
+    boards = organization.boards.count()
+    cards = Card.objects.filter(column__board__organization=organization).count()
+    assistants = organization.assistants.count()
+    consequences = []
+    if boards:
+        consequences.append(ngettext('%(count)d board will be deleted.', '%(count)d boards will be deleted.', boards)
+                            % {'count': boards})
+    if cards:
+        consequences.append(ngettext('%(count)d card will be deleted.', '%(count)d cards will be deleted.', cards)
+                            % {'count': cards})
+    if assistants:
+        consequences.append(ngettext(
+            '%(count)d assistant will be deleted and lose API access.',
+            '%(count)d assistants will be deleted and lose API access.', assistants) % {'count': assistants})
+    return render(request, 'generic_delete_confirmation.html', {
+        'object_type': _('Organization'), 'object_name': organization.name, 'consequences': consequences,
+        'cancel_url': reverse('organization_manage', args=[organization.uuid]),
+    })
+
+
+def get_scope(request, scope_type, scope_uuid):
+    if scope_type not in SCOPES:
+        raise Http404
+    scope = SCOPES[scope_type].objects.get_accessible_or_404(request.user, uuid=scope_uuid)
+    require_permission(request.user, MEMBERS_MANAGE, scope)
+    return scope
+
+
+def redirect_to_members(scope_type, scope):
+    return redirect('members', scope_type, scope.uuid)
+
+
+@login_required
+def members(request, scope_type, scope_uuid):
+    scope = get_scope(request, scope_type, scope_uuid)
+    form = ShareForm(request.POST or None, scope=scope)
+    if form.is_valid():
+        try:
+            assignment = grant_role(
+                Actor.from_request(request), scope, form.cleaned_data['user'], form.cleaned_data['role'])
+        except ValidationError as error:
+            add_validation_errors(form, error)
+        else:
+            messages.success(request, _('%(name)s now has the %(role)s role.') % {
+                'name': assignment.user, 'role': assignment.get_role_display()})
+            return redirect_to_members(scope_type, scope)
+    return render(request, 'tenancy/members.html', {
+        'form': form, 'scope': scope, 'scope_type': scope_type, 'members': get_members(scope), 'roles': RoleChoices,
+        'page_title': _('Share %(name)s') % {'name': scope},
+        'back_url': reverse('board_detail' if scope_type == 'board' else 'organization_detail', args=[scope.uuid]),
+    })
+
+
+def get_assignment(scope_type, scope, assignment_uuid):
+    return get_object_or_404(RoleAssignment.objects.filter(**{scope_type: scope}), uuid=assignment_uuid)
+
+
+@require_POST
+@login_required
+def member_role(request, scope_type, scope_uuid, assignment_uuid):
+    scope = get_scope(request, scope_type, scope_uuid)
+    assignment = get_assignment(scope_type, scope, assignment_uuid)
+    role = request.POST.get('role')
+    if role not in RoleChoices.values:
+        raise Http404
+    try:
+        grant_role(Actor.from_request(request), scope, assignment.user, role)
+        messages.success(request, _('Role updated.'))
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+    return redirect_to_members(scope_type, scope)
+
+
+@require_POST
+@login_required
+def member_remove(request, scope_type, scope_uuid, assignment_uuid):
+    scope = get_scope(request, scope_type, scope_uuid)
+    assignment = get_assignment(scope_type, scope, assignment_uuid)
+    is_self = assignment.user == request.user
+    revoke_role(Actor.from_request(request), scope, assignment)
+    messages.success(request, _('Access removed.'))
+    return redirect_page(request, 'home') if is_self else redirect_to_members(scope_type, scope)
+
+
+@login_required
+def leave(request, scope_type, scope_uuid):
+    """Lets a person give up a shared organization or board."""
+    if scope_type not in SCOPES:
+        raise Http404
+    scope = SCOPES[scope_type].objects.get_accessible_or_404(request.user, uuid=scope_uuid)
+    assignment = get_object_or_404(RoleAssignment.objects.filter(**{scope_type: scope}), user=request.user)
+    if request.method == 'POST':
+        revoke_role(Actor.from_request(request), scope, assignment)
+        messages.success(request, _('You left %(name)s.') % {'name': scope})
+        return redirect('home')
+    return render(request, 'generic_delete_confirmation.html', {
+        'object_type': _('Board') if scope_type == 'board' else _('Organization'), 'object_name': str(scope),
+        'cancel_url': reverse('home'), 'confirm_label': _('Leave'), 'confirm_icon': 'ti-logout',
+        'warning': _('You will lose access until someone shares it with you again.'),
+    })

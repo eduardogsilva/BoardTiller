@@ -1,0 +1,95 @@
+"""Turns activity entries into sentences for the interface."""
+
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+
+OBJECT_TYPES = {
+    'organization': gettext_lazy('organization'),
+    'roleassignment': gettext_lazy('access'),
+    'assistant': gettext_lazy('assistant'),
+    'apikey': gettext_lazy('API key'),
+    'board': gettext_lazy('board'),
+    'column': gettext_lazy('column'),
+    'card': gettext_lazy('card'),
+    'label': gettext_lazy('label'),
+    'checklist': gettext_lazy('checklist'),
+    'checklistitem': gettext_lazy('checklist item'),
+    'comment': gettext_lazy('comment'),
+    'user': gettext_lazy('account'),
+}
+ACTIONS = {
+    'created': gettext_lazy('Created'),
+    'updated': gettext_lazy('Updated'),
+    'moved': gettext_lazy('Moved'),
+    'reordered': gettext_lazy('Reordered'),
+    'archived': gettext_lazy('Archived'),
+    'restored': gettext_lazy('Restored'),
+    'deleted': gettext_lazy('Deleted'),
+    'shared': gettext_lazy('Shared'),
+    'unshared': gettext_lazy('Removed access'),
+    'revoked': gettext_lazy('Revoked'),
+    'signed_up': gettext_lazy('Signed up'),
+    'signed_in': gettext_lazy('Signed in'),
+    'signed_out': gettext_lazy('Signed out'),
+    'sign_in_failed': gettext_lazy('Failed sign-in'),
+    'password_changed': gettext_lazy('Changed password'),
+}
+
+
+def get_change(entry, field, key):
+    return next((change.get(key, '') for change in entry.changes if change['field'] == field), '')
+
+
+def describe(entry):
+    """The action in one sentence, without the name of the author."""
+    values = {
+        'name': entry.object_name, 'type': OBJECT_TYPES.get(entry.object_type, entry.object_type),
+        'parent': entry.parent_name, 'column': get_change(entry, 'column', 'after'),
+        'role': _(get_change(entry, 'role', 'after') or ' '), 'place': entry.board_name or (
+            entry.organization.name if entry.organization else ''),
+    }
+    if entry.object_type == 'user':
+        return {
+            'signed_up': _('signed up'),
+            'signed_in': _('signed in'),
+            'signed_out': _('signed out'),
+            'sign_in_failed': _('failed to sign in'),
+            'password_changed': _('changed the password'),
+        }.get(entry.action, _('updated the account'))
+    if entry.object_type == 'roleassignment':
+        return {
+            'shared': _('gave %(name)s the %(role)s role in "%(place)s"'),
+            'updated': _('changed the role of %(name)s in "%(place)s" to %(role)s'),
+        }.get(entry.action, _('removed the access of %(name)s to "%(place)s"')) % values
+    if entry.object_type == 'comment':
+        return {
+            'created': _('commented on "%(parent)s"'),
+            'updated': _('edited a comment on "%(parent)s"'),
+        }.get(entry.action, _('deleted a comment on "%(parent)s"')) % values
+    if entry.object_type == 'checklistitem':
+        completed = get_change(entry, 'completed', 'after')
+        if entry.action == 'updated' and completed:
+            return (_('completed "%(name)s" on "%(parent)s"') if completed == 'Yes'
+                    else _('reopened "%(name)s" on "%(parent)s"')) % values
+        return {
+            'created': _('added "%(name)s" to a checklist on "%(parent)s"'),
+            'updated': _('updated "%(name)s" on "%(parent)s"'),
+        }.get(entry.action, _('removed "%(name)s" from a checklist on "%(parent)s"')) % values
+    if entry.object_type == 'card':
+        if entry.action == 'created' and values['column']:
+            return _('created the card "%(name)s" in %(column)s') % values
+        if entry.action == 'moved':
+            return _('moved the card "%(name)s" to %(column)s') % values
+        completed = get_change(entry, 'completed', 'after')
+        if entry.action == 'updated' and completed and len(entry.changes) == 1:
+            return (_('completed the card "%(name)s"') if completed == 'Yes'
+                    else _('reopened the card "%(name)s"')) % values
+    return {
+        'created': _('created the %(type)s "%(name)s"'),
+        'updated': _('updated the %(type)s "%(name)s"'),
+        'moved': _('moved the %(type)s "%(name)s"'),
+        'reordered': _('reordered the %(type)s "%(name)s"'),
+        'archived': _('archived the %(type)s "%(name)s"'),
+        'restored': _('restored the %(type)s "%(name)s"'),
+        'revoked': _('revoked the %(type)s "%(name)s"'),
+    }.get(entry.action, _('deleted the %(type)s "%(name)s"')) % values

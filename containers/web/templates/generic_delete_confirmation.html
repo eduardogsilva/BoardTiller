@@ -1,0 +1,29 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block page_title %}{% translate "Confirm" %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-6">
+    <form method="post" class="card">
+      {% csrf_token %}
+      <div class="card-status-top bg-danger"></div>
+      <div class="card-body text-center py-4">
+        <i class="ti ti-alert-triangle text-danger empty-state-icon" aria-hidden="true"></i>
+        <h2 class="mt-2 text-break">{{ object_type }}: {{ object_name }}</h2>
+        {% if consequences %}
+          <ul class="text-start d-inline-block mb-3">
+            {% for consequence in consequences %}<li>{{ consequence }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+        <p class="text-secondary mb-0">{{ warning|default:_("This action cannot be undone.") }}</p>
+      </div>
+      <div class="card-footer d-flex flex-wrap gap-2 justify-content-center">
+        <a href="{{ cancel_url }}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>
+        <button type="submit" class="btn btn-danger"><i class="ti {{ confirm_icon|default:'ti-trash' }} me-2" aria-hidden="true"></i>{{ confirm_label|default:_("Delete") }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

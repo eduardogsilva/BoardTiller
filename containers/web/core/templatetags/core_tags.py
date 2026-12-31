@@ -1,0 +1,46 @@
+from django import template
+from django.utils.dateparse import parse_date
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+
+from activity.sentences import OBJECT_TYPES, describe
+from core.markdown import render_markdown
+
+register = template.Library()
+
+DATE_FIELDS = {'start_date', 'due_date', 'expires_at'}
+TRANSLATED_FIELDS = {'completed', 'color', 'role'}
+
+
+@register.filter
+def markdown(text):
+    return render_markdown(text)
+
+
+@register.filter
+def sentence(entry):
+    return describe(entry)
+
+
+@register.filter
+def object_type(entry):
+    return OBJECT_TYPES.get(entry.object_type, entry.object_type)
+
+
+@register.simple_tag
+def change_value(change, key):
+    """A value stored in the activity log, in the language and date format of the reader."""
+    value = change.get(key, '')
+    if change['field'] in DATE_FIELDS and value:
+        return date_format(parse_date(value), 'SHORT_DATE_FORMAT')
+    return _(value) if value and change['field'] in TRANSLATED_FIELDS else value
+
+
+@register.filter
+def translate_text(text):
+    return _(text) if text else ''
+
+
+@register.inclusion_tag('includes/avatar.html')
+def avatar(user, size='sm'):
+    return {'person': user, 'size': size}

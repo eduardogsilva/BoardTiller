@@ -1,0 +1,6 @@
+{% load i18n %}<div class="modal-header">
+  <h2 class="modal-title" id="dialog-title">{% block page_title %}{{ page_title }}{% endblock %}</h2>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+</div>
+<div class="modal-body">{% block content %}{% endblock %}</div>
+{% include "includes/toasts.html" %}

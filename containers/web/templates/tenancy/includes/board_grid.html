@@ -1,0 +1,14 @@
+{% load i18n %}{% if boards or can_create %}
+<div class="board-grid">
+  {% for board in boards %}
+    <a href="{% url 'board_detail' board.uuid %}" class="board-tile">
+      <span class="board-tile-bar bg-{{ board.color }}"></span>
+      <span class="board-tile-name">{{ board.name }}</span>
+      {% if board.description %}<span class="board-tile-text text-secondary">{{ board.description|truncatechars:90 }}</span>{% endif %}
+    </a>
+  {% endfor %}
+  {% if can_create %}
+    <a href="{% url 'board_create' %}?organization={{ organization.uuid }}" class="board-tile board-tile-new"><i class="ti ti-plus me-1" aria-hidden="true"></i>{% translate "New board" %}</a>
+  {% endif %}
+</div>
+{% else %}<p class="text-secondary">{% translate "No boards yet." %}</p>{% endif %}

@@ -1,0 +1,394 @@
+"""Every action on boards. The interface and the API call these functions, which check the permission, validate
+the values and record the activity."""
+
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import F, Max
+from django.http import Http404
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from activity.models import ActivityEntry
+from activity.services import build_change, describe_fields, display_value, record, set_fields
+from boards.models import Board, Card, Checklist, ChecklistItem, Column, Comment, Label
+from core.exceptions import ConflictError
+from core.permissions import (
+    BOARDS_CREATE, BOARDS_MANAGE, CARDS_MANAGE, COLUMNS_MANAGE, COMMENTS_MANAGE, LABELS_MANAGE,
+)
+from tenancy.access import require_permission, user_can
+from tenancy.models import RoleAssignment
+from tenancy.services import get_board_users, remove_lost_assignees
+
+BOARD_FIELDS = ['name', 'description', 'color']
+CARD_FIELDS = ['title', 'description', 'start_date', 'due_date', 'completed', 'labels', 'assignees']
+
+
+def lock_board(board):
+    """Changes to the same board run one at a time, so positions and versions stay consistent."""
+    Board.objects.select_for_update().get(uuid=board.uuid)
+
+
+def begin(actor, permission, target):
+    require_permission(actor.user, permission, target)
+    lock_board(target.scope_board)
+    try:
+        target.refresh_from_db()
+    except type(target).DoesNotExist:
+        raise Http404
+
+
+def save_new(actor, target, permission, fields):
+    target.full_clean()
+    target.save()
+    record(actor, 'created', target, permission, describe_fields(target, fields, 'after'))
+    return target
+
+
+def save_values(actor, target, permission, values):
+    changes = set_fields(target, values)
+    if changes:
+        target.full_clean()
+        target.save()
+        record(actor, 'updated', target, permission, changes)
+    return target
+
+
+def next_position(queryset):
+    highest = queryset.aggregate(highest=Max('position'))['highest']
+    return 0 if highest is None else highest + 1
+
+
+def place(target, siblings, position):
+    """Puts the object at a position (counted from 0, or None for the end) and renumbers its siblings."""
+    ordered = [sibling for sibling in siblings if sibling.pk != target.pk]
+    position = len(ordered) if position is None else max(0, min(position, len(ordered)))
+    ordered.insert(position, target)
+    for index, sibling in enumerate(ordered):
+        if sibling.position != index:
+            sibling.position = index
+            type(sibling).objects.filter(uuid=sibling.uuid).update(position=index, updated=timezone.now())
+
+
+# Boards
+
+@transaction.atomic
+def create_board(actor, organization, name, description='', color=None):
+    require_permission(actor.user, BOARDS_CREATE, organization)
+    board = Board(tenant=organization.tenant, organization=organization, name=name, description=description)
+    if color:
+        board.color = color
+    return save_new(actor, board, BOARDS_CREATE, BOARD_FIELDS)
+
+
+@transaction.atomic
+def update_board(actor, board, values):
+    begin(actor, BOARDS_MANAGE, board)
+    organization = values.get('organization', board.organization)
+    if organization != board.organization:
+        require_permission(actor.user, BOARDS_CREATE, organization)
+        if organization.tenant != board.tenant:
+            raise ValidationError({'organization': _('Select an organization of the same account.')})
+        former_users = get_board_users(board)
+        # Assistants belong to one organization, so they do not follow the board.
+        for assignment in RoleAssignment.objects.filter(board=board, user__kind='assistant'):
+            record(actor, 'unshared', assignment, BOARDS_MANAGE, describe_fields(assignment, ['role'], 'before'))
+            assignment.delete()
+        save_values(actor, board, BOARDS_MANAGE, values)
+        remove_lost_assignees(actor, [board], former_users)
+        return board
+    return save_values(actor, board, BOARDS_MANAGE, values)
+
+
+@transaction.atomic
+def delete_board(actor, board):
+    begin(actor, BOARDS_MANAGE, board)
+    record(actor, 'deleted', board, BOARDS_MANAGE, describe_fields(board, BOARD_FIELDS, 'before'))
+    board.delete()
+
+
+# Columns
+
+def active_columns(board):
+    return Column.objects.filter(board=board, archived_at=None)
+
+
+@transaction.atomic
+def create_column(actor, board, name):
+    begin(actor, COLUMNS_MANAGE, board)
+    column = Column(tenant=board.tenant, board=board, name=name, position=next_position(active_columns(board)))
+    return save_new(actor, column, COLUMNS_MANAGE, ['name'])
+
+
+@transaction.atomic
+def rename_column(actor, column, name):
+    begin(actor, COLUMNS_MANAGE, column)
+    return save_values(actor, column, COLUMNS_MANAGE, {'name': name})
+
+
+@transaction.atomic
+def move_column(actor, column, position=None, before=None):
+    begin(actor, COLUMNS_MANAGE, column)
+    require_active(column)
+    siblings = list(active_columns(column.board))
+    previous = [sibling.uuid for sibling in siblings]
+    place(column, siblings, get_position(siblings, column, position, before))
+    if previous != list(active_columns(column.board).values_list('uuid', flat=True)):
+        record(actor, 'moved', column, COLUMNS_MANAGE)
+    return column
+
+
+# Cards
+
+def active_cards(column):
+    return Card.objects.filter(column=column, archived_at=None)
+
+
+def require_active(target):
+    if target.archived_at:
+        raise ValidationError(_('Archived items cannot be changed. Restore the item first.'))
+    if isinstance(target, Card) and target.column.archived_at:
+        raise ValidationError(_('This card is in an archived column. Restore the column first.'))
+
+
+def get_position(siblings, target, position, before):
+    """The position that puts the object right before another one, or the given position."""
+    if before is None:
+        return position
+    uuids = [sibling.uuid for sibling in siblings if sibling.pk != target.pk]
+    if before not in uuids:
+        raise ValidationError(_('The reference item is not in this location.'))
+    return uuids.index(before)
+
+
+def check_card_relations(board, values):
+    if 'labels' in values and any(label.board != board for label in values['labels']):
+        raise ValidationError({'labels': _('Select labels of this board.')})
+    if 'assignees' in values and not set(values['assignees']) <= set(get_board_users(board)):
+        raise ValidationError({'assignees': _('Select people or assistants with access to this board.')})
+
+
+@transaction.atomic
+def create_card(actor, column, title, position=None, **values):
+    begin(actor, CARDS_MANAGE, column)
+    require_active(column)
+    check_card_relations(column.board, values)
+    labels = values.pop('labels', [])
+    assignees = values.pop('assignees', [])
+    card = Card(
+        tenant=column.tenant, column=column, title=title, position=next_position(active_cards(column)), **values)
+    card.full_clean()
+    card.save()
+    card.labels.set(labels)
+    card.assignees.set(assignees)
+    if position is not None:
+        place(card, list(active_cards(column)), position)
+    changes = describe_fields(card, ['column', *CARD_FIELDS], 'after')
+    record(actor, 'created', card, CARDS_MANAGE, [change for change in changes if change['after'] != 'No'])
+    return card
+
+
+@transaction.atomic
+def update_card(actor, card, values, version=None):
+    """Changes the content of a card. With a version, rejects the change if the card has a newer one."""
+    begin(actor, CARDS_MANAGE, card)
+    require_active(card)
+    if version is not None and version != card.version:
+        latest = ActivityEntry.objects.filter(object_uuid=card.uuid).first()
+        raise ConflictError(
+            _('%(name)s changed this card in the meantime.') % {'name': latest.user_name if latest else _('Someone')},
+            card,
+        )
+    check_card_relations(card.scope_board, values)
+    relations = {name: values[name] for name in ('labels', 'assignees') if name in values}
+    changes = set_fields(card, {name: value for name, value in values.items() if name not in relations})
+    for name, related in relations.items():
+        if set(getattr(card, name).all()) != set(related):
+            before = display_value(card, name)
+            getattr(card, name).set(related)
+            changes.append(build_change(card, name, before, display_value(card, name)))
+    if changes:
+        card.version += 1
+        card.full_clean()
+        card.save()
+        record(actor, 'updated', card, CARDS_MANAGE, changes)
+    return card
+
+
+@transaction.atomic
+def move_card(actor, card, column, position=None, before=None):
+    begin(actor, CARDS_MANAGE, card)
+    require_active(card)
+    require_permission(actor.user, CARDS_MANAGE, column)
+    if column.board != card.column.board:
+        raise ValidationError({'column': _('Select a column of the same board.')})
+    require_active(column)
+    siblings = list(active_cards(column))
+    position = get_position(siblings, card, position, before)
+    if column != card.column:
+        changes = set_fields(card, {'column': column})
+        card.save()
+        place(card, siblings, position)
+        record(actor, 'moved', card, CARDS_MANAGE, changes)
+    else:
+        previous = [sibling.uuid for sibling in siblings]
+        place(card, siblings, position)
+        if previous != list(active_cards(column).values_list('uuid', flat=True)):
+            record(actor, 'reordered', card, CARDS_MANAGE)
+    card.refresh_from_db()
+    return card
+
+
+# Archive, for columns and cards
+
+@transaction.atomic
+def archive(actor, target):
+    begin(actor, target.manage_permission, target)
+    if target.archived_at is None:
+        target.archived_at = timezone.now()
+        target.save()
+        record(actor, 'archived', target, target.manage_permission)
+    return target
+
+
+@transaction.atomic
+def restore(actor, target):
+    begin(actor, target.manage_permission, target)
+    if target.archived_at is None:
+        return target
+    if isinstance(target, Card):
+        if target.column.archived_at:
+            raise ValidationError(_('This card is in an archived column. Restore the column first.'))
+        siblings = active_cards(target.column)
+    else:
+        siblings = active_columns(target.board)
+    target.position = next_position(siblings)
+    target.archived_at = None
+    target.save()
+    record(actor, 'restored', target, target.manage_permission)
+    return target
+
+
+@transaction.atomic
+def delete_archived(actor, target):
+    begin(actor, target.manage_permission, target)
+    if target.archived_at is None:
+        raise ValidationError(_('Archive the item before deleting it.'))
+    if isinstance(target, Column):
+        for card in target.cards.all():
+            record(actor, 'deleted', card, COLUMNS_MANAGE, describe_fields(card, CARD_FIELDS, 'before'))
+        fields = ['name']
+    else:
+        fields = CARD_FIELDS
+    record(actor, 'deleted', target, target.manage_permission, describe_fields(target, fields, 'before'))
+    target.delete()
+
+
+# Labels
+
+@transaction.atomic
+def save_label(actor, board, label, name, color):
+    begin(actor, LABELS_MANAGE, label or board)
+    if label is None:
+        return save_new(
+            actor, Label(tenant=board.tenant, board=board, name=name, color=color), LABELS_MANAGE, ['name', 'color'])
+    return save_values(actor, label, LABELS_MANAGE, {'name': name, 'color': color})
+
+
+@transaction.atomic
+def delete_label(actor, label):
+    begin(actor, LABELS_MANAGE, label)
+    Card.objects.filter(labels=label).update(version=F('version') + 1, updated=timezone.now())
+    record(actor, 'deleted', label, LABELS_MANAGE, describe_fields(label, ['name', 'color'], 'before'))
+    label.delete()
+
+
+# Checklists
+
+@transaction.atomic
+def create_checklist(actor, card, title):
+    begin(actor, CARDS_MANAGE, card)
+    require_active(card)
+    checklist = Checklist(tenant=card.tenant, card=card, title=title, position=next_position(card.checklists))
+    return save_new(actor, checklist, CARDS_MANAGE, ['title'])
+
+
+@transaction.atomic
+def rename_checklist(actor, checklist, title):
+    begin(actor, CARDS_MANAGE, checklist)
+    require_active(checklist.card)
+    return save_values(actor, checklist, CARDS_MANAGE, {'title': title})
+
+
+@transaction.atomic
+def delete_checklist(actor, checklist):
+    begin(actor, CARDS_MANAGE, checklist)
+    require_active(checklist.card)
+    changes = describe_fields(checklist, ['title'], 'before')
+    items = ', '.join(checklist.items.values_list('text', flat=True))
+    if items:
+        changes.append({'field': 'items', 'label': 'Items', 'before': items})
+    record(actor, 'deleted', checklist, CARDS_MANAGE, changes)
+    checklist.delete()
+
+
+@transaction.atomic
+def create_checklist_item(actor, checklist, text, completed=False):
+    begin(actor, CARDS_MANAGE, checklist)
+    require_active(checklist.card)
+    item = ChecklistItem(
+        tenant=checklist.tenant, checklist=checklist, text=text, completed=completed,
+        position=next_position(checklist.items),
+    )
+    return save_new(actor, item, CARDS_MANAGE, ['text'])
+
+
+@transaction.atomic
+def update_checklist_item(actor, item, values):
+    begin(actor, CARDS_MANAGE, item)
+    require_active(item.checklist.card)
+    return save_values(actor, item, CARDS_MANAGE, values)
+
+
+@transaction.atomic
+def delete_checklist_item(actor, item):
+    begin(actor, CARDS_MANAGE, item)
+    require_active(item.checklist.card)
+    record(actor, 'deleted', item, CARDS_MANAGE, describe_fields(item, ['text', 'completed'], 'before'))
+    item.delete()
+
+
+# Comments
+
+@transaction.atomic
+def create_comment(actor, card, text):
+    begin(actor, COMMENTS_MANAGE, card)
+    require_active(card)
+    comment = Comment(
+        tenant=card.tenant, card=card, author=actor.user, author_name=str(actor.user),
+        author_is_assistant=actor.user.is_assistant, text=text,
+    )
+    return save_new(actor, comment, COMMENTS_MANAGE, ['text'])
+
+
+def can_delete_comment(user, comment):
+    return comment.author == user or user_can(user, BOARDS_MANAGE, comment)
+
+
+@transaction.atomic
+def update_comment(actor, comment, text):
+    begin(actor, COMMENTS_MANAGE, comment)
+    require_active(comment.card)
+    if comment.author != actor.user:
+        raise ValidationError(_('Only the author can edit a comment.'))
+    if comment.text != text:
+        comment.edited_at = timezone.now()
+    return save_values(actor, comment, COMMENTS_MANAGE, {'text': text})
+
+
+@transaction.atomic
+def delete_comment(actor, comment):
+    begin(actor, COMMENTS_MANAGE, comment)
+    if not can_delete_comment(actor.user, comment):
+        raise ValidationError(_('Only the author or an Admin can delete a comment.'))
+    record(actor, 'deleted', comment, COMMENTS_MANAGE, describe_fields(comment, ['text'], 'before'))
+    comment.delete()

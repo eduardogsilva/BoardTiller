@@ -1,0 +1,60 @@
+{% load static i18n core_tags %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}"{% if user.is_authenticated %} data-theme-choice-saved="{{ user.theme|default:'auto' }}"{% endif %}>
+<head>
+  {% include "base_head.html" %}
+</head>
+<body hx-boost="true" hx-ext="morph" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<a href="#main" class="visually-hidden-focusable" hx-boost="false">{% translate "Skip to content" %}</a>
+<div class="page">
+  <header class="navbar navbar-expand d-print-none app-navbar">
+    <div class="container-xl">
+      <a href="{% url 'home' %}" class="navbar-brand d-flex align-items-center gap-2" aria-label="{{ app_name }}">
+        <img src="{% static 'img/icon.svg' %}" alt="" width="32" height="32">
+        <span class="d-none d-sm-inline">{{ app_name }}</span>
+      </a>
+      {% if user.is_authenticated %}
+      <nav class="navbar-nav me-auto" aria-label="{% translate 'Main menu' %}">
+        <a class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="{% url 'home' %}">{% translate "Boards" %}</a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'activity_log' %} active{% endif %}" href="{% url 'activity_log' %}">{% translate "Activity" %}</a>
+      </nav>
+      <div class="dropdown">
+        <button type="button" class="btn btn-ghost-secondary btn-icon rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Account menu' %}">
+          {% avatar user 'sm' %}
+        </button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <div class="dropdown-header">{{ user }}<br><span class="text-secondary">@{{ user.username }}</span></div>
+          <a class="dropdown-item" href="{% url 'preferences' %}"><i class="ti ti-user-cog me-2" aria-hidden="true"></i>{% translate "Account" %}</a>
+          <button type="button" class="dropdown-item" id="install-button" hidden><i class="ti ti-download me-2" aria-hidden="true"></i>{% translate "Install app" %}</button>
+          <div class="dropdown-divider"></div>
+          <form method="post" action="{% url 'logout' %}" hx-boost="false">
+            {% csrf_token %}
+            <button type="submit" class="dropdown-item"><i class="ti ti-logout me-2" aria-hidden="true"></i>{% translate "Sign out" %}</button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+  <main id="main" class="page-wrapper">
+    <div class="page-header d-print-none">
+      <div class="container-xl{% block header_width %}{% endblock %}">
+        <div class="row g-2 align-items-center">
+          <div class="col">
+            {% block breadcrumb %}{% if back_url %}<a href="{{ back_url }}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Back" %}</a>{% endif %}{% endblock %}
+            <h1 class="page-title">{% block page_title %}{{ page_title }}{% endblock %}</h1>
+          </div>
+          <div class="col-auto ms-auto page-actions">{% block page_actions %}{% endblock %}</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="container-xl{% block content_width %}{% endblock %}">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </main>
+</div>
+{% include "includes/shared_body.html" %}
+</body>
+</html>

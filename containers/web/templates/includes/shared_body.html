@@ -1,0 +1,39 @@
+{% load i18n %}{# Parts every page needs: messages, connection notice, dialog and the texts used by app.js. #}
+{% include "includes/toasts.html" %}
+<div id="offline-notice" class="offline-notice" role="status" hidden>
+  <i class="ti ti-cloud-off" aria-hidden="true"></i>
+  <span>{% translate "Offline. Last updated at" %} <time id="offline-time"></time></span>
+</div>
+<div id="loading-bar" class="loading-bar" aria-hidden="true"></div>
+<div class="modal fade" id="dialog" tabindex="-1" aria-labelledby="dialog-title" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-md-down">
+    <div class="modal-content" id="dialog-content" hx-target="#dialog-content" hx-swap="morph:innerHTML" hx-push-url="false"></div>
+  </div>
+</div>
+<div class="modal fade" id="install-dialog" tabindex="-1" aria-labelledby="install-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="install-title">{% translate "Install on iPhone or iPad" %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        <ol class="mb-0">
+          <li>{% translate "Open this page in Safari." %}</li>
+          <li>{% translate "Tap the Share button." %}</li>
+          <li>{% translate "Select Add to Home Screen, then tap Add." %}</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="texts" hidden
+     data-close="{% translate 'Close' %}"
+     data-offline-link="{% translate 'You are offline. This page stays open until the connection returns.' %}"
+     data-offline-form="{% translate 'Not saved. You are offline. Try again when the connection returns.' %}"
+     data-error="{% translate 'The request failed. Try again.' %}"
+     data-forbidden="{% translate 'You do not have permission to do this.' %}"
+     data-gone="{% translate 'This item is no longer available.' %}"
+     data-update="{% translate 'A new version is available.' %}"
+     data-update-button="{% translate 'Update' %}"
+     data-copied="{% translate 'Copied.' %}"></div>

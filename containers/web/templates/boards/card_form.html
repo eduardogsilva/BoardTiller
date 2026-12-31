@@ -1,0 +1,19 @@
+{% extends base_template %}
+{% load i18n crispy_forms_tags %}
+
+{% block content %}
+<form method="post" action="{% url 'card_manage' card.uuid %}" novalidate>
+  {% csrf_token %}
+  {% if conflict %}
+    <div class="alert alert-warning" role="alert">
+      <h3 class="alert-title">{{ conflict.message }}</h3>
+      <p class="mb-0">{% translate "Save again to replace those changes with yours, or cancel to keep them." %}</p>
+    </div>
+  {% endif %}
+  {% crispy form %}
+  <div class="d-flex flex-wrap gap-2">
+    <button type="submit" class="btn {% if conflict %}btn-warning{% else %}btn-primary{% endif %}"><i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{% if conflict %}{% translate "Replace and save" %}{% else %}{% translate "Save" %}{% endif %}</button>
+    <a href="{{ cancel_url }}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

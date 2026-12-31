@@ -1,0 +1,69 @@
+from crispy_forms.layout import Column, Layout, Row
+from django import forms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import AuthenticationForm, BaseUserCreationForm, PasswordChangeForm
+from django.utils.translation import gettext_lazy as _
+
+from core.forms import HelperMixin
+
+User = get_user_model()
+
+
+class SignUpForm(HelperMixin, BaseUserCreationForm):
+    class Meta:
+        model = User
+        fields = ['username', 'email']
+        help_texts = {'username': _('Letters, numbers and @ . + - _ only. Others use it to share boards with you.')}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['email'].required = True
+        self.fields['password1'].help_text = _('At least 8 characters. Avoid common passwords.')
+        self.fields['password2'].help_text = ''
+        self.fields['username'].widget.attrs['autocapitalize'] = 'none'
+
+    def clean(self):
+        """Usernames are lowercase, so two accounts never differ only by case."""
+        cleaned_data = super().clean()
+        username = cleaned_data.get('username', '').lower()
+        cleaned_data['username'] = username
+        if username and User.objects.filter(username=username).exists():
+            self.add_error('username', _('This username is not available.'))
+        return cleaned_data
+
+
+class SignInForm(HelperMixin, AuthenticationForm):
+    def clean(self):
+        if self.cleaned_data.get('username'):
+            self.cleaned_data['username'] = self.cleaned_data['username'].lower()
+        return super().clean()
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if user.is_assistant:
+            raise self.get_invalid_login_error()
+
+
+class ChangePasswordForm(HelperMixin, PasswordChangeForm):
+    pass
+
+
+class PreferencesForm(HelperMixin, forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['name', 'email', 'color', 'language', 'theme', 'timezone']
+        help_texts = {'name': _('Displayed to other people instead of your username.')}
+        labels = {'color': _('Avatar color')}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['email'].required = True
+        automatic = [('', _('Automatic'))]
+        self.fields['language'].choices = automatic + list(User._meta.get_field('language').flatchoices)
+        self.fields['theme'].choices = automatic + list(User.Theme.choices)
+        self.fields['timezone'].choices = [('', _('Default'))] + list(User._meta.get_field('timezone').flatchoices)
+        self.helper.layout = Layout(
+            Row(Column('name', css_class='col-md-6'), Column('email', css_class='col-md-6')),
+            Row(Column('color', css_class='col-md-6'), Column('timezone', css_class='col-md-6')),
+            Row(Column('language', css_class='col-md-6'), Column('theme', css_class='col-md-6')),
+        )

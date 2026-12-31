@@ -1,0 +1,17 @@
+{% extends "base_minimal.html" %}
+{% load i18n crispy_forms_tags %}
+
+{% block content %}
+<div class="card card-md">
+  <div class="card-body">
+    <h1 class="h2 text-center mb-4">{% translate "Sign in" %}</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% crispy form %}
+      <button type="submit" class="btn btn-primary w-100 mt-2">{% translate "Sign in" %}</button>
+    </form>
+  </div>
+</div>
+<p class="text-center text-secondary mt-3">{% translate "No account yet?" %} <a href="{% url 'sign_up' %}">{% translate "Create account" %}</a></p>
+{% endblock %}

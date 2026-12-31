@@ -1,0 +1,21 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" action="{% url 'card_move' card.uuid %}">
+  {% csrf_token %}
+  <p class="text-break"><strong>{{ card.title }}</strong></p>
+  <div class="row g-2 mb-3">
+    <div class="col-12 col-sm-6">
+      <label class="form-label" for="move-column">{% translate "Column" %}</label>
+      <select name="column" id="move-column" class="form-select">{% for column in columns %}<option value="{{ column.uuid }}"{% if column == card.column %} selected{% endif %}>{{ column.name }}</option>{% endfor %}</select>
+    </div>
+    <div class="col-12 col-sm-6">
+      <label class="form-label" for="move-placement">{% translate "Position" %}</label>
+      <select name="placement" id="move-placement" class="form-select"><option value="top">{% translate "Top" %}</option><option value="bottom" selected>{% translate "Bottom" %}</option></select>
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary">{% translate "Move" %}</button>
+  <a href="{{ back_url }}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>
+</form>
+{% endblock %}

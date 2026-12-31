@@ -1,0 +1,10 @@
+from django.urls import include, path
+
+urlpatterns = [
+    path('', include('core.urls')),
+    path('', include('accounts.urls')),
+    path('', include('tenancy.urls')),
+    path('', include('assistants.urls')),
+    path('', include('activity.urls')),
+    path('', include('boards.urls')),
+]

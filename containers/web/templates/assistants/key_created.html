@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <div class="alert alert-warning" role="alert"><i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>{% translate "Copy the key now. It cannot be displayed again." %}</div>
+        <label class="form-label" for="full-key">{{ api_key.name }}</label>
+        <div class="input-group mb-3">
+          <input type="text" id="full-key" class="form-control font-monospace" value="{{ full_key }}" readonly>
+          <button type="button" class="btn" data-copy="#full-key"><i class="ti ti-copy me-2" aria-hidden="true"></i>{% translate "Copy" %}</button>
+        </div>
+        <p class="mb-0">{% blocktranslate with name=assistant %}Give this key to {{ name }} together with the API guide.{% endblocktranslate %}</p>
+      </div>
+      <div class="card-footer"><a href="{% url 'assistant_detail' assistant.uuid %}" class="btn btn-primary">{% translate "Done" %}</a></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

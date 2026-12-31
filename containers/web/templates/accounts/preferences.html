@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n crispy_forms_tags %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    {# The language and the theme change the whole page, so it reloads after saving. #}
+    <form method="post" class="card mb-3" hx-boost="false" novalidate>
+      {% csrf_token %}
+      <div class="card-body">
+        <p class="text-secondary">{% translate "Username" %}: <strong>{{ user.username }}</strong></p>
+        {% crispy form %}
+      </div>
+      <div class="card-footer d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{% translate "Save" %}</button>
+        <a href="{% url 'change_password' %}" class="btn">{% translate "Change password" %}</a>
+        <a href="{% url 'account_delete' %}" class="btn btn-ghost-danger ms-auto">{% translate "Delete account" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

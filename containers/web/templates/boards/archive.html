@@ -1,0 +1,30 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block content %}
+{% if not columns and not cards %}
+  {% include "includes/empty.html" with icon="ti-archive" title=_("No archived items") text=_("Archived cards and columns can be restored from here.") %}
+{% endif %}
+{% if columns %}
+<h3>{% translate "Columns" %}</h3>
+<ul class="list-unstyled mb-4">
+  {% for column in columns %}
+  <li class="member-row">
+    <div class="flex-fill text-break">{{ column.name }}<div class="text-secondary small">{{ column.archived_at|date:"SHORT_DATETIME_FORMAT" }}</div></div>
+    {% if can_edit_columns %}{% include "boards/includes/archive_actions.html" with item_type="column" item=column %}{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% if cards %}
+<h3>{% translate "Cards" %}</h3>
+<ul class="list-unstyled mb-0">
+  {% for card in cards %}
+  <li class="member-row">
+    <div class="flex-fill text-break"><a href="{% url 'card_detail' card.uuid %}">{{ card.title }}</a><div class="text-secondary small">{{ card.column.name }} | {{ card.archived_at|date:"SHORT_DATETIME_FORMAT" }}</div></div>
+    {% if can_edit_cards %}{% include "boards/includes/archive_actions.html" with item_type="card" item=card %}{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

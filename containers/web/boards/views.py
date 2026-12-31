@@ -1,0 +1,490 @@
+from urllib.parse import urlsplit
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db.models import Count
+from django.http import Http404, HttpResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
+from django.views.decorators.http import require_POST
+
+from activity.models import ActivityEntry
+from activity.sentences import describe
+from boards import services
+from boards.forms import BoardFilterForm, BoardForm, CardForm, CommentForm, LabelForm
+from boards.models import Board, Card, Checklist, ChecklistItem, Column, Comment, Label
+from boards.queries import get_columns, with_counts
+from core.actor import Actor
+from core.exceptions import ConflictError
+from core.forms import add_validation_errors
+from core.http import parse_uuid, redirect_page
+from core.permissions import (
+    BOARDS_CREATE, BOARDS_MANAGE, CARDS_MANAGE, COLUMNS_MANAGE, COMMENTS_MANAGE, LABELS_MANAGE, MEMBERS_MANAGE,
+)
+from core.refresh import AutoRefresh
+from tenancy.access import require_permission, user_can
+from tenancy.models import Organization, RoleAssignment
+from tenancy.services import get_members
+
+# People and assistants work on a board at the same time, so it follows a faster pace than other pages.
+BOARD_REFRESH_SECONDS = 5
+ARCHIVABLE = {'card': Card, 'column': Column}
+
+
+def run(request, service, *args, success='', **kwargs):
+    """Runs a change sent by a button or a short form, and shows validation errors as a message."""
+    try:
+        service(Actor.from_request(request), *args, **kwargs)
+    except ValidationError as error:
+        messages.error(request, ' '.join(error.messages))
+        return False
+    if success:
+        messages.success(request, success)
+    return True
+
+
+def redirect_to_board(request, board):
+    """Back to the board, keeping the filters of the page that sent the change."""
+    url = reverse('board_detail', args=[board.uuid])
+    origin = urlsplit(request.headers.get('HX-Current-URL') or request.headers.get('Referer', ''))
+    return redirect(f'{url}?{origin.query}' if origin.path == url and origin.query else url)
+
+
+def get_board(request, board_uuid):
+    return Board.objects.get_accessible_or_404(request.user, uuid=board_uuid)
+
+
+def get_refresh_querysets(board):
+    """Every change in a board marks the board as updated. Roles change who can do what in it."""
+    return [
+        Board.objects.filter(uuid=board.uuid),
+        RoleAssignment.objects.filter(board=board) | RoleAssignment.objects.filter(organization=board.organization),
+    ]
+
+
+def get_notice(request, auto_refresh, entries):
+    """What other people and assistants changed since the page was last updated."""
+    if auto_refresh.page_updated_at is None:
+        return ''
+    recent = list(entries.filter(created__gt=auto_refresh.page_updated_at).exclude(
+        user=request.user).select_related('organization')[:20])
+    if not recent:
+        return ''
+    if len(recent) == 1:
+        return f'{recent[0].user_name} {describe(recent[0])}.'
+    names = ', '.join(sorted({entry.user_name for entry in recent}))
+    return _('%(count)d changes by %(names)s.') % {'count': len(recent), 'names': names}
+
+
+@login_required
+def board_detail(request, board_uuid):
+    board = get_board(request, board_uuid)
+    auto_refresh = AutoRefresh(
+        request, AutoRefresh.UPDATED, every=BOARD_REFRESH_SECONDS, querysets=get_refresh_querysets(board))
+    if auto_refresh.is_unchanged:
+        return HttpResponse(status=204)
+    members = get_members(board)
+    form = BoardFilterForm(request.GET or None, board=board, users=[member['user'] for member in members])
+    filters = {}
+    if form.is_valid():
+        values = form.cleaned_data
+        filters = {
+            'search': values['q'], 'label': values['label'], 'assignee': values['assignee'], 'due': values['due']}
+    entries = ActivityEntry.objects.filter(board_uuid=board.uuid).exclude(permission=MEMBERS_MANAGE)
+    return auto_refresh.render('boards/board.html', 'boards/includes/board_block.html', {
+        'page_title': board.name, 'board': board, 'columns': get_columns(board, **filters), 'members': members,
+        'filter_form': form, 'is_filtered': any(filters.values()),
+        'can_manage': user_can(request.user, BOARDS_MANAGE, board),
+        'can_share': user_can(request.user, MEMBERS_MANAGE, board),
+        'can_edit_columns': user_can(request.user, COLUMNS_MANAGE, board),
+        'can_edit_labels': user_can(request.user, LABELS_MANAGE, board),
+        'can_edit_cards': user_can(request.user, CARDS_MANAGE, board),
+        'can_leave': RoleAssignment.objects.filter(board=board, user=request.user).exists(),
+    }, notice=get_notice(request, auto_refresh, entries))
+
+
+@login_required
+def board_manage(request, board_uuid=None):
+    board = Board.objects.get_editable_or_404(request.user, uuid=board_uuid) if board_uuid else None
+    initial = {}
+    if board is None and request.GET.get('organization'):
+        organization = Organization.objects.get_accessible_or_404(
+            request.user, uuid=parse_uuid(request.GET['organization']))
+        require_permission(request.user, BOARDS_CREATE, organization)
+        initial = {'organization': organization.uuid}
+    form = BoardForm(request.POST or None, instance=board, initial=initial, user=request.user)
+    if form.is_valid():
+        actor = Actor.from_request(request)
+        try:
+            if board:
+                # The form already changed the object, and the service compares it with the saved values.
+                board = services.update_board(actor, get_board(request, board.uuid), form.cleaned_data)
+            else:
+                board = services.create_board(actor, **form.cleaned_data)
+        except ValidationError as error:
+            add_validation_errors(form, error)
+        else:
+            messages.success(request, _('Board saved.'))
+            return redirect('board_detail', board.uuid)
+    return render(request, 'generic_form.html', {
+        'form': form, 'page_title': _('Edit board') if board_uuid else _('New board'),
+        'cancel_url': reverse('board_detail', args=[board_uuid]) if board_uuid else reverse('home'),
+        'delete_url': reverse('board_delete', args=[board_uuid]) if board_uuid else '',
+    })
+
+
+@login_required
+def board_delete(request, board_uuid):
+    board = Board.objects.get_editable_or_404(request.user, uuid=board_uuid)
+    if request.method == 'POST':
+        services.delete_board(Actor.from_request(request), board)
+        messages.success(request, _('Board deleted.'))
+        return redirect('home')
+    columns = board.columns.count()
+    cards = Card.objects.filter(column__board=board).count()
+    people = RoleAssignment.objects.filter(board=board).count()
+    consequences = []
+    if columns:
+        consequences.append(ngettext(
+            '%(count)d column will be deleted.', '%(count)d columns will be deleted.', columns) % {'count': columns})
+    if cards:
+        consequences.append(ngettext(
+            '%(count)d card will be deleted, including archived cards.',
+            '%(count)d cards will be deleted, including archived cards.', cards) % {'count': cards})
+    if people:
+        consequences.append(ngettext(
+            '%(count)d member will lose access.', '%(count)d members will lose access.', people) % {'count': people})
+    return render(request, 'generic_delete_confirmation.html', {
+        'object_type': _('Board'), 'object_name': board.name, 'consequences': consequences,
+        'cancel_url': reverse('board_manage', args=[board.uuid]),
+    })
+
+
+# Columns
+
+@require_POST
+@login_required
+def column_create(request, board_uuid):
+    board = get_board(request, board_uuid)
+    run(request, services.create_column, board, request.POST.get('name', '').strip())
+    return redirect_to_board(request, board)
+
+
+@require_POST
+@login_required
+def column_rename(request, column_uuid):
+    column = Column.objects.get_accessible_or_404(request.user, uuid=column_uuid)
+    run(request, services.rename_column, column, request.POST.get('name', '').strip())
+    return redirect_to_board(request, column.board)
+
+
+def get_before(request):
+    """The item that follows the new position. Empty means the end."""
+    before = request.POST.get('before')
+    return parse_uuid(before) if before else None
+
+
+@require_POST
+@login_required
+def column_move(request, column_uuid):
+    column = Column.objects.get_accessible_or_404(request.user, uuid=column_uuid)
+    direction = request.POST.get('direction')
+    if direction in ('left', 'right'):
+        position = max(0, column.position + (1 if direction == 'right' else -1))
+        run(request, services.move_column, column, position=position)
+    else:
+        run(request, services.move_column, column, before=get_before(request))
+    return redirect_to_board(request, column.board)
+
+
+# Cards
+
+def get_card(request, card_uuid):
+    return Card.objects.get_accessible_or_404(request.user, uuid=card_uuid)
+
+
+@login_required
+def card_detail(request, card_uuid):
+    card = get_card(request, card_uuid)
+    board = card.scope_board
+    auto_refresh = AutoRefresh(
+        request, AutoRefresh.UPDATED, every=BOARD_REFRESH_SECONDS, querysets=get_refresh_querysets(board))
+    if auto_refresh.is_unchanged:
+        return HttpResponse(status=204)
+    comments = [
+        {'comment': comment, 'can_delete': services.can_delete_comment(request.user, comment)}
+        for comment in card.comments.select_related('author')
+    ]
+    is_active = card.archived_at is None and card.column.archived_at is None
+    return auto_refresh.render('boards/card.html', 'boards/includes/card_block.html', {
+        'page_title': card.title, 'card': with_counts(Card.objects.filter(uuid=card.uuid)).get(), 'board': board,
+        'checklists': card.checklists.prefetch_related('items'), 'comments': comments, 'is_active': is_active,
+        'can_edit': is_active and user_can(request.user, CARDS_MANAGE, card),
+        'can_comment': is_active and user_can(request.user, COMMENTS_MANAGE, card),
+        'can_restore': user_can(request.user, CARDS_MANAGE, card),
+    })
+
+
+@require_POST
+@login_required
+def card_create(request, column_uuid):
+    """The short form at the end of each column."""
+    column = Column.objects.get_accessible_or_404(request.user, uuid=column_uuid)
+    run(request, services.create_card, column, request.POST.get('title', '').strip())
+    return redirect_to_board(request, column.board)
+
+
+@login_required
+def card_manage(request, card_uuid):
+    card = Card.objects.get_editable_or_404(request.user, uuid=card_uuid)
+    form = CardForm(request.POST or None, instance=card, board=card.scope_board)
+    conflict = None
+    if form.is_valid():
+        values = dict(form.cleaned_data)
+        version = values.pop('version')
+        try:
+            # The form already changed the object, and the service compares it with the saved values.
+            services.update_card(Actor.from_request(request), get_card(request, card.uuid), values, version)
+        except ConflictError as error:
+            conflict = error
+            # Saving again after the warning replaces the newer version.
+            form.data = form.data.copy()
+            form.data['version'] = error.current.version
+        except ValidationError as error:
+            add_validation_errors(form, error)
+        else:
+            messages.success(request, _('Card saved.'))
+            return redirect('card_detail', card.uuid)
+    return render(request, 'boards/card_form.html', {
+        'form': form, 'card': card, 'page_title': _('Edit card'), 'conflict': conflict,
+        'cancel_url': reverse('card_detail', args=[card.uuid]),
+    }, status=409 if conflict else 200)
+
+
+@login_required
+def card_move(request, card_uuid):
+    """Moves a card after dragging it, or from the form that also works on phones and with the keyboard."""
+    card = Card.objects.get_editable_or_404(request.user, uuid=card_uuid)
+    board = card.scope_board
+    if request.method == 'POST':
+        column = Column.objects.get_accessible_or_404(request.user, uuid=parse_uuid(request.POST.get('column')))
+        placement = request.POST.get('placement')
+        position = 0 if placement == 'top' else None
+        moved = run(request, services.move_card, card, column, position=position, before=get_before(request),
+                    success=_('Card moved.') if placement else '')
+        if not placement:
+            return redirect_to_board(request, board)
+        return redirect('card_detail', card.uuid) if moved else redirect('card_move', card.uuid)
+    return render(request, 'boards/card_move.html', {
+        'card': card, 'columns': services.active_columns(board), 'page_title': _('Move card'),
+        'back_url': reverse('card_detail', args=[card.uuid]),
+    })
+
+
+@require_POST
+@login_required
+def card_complete(request, card_uuid):
+    card = get_card(request, card_uuid)
+    run(request, services.update_card, card, {'completed': request.POST.get('completed') == 'true'})
+    return redirect('card_detail', card.uuid)
+
+
+# Archive
+
+def get_archivable(request, object_type, object_uuid):
+    if object_type not in ARCHIVABLE:
+        raise Http404
+    return ARCHIVABLE[object_type].objects.get_accessible_or_404(request.user, uuid=object_uuid)
+
+
+@login_required
+def board_archive(request, board_uuid):
+    board = get_board(request, board_uuid)
+    return render(request, 'boards/archive.html', {
+        'board': board, 'page_title': _('Archived items'),
+        'columns': board.columns.exclude(archived_at=None).order_by('-archived_at'),
+        'cards': Card.objects.filter(column__board=board).exclude(archived_at=None).select_related(
+            'column').order_by('-archived_at'),
+        'can_edit_columns': user_can(request.user, COLUMNS_MANAGE, board),
+        'can_edit_cards': user_can(request.user, CARDS_MANAGE, board),
+        'back_url': reverse('board_detail', args=[board.uuid]),
+    })
+
+
+@require_POST
+@login_required
+def item_archive(request, object_type, object_uuid):
+    target = get_archivable(request, object_type, object_uuid)
+    success = _('Card archived.') if object_type == 'card' else _('Column archived.')
+    run(request, services.archive, target, success=success)
+    if object_type == 'card':
+        return redirect_page(request, 'board_detail', target.scope_board.uuid)
+    return redirect_to_board(request, target.scope_board)
+
+
+@require_POST
+@login_required
+def item_restore(request, object_type, object_uuid):
+    target = get_archivable(request, object_type, object_uuid)
+    run(request, services.restore, target, success=_('Card restored.') if object_type == 'card' else _(
+        'Column restored.'))
+    return redirect('board_archive', target.scope_board.uuid)
+
+
+@login_required
+def item_delete(request, object_type, object_uuid):
+    target = get_archivable(request, object_type, object_uuid)
+    require_permission(request.user, target.manage_permission, target)
+    board = target.scope_board
+    if request.method == 'POST':
+        run(request, services.delete_archived, target, success=_('Card deleted.') if object_type == 'card' else _(
+            'Column deleted.'))
+        return redirect('board_archive', board.uuid)
+    consequences = []
+    if object_type == 'column' and target.cards.exists():
+        cards = target.cards.count()
+        consequences.append(ngettext(
+            '%(count)d card will be deleted.', '%(count)d cards will be deleted.', cards) % {'count': cards})
+    if object_type == 'card' and target.comments.exists():
+        comments = target.comments.count()
+        consequences.append(ngettext(
+            '%(count)d comment will be deleted.', '%(count)d comments will be deleted.', comments,
+        ) % {'count': comments})
+    return render(request, 'generic_delete_confirmation.html', {
+        'object_type': _('Card') if object_type == 'card' else _('Column'), 'object_name': str(target),
+        'consequences': consequences, 'cancel_url': reverse('board_archive', args=[board.uuid]),
+    })
+
+
+# Labels
+
+@login_required
+def label_manage(request, board_uuid, label_uuid=None):
+    """Lists the labels of a board, with the form that adds or edits one."""
+    board = get_board(request, board_uuid)
+    require_permission(request.user, LABELS_MANAGE, board)
+    label = Label.objects.get_editable_or_404(request.user, uuid=label_uuid, board=board) if label_uuid else None
+    form = LabelForm(request.POST or None, instance=label)
+    if form.is_valid():
+        try:
+            services.save_label(
+                Actor.from_request(request), board, Label.objects.get(uuid=label.uuid) if label else None,
+                **form.cleaned_data)
+        except ValidationError as error:
+            add_validation_errors(form, error)
+        else:
+            messages.success(request, _('Label saved.'))
+            return redirect('label_list', board.uuid)
+    return render(request, 'boards/labels.html', {
+        'board': board, 'labels': board.labels.annotate(cards_total=Count('cards')), 'form': form, 'label': label,
+        'page_title': _('Labels'), 'back_url': reverse('board_detail', args=[board.uuid]),
+    })
+
+
+@login_required
+def label_delete(request, label_uuid):
+    label = Label.objects.get_editable_or_404(request.user, uuid=label_uuid)
+    board = label.board
+    if request.method == 'POST':
+        run(request, services.delete_label, label, success=_('Label deleted.'))
+        return redirect('label_list', board.uuid)
+    cards = label.cards.count()
+    return render(request, 'generic_delete_confirmation.html', {
+        'object_type': _('Label'), 'object_name': label.name, 'cancel_url': reverse('label_list', args=[board.uuid]),
+        'consequences': [ngettext(
+            'It will be removed from %(count)d card.', 'It will be removed from %(count)d cards.', cards,
+        ) % {'count': cards}] if cards else [],
+    })
+
+
+# Checklists and comments
+
+@require_POST
+@login_required
+def checklist_create(request, card_uuid):
+    card = get_card(request, card_uuid)
+    run(request, services.create_checklist, card, request.POST.get('title', '').strip())
+    return redirect('card_detail', card.uuid)
+
+
+@login_required
+def checklist_delete(request, checklist_uuid):
+    checklist = Checklist.objects.get_editable_or_404(request.user, uuid=checklist_uuid)
+    card = checklist.card
+    if request.method == 'POST':
+        run(request, services.delete_checklist, checklist, success=_('Checklist deleted.'))
+        return redirect('card_detail', card.uuid)
+    items = checklist.items.count()
+    return render(request, 'generic_delete_confirmation.html', {
+        'object_type': _('Checklist'), 'object_name': checklist.title,
+        'cancel_url': reverse('card_detail', args=[card.uuid]),
+        'consequences': [ngettext(
+            '%(count)d item will be deleted.', '%(count)d items will be deleted.', items,
+        ) % {'count': items}] if items else [],
+    })
+
+
+@require_POST
+@login_required
+def item_create(request, checklist_uuid):
+    checklist = Checklist.objects.get_accessible_or_404(request.user, uuid=checklist_uuid)
+    run(request, services.create_checklist_item, checklist, request.POST.get('text', '').strip())
+    return redirect('card_detail', checklist.card.uuid)
+
+
+@require_POST
+@login_required
+def item_complete(request, item_uuid):
+    item = ChecklistItem.objects.get_accessible_or_404(request.user, uuid=item_uuid)
+    run(request, services.update_checklist_item, item, {'completed': request.POST.get('completed') == 'true'})
+    return redirect('card_detail', item.checklist.card.uuid)
+
+
+@login_required
+def item_remove(request, item_uuid):
+    item = ChecklistItem.objects.get_editable_or_404(request.user, uuid=item_uuid)
+    card = item.checklist.card
+    if request.method == 'POST':
+        run(request, services.delete_checklist_item, item)
+        return redirect('card_detail', card.uuid)
+    return render(request, 'generic_delete_confirmation.html', {
+        'object_type': _('Checklist item'), 'object_name': item.text,
+        'cancel_url': reverse('card_detail', args=[card.uuid]),
+    })
+
+
+@require_POST
+@login_required
+def comment_create(request, card_uuid):
+    card = get_card(request, card_uuid)
+    run(request, services.create_comment, card, request.POST.get('text', '').strip())
+    return redirect('card_detail', card.uuid)
+
+
+@login_required
+def comment_manage(request, comment_uuid):
+    comment = Comment.objects.get_editable_or_404(request.user, uuid=comment_uuid, author=request.user)
+    form = CommentForm(request.POST or None, instance=comment)
+    if form.is_valid():
+        saved = run(request, services.update_comment, Comment.objects.get(uuid=comment.uuid), form.cleaned_data['text'],
+                    success=_('Comment saved.'))
+        if saved:
+            return redirect('card_detail', comment.card.uuid)
+    return render(request, 'generic_form.html', {
+        'form': form, 'page_title': _('Edit comment'), 'cancel_url': reverse('card_detail', args=[comment.card.uuid]),
+    })
+
+
+@login_required
+def comment_delete(request, comment_uuid):
+    comment = Comment.objects.get_editable_or_404(request.user, uuid=comment_uuid)
+    card = comment.card
+    if request.method == 'POST':
+        run(request, services.delete_comment, comment, success=_('Comment deleted.'))
+        return redirect('card_detail', card.uuid)
+    return render(request, 'generic_delete_confirmation.html', {
+        'object_type': _('Comment'), 'object_name': str(comment), 'cancel_url': reverse('card_detail', args=[card.uuid]),
+    })

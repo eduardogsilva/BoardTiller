@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block breadcrumb %}<a href="{% url 'home' %}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Boards" %}</a>{% endblock %}
+
+{% block content %}{{ auto_refresh_block }}{% endblock %}

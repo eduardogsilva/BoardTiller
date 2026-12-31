@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block header_width %} container-board{% endblock %}
+{% block content_width %} container-board{% endblock %}
+{% block breadcrumb %}<a href="{% url 'home' %}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ board.organization }}</a>{% endblock %}
+{% block page_title %}<span class="board-color bg-{{ board.color }}" aria-hidden="true"></span>{{ board.name }}{% endblock %}
+{% block page_actions %}
+<div class="d-flex gap-2">
+  {% if can_share %}<a href="{% url 'members' 'board' board.uuid %}" class="btn btn-primary" data-dialog><i class="ti ti-user-plus me-2" aria-hidden="true"></i>{% translate "Share" %}</a>{% endif %}
+  <div class="dropdown">
+    <button type="button" class="btn btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Board menu' %}"><i class="ti ti-dots" aria-hidden="true"></i></button>
+    <div class="dropdown-menu dropdown-menu-end">
+      {% if can_manage %}<a class="dropdown-item" href="{% url 'board_manage' board.uuid %}"><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit board" %}</a>{% endif %}
+      {% if can_edit_labels %}<a class="dropdown-item" href="{% url 'label_list' board.uuid %}" data-dialog><i class="ti ti-tags me-2" aria-hidden="true"></i>{% translate "Labels" %}</a>{% endif %}
+      <a class="dropdown-item" href="{% url 'history' 'board' board.uuid %}" data-dialog><i class="ti ti-history me-2" aria-hidden="true"></i>{% translate "History" %}</a>
+      <a class="dropdown-item" href="{% url 'board_archive' board.uuid %}" data-dialog><i class="ti ti-archive me-2" aria-hidden="true"></i>{% translate "Archived items" %}</a>
+      {% if can_leave %}<a class="dropdown-item text-danger" href="{% url 'leave' 'board' board.uuid %}"><i class="ti ti-logout me-2" aria-hidden="true"></i>{% translate "Leave board" %}</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+{% if board.description %}<p class="text-secondary">{{ board.description }}</p>{% endif %}
+<details class="board-filters"{% if is_filtered %} open{% endif %}>
+  <summary class="btn btn-ghost-secondary"><i class="ti ti-filter me-2" aria-hidden="true"></i>{% translate "Search and filter" %}</summary>
+  <form method="get" class="row g-2 mt-1">
+    <div class="col-12 col-md-4"><input type="search" name="q" class="form-control" value="{{ filter_form.q.value|default:'' }}" placeholder="{% translate 'Search cards' %}" aria-label="{% translate 'Search cards' %}"></div>
+    {% for field in filter_form %}{% if field.name != 'q' %}
+      <div class="col-12 col-sm-4 col-md"><select name="{{ field.name }}" class="form-select" data-submit-on-change aria-label="{{ field.label }}">{% for value, label in field.field.choices %}<option value="{{ value }}"{% if value|stringformat:"s" == field.value|stringformat:"s" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    {% endif %}{% endfor %}
+    <div class="col-auto d-flex gap-2">
+      <button type="submit" class="btn">{% translate "Search" %}</button>
+      {% if is_filtered %}<a href="{% url 'board_detail' board.uuid %}" class="btn btn-ghost-secondary">{% translate "Clear" %}</a>{% endif %}
+    </div>
+  </form>
+</details>
+{{ auto_refresh_block }}
+{% endblock %}
