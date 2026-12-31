@@ -22,12 +22,50 @@ Requirements: Docker with Compose, and a reverse proxy with HTTPS.
 
 3. Open the address of the server and create an account.
 
-Email addresses are not verified yet, and requests are not rate limited. Do not make the server available on the
-Internet before adding these protections.
+Sign-in attempts and API requests are not rate limited yet. Do not make the server available on the Internet before
+adding this protection.
+
+To prevent anyone from creating an account, set `SIGN_UP_MODE=invite_only` in `.env`.
+
+## Email
+
+With an SMTP server, BoardTiller verifies the address of new accounts and recovers forgotten passwords. Fill in the
+`EMAIL_*` variables and `DEFAULT_FROM_EMAIL` in `.env`, and recreate the container to apply them:
+
+```bash
+docker compose up -d
+```
+
+Send a test message:
+
+```bash
+docker compose exec web python manage.py sendtestemail you@example.com
+```
+
+### Mail server with a self-signed certificate
+
+A self-signed certificate is refused by default. Prefer a valid certificate on the mail server, such as one from Let's
+Encrypt. If this is not possible, authorize the certificate by its fingerprint:
+
+1. Read the fingerprint. The command does not sign in or send the password:
+
+   ```bash
+   docker compose exec web python manage.py show_mail_certificate
+   ```
+
+2. On the mail server, read the fingerprint of the installed certificate and confirm that both are equal:
+
+   ```bash
+   openssl x509 -in /path/to/certificate.pem -noout -fingerprint -sha256
+   ```
+
+3. Copy the `EMAIL_CERTIFICATE_SHA256` line to `.env` and run `docker compose up -d`.
+
+Repeat these steps when the certificate of the mail server is replaced. Until then, messages are not sent.
 
 ## Administration
 
-Reset a forgotten password:
+Reset a forgotten password without email:
 
 ```bash
 docker compose exec web python manage.py changepassword USERNAME
