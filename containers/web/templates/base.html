@@ -55,8 +55,9 @@
     </div>
   </header>
   <main id="main" class="page-wrapper">
+    {% block header %}
     <div class="page-header d-print-none">
-      <div class="container-xl{% block header_width %}{% endblock %}">
+      <div class="container-xl">
         <div class="row g-2 align-items-center">
           <div class="col">
             {% block breadcrumb %}{% if back_url %}<a href="{{ back_url }}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Back" %}</a>{% endif %}{% endblock %}
@@ -67,6 +68,7 @@
         </div>
       </div>
     </div>
+    {% endblock %}
     <div class="page-body">
       <div class="container-xl{% block content_width %}{% endblock %}">
         {% block content %}{% endblock %}

@@ -7,10 +7,7 @@
     <div class="board-backdrop color-{{ background.color }}"></div>
   {% endif %}
 {% endif %}
-<div class="board-members">
-  {% for member in members %}{% avatar member.user %}{% endfor %}
-</div>
-{% if is_filtered %}<p class="text-secondary">{% translate "Showing only the cards that match the filters." %}</p>{% endif %}
+{% include "boards/includes/board_bar.html" %}
 {# Changes made here replace only this block, so the page keeps its position. #}
 <div class="board-columns" hx-target="#auto-refresh" hx-select="#auto-refresh" hx-swap="morph:outerHTML" hx-select-oob="#toasts" hx-push-url="false"{% if can_edit_columns %} data-sort-columns{% endif %}>
   {% for column in columns %}

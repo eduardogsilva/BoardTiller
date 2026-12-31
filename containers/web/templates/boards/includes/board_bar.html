@@ -1,0 +1,46 @@
+{% load i18n core_tags %}
+<header class="board-bar{% if background %} board-bar-glass{% endif %}">
+  <a href="{% url 'home' %}" class="board-bar-back" aria-label="{% translate 'Boards' %}"><i class="ti ti-arrow-left" aria-hidden="true"></i></a>
+  <a href="{% url 'organization_detail' board.organization.uuid %}" class="board-bar-organization d-none d-md-block">{{ board.organization }}</a>
+  <h1 class="board-bar-title" title="{{ board.name }}">{{ board.name }}</h1>
+  {% if board.description %}
+  <div class="dropdown d-none d-md-block">
+    <button type="button" class="btn btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Description' %}" title="{% translate 'Description' %}"><i class="ti ti-info-circle" aria-hidden="true"></i></button>
+    <div class="dropdown-menu board-description">{{ board.description|linebreaksbr }}</div>
+  </div>
+  {% endif %}
+  <div class="board-members d-none d-md-flex ms-auto">
+    {% for member in members|slice:":5" %}{% avatar member.user %}{% endfor %}
+    {% if members|length > 5 %}<span class="avatar avatar-sm rounded-circle">+{{ members|length|add:"-5" }}</span>{% endif %}
+  </div>
+  <button type="button" class="btn btn-icon ms-auto ms-md-0" id="filter-button" aria-expanded="false" aria-controls="board-filters" aria-label="{% translate 'Search and filter' %}" title="{% translate 'Search and filter' %}"><i class="ti ti-filter{% if is_filtered %}-filled{% endif %}" aria-hidden="true"></i></button>
+  {% if can_share %}<a href="{% url 'members' 'board' board.uuid %}" class="btn board-bar-share" data-dialog aria-label="{% translate 'Share' %}"><i class="ti ti-user-plus" aria-hidden="true"></i><span class="d-none d-md-inline">{% translate "Share" %}</span></a>{% endif %}
+  <div class="dropdown">
+    <button type="button" class="btn btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Board menu' %}"><i class="ti ti-dots" aria-hidden="true"></i></button>
+    <div class="dropdown-menu dropdown-menu-end">
+      <div class="d-md-none board-bar-details">
+        <a href="{% url 'organization_detail' board.organization.uuid %}">{{ board.organization }}</a>
+        {% if board.description %}<p class="mb-0">{{ board.description|linebreaksbr }}</p>{% endif %}
+        <div class="board-members">{% for member in members %}{% avatar member.user %}{% endfor %}</div>
+      </div>
+      {% if can_manage %}<a class="dropdown-item" href="{% url 'board_manage' board.uuid %}"><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit board" %}</a>{% endif %}
+      {% if can_manage %}<a class="dropdown-item" href="{% url 'board_background' board.uuid %}" data-dialog><i class="ti ti-photo me-2" aria-hidden="true"></i>{% translate "Change background" %}</a>{% endif %}
+      {% if can_edit_labels %}<a class="dropdown-item" href="{% url 'label_list' board.uuid %}" data-dialog><i class="ti ti-tags me-2" aria-hidden="true"></i>{% translate "Labels" %}</a>{% endif %}
+      <a class="dropdown-item" href="{% url 'board_archive' board.uuid %}" data-dialog><i class="ti ti-archive me-2" aria-hidden="true"></i>{% translate "Archived items" %}</a>
+      {% if can_leave %}<a class="dropdown-item text-danger" href="{% url 'leave' 'board' board.uuid %}"><i class="ti ti-logout me-2" aria-hidden="true"></i>{% translate "Leave board" %}</a>{% endif %}
+    </div>
+  </div>
+</header>
+<form method="get" id="board-filters" class="board-filter-fields{% if is_filtered %} is-filtered{% endif %}">
+  <div class="row g-2">
+    <div class="col-12 col-md-4"><input type="search" name="q" class="form-control" value="{{ filter_form.q.value|default:'' }}" placeholder="{% translate 'Search cards' %}" aria-label="{% translate 'Search cards' %}"></div>
+    {% for field in filter_form %}{% if field.name != 'q' %}
+      <div class="col-12 col-sm-4 col-md"><select name="{{ field.name }}" class="form-select" data-submit-on-change aria-label="{{ field.label }}">{% for value, label in field.field.choices %}<option value="{{ value }}"{% if value|stringformat:"s" == field.value|stringformat:"s" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    {% endif %}{% endfor %}
+    <div class="col-auto d-flex gap-2">
+      <button type="submit" class="btn">{% translate "Search" %}</button>
+      {% if is_filtered %}<a href="{% url 'board_detail' board.uuid %}" class="btn btn-ghost-secondary">{% translate "Clear" %}</a>{% endif %}
+    </div>
+  </div>
+  {% if is_filtered %}<p class="text-secondary mt-2 mb-0">{% translate "Showing only the cards that match the filters." %}</p>{% endif %}
+</form>

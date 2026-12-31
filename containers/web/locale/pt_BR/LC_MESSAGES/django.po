@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 16:57-0300\n"
+"POT-Creation-Date: 2026-12-31 17:05-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -135,7 +135,7 @@ msgstr[0] "%(count)d quadro será excluído."
 msgstr[1] "%(count)d quadros serão excluídos."
 
 #: activity/forms.py:10 templates/boards/background.html:22
-#: templates/boards/board.html:38
+#: templates/boards/includes/board_bar.html:41
 msgid "Search"
 msgstr "Buscar"
 
@@ -324,151 +324,151 @@ msgstr "Senha alterada"
 msgid "Photo by %(name)s"
 msgstr "Foto de %(name)s"
 
-#: activity/sentences.py:96
+#: activity/sentences.py:100
 msgid "signed up"
 msgstr "criou a conta"
 
-#: activity/sentences.py:97
+#: activity/sentences.py:101
 msgid "signed in"
 msgstr "entrou"
 
-#: activity/sentences.py:98
+#: activity/sentences.py:102
 msgid "signed out"
 msgstr "saiu"
 
-#: activity/sentences.py:99
+#: activity/sentences.py:103
 msgid "failed to sign in"
 msgstr "não conseguiu entrar"
 
-#: activity/sentences.py:100
+#: activity/sentences.py:104
 msgid "changed the password"
 msgstr "alterou a senha"
 
-#: activity/sentences.py:101
+#: activity/sentences.py:105
 msgid "updated the account"
 msgstr "atualizou a conta"
 
-#: activity/sentences.py:104
+#: activity/sentences.py:108
 #, python-format
 msgid "gave %(name)s the %(role)s role in \"%(place)s\""
 msgstr "deu a %(name)s o papel %(role)s em \"%(place)s\""
 
-#: activity/sentences.py:105
+#: activity/sentences.py:109
 #, python-format
 msgid "changed the role of %(name)s in \"%(place)s\" to %(role)s"
 msgstr "alterou o papel de %(name)s em \"%(place)s\" para %(role)s"
 
-#: activity/sentences.py:106
+#: activity/sentences.py:110
 #, python-format
 msgid "removed the access of %(name)s to \"%(place)s\""
 msgstr "removeu o acesso de %(name)s a \"%(place)s\""
 
-#: activity/sentences.py:109
+#: activity/sentences.py:113
 #, python-format
 msgid "commented on \"%(parent)s\""
 msgstr "comentou em \"%(parent)s\""
 
-#: activity/sentences.py:110
+#: activity/sentences.py:114
 #, python-format
 msgid "edited a comment on \"%(parent)s\""
 msgstr "editou um comentário em \"%(parent)s\""
 
-#: activity/sentences.py:111
+#: activity/sentences.py:115
 #, python-format
 msgid "deleted a comment on \"%(parent)s\""
 msgstr "excluiu um comentário em \"%(parent)s\""
 
-#: activity/sentences.py:115
+#: activity/sentences.py:119
 #, python-format
 msgid "completed \"%(name)s\" on \"%(parent)s\""
 msgstr "concluiu \"%(name)s\" em \"%(parent)s\""
 
-#: activity/sentences.py:116
+#: activity/sentences.py:120
 #, python-format
 msgid "reopened \"%(name)s\" on \"%(parent)s\""
 msgstr "reabriu \"%(name)s\" em \"%(parent)s\""
 
-#: activity/sentences.py:118
+#: activity/sentences.py:122
 #, python-format
 msgid "added \"%(name)s\" to a checklist on \"%(parent)s\""
 msgstr "adicionou \"%(name)s\" a um checklist em \"%(parent)s\""
 
-#: activity/sentences.py:119
+#: activity/sentences.py:123
 #, python-format
 msgid "updated \"%(name)s\" on \"%(parent)s\""
 msgstr "atualizou \"%(name)s\" em \"%(parent)s\""
 
-#: activity/sentences.py:120
+#: activity/sentences.py:124
 #, python-format
 msgid "removed \"%(name)s\" from a checklist on \"%(parent)s\""
 msgstr "removeu \"%(name)s\" de um checklist em \"%(parent)s\""
 
-#: activity/sentences.py:123
+#: activity/sentences.py:127
 #, python-format
 msgid "created the card \"%(name)s\" in %(column)s"
 msgstr "criou o cartão \"%(name)s\" em %(column)s"
 
-#: activity/sentences.py:125
+#: activity/sentences.py:129
 #, python-format
 msgid "moved the card \"%(name)s\" to %(column)s"
 msgstr "moveu o cartão \"%(name)s\" para %(column)s"
 
-#: activity/sentences.py:128
+#: activity/sentences.py:132
 #, python-format
 msgid "completed the card \"%(name)s\""
 msgstr "concluiu o cartão \"%(name)s\""
 
-#: activity/sentences.py:129
+#: activity/sentences.py:133
 #, python-format
 msgid "reopened the card \"%(name)s\""
 msgstr "reabriu o cartão \"%(name)s\""
 
-#: activity/sentences.py:132
+#: activity/sentences.py:136
 #, python-format
 msgid "changed the background of the board \"%(name)s\" to %(background)s"
 msgstr "alterou o fundo do quadro \"%(name)s\" para %(background)s"
 
-#: activity/sentences.py:133
+#: activity/sentences.py:137
 #, python-format
 msgid "removed the background of the board \"%(name)s\""
 msgstr "removeu o fundo do quadro \"%(name)s\""
 
-#: activity/sentences.py:135
+#: activity/sentences.py:139
 #, python-format
 msgid "created %(object)s \"%(name)s\""
 msgstr "criou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:136
+#: activity/sentences.py:140
 #, python-format
 msgid "updated %(object)s \"%(name)s\" (%(fields)s)"
 msgstr "atualizou %(object)s \"%(name)s\" (%(fields)s)"
 
-#: activity/sentences.py:137
+#: activity/sentences.py:141
 #, python-format
 msgid "moved %(object)s \"%(name)s\""
 msgstr "moveu %(object)s \"%(name)s\""
 
-#: activity/sentences.py:138
+#: activity/sentences.py:142
 #, python-format
 msgid "reordered %(object)s \"%(name)s\""
 msgstr "reordenou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:139
+#: activity/sentences.py:143
 #, python-format
 msgid "archived %(object)s \"%(name)s\""
 msgstr "arquivou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:140
+#: activity/sentences.py:144
 #, python-format
 msgid "restored %(object)s \"%(name)s\""
 msgstr "restaurou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:141
+#: activity/sentences.py:145
 #, python-format
 msgid "revoked %(object)s \"%(name)s\""
 msgstr "revogou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:142
+#: activity/sentences.py:146
 #, python-format
 msgid "deleted %(object)s \"%(name)s\""
 msgstr "excluiu %(object)s \"%(name)s\""
@@ -494,7 +494,8 @@ msgstr "Nome"
 msgid "Displayed on cards, comments and history."
 msgstr "Exibido em cartões, comentários e histórico."
 
-#: assistants/forms.py:13 templates/boards/includes/card_block.html:34
+#: assistants/forms.py:13 templates/boards/includes/board_bar.html:8
+#: templates/boards/includes/card_block.html:34
 msgid "Description"
 msgstr "Descrição"
 
@@ -593,7 +594,8 @@ msgstr "Organização"
 msgid "Select a background."
 msgstr "Selecione um fundo."
 
-#: boards/forms.py:59 boards/views.py:459 templates/boards/board.html:21
+#: boards/forms.py:59 boards/views.py:459
+#: templates/boards/includes/board_bar.html:28
 #: templates/boards/includes/card_block.html:28
 msgid "Labels"
 msgstr "Etiquetas"
@@ -619,7 +621,7 @@ msgstr "Próximos 7 dias"
 msgid "No due date"
 msgstr "Sem prazo"
 
-#: boards/forms.py:112 templates/boards/board.html:33
+#: boards/forms.py:112 templates/boards/includes/board_bar.html:36
 msgid "Search cards"
 msgstr "Buscar cartões"
 
@@ -788,7 +790,7 @@ msgstr "%(count)d alterações por %(names)s."
 msgid "Board saved."
 msgstr "Quadro salvo."
 
-#: boards/views.py:143 templates/boards/board.html:19
+#: boards/views.py:143 templates/boards/includes/board_bar.html:26
 msgid "Edit board"
 msgstr "Editar quadro"
 
@@ -849,7 +851,7 @@ msgstr "Cartão movido."
 msgid "Move card"
 msgstr "Mover cartão"
 
-#: boards/views.py:383 templates/boards/board.html:22
+#: boards/views.py:383 templates/boards/includes/board_bar.html:29
 msgid "Archived items"
 msgstr "Itens arquivados"
 
@@ -1066,7 +1068,7 @@ msgstr "Ainda não tem conta?"
 msgid "Already have an account?"
 msgstr "Já tem uma conta?"
 
-#: templates/activity/history.html:5 templates/base.html:62
+#: templates/activity/history.html:5 templates/base.html:63
 msgid "Back"
 msgstr "Voltar"
 
@@ -1079,11 +1081,11 @@ msgid "All changes"
 msgstr "Todas as alterações"
 
 #: templates/activity/history.html:20 templates/activity/log.html:30
-#: templates/boards/includes/board_block.html:81
+#: templates/boards/includes/board_block.html:78
 msgid "No activity yet"
 msgstr "Nenhuma atividade ainda"
 
-#: templates/activity/log.html:6 templates/boards/board.html:31
+#: templates/activity/log.html:6 templates/boards/includes/board_bar.html:16
 msgid "Search and filter"
 msgstr "Buscar e filtrar"
 
@@ -1095,7 +1097,7 @@ msgstr "Pessoa, assistente ou item"
 msgid "Filter"
 msgstr "Filtrar"
 
-#: templates/activity/log.html:18 templates/boards/board.html:39
+#: templates/activity/log.html:18 templates/boards/includes/board_bar.html:42
 msgid "Clear"
 msgstr "Limpar"
 
@@ -1274,7 +1276,8 @@ msgstr "Ir para o conteúdo"
 msgid "Main menu"
 msgstr "Menu principal"
 
-#: templates/base.html:18 templates/tenancy/includes/organization_block.html:11
+#: templates/base.html:18 templates/boards/includes/board_bar.html:3
+#: templates/tenancy/includes/organization_block.html:11
 #: templates/tenancy/organization.html:4 tenancy/views.py:48
 msgid "Boards"
 msgstr "Quadros"
@@ -1376,27 +1379,9 @@ msgstr "Sortear outras"
 msgid "Solid colors"
 msgstr "Cores sólidas"
 
-#: templates/boards/board.html:8 templates/boards/includes/board_block.html:73
+#: templates/boards/board.html:7 templates/boards/includes/board_block.html:70
 msgid "Board activity"
 msgstr "Atividade do quadro"
-
-#: templates/boards/board.html:15
-#: templates/tenancy/includes/organization_block.html:4
-#: templates/tenancy/members.html:12
-msgid "Share"
-msgstr "Compartilhar"
-
-#: templates/boards/board.html:17
-msgid "Board menu"
-msgstr "Menu do quadro"
-
-#: templates/boards/board.html:20
-msgid "Change background"
-msgstr "Alterar fundo"
-
-#: templates/boards/board.html:23
-msgid "Leave board"
-msgstr "Sair do quadro"
 
 #: templates/boards/card_form.html:10
 msgid "Save again to replace those changes with yours, or cancel to keep them."
@@ -1442,77 +1427,95 @@ msgstr "Restaurar"
 msgid "Delete %(name)s"
 msgstr "Excluir %(name)s"
 
-#: templates/boards/includes/board_block.html:13
+#: templates/boards/includes/board_bar.html:17
+#: templates/tenancy/includes/organization_block.html:4
+#: templates/tenancy/members.html:12
+msgid "Share"
+msgstr "Compartilhar"
+
+#: templates/boards/includes/board_bar.html:19
+msgid "Board menu"
+msgstr "Menu do quadro"
+
+#: templates/boards/includes/board_bar.html:27
+msgid "Change background"
+msgstr "Alterar fundo"
+
+#: templates/boards/includes/board_bar.html:30
+msgid "Leave board"
+msgstr "Sair do quadro"
+
+#: templates/boards/includes/board_bar.html:45
 msgid "Showing only the cards that match the filters."
 msgstr "Exibindo somente os cartões que atendem aos filtros."
 
-#: templates/boards/includes/board_block.html:23
+#: templates/boards/includes/board_block.html:20
 #, python-format
 msgid "Menu of %(name)s"
 msgstr "Menu de %(name)s"
 
-#: templates/boards/includes/board_block.html:27
-#: templates/boards/includes/board_block.html:62
+#: templates/boards/includes/board_block.html:24
+#: templates/boards/includes/board_block.html:59
 msgid "Column name"
 msgstr "Nome da coluna"
 
-#: templates/boards/includes/board_block.html:28
+#: templates/boards/includes/board_block.html:25
 msgid "Rename"
 msgstr "Renomear"
 
-#: templates/boards/includes/board_block.html:32
+#: templates/boards/includes/board_block.html:29
 msgid "Move left"
 msgstr "Mover para a esquerda"
 
-#: templates/boards/includes/board_block.html:33
+#: templates/boards/includes/board_block.html:30
 msgid "Move right"
 msgstr "Mover para a direita"
 
-#: templates/boards/includes/board_block.html:37
+#: templates/boards/includes/board_block.html:34
 msgid "Archive column"
 msgstr "Arquivar coluna"
 
-#: templates/boards/includes/board_block.html:49
+#: templates/boards/includes/board_block.html:46
 msgid "Add a card"
 msgstr "Adicionar um cartão"
 
-#: templates/boards/includes/board_block.html:49
+#: templates/boards/includes/board_block.html:46
 #, python-format
 msgid "Add a card to %(name)s"
 msgstr "Adicionar um cartão em %(name)s"
 
-#: templates/boards/includes/board_block.html:50
+#: templates/boards/includes/board_block.html:47
 msgid "Add card"
 msgstr "Adicionar cartão"
 
-#: templates/boards/includes/board_block.html:55
+#: templates/boards/includes/board_block.html:52
 msgid "No columns yet"
 msgstr "Nenhuma coluna ainda"
 
-#: templates/boards/includes/board_block.html:55
+#: templates/boards/includes/board_block.html:52
 msgid "Cards appear here after an editor adds the first column."
 msgstr ""
 "Os cartões aparecem aqui depois que um editor adiciona a primeira coluna."
 
-#: templates/boards/includes/board_block.html:60
+#: templates/boards/includes/board_block.html:57
 msgid "New column"
 msgstr "Nova coluna"
 
-#: templates/boards/includes/board_block.html:60
+#: templates/boards/includes/board_block.html:57
 msgid "Add the first column, such as To do"
 msgstr "Adicione a primeira coluna, como A fazer"
 
-#: templates/boards/includes/board_block.html:63
+#: templates/boards/includes/board_block.html:60
 msgid "Add column"
 msgstr "Adicionar coluna"
 
-#: templates/boards/includes/board_block.html:74 templates/dialog.html:3
+#: templates/boards/includes/board_block.html:71 templates/dialog.html:3
 #: templates/includes/shared_body.html:18
 #: templates/includes/shared_body.html:31 templates/includes/toasts.html:7
 msgid "Close"
 msgstr "Fechar"
 
-#: templates/boards/includes/board_block.html:79
+#: templates/boards/includes/board_block.html:76
 msgid "View full history"
 msgstr "Ver histórico completo"
 

@@ -185,6 +185,26 @@
         document.getElementById(isOpen ? 'activity-close' : 'activity-button').focus();
     }
 
+    // Filters of a board. As with the panel, the state is on the body, and an active filter keeps them open.
+
+    function syncFilters() {
+        var button = document.getElementById('filter-button');
+        if (button) {
+            button.setAttribute('aria-expanded', document.getElementById('board-filters').offsetHeight ? 'true' : 'false');
+        } else {
+            document.body.classList.remove('filters-open');
+        }
+    }
+
+    function toggleFilters() {
+        document.body.classList.toggle('filters-open');
+        syncFilters();
+        var search = document.querySelector('#board-filters input');
+        if (search.offsetHeight) {
+            search.focus();
+        }
+    }
+
     function applyRefresh(block, response, html) {
         var details = Array.from(block.querySelectorAll('details[open][id]')).map(function (element) {
             return element.id;
@@ -206,6 +226,8 @@
             showToast(notice);
         }
         celebrateCompletedCards();
+        syncActivityPanel();
+        syncFilters();
     }
 
     function refresh(block) {
@@ -432,6 +454,7 @@
         setupSorting();
         setupInstallButton();
         syncActivityPanel();
+        syncFilters();
         celebrateCompletedCards();
         applyTheme();
     }
@@ -462,6 +485,9 @@
             toggleActivityPanel(!document.body.classList.contains('activity-open'));
         } else if (event.target.closest('#activity-close')) {
             toggleActivityPanel(false);
+        }
+        if (event.target.closest('#filter-button')) {
+            toggleFilters();
         }
         var themeOption = event.target.closest('[data-theme-option]');
         if (themeOption) {

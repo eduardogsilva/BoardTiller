@@ -380,18 +380,9 @@ img.board-backdrop {
     filter: brightness(.55);
 }
 
-/* Texts outside the columns need their own surface over an image. */
-.board-page:has(.board-backdrop) .board-filters[open],
-.board-page:has(.board-backdrop) .board-filters summary,
-.board-page:has(.board-backdrop) .refresh-block > .text-secondary,
 .photo-credit {
     background: var(--tblr-bg-surface);
     border-radius: var(--tblr-border-radius);
-}
-
-.board-page:has(.board-backdrop) .board-filters[open],
-.board-page:has(.board-backdrop) .refresh-block > .text-secondary {
-    padding: .5rem;
 }
 
 .photo-credit {
@@ -459,13 +450,6 @@ img.board-backdrop {
     overflow-wrap: anywhere;
 }
 
-.board-page .page-header {
-    margin: 0;
-    padding: .75rem 0 1rem;
-    background: var(--item-color);
-    color: var(--item-text);
-}
-
 .board-page {
     min-height: 100dvh;
 }
@@ -473,7 +457,7 @@ img.board-backdrop {
 .board-page .page-body {
     display: flex;
     flex: 1;
-    margin: 1rem 0 0;
+    margin: 0;
 }
 
 /* The columns fill the window, so the scroll bar and the photo credit stay at the end of the page. */
@@ -487,42 +471,6 @@ img.board-backdrop {
 
 .board-page .board-columns {
     flex: 1;
-}
-
-.board-page .board-filters {
-    align-self: flex-start;
-}
-
-.board-page .board-filters[open] {
-    align-self: stretch;
-}
-
-.board-page .page-title,
-.board-page .page-back {
-    color: inherit;
-}
-
-.board-page .page-title {
-    font-size: 1.5rem;
-    line-height: 1.25;
-}
-
-.board-page .page-actions > div > .btn,
-.board-page .page-actions .dropdown > .btn {
-    border-color: var(--item-text);
-    background: transparent;
-    color: var(--item-text);
-}
-
-.board-page .page-actions .btn-primary {
-    background: var(--item-text) !important;
-    color: var(--item-color) !important;
-}
-
-.board-description {
-    margin: .25rem 0 0;
-    max-width: 60rem;
-    overflow-wrap: anywhere;
 }
 
 .board-filters {
@@ -539,11 +487,163 @@ img.board-backdrop {
     display: none;
 }
 
+/* The bar of a board: in its color, or translucent over a background. */
+.board-bar {
+    --bar-text: var(--item-text);
+    --bar-button: var(--item-text);
+    --bar-button-text: var(--item-color);
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: .5rem;
+    height: 3.25rem;
+    margin: 0 calc(-1 * var(--tblr-gutter-x, 1rem) * .5) .75rem;
+    padding: 0 calc(var(--tblr-gutter-x, 1rem) * .5);
+    background: var(--item-color);
+    color: var(--bar-text);
+}
+
+.board-bar-glass {
+    --bar-text: #fff;
+    --bar-button: rgba(255, 255, 255, .92);
+    --bar-button-text: #1c2533;
+    background: rgba(12, 16, 24, .55);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.board-bar > a:not(.btn),
+.board-bar .btn-icon {
+    color: inherit;
+}
+
+.board-bar .btn-icon,
+.board-bar-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    min-width: 0;
+    height: 2.75rem;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tblr-border-radius);
+    background: transparent;
+    box-shadow: none;
+    font-size: 1.125rem;
+}
+
+.board-bar .btn-icon:hover,
+.board-bar .btn-icon[aria-expanded="true"],
+.board-bar-back:hover {
+    background: color-mix(in srgb, var(--bar-text) 18%, transparent);
+    text-decoration: none;
+}
+
+.board-bar .btn-icon .ti,
+.board-bar-share .ti {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.board-bar-back {
+    margin-left: -.5rem;
+}
+
+.board-bar-organization {
+    max-width: 12rem;
+    overflow: hidden;
+    opacity: .85;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.board-bar-organization::after {
+    content: "/";
+    margin-left: .5rem;
+}
+
+.board-bar-title {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: inherit;
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.board-bar-share {
+    gap: .4rem;
+    min-width: 2.75rem;
+    min-height: 0;
+    height: 2.25rem;
+    padding: 0 .75rem;
+    border: 0;
+    background: var(--bar-button) !important;
+    color: var(--bar-button-text) !important;
+    box-shadow: none;
+}
+
+.board-bar .dropdown-menu {
+    max-height: calc(100vh - 9rem);
+    overflow-y: auto;
+}
+
+.board-description,
+.board-bar-details {
+    width: max-content;
+    max-width: min(24rem, 85vw);
+    padding: .75rem 1rem;
+    overflow-wrap: anywhere;
+}
+
+.board-bar-details {
+    border-bottom: 1px solid var(--tblr-border-color);
+}
+
 .board-members {
     display: flex;
+}
+
+.board-members .avatar + .avatar {
+    margin-left: -.375rem;
+}
+
+.board-members .avatar {
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, .25);
+}
+
+.board-bar-details .board-members {
     flex-wrap: wrap;
-    gap: .25rem;
+    margin-top: .5rem;
+}
+
+.board-filter-fields {
+    display: none;
+    flex-shrink: 0;
     margin-bottom: .75rem;
+    padding: .75rem;
+    background: var(--tblr-bg-surface);
+    border-radius: var(--tblr-border-radius-lg);
+}
+
+.filters-open .board-filter-fields,
+.board-filter-fields.is-filtered {
+    display: block;
+}
+
+@media (min-width: 768px) {
+    .board-bar .btn-icon,
+    .board-bar-back {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
 }
 
 .board-columns {
