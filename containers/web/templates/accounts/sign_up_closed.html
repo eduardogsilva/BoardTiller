@@ -1,0 +1,12 @@
+{% extends "base_minimal.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card card-md">
+  <div class="card-body text-center">
+    <h1 class="h2 mb-3">{% translate "Sign-up is by invitation only" %}</h1>
+    <p class="text-secondary">{% translate "Contact the administrator of this installation to request access." %}</p>
+    <a href="{% url 'login' %}" class="btn btn-primary w-100">{% translate "Back to sign in" %}</a>
+  </div>
+</div>
+{% endblock %}

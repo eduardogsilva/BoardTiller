@@ -14,5 +14,5 @@
     {% if has_recovery %}<p class="text-center mt-3 mb-0"><a href="{% url 'recover_password' %}">{% translate "Forgot password?" %}</a></p>{% endif %}
   </div>
 </div>
-<p class="text-center text-secondary mt-3">{% translate "No account yet?" %} <a href="{% url 'sign_up' %}">{% translate "Create account" %}</a></p>
+{% if has_sign_up %}<p class="text-center text-secondary mt-3">{% translate "No account yet?" %} <a href="{% url 'sign_up' %}">{% translate "Create account" %}</a></p>{% endif %}
 {% endblock %}

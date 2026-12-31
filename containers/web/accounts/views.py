@@ -34,6 +34,8 @@ REQUEST_LIMIT_MESSAGE = gettext_lazy('Too many messages requested. Try again lat
 def sign_up(request):
     if request.user.is_authenticated:
         return redirect('home')
+    if settings.SIGN_UP_MODE == 'invite_only':
+        return render(request, 'accounts/sign_up_closed.html', {'page_title': _('Create account')}, status=403)
     if request.method == 'POST' and settings.EMAILS_ENABLED:
         services.delete_unverified_accounts()
     form = SignUpForm(request.POST or None)
@@ -95,7 +97,8 @@ class SignInView(LoginView):
     extra_context = {'page_title': gettext_lazy('Sign in')}
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(has_recovery=settings.EMAILS_ENABLED, **kwargs)
+        return super().get_context_data(
+            has_recovery=settings.EMAILS_ENABLED, has_sign_up=settings.SIGN_UP_MODE == 'open', **kwargs)
 
     def form_valid(self, form):
         user = form.get_user()

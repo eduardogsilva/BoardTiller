@@ -133,6 +133,10 @@ AUTO_REFRESH_SECONDS = int(os.environ.get('AUTO_REFRESH_SECONDS') or 30)
 # Without a key, boards have no photo backgrounds.
 UNSPLASH_ACCESS_KEY = os.environ.get('UNSPLASH_ACCESS_KEY', '')
 
+SIGN_UP_MODE = os.environ.get('SIGN_UP_MODE') or 'open'
+if SIGN_UP_MODE not in ('open', 'invite_only'):
+    raise ImproperlyConfigured('SIGN_UP_MODE must be open or invite_only.')
+
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT') or 587)
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')

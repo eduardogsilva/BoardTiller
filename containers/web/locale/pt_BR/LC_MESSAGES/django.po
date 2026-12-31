@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:22-0300\n"
+"POT-Creation-Date: 2026-12-31 17:25-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -18,7 +18,7 @@ msgstr ""
 msgid "Hello, %(name)s."
 msgstr "Olá, %(name)s."
 
-#: accounts/emails.py:72 accounts/views.py:72 accounts/views.py:88
+#: accounts/emails.py:72 accounts/views.py:74 accounts/views.py:90
 #: templates/accounts/unverified_email.html:7
 #: templates/accounts/verify_email.html:8
 msgid "Verify your email address"
@@ -57,7 +57,7 @@ msgstr ""
 msgid "If this was not you, no action is needed."
 msgstr "Se não foi você, não é preciso fazer nada."
 
-#: accounts/emails.py:84 accounts/views.py:95 templates/accounts/sign_in.html:7
+#: accounts/emails.py:84 accounts/views.py:97 templates/accounts/sign_in.html:7
 #: templates/accounts/sign_in.html:12 templates/accounts/sign_up.html:15
 #: templates/accounts/verify_email.html:17
 msgid "Sign in"
@@ -83,7 +83,7 @@ msgid ""
 msgstr ""
 "Se você não pediu esta mensagem, ignore-a. Sua senha não será alterada."
 
-#: accounts/emails.py:93 accounts/views.py:126 accounts/views.py:138
+#: accounts/emails.py:93 accounts/views.py:129 accounts/views.py:141
 #: templates/accounts/recover_password.html:7
 msgid "Reset password"
 msgstr "Redefinir senha"
@@ -216,73 +216,73 @@ msgstr "fuso horário"
 msgid "Too many messages requested. Try again later."
 msgstr "Muitas mensagens solicitadas. Tente novamente mais tarde."
 
-#: accounts/views.py:51
-msgid "Welcome to BoardTiller. Create your first board to get started."
-msgstr "Boas-vindas ao BoardTiller. Crie seu primeiro quadro para começar."
-
-#: accounts/views.py:53 templates/accounts/sign_in.html:17
+#: accounts/views.py:38 accounts/views.py:55 templates/accounts/sign_in.html:17
 #: templates/accounts/sign_up.html:7 templates/accounts/sign_up.html:11
 msgid "Create account"
 msgstr "Criar conta"
 
-#: accounts/views.py:67
+#: accounts/views.py:53
+msgid "Welcome to BoardTiller. Create your first board to get started."
+msgstr "Boas-vindas ao BoardTiller. Crie seu primeiro quadro para começar."
+
+#: accounts/views.py:69
 msgid "Message sent."
 msgstr "Mensagem enviada."
 
-#: accounts/views.py:81
+#: accounts/views.py:83
 msgid "Email address verified."
 msgstr "E-mail confirmado."
 
-#: accounts/views.py:123
+#: accounts/views.py:126
 msgid "If the address has an account, a message was sent to it."
 msgstr ""
 "Se houver uma conta com esse e-mail, uma mensagem foi enviada para ele."
 
-#: accounts/views.py:136
+#: accounts/views.py:139
 msgid "Password changed. Sign in with the new password."
 msgstr "Senha alterada. Entre com a nova senha."
 
-#: accounts/views.py:160
+#: accounts/views.py:163
 msgid "Preferences saved."
 msgstr "Preferências salvas."
 
-#: accounts/views.py:162 accounts/views.py:236 templates/base.html:37
+#: accounts/views.py:165 accounts/views.py:239 templates/base.html:37
 msgid "Account"
 msgstr "Conta"
 
-#: accounts/views.py:191
+#: accounts/views.py:194
 msgid "Open the link sent to the new address to complete the change."
 msgstr "Abra o link enviado ao novo e-mail para concluir a alteração."
 
-#: accounts/views.py:192
+#: accounts/views.py:195
 msgid "Email address changed."
 msgstr "E-mail alterado."
 
-#: accounts/views.py:196
+#: accounts/views.py:199
 msgid "Change email address"
 msgstr "Alterar e-mail"
 
-#: accounts/views.py:209
+#: accounts/views.py:212
 msgid "Password changed."
 msgstr "Senha alterada."
 
-#: accounts/views.py:212 templates/accounts/preferences.html:18
+#: accounts/views.py:215 templates/accounts/preferences.html:18
 #: templates/accounts/reset_password.html:12
 msgid "Change password"
 msgstr "Alterar senha"
 
-#: accounts/views.py:225
+#: accounts/views.py:228
 msgid "Account deleted."
 msgstr "Conta excluída."
 
-#: accounts/views.py:230
+#: accounts/views.py:233
 #, python-format
 msgid "%(count)d organization will be deleted."
 msgid_plural "%(count)d organizations will be deleted."
 msgstr[0] "%(count)d organização será excluída."
 msgstr[1] "%(count)d organizações serão excluídas."
 
-#: accounts/views.py:234 tenancy/views.py:114
+#: accounts/views.py:237 tenancy/views.py:114
 #, python-format
 msgid "%(count)d board will be deleted."
 msgid_plural "%(count)d boards will be deleted."
@@ -1130,7 +1130,7 @@ msgstr "Comentário excluído."
 msgid "Comment"
 msgstr "Comentário"
 
-#: boardtiller/settings.py:153 templates/base_head.html:3
+#: boardtiller/settings.py:157 templates/base_head.html:3
 msgid "Boards for people and AI assistants"
 msgstr "Quadros para pessoas e assistentes de IA"
 
@@ -1261,6 +1261,7 @@ msgid "Send link"
 msgstr "Enviar link"
 
 #: templates/accounts/recover_password.html:16
+#: templates/accounts/sign_up_closed.html:9
 #: templates/accounts/unverified_email.html:24
 msgid "Back to sign in"
 msgstr "Voltar para a entrada"
@@ -1289,6 +1290,14 @@ msgstr "Ainda não tem conta?"
 #: templates/accounts/sign_up.html:15
 msgid "Already have an account?"
 msgstr "Já tem uma conta?"
+
+#: templates/accounts/sign_up_closed.html:7
+msgid "Sign-up is by invitation only"
+msgstr "O cadastro é só por convite"
+
+#: templates/accounts/sign_up_closed.html:8
+msgid "Contact the administrator of this installation to request access."
+msgstr "Fale com o administrador desta instalação para pedir acesso."
 
 #: templates/accounts/unverified_email.html:8
 #, python-format
