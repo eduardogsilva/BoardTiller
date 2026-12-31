@@ -24,6 +24,7 @@ class Board(TenantModel):
     description = models.TextField(
         _('description'), max_length=2000, validators=[MaxLengthValidator(2000)], blank=True)
     color = models.CharField(_('color'), max_length=10, choices=COLOR_CHOICES, default=DEFAULT_COLOR)
+    has_glass = models.BooleanField(_('glass effect'), default=False)
 
     view_permission = BOARDS_VIEW
     manage_permission = BOARDS_MANAGE

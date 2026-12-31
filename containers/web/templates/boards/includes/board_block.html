@@ -9,7 +9,7 @@
 {% endif %}
 {% include "boards/includes/board_bar.html" %}
 {# Changes made here replace only this block, so the page keeps its position. #}
-<div class="board-columns" hx-target="#auto-refresh" hx-select="#auto-refresh" hx-swap="morph:outerHTML" hx-select-oob="#toasts" hx-push-url="false"{% if can_edit_columns %} data-sort-columns{% endif %}>
+<div class="board-columns{% if board.has_glass %} board-glass{% endif %}" hx-target="#auto-refresh" hx-select="#auto-refresh" hx-swap="morph:outerHTML" hx-select-oob="#toasts" hx-push-url="false"{% if can_edit_columns %} data-sort-columns{% endif %}>
   {% for column in columns %}
     <section class="board-column" id="column-{{ column.uuid }}" data-uuid="{{ column.uuid }}" data-move-url="{% url 'column_move' column.uuid %}" aria-label="{{ column.name }}">
       <header class="board-column-header">

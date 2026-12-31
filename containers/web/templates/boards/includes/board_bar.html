@@ -24,7 +24,7 @@
         <div class="board-members">{% for member in members %}{% avatar member.user %}{% endfor %}</div>
       </div>
       {% if can_manage %}<a class="dropdown-item" href="{% url 'board_manage' board.uuid %}"><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit board" %}</a>{% endif %}
-      {% if can_manage %}<a class="dropdown-item" href="{% url 'board_background' board.uuid %}" data-dialog><i class="ti ti-photo me-2" aria-hidden="true"></i>{% translate "Change background" %}</a>{% endif %}
+      {% if can_manage %}<a class="dropdown-item" href="{% url 'board_background' board.uuid %}" data-dialog><i class="ti ti-palette me-2" aria-hidden="true"></i>{% translate "Appearance" %}</a>{% endif %}
       {% if can_edit_labels %}<a class="dropdown-item" href="{% url 'label_list' board.uuid %}" data-dialog><i class="ti ti-tags me-2" aria-hidden="true"></i>{% translate "Labels" %}</a>{% endif %}
       <a class="dropdown-item" href="{% url 'board_archive' board.uuid %}" data-dialog><i class="ti ti-archive me-2" aria-hidden="true"></i>{% translate "Archived items" %}</a>
       {% if can_leave %}<a class="dropdown-item text-danger" href="{% url 'leave' 'board' board.uuid %}"><i class="ti ti-logout me-2" aria-hidden="true"></i>{% translate "Leave board" %}</a>{% endif %}

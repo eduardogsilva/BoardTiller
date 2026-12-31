@@ -2,6 +2,16 @@
 {% load i18n %}
 
 {% block content %}
+<form method="post" action="{% url 'board_background' board.uuid %}" class="mb-3">
+  {% csrf_token %}
+  <input type="hidden" name="glass_form" value="1">
+  <label class="form-check form-switch mb-0">
+    <input type="checkbox" name="has_glass" class="form-check-input" data-submit-on-change{% if board.has_glass %} checked{% endif %}>
+    <span class="form-check-label">{% translate "Glass effect" %}</span>
+    <span class="form-check-description">{% translate "Makes the columns and cards translucent." %}</span>
+  </label>
+</form>
+<h3 class="mb-2">{% translate "Background" %}</h3>
 {% if has_photos %}
 <ul class="nav nav-tabs mb-3">
   <li class="nav-item"><a class="nav-link{% if not is_photo_tab %} active{% endif %}" href="{% url 'board_background' board.uuid %}"{% if not is_photo_tab %} aria-current="page"{% endif %}>{% translate "Colors and art" %}</a></li>

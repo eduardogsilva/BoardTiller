@@ -200,7 +200,10 @@ def choose_background(request, board, values):
 def board_background(request, board_uuid):
     board = Board.objects.get_editable_or_404(request.user, uuid=board_uuid)
     has_photos = unsplash.is_enabled()
-    if request.method == 'POST':
+    if request.method == 'POST' and 'glass_form' in request.POST:
+        if run(request, services.set_glass, board, 'has_glass' in request.POST, success=_('Appearance updated.')):
+            return redirect_page(request, 'board_detail', board.uuid)
+    elif request.method == 'POST':
         form = BackgroundForm(request.POST)
         if not form.is_valid() or (form.cleaned_data['style'] == BoardBackground.PHOTO and not has_photos):
             messages.error(request, _('Select a background.'))
@@ -209,7 +212,7 @@ def board_background(request, board_uuid):
     context = {
         'board': board, 'background': BoardBackground.objects.accessible_by(request.user).filter(board=board).first(),
         'has_photos': has_photos, 'is_photo_tab': has_photos and request.GET.get('tab') == 'photos',
-        'page_title': _('Background'), 'back_url': reverse('board_detail', args=[board.uuid]),
+        'page_title': _('Appearance'), 'back_url': reverse('board_detail', args=[board.uuid]),
     }
     if context['is_photo_tab']:
         search = request.GET.get('q', '').strip()[:100]

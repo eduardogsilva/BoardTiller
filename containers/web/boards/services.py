@@ -142,6 +142,15 @@ def set_background(actor, board, style='', **values):
     record(actor, 'updated', board, BOARDS_MANAGE, [build_background_change(before, get_background_name(board))])
 
 
+@transaction.atomic
+def set_glass(actor, board, has_glass):
+    begin(actor, BOARDS_MANAGE, board)
+    changes = set_fields(board, {'has_glass': has_glass})
+    if changes:
+        board.save()
+        record(actor, 'updated', board, BOARDS_MANAGE, changes)
+
+
 # Columns
 
 def active_columns(board):
