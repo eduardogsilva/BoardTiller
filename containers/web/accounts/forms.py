@@ -56,22 +56,40 @@ class ResetPasswordForm(HelperMixin, SetPasswordForm):
     pass
 
 
+class ChangeEmailForm(HelperMixin, forms.Form):
+    email = forms.EmailField(label=_('New email address'), widget=forms.EmailInput(attrs={'autocomplete': 'email'}))
+    password = forms.CharField(
+        label=_('Current password'), strip=False,
+        widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}))
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get('email', '').lower() == self.user.email.lower():
+            self.add_error('email', _('This is already your email address.'))
+        if cleaned_data.get('password') and not self.user.check_password(cleaned_data['password']):
+            self.add_error('password', _('Incorrect password.'))
+        return cleaned_data
+
+
 class PreferencesForm(HelperMixin, forms.ModelForm):
     class Meta:
         model = User
-        fields = ['name', 'email', 'color', 'language', 'theme', 'timezone']
+        fields = ['name', 'color', 'language', 'theme', 'timezone']
         help_texts = {'name': _('Displayed to other people instead of your username.')}
         labels = {'color': _('Avatar color')}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['email'].required = True
         automatic = [('', _('Automatic'))]
         self.fields['language'].choices = automatic + list(User._meta.get_field('language').flatchoices)
         self.fields['theme'].choices = automatic + list(User.Theme.choices)
         self.fields['timezone'].choices = [('', _('Default'))] + list(User._meta.get_field('timezone').flatchoices)
         self.helper.layout = Layout(
-            Row(Column('name', css_class='col-md-6'), Column('email', css_class='col-md-6')),
-            Row(Column('color', css_class='col-md-6'), Column('timezone', css_class='col-md-6')),
+            Row(Column('name', css_class='col-md-6'), Column('color', css_class='col-md-6')),
             Row(Column('language', css_class='col-md-6'), Column('theme', css_class='col-md-6')),
+            Row(Column('timezone', css_class='col-md-6')),
         )

@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from accounts import emails
 from accounts.models import User
-from activity.services import record_account
+from activity.services import record_account, set_fields
 from boards.models import Board
 
 VERIFICATION_SALT = 'accounts.email-verification'
@@ -60,12 +60,36 @@ def read_verification(token):
 @transaction.atomic
 def verify_email(actor, user, address):
     user = User.objects.select_for_update().get(uuid=user.uuid)
-    if address == user.email and user.email_verified_at:
-        return user
-    user.email_verified_at = timezone.now()
-    user.save()
-    record_account(actor, 'email_verified', user)
+    if address == user.pending_email:
+        previous_address, was_verified = user.email, user.email_verified_at
+        changes = set_fields(user, {'email': address})
+        user.pending_email = ''
+        user.email_verified_at = timezone.now()
+        user.save()
+        record_account(actor, 'updated', user, changes)
+        if was_verified:
+            emails.send_address_notice(user, previous_address)
+    elif user.email_verified_at is None:
+        user.email_verified_at = timezone.now()
+        user.save()
+        record_account(actor, 'email_verified', user)
     return user
+
+
+def change_email(request, actor, user, address):
+    """The new address replaces the current one after it is verified. Returns False if over the limits."""
+    if settings.EMAILS_ENABLED:
+        if not request_verification(request, user, actor.ip_address, address):
+            return False
+        user.pending_email = address
+        user.save()
+        return True
+    with transaction.atomic():
+        changes = set_fields(user, {'email': address})
+        user.email_verified_at = None
+        user.save()
+        record_account(actor, 'updated', user, changes)
+    return True
 
 
 def request_recovery(request, address, ip_address):
@@ -95,6 +119,7 @@ def reset_password(actor, user, password):
         record_account(actor, 'email_verified', user)
     user.save()
     record_account(actor, 'password_reset', user)
+    emails.send_password_notice(user)
 
 
 def delete_unverified_accounts():

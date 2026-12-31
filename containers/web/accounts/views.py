@@ -13,8 +13,10 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
-from accounts import services
-from accounts.forms import AddressForm, ChangePasswordForm, PreferencesForm, ResetPasswordForm, SignInForm, SignUpForm
+from accounts import emails, services
+from accounts.forms import (
+    AddressForm, ChangeEmailForm, ChangePasswordForm, PreferencesForm, ResetPasswordForm, SignInForm, SignUpForm,
+)
 from accounts.models import User
 from activity.services import record_account, set_fields
 from boards.models import Board
@@ -23,7 +25,7 @@ from tenancy.models import Organization
 from tenancy.services import create_account, delete_account
 
 # Personal preferences are not part of the activity log.
-RECORDED_FIELDS = ['name', 'email']
+RECORDED_FIELDS = ['name']
 # The account of someone who entered the correct password, but still has to verify the address.
 UNVERIFIED_KEY = 'unverified_user'
 REQUEST_LIMIT_MESSAGE = gettext_lazy('Too many messages requested. Try again later.')
@@ -90,7 +92,10 @@ class SignInView(LoginView):
     template_name = 'accounts/sign_in.html'
     authentication_form = SignInForm
     redirect_authenticated_user = True
-    extra_context = {'page_title': gettext_lazy('Sign in'), 'has_recovery': settings.EMAILS_ENABLED}
+    extra_context = {'page_title': gettext_lazy('Sign in')}
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(has_recovery=settings.EMAILS_ENABLED, **kwargs)
 
     def form_valid(self, form):
         user = form.get_user()
@@ -118,7 +123,7 @@ def recover_password(request):
             messages.success(request, _('If the address has an account, a message was sent to it.'))
             return redirect('login')
         form.add_error(None, REQUEST_LIMIT_MESSAGE)
-    return render(request, 'accounts/recover_password.html', {'form': form, 'page_title': _('Recover password')})
+    return render(request, 'accounts/recover_password.html', {'form': form, 'page_title': _('Reset password')})
 
 
 def reset_password(request, user_uuid, token):
@@ -178,12 +183,28 @@ def save_display_option(request):
 
 
 @login_required
+def change_email(request):
+    user = User.objects.get(uuid=request.user.uuid)
+    form = ChangeEmailForm(user, request.POST or None)
+    if form.is_valid():
+        if services.change_email(request, Actor.from_request(request), user, form.cleaned_data['email']):
+            messages.success(request, _('Open the link sent to the new address to complete the change.')
+                             if settings.EMAILS_ENABLED else _('Email address changed.'))
+            return redirect('preferences')
+        form.add_error(None, REQUEST_LIMIT_MESSAGE)
+    return render(request, 'generic_form.html', {
+        'form': form, 'page_title': _('Change email address'), 'cancel_url': reverse('preferences'),
+    })
+
+
+@login_required
 def change_password(request):
     form = ChangePasswordForm(request.user, request.POST or None)
     if form.is_valid():
         with transaction.atomic():
             form.save()
             record_account(Actor.from_request(request), 'password_changed', request.user)
+            emails.send_password_notice(request.user)
         update_session_auth_hash(request, request.user)
         messages.success(request, _('Password changed.'))
         return redirect('preferences')

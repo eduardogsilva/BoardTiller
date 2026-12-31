@@ -8,7 +8,9 @@
     <form method="post" class="card mb-3" hx-boost="false" novalidate>
       {% csrf_token %}
       <div class="card-body">
-        <p class="text-secondary">{% translate "Username" %}: <strong>{{ user.username }}</strong></p>
+        <p class="text-secondary mb-1">{% translate "Username" %}: <strong>{{ user.username }}</strong></p>
+        <p class="text-secondary text-break">{% translate "Email address" %}: <strong>{{ user.email }}</strong> <a href="{% url 'change_email' %}" class="ms-1">{% translate "Change" %}</a>
+          {% if user.pending_email %}<br>{% blocktranslate with address=user.pending_email %}Verification pending for {{ address }}.{% endblocktranslate %}{% endif %}</p>
         {% crispy form %}
       </div>
       <div class="card-footer d-flex flex-wrap gap-2">

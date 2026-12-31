@@ -80,7 +80,7 @@ def send_existing_account(user, url):
         send('existing account', user, user.email, _('You already have a BoardTiller account'), [
             _('Someone tried to use this email address in another account, but it already belongs to yours. '
               'Your username is %(username)s.') % {'username': user.username},
-            _('If it was not you, no action is needed.'),
+            _('If this was not you, no action is needed.'),
         ], _('Sign in'), url)
 
 
@@ -89,5 +89,23 @@ def send_recovery(user, url):
         send('recovery', user, user.email, _('Reset your password'), [
             _('Use the button below to choose a new password for %(username)s. The link is valid for 1 hour and can be '
               'used once.') % {'username': user.username},
-            _('If you did not request this message, ignore it. Your password remains the same.'),
+            _('If you did not request this message, ignore it. Your password will not change.'),
         ], _('Reset password'), url)
+
+
+def send_password_notice(user):
+    if settings.EMAILS_ENABLED and user.email_verified_at:
+        with use_language_of(user):
+            send('password notice', user, user.email, _('Your password was changed'), [
+                _('The password of your account, %(username)s, was changed.') % {'username': user.username},
+                _('If this was not you, reset your password immediately from the sign-in page.'),
+            ])
+
+
+def send_address_notice(user, previous_address):
+    with use_language_of(user):
+        send('address notice', user, previous_address, _('Your email address was changed'), [
+            _('The email address of your account, %(username)s, was changed. This address no longer receives its '
+              'messages.') % {'username': user.username},
+            _('If this was not you, contact the administrator of this installation.'),
+        ])

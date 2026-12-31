@@ -47,7 +47,7 @@ ACTIONS = {
     'signed_out': gettext_lazy('Signed out'),
     'sign_in_failed': gettext_lazy('Failed sign-in'),
     'password_changed': gettext_lazy('Changed password'),
-    'password_reset': gettext_lazy('Reset password'),
+    'password_reset': gettext_lazy('Password reset'),
     'email_verified': gettext_lazy('Verified email address'),
 }
 

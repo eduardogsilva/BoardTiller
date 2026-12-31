@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:12-0300\n"
+"POT-Creation-Date: 2026-12-31 17:22-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -12,6 +12,112 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: accounts/emails.py:58
+#, python-format
+msgid "Hello, %(name)s."
+msgstr "Olá, %(name)s."
+
+#: accounts/emails.py:72 accounts/views.py:72 accounts/views.py:88
+#: templates/accounts/unverified_email.html:7
+#: templates/accounts/verify_email.html:8
+msgid "Verify your email address"
+msgstr "Confirme seu e-mail"
+
+#: accounts/emails.py:73
+msgid ""
+"Use the button below to verify the email address of your account. The link "
+"is valid for 24 hours."
+msgstr ""
+"Use o botão abaixo para confirmar o e-mail da sua conta. O link vale por 24 "
+"horas."
+
+#: accounts/emails.py:74
+msgid "If you did not request this message, ignore it."
+msgstr "Se você não pediu esta mensagem, ignore-a."
+
+#: accounts/emails.py:75 templates/accounts/verify_email.html:12
+msgid "Verify email"
+msgstr "Confirmar e-mail"
+
+#: accounts/emails.py:80
+msgid "You already have a BoardTiller account"
+msgstr "Você já tem uma conta no BoardTiller"
+
+#: accounts/emails.py:81
+#, python-format
+msgid ""
+"Someone tried to use this email address in another account, but it already "
+"belongs to yours. Your username is %(username)s."
+msgstr ""
+"Alguém tentou usar este e-mail em outra conta, mas ele já pertence à sua. "
+"Seu nome de usuário é %(username)s."
+
+#: accounts/emails.py:83
+msgid "If this was not you, no action is needed."
+msgstr "Se não foi você, não é preciso fazer nada."
+
+#: accounts/emails.py:84 accounts/views.py:95 templates/accounts/sign_in.html:7
+#: templates/accounts/sign_in.html:12 templates/accounts/sign_up.html:15
+#: templates/accounts/verify_email.html:17
+msgid "Sign in"
+msgstr "Entrar"
+
+#: accounts/emails.py:89
+msgid "Reset your password"
+msgstr "Redefina sua senha"
+
+#: accounts/emails.py:90
+#, python-format
+msgid ""
+"Use the button below to choose a new password for %(username)s. The link is "
+"valid for 1 hour and can be used once."
+msgstr ""
+"Use o botão abaixo para escolher uma nova senha para %(username)s. O link "
+"vale por 1 hora e só pode ser usado uma vez."
+
+#: accounts/emails.py:92
+msgid ""
+"If you did not request this message, ignore it. Your password will not "
+"change."
+msgstr ""
+"Se você não pediu esta mensagem, ignore-a. Sua senha não será alterada."
+
+#: accounts/emails.py:93 accounts/views.py:126 accounts/views.py:138
+#: templates/accounts/recover_password.html:7
+msgid "Reset password"
+msgstr "Redefinir senha"
+
+#: accounts/emails.py:99
+msgid "Your password was changed"
+msgstr "Sua senha foi alterada"
+
+#: accounts/emails.py:100
+#, python-format
+msgid "The password of your account, %(username)s, was changed."
+msgstr "A senha da sua conta, %(username)s, foi alterada."
+
+#: accounts/emails.py:101
+msgid ""
+"If this was not you, reset your password immediately from the sign-in page."
+msgstr "Se não foi você, redefina sua senha imediatamente na tela de entrada."
+
+#: accounts/emails.py:107
+msgid "Your email address was changed"
+msgstr "Seu e-mail foi alterado"
+
+#: accounts/emails.py:108
+#, python-format
+msgid ""
+"The email address of your account, %(username)s, was changed. This address "
+"no longer receives its messages."
+msgstr ""
+"O e-mail da sua conta, %(username)s, foi alterado. Este endereço não recebe "
+"mais as mensagens dela."
+
+#: accounts/emails.py:110
+msgid "If this was not you, contact the administrator of this installation."
+msgstr "Se não foi você, fale com o administrador desta instalação."
 
 #: accounts/forms.py:16
 msgid ""
@@ -28,106 +134,155 @@ msgstr "Mínimo de 8 caracteres. Evite senhas comuns."
 msgid "This username is not available."
 msgstr "Este nome de usuário não está disponível."
 
-#: accounts/forms.py:55
+#: accounts/forms.py:36 templates/accounts/preferences.html:12
+msgid "Email address"
+msgstr "E-mail"
+
+#: accounts/forms.py:60
+msgid "New email address"
+msgstr "Novo e-mail"
+
+#: accounts/forms.py:62
+msgid "Current password"
+msgstr "Senha atual"
+
+#: accounts/forms.py:72
+msgid "This is already your email address."
+msgstr "Este já é o seu e-mail."
+
+#: accounts/forms.py:74
+msgid "Incorrect password."
+msgstr "Senha incorreta."
+
+#: accounts/forms.py:82
 msgid "Displayed to other people instead of your username."
 msgstr "Exibido para outras pessoas no lugar do nome de usuário."
 
-#: accounts/forms.py:56 assistants/forms.py:15
+#: accounts/forms.py:83 assistants/forms.py:15
 msgid "Avatar color"
 msgstr "Cor do avatar"
 
-#: accounts/forms.py:61 activity/models.py:16
+#: accounts/forms.py:87 activity/models.py:16
 #: templates/includes/language_options.html:5
 #: templates/includes/theme_options.html:3
 msgid "Automatic"
 msgstr "Automático"
 
-#: accounts/forms.py:64
+#: accounts/forms.py:90
 msgid "Default"
 msgstr "Padrão"
 
-#: accounts/models.py:22
+#: accounts/models.py:23
 msgid "Person"
 msgstr "Pessoa"
 
-#: accounts/models.py:23 assistants/views.py:79 tenancy/forms.py:24
+#: accounts/models.py:24 assistants/views.py:79 tenancy/forms.py:25
 msgid "Assistant"
 msgstr "Assistente"
 
-#: accounts/models.py:26 templates/base_minimal.html:17
+#: accounts/models.py:27 templates/base_minimal.html:17
 #: templates/includes/theme_options.html:4
 msgid "Light"
 msgstr "Claro"
 
-#: accounts/models.py:27 templates/base_minimal.html:18
+#: accounts/models.py:28 templates/base_minimal.html:18
 #: templates/includes/theme_options.html:5
 msgid "Dark"
 msgstr "Escuro"
 
-#: accounts/models.py:31 assistants/models.py:32 boards/models.py:23
+#: accounts/models.py:32 assistants/models.py:32 boards/models.py:23
 #: boards/models.py:105 boards/models.py:123 tenancy/models.py:21
 msgid "name"
 msgstr "nome"
 
-#: accounts/models.py:33 boards/models.py:26 boards/models.py:57
+#: accounts/models.py:34 boards/models.py:26 boards/models.py:57
 #: boards/models.py:124
 msgid "color"
 msgstr "cor"
 
-#: accounts/models.py:35
+#: accounts/models.py:36
 msgid "language"
 msgstr "idioma"
 
-#: accounts/models.py:36
+#: accounts/models.py:37
 msgid "theme"
 msgstr "tema"
 
-#: accounts/models.py:37
+#: accounts/models.py:38
 msgid "time zone"
 msgstr "fuso horário"
 
-#: accounts/views.py:36
+#: accounts/views.py:31
+msgid "Too many messages requested. Try again later."
+msgstr "Muitas mensagens solicitadas. Tente novamente mais tarde."
+
+#: accounts/views.py:51
 msgid "Welcome to BoardTiller. Create your first board to get started."
 msgstr "Boas-vindas ao BoardTiller. Crie seu primeiro quadro para começar."
 
-#: accounts/views.py:38 templates/accounts/sign_in.html:16
+#: accounts/views.py:53 templates/accounts/sign_in.html:17
 #: templates/accounts/sign_up.html:7 templates/accounts/sign_up.html:11
 msgid "Create account"
 msgstr "Criar conta"
 
-#: accounts/views.py:45 templates/accounts/sign_in.html:7
-#: templates/accounts/sign_in.html:12 templates/accounts/sign_up.html:15
-msgid "Sign in"
-msgstr "Entrar"
+#: accounts/views.py:67
+msgid "Message sent."
+msgstr "Mensagem enviada."
 
-#: accounts/views.py:78
+#: accounts/views.py:81
+msgid "Email address verified."
+msgstr "E-mail confirmado."
+
+#: accounts/views.py:123
+msgid "If the address has an account, a message was sent to it."
+msgstr ""
+"Se houver uma conta com esse e-mail, uma mensagem foi enviada para ele."
+
+#: accounts/views.py:136
+msgid "Password changed. Sign in with the new password."
+msgstr "Senha alterada. Entre com a nova senha."
+
+#: accounts/views.py:160
 msgid "Preferences saved."
 msgstr "Preferências salvas."
 
-#: accounts/views.py:80 accounts/views.py:138 templates/base.html:37
+#: accounts/views.py:162 accounts/views.py:236 templates/base.html:37
 msgid "Account"
 msgstr "Conta"
 
-#: accounts/views.py:111
+#: accounts/views.py:191
+msgid "Open the link sent to the new address to complete the change."
+msgstr "Abra o link enviado ao novo e-mail para concluir a alteração."
+
+#: accounts/views.py:192
+msgid "Email address changed."
+msgstr "E-mail alterado."
+
+#: accounts/views.py:196
+msgid "Change email address"
+msgstr "Alterar e-mail"
+
+#: accounts/views.py:209
 msgid "Password changed."
 msgstr "Senha alterada."
 
-#: accounts/views.py:114 templates/accounts/preferences.html:16
+#: accounts/views.py:212 templates/accounts/preferences.html:18
+#: templates/accounts/reset_password.html:12
 msgid "Change password"
 msgstr "Alterar senha"
 
-#: accounts/views.py:127
+#: accounts/views.py:225
 msgid "Account deleted."
 msgstr "Conta excluída."
 
-#: accounts/views.py:132
+#: accounts/views.py:230
 #, python-format
 msgid "%(count)d organization will be deleted."
 msgid_plural "%(count)d organizations will be deleted."
 msgstr[0] "%(count)d organização será excluída."
 msgstr[1] "%(count)d organizações serão excluídas."
 
-#: accounts/views.py:136 tenancy/views.py:114
+#: accounts/views.py:234 tenancy/views.py:114
 #, python-format
 msgid "%(count)d board will be deleted."
 msgid_plural "%(count)d boards will be deleted."
@@ -319,156 +474,172 @@ msgstr "Falha no login"
 msgid "Changed password"
 msgstr "Senha alterada"
 
-#: activity/sentences.py:60 boards/models.py:74
+#: activity/sentences.py:50
+msgid "Password reset"
+msgstr "Redefiniu a senha"
+
+#: activity/sentences.py:51
+msgid "Verified email address"
+msgstr "Confirmou o e-mail"
+
+#: activity/sentences.py:62 boards/models.py:74
 #, python-format
 msgid "Photo by %(name)s"
 msgstr "Foto de %(name)s"
 
-#: activity/sentences.py:100
+#: activity/sentences.py:102
 msgid "signed up"
 msgstr "criou a conta"
 
-#: activity/sentences.py:101
+#: activity/sentences.py:103
 msgid "signed in"
 msgstr "entrou"
 
-#: activity/sentences.py:102
+#: activity/sentences.py:104
 msgid "signed out"
 msgstr "saiu"
 
-#: activity/sentences.py:103
+#: activity/sentences.py:105
 msgid "failed to sign in"
 msgstr "não conseguiu entrar"
 
-#: activity/sentences.py:104
+#: activity/sentences.py:106
 msgid "changed the password"
 msgstr "alterou a senha"
 
-#: activity/sentences.py:105
+#: activity/sentences.py:107
+msgid "reset the password"
+msgstr "redefiniu a senha"
+
+#: activity/sentences.py:108
+msgid "verified the email address"
+msgstr "confirmou o e-mail"
+
+#: activity/sentences.py:109
 msgid "updated the account"
 msgstr "atualizou a conta"
 
-#: activity/sentences.py:108
+#: activity/sentences.py:112
 #, python-format
 msgid "gave %(name)s the %(role)s role in \"%(place)s\""
 msgstr "deu a %(name)s o papel %(role)s em \"%(place)s\""
 
-#: activity/sentences.py:109
+#: activity/sentences.py:113
 #, python-format
 msgid "changed the role of %(name)s in \"%(place)s\" to %(role)s"
 msgstr "alterou o papel de %(name)s em \"%(place)s\" para %(role)s"
 
-#: activity/sentences.py:110
+#: activity/sentences.py:114
 #, python-format
 msgid "removed the access of %(name)s to \"%(place)s\""
 msgstr "removeu o acesso de %(name)s a \"%(place)s\""
 
-#: activity/sentences.py:113
+#: activity/sentences.py:117
 #, python-format
 msgid "commented on \"%(parent)s\""
 msgstr "comentou em \"%(parent)s\""
 
-#: activity/sentences.py:114
+#: activity/sentences.py:118
 #, python-format
 msgid "edited a comment on \"%(parent)s\""
 msgstr "editou um comentário em \"%(parent)s\""
 
-#: activity/sentences.py:115
+#: activity/sentences.py:119
 #, python-format
 msgid "deleted a comment on \"%(parent)s\""
 msgstr "excluiu um comentário em \"%(parent)s\""
 
-#: activity/sentences.py:119
+#: activity/sentences.py:123
 #, python-format
 msgid "completed \"%(name)s\" on \"%(parent)s\""
 msgstr "concluiu \"%(name)s\" em \"%(parent)s\""
 
-#: activity/sentences.py:120
+#: activity/sentences.py:124
 #, python-format
 msgid "reopened \"%(name)s\" on \"%(parent)s\""
 msgstr "reabriu \"%(name)s\" em \"%(parent)s\""
 
-#: activity/sentences.py:122
+#: activity/sentences.py:126
 #, python-format
 msgid "added \"%(name)s\" to a checklist on \"%(parent)s\""
 msgstr "adicionou \"%(name)s\" a um checklist em \"%(parent)s\""
 
-#: activity/sentences.py:123
+#: activity/sentences.py:127
 #, python-format
 msgid "updated \"%(name)s\" on \"%(parent)s\""
 msgstr "atualizou \"%(name)s\" em \"%(parent)s\""
 
-#: activity/sentences.py:124
+#: activity/sentences.py:128
 #, python-format
 msgid "removed \"%(name)s\" from a checklist on \"%(parent)s\""
 msgstr "removeu \"%(name)s\" de um checklist em \"%(parent)s\""
 
-#: activity/sentences.py:127
+#: activity/sentences.py:131
 #, python-format
 msgid "created the card \"%(name)s\" in %(column)s"
 msgstr "criou o cartão \"%(name)s\" em %(column)s"
 
-#: activity/sentences.py:129
+#: activity/sentences.py:133
 #, python-format
 msgid "moved the card \"%(name)s\" to %(column)s"
 msgstr "moveu o cartão \"%(name)s\" para %(column)s"
 
-#: activity/sentences.py:132
+#: activity/sentences.py:136
 #, python-format
 msgid "completed the card \"%(name)s\""
 msgstr "concluiu o cartão \"%(name)s\""
 
-#: activity/sentences.py:133
+#: activity/sentences.py:137
 #, python-format
 msgid "reopened the card \"%(name)s\""
 msgstr "reabriu o cartão \"%(name)s\""
 
-#: activity/sentences.py:136
+#: activity/sentences.py:140
 #, python-format
 msgid "changed the background of the board \"%(name)s\" to %(background)s"
 msgstr "alterou o fundo do quadro \"%(name)s\" para %(background)s"
 
-#: activity/sentences.py:137
+#: activity/sentences.py:141
 #, python-format
 msgid "removed the background of the board \"%(name)s\""
 msgstr "removeu o fundo do quadro \"%(name)s\""
 
-#: activity/sentences.py:139
+#: activity/sentences.py:143
 #, python-format
 msgid "created %(object)s \"%(name)s\""
 msgstr "criou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:140
+#: activity/sentences.py:144
 #, python-format
 msgid "updated %(object)s \"%(name)s\" (%(fields)s)"
 msgstr "atualizou %(object)s \"%(name)s\" (%(fields)s)"
 
-#: activity/sentences.py:141
+#: activity/sentences.py:145
 #, python-format
 msgid "moved %(object)s \"%(name)s\""
 msgstr "moveu %(object)s \"%(name)s\""
 
-#: activity/sentences.py:142
+#: activity/sentences.py:146
 #, python-format
 msgid "reordered %(object)s \"%(name)s\""
 msgstr "reordenou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:143
+#: activity/sentences.py:147
 #, python-format
 msgid "archived %(object)s \"%(name)s\""
 msgstr "arquivou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:144
+#: activity/sentences.py:148
 #, python-format
 msgid "restored %(object)s \"%(name)s\""
 msgstr "restaurou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:145
+#: activity/sentences.py:149
 #, python-format
 msgid "revoked %(object)s \"%(name)s\""
 msgstr "revogou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:146
+#: activity/sentences.py:150
 #, python-format
 msgid "deleted %(object)s \"%(name)s\""
 msgstr "excluiu %(object)s \"%(name)s\""
@@ -959,7 +1130,7 @@ msgstr "Comentário excluído."
 msgid "Comment"
 msgstr "Comentário"
 
-#: boardtiller/settings.py:135 templates/base_head.html:3
+#: boardtiller/settings.py:153 templates/base_head.html:3
 msgid "Boards for people and AI assistants"
 msgstr "Quadros para pessoas e assistentes de IA"
 
@@ -1055,27 +1226,96 @@ msgstr "Ocorreu um erro"
 msgid "Try again in a few minutes."
 msgstr "Tente novamente em alguns minutos."
 
-#: templates/accounts/preferences.html:11 tenancy/forms.py:22
+#: templates/accounts/preferences.html:11 tenancy/forms.py:23
 msgid "Username"
 msgstr "Nome de usuário"
 
-#: templates/accounts/preferences.html:15 templates/boards/card_form.html:15
+#: templates/accounts/preferences.html:12
+msgid "Change"
+msgstr "Alterar"
+
+#: templates/accounts/preferences.html:13
+#, python-format
+msgid "Verification pending for %(address)s."
+msgstr "Confirmação pendente para %(address)s."
+
+#: templates/accounts/preferences.html:17 templates/boards/card_form.html:15
 #: templates/boards/includes/card_block.html:47
 #: templates/boards/includes/card_block.html:65 templates/generic_form.html:11
 msgid "Save"
 msgstr "Salvar"
 
-#: templates/accounts/preferences.html:17
+#: templates/accounts/preferences.html:19
 msgid "Delete account"
 msgstr "Excluir conta"
 
-#: templates/accounts/sign_in.html:16
+#: templates/accounts/recover_password.html:8
+msgid ""
+"Enter the email address of your account to receive a link to choose a new "
+"password."
+msgstr ""
+"Informe o e-mail da sua conta para receber um link e escolher uma nova senha."
+
+#: templates/accounts/recover_password.html:12
+msgid "Send link"
+msgstr "Enviar link"
+
+#: templates/accounts/recover_password.html:16
+#: templates/accounts/unverified_email.html:24
+msgid "Back to sign in"
+msgstr "Voltar para a entrada"
+
+#: templates/accounts/reset_password.html:8
+msgid "Choose a new password"
+msgstr "Escolha uma nova senha"
+
+#: templates/accounts/reset_password.html:15
+#: templates/accounts/verify_email.html:15
+msgid "Invalid or expired link"
+msgstr "Link inválido ou vencido"
+
+#: templates/accounts/reset_password.html:16
+msgid "Request another link"
+msgstr "Pedir outro link"
+
+#: templates/accounts/sign_in.html:14
+msgid "Forgot password?"
+msgstr "Esqueceu a senha?"
+
+#: templates/accounts/sign_in.html:17
 msgid "No account yet?"
 msgstr "Ainda não tem conta?"
 
 #: templates/accounts/sign_up.html:15
 msgid "Already have an account?"
 msgstr "Já tem uma conta?"
+
+#: templates/accounts/unverified_email.html:8
+#, python-format
+msgid ""
+"Open the link sent to <strong>%(address)s</strong>. It is valid for 24 hours."
+msgstr ""
+"Abra o link enviado para <strong>%(address)s</strong>. Ele vale por 24 horas."
+
+#: templates/accounts/unverified_email.html:9
+msgid "If the message does not arrive, check the spam folder."
+msgstr "Se a mensagem não chegar, confira a pasta de spam."
+
+#: templates/accounts/unverified_email.html:12
+msgid "Resend message"
+msgstr "Reenviar mensagem"
+
+#: templates/accounts/unverified_email.html:15
+msgid "Correct the address"
+msgstr "Corrigir o e-mail"
+
+#: templates/accounts/unverified_email.html:19
+msgid "Save and send"
+msgstr "Salvar e enviar"
+
+#: templates/accounts/verify_email.html:16
+msgid "Sign in to request another message."
+msgstr "Entre para pedir outra mensagem."
 
 #: templates/activity/history.html:5 templates/base.html:63
 msgid "Back"
@@ -1850,19 +2090,19 @@ msgstr "Papel de %(name)s"
 msgid "Remove %(name)s"
 msgstr "Remover %(name)s"
 
-#: tenancy/forms.py:24
+#: tenancy/forms.py:25
 msgid "Select an assistant"
 msgstr "Selecione um assistente"
 
-#: tenancy/forms.py:25
+#: tenancy/forms.py:26
 msgid "Role"
 msgstr "Papel"
 
-#: tenancy/forms.py:39
+#: tenancy/forms.py:40
 msgid "Enter a username or select an assistant."
 msgstr "Informe um nome de usuário ou selecione um assistente."
 
-#: tenancy/forms.py:47
+#: tenancy/forms.py:49
 msgid "User not found."
 msgstr "Usuário não encontrado."
 

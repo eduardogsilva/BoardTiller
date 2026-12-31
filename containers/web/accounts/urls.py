@@ -12,6 +12,7 @@ urlpatterns = [
     path('sign-out/', views.sign_out, name='logout'),
     path('account/', views.preferences, name='preferences'),
     path('account/display/', views.save_display_option, name='save_display_option'),
+    path('account/email/', views.change_email, name='change_email'),
     path('account/password/', views.change_password, name='change_password'),
     path('account/delete/', views.account_delete, name='account_delete'),
 ]
