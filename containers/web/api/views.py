@@ -14,5 +14,5 @@ def overview(request):
 
 def guide(request):
     """Instructions for AI assistants. Public, because it contains no data and the AI reads it before connecting."""
-    text = render_to_string('api/guide.md', {'base_url': request.build_absolute_uri('/api/v1')})
+    text = render_to_string('api/guide.md', {'server_url': request.build_absolute_uri('/').rstrip('/')})
     return HttpResponse(text, content_type='text/markdown; charset=utf-8')

@@ -22,8 +22,7 @@ Requirements: Docker with Compose, and a reverse proxy with HTTPS.
 
 3. Open the address of the server and create an account.
 
-Sign-in attempts and API requests are not rate limited yet. Do not make the server available on the Internet before
-adding this protection.
+API requests are not rate limited yet. Do not make the server available on the Internet before adding this protection.
 
 To close the sign-up after the first account, set `SIGN_UP_MODE=invite_only` in `.env`.
 
@@ -62,6 +61,23 @@ Encrypt. If this is not possible, authorize the certificate by its fingerprint:
 3. Copy the `EMAIL_CERTIFICATE_SHA256` line to `.env` and run `docker compose up -d`.
 
 Repeat these steps when the certificate of the mail server is replaced. Until then, messages are not sent.
+
+## Sign-in protection
+
+- **Browser verification:** before the sign-in and sign-up forms are sent, the browser solves a small calculation. The
+  status below the button displays each step, for support.
+- **Limit of attempts:** 5 per minute and 20 failed ones per hour for each IP address. Change them in `.env` with
+  `SIGN_IN_ATTEMPTS_PER_MINUTE` and `SIGN_IN_ATTEMPTS_PER_HOUR`.
+- **Sign-in code by email:** set `EMAIL_2FA_ENABLED=true` in `.env` to ask everyone for a code after the password.
+
+Behind a reverse proxy, set `TRUSTED_PROXY_COUNT` in `.env` to the number of proxies. Otherwise, everyone shares the same
+limit. To confirm it, open "Account" and check that "Active sessions" displays your own address, not that of the proxy.
+
+If the browser verification prevents you from signing in, disable it until the container restarts:
+
+```bash
+docker compose exec web python manage.py disable_browser_verification
+```
 
 ## Administration
 

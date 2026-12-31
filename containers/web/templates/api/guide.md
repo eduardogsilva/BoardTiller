@@ -3,21 +3,22 @@
 You are a member of a team that organizes its work in boards. You have your own identity: every change you make is shown
 to the other members under your name.
 
-- Base URL: {{ base_url }}
-- Specification (OpenAPI): {{ base_url }}/openapi.json
+- Server: {{ server_url }}
+- Paths: complete in this guide, and always start with `/api/v1`. Example: {{ server_url }}/api/v1/boards
+- Specification (OpenAPI): {{ server_url }}/api/v1/openapi.json
 - Authentication: send the header `Authorization: Bearer YOUR_API_KEY` in every request.
 - Format: JSON. Objects are identified by `uuid`. Dates use `YYYY-MM-DD`, and times include the time zone.
 
 ## How to work
 
-1. Call `GET /me` to learn your name and organization, and `GET /boards` to list your boards and your role in each one.
-2. Call `GET /boards/{uuid}` before changing a board. It returns the columns, cards, labels and members.
-3. Call `GET /cards/{uuid}` before changing a card. It returns the description, checklists and comments.
+1. Call `GET /api/v1/me` to learn your name and organization, and `GET /api/v1/boards` to list your boards and your role in each one.
+2. Call `GET /api/v1/boards/{uuid}` before changing a board. It returns the columns, cards, labels and members.
+3. Call `GET /api/v1/cards/{uuid}` before changing a card. It returns the description, checklists and comments.
 4. Make the change.
 5. Comment on the card with what you did, or with a question if you need an answer. Write as a colleague would: short and
    specific. Do not comment on trivial changes, such as moving a card, because the history already shows them.
 
-`GET /me/cards` lists the cards assigned to you. When you start one, move it to the column the team uses for work in
+`GET /api/v1/me/cards` lists the cards assigned to you. When you start one, move it to the column the team uses for work in
 progress. When you finish, comment on the result and then move or complete the card.
 
 ## Rules
@@ -42,25 +43,25 @@ Sharing, members, assistants, API keys and the deletion of boards are available 
 
 | Request | Result |
 |---|---|
-| `GET /boards` | Your boards |
-| `GET /boards/{uuid}` | A complete board. Filters: `search`, `label`, `assignee`, `due` |
-| `GET /cards?search=text` | Cards of all your boards |
-| `POST /boards/{uuid}/columns` | Add a column |
-| `POST /columns/{uuid}/cards` | Create a card |
-| `PATCH /cards/{uuid}` | Edit a card |
-| `POST /cards/{uuid}/move` | Move a card |
-| `POST /cards/{uuid}/archive` | Archive a card |
-| `POST /cards/{uuid}/checklists` | Add a checklist, with its items |
-| `PATCH /checklist-items/{uuid}` | Complete or reopen an item |
-| `POST /cards/{uuid}/comments` | Comment on a card |
-| `GET /changes?since=TIME` | What other members changed |
+| `GET /api/v1/boards` | Your boards |
+| `GET /api/v1/boards/{uuid}` | A complete board. Filters: `search`, `label`, `assignee`, `due` |
+| `GET /api/v1/cards?search=text` | Cards of all your boards |
+| `POST /api/v1/boards/{uuid}/columns` | Add a column |
+| `POST /api/v1/columns/{uuid}/cards` | Create a card |
+| `PATCH /api/v1/cards/{uuid}` | Edit a card |
+| `POST /api/v1/cards/{uuid}/move` | Move a card |
+| `POST /api/v1/cards/{uuid}/archive` | Archive a card |
+| `POST /api/v1/cards/{uuid}/checklists` | Add a checklist, with its items |
+| `PATCH /api/v1/checklist-items/{uuid}` | Complete or reopen an item |
+| `POST /api/v1/cards/{uuid}/comments` | Comment on a card |
+| `GET /api/v1/changes?since=TIME` | What other members changed |
 
 The specification lists all requests and fields.
 
 Create a card:
 
 ```
-POST {{ base_url }}/columns/COLUMN_UUID/cards
+POST {{ server_url }}/api/v1/columns/COLUMN_UUID/cards
 Idempotency-Key: create-release-notes-1
 {"title": "Write the release notes", "description": "Include the **new** features.", "due_date": "2027-01-15"}
 ```
@@ -68,13 +69,13 @@ Idempotency-Key: create-release-notes-1
 Move it to the top of another column:
 
 ```
-POST {{ base_url }}/cards/CARD_UUID/move
+POST {{ server_url }}/api/v1/cards/CARD_UUID/move
 {"column": "COLUMN_UUID", "position": 0}
 ```
 
 ## Updating a card
 
-`PATCH /cards/{uuid}` requires the `version` you read. If someone changed the card after that, the response is 409: read
+`PATCH /api/v1/cards/{uuid}` requires the `version` you read. If someone changed the card after that, the response is 409: read
 the card again and repeat the change only if it still applies. Send only the fields you want to change. The `labels` and
 `assignees` lists replace the current ones.
 
@@ -85,7 +86,7 @@ the same key: the API returns the object created the first time instead of a dup
 
 ## Following changes
 
-Call `GET /changes?since=TIME` and save the `next_since` value for the next query. If `has_more` is true, query again
+Call `GET /api/v1/changes?since=TIME` and save the `next_since` value for the next query. If `has_more` is true, query again
 immediately. Your own changes are left out unless you send `include_own=true`.
 
 ## Errors

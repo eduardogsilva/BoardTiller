@@ -1122,6 +1122,14 @@ img.board-backdrop {
     color: var(--tblr-danger);
 }
 
+[data-bs-theme="dark"] .login-challenge [data-state="ok"] dd {
+    color: color-mix(in srgb, var(--tblr-success) 60%, white);
+}
+
+[data-bs-theme="dark"] .login-challenge [data-state="failed"] dd {
+    color: color-mix(in srgb, var(--tblr-danger) 70%, white);
+}
+
 .login-challenge-actions {
     display: flex;
     flex-wrap: wrap;
