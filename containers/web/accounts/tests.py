@@ -270,7 +270,7 @@ class InvitationTests(EmailTestCase):
     def test_expired_and_canceled_invitations_are_refused(self):
         self.invite()
         link = self.get_link()
-        Invitation.objects.update(sent_at=timezone.now() - timedelta(days=8))
+        Invitation.objects.update(sent_at=timezone.now() - timedelta(hours=25))
         self.accept_with_new_account(link)
         self.client.force_login(self.ana)
         self.forget_requests()

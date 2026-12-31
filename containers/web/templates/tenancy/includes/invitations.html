@@ -6,7 +6,7 @@
     {% if invitation_form.role %}<div class="col-8 col-sm-3">{{ invitation_form.role|as_crispy_field }}</div>{% endif %}
     <div class="{% if invitation_form.role %}col-4{% else %}col-12{% endif %} col-sm-auto"><button type="submit" class="btn btn-primary w-100{% if invitation_form.role %} share-submit{% else %} invite-submit{% endif %}">{% translate "Invite" %}</button></div>
   </div>
-  <p class="form-hint mb-0">{% if invitation_form.role %}{% translate "For people without an account. The link is valid for 7 days." %}{% else %}{% translate "The person creates an account, without access to your boards. The link is valid for 7 days." %}{% endif %}</p>
+  <p class="form-hint mb-0">{% if invitation_form.role %}{% translate "For people without an account. The link is valid for 24 hours." %}{% else %}{% translate "The person creates an account, without access to your boards. The link is valid for 24 hours." %}{% endif %}</p>
 </form>
 {% if invitations %}
 <h3>{% translate "Pending invitations" %}</h3>
@@ -15,7 +15,7 @@
     <li class="member-row">
       <div class="flex-fill text-break">
         {{ invitation.email }}
-        <div class="text-secondary small">{% if invitation.role %}{{ invitation.get_role_display }}, {% endif %}{% if invitation.is_valid %}{% blocktranslate with date=invitation.sent_at|date:"SHORT_DATE_FORMAT" %}sent on {{ date }}{% endblocktranslate %}{% else %}{% translate "expired" %}{% endif %}</div>
+        <div class="text-secondary small">{% if invitation.role %}{{ invitation.get_role_display }}, {% endif %}{% if invitation.is_valid %}{% blocktranslate with date=invitation.sent_at|date:"SHORT_DATETIME_FORMAT" %}sent on {{ date }}{% endblocktranslate %}{% else %}{% translate "expired" %}{% endif %}</div>
       </div>
       <form method="post" action="{% url 'invitation_resend' invitation.uuid %}">
         {% csrf_token %}

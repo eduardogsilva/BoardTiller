@@ -113,7 +113,7 @@ def send_invitation(invitation, invited_user, url):
                 _('%(name)s (@%(username)s) invited you to the organization "%(place)s" with the %(role)s role.'))
         send('invitation', invited_user, invitation.email, subject % values, [
             text % values,
-            _('The invitation is valid for 7 days and can be used once.'),
+            _('The invitation is valid for 24 hours and can be used once.'),
             _('If you do not know this person, ignore this message.'),
         ], _('Accept invitation'), url)
 

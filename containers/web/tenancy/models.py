@@ -10,7 +10,7 @@ from core.models import BaseModel
 from core.permissions import MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, ORGANIZATIONS_VIEW, RoleChoices
 from tenancy.access import TenantModel, user_can
 
-INVITATION_DAYS = 7
+INVITATION_HOURS = 24
 
 
 class Tenant(BaseModel):
@@ -120,6 +120,6 @@ class Invitation(TenantModel):
     @property
     def is_valid(self):
         """The sender must still be able to give the access."""
-        if self.sent_at < timezone.now() - timedelta(days=INVITATION_DAYS) or not self.invited_by.is_active:
+        if self.sent_at < timezone.now() - timedelta(hours=INVITATION_HOURS) or not self.invited_by.is_active:
             return False
         return self.scope is None or user_can(self.invited_by, MEMBERS_MANAGE, self.scope)

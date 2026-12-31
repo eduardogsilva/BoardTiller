@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:34-0300\n"
+"POT-Creation-Date: 2026-12-31 17:37-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -128,8 +128,8 @@ msgstr ""
 "o papel %(role)s."
 
 #: accounts/emails.py:116
-msgid "The invitation is valid for 7 days and can be used once."
-msgstr "O convite vale por 7 dias e pode ser usado uma vez."
+msgid "The invitation is valid for 24 hours and can be used once."
+msgstr "O convite vale por 24 horas e pode ser usado uma vez."
 
 #: accounts/emails.py:117
 msgid "If you do not know this person, ignore this message."
@@ -2167,15 +2167,14 @@ msgid "Invite"
 msgstr "Convidar"
 
 #: templates/tenancy/includes/invitations.html:9
-msgid "For people without an account. The link is valid for 7 days."
-msgstr "Para quem ainda não tem conta. O link vale por 7 dias."
+msgid "For people without an account. The link is valid for 24 hours."
+msgstr "Para quem ainda não tem conta. O link vale por 24 horas."
 
 #: templates/tenancy/includes/invitations.html:9
 msgid ""
 "The person creates an account, without access to your boards. The link is "
-"valid for 7 days."
+"valid for 24 hours."
 msgstr ""
-"A pessoa cria uma conta, sem acesso aos seus quadros. O link vale por 7 dias."
 
 #: templates/tenancy/includes/invitations.html:12
 msgid "Pending invitations"
