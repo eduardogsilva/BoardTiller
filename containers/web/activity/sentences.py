@@ -1,5 +1,7 @@
 """Turns activity entries into sentences for the interface."""
 
+from django.utils.html import conditional_escape, format_html
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
@@ -40,14 +42,28 @@ def get_change(entry, field, key):
     return next((change.get(key, '') for change in entry.changes if change['field'] == field), '')
 
 
-def describe(entry):
-    """The action in one sentence, without the name of the author."""
-    values = {
+def get_values(entry):
+    return {
         'name': entry.object_name, 'type': OBJECT_TYPES.get(entry.object_type, entry.object_type),
         'parent': entry.parent_name, 'column': get_change(entry, 'column', 'after'),
         'role': _(get_change(entry, 'role', 'after') or ' '), 'place': entry.board_name or (
             entry.organization.name if entry.organization else ''),
     }
+
+
+def describe_html(entry, card_url, opens_dialog=False):
+    """The same sentence as HTML, with the card, or what was changed in it, as a link."""
+    values = {key: conditional_escape(value) for key, value in get_values(entry).items()}
+    if card_url:
+        key = 'parent' if entry.object_type in ('comment', 'checklistitem') else 'name'
+        template = '<a href="{}" data-dialog>{}</a>' if opens_dialog else '<a href="{}">{}</a>'
+        values[key] = format_html(template, card_url, values[key])
+    return mark_safe(describe(entry, values))
+
+
+def describe(entry, values=None):
+    """The action in one sentence, without the name of the author."""
+    values = values or get_values(entry)
     if entry.object_type == 'user':
         return {
             'signed_up': _('signed up'),

@@ -47,5 +47,12 @@ class ActivityEntry(TenantModel):
         ordering = ['-created', '-pk']
         indexes = [models.Index(fields=['tenant', '-created'])]
 
+    @property
+    def card_uuid(self):
+        """The card that was changed, or that contains what was changed."""
+        if self.object_type == 'card':
+            return self.object_uuid
+        return self.parent_uuid if self.parent_type == 'card' else None
+
     def __str__(self):
         return f'{self.user_name}: {self.action} {self.object_type}'

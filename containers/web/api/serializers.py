@@ -109,15 +109,11 @@ def board(request, target, **filters):
 
 
 def change(entry):
-    if entry.object_type == 'card':
-        card_uuid = entry.object_uuid
-    else:
-        card_uuid = entry.parent_uuid if entry.parent_type == 'card' else None
     with translation.override('en'):
         summary = f'{entry.user_name} {describe(entry)}'
     return {
         'uuid': entry.uuid, 'created': entry.created, 'author_name': entry.user_name,
         'author_is_assistant': entry.user_is_assistant, 'action': entry.action, 'object_type': entry.object_type,
-        'object_uuid': entry.object_uuid, 'object_name': entry.object_name, 'card_uuid': card_uuid,
+        'object_uuid': entry.object_uuid, 'object_name': entry.object_name, 'card_uuid': entry.card_uuid,
         'board_uuid': entry.board_uuid, 'board_name': entry.board_name, 'summary': summary, 'changes': entry.changes,
     }

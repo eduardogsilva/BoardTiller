@@ -12,7 +12,7 @@ from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from activity.models import ActivityEntry
-from activity.queries import get_visible_entries
+from activity.queries import add_links, get_visible_entries
 from activity.sentences import describe
 from boards import services
 from boards.forms import BoardFilterForm, BoardForm, CardForm, CommentForm, LabelForm
@@ -104,8 +104,8 @@ def board_detail(request, board_uuid):
         'can_edit_columns': user_can(request.user, COLUMNS_MANAGE, board),
         'can_edit_labels': user_can(request.user, LABELS_MANAGE, board),
         'can_edit_cards': user_can(request.user, CARDS_MANAGE, board),
-        'recent_activity': get_visible_entries(
-            request.user, board, Q(board_uuid=board.uuid))[:RECENT_ACTIVITY_SIZE],
+        'recent_activity': add_links(request.user, get_visible_entries(
+            request.user, board, Q(board_uuid=board.uuid))[:RECENT_ACTIVITY_SIZE]),
         'can_leave': RoleAssignment.objects.filter(board=board, user=request.user).exists(),
     }, notice=get_notice(request, auto_refresh, entries))
 

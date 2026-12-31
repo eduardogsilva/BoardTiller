@@ -3,7 +3,7 @@ from django.utils.dateparse import parse_date
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
-from activity.sentences import OBJECT_TYPES, describe
+from activity.sentences import OBJECT_TYPES, describe_html
 from core.markdown import render_markdown
 
 register = template.Library()
@@ -17,9 +17,9 @@ def markdown(text):
     return render_markdown(text)
 
 
-@register.filter
-def sentence(entry):
-    return describe(entry)
+@register.simple_tag
+def sentence(entry, opens_dialog=False):
+    return describe_html(entry, entry.card_url, opens_dialog)
 
 
 @register.filter

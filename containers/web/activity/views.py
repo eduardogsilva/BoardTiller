@@ -7,7 +7,7 @@ from django.utils.translation import gettext as _
 
 from activity.forms import ActivityFilterForm
 from activity.models import ActivityEntry
-from activity.queries import get_visible_entries
+from activity.queries import add_links, get_visible_entries
 from assistants.models import Assistant
 from boards.models import Board, Card
 from core.pagination import paginate
@@ -38,8 +38,10 @@ def activity_log(request):
             entries = entries.filter(created__date__gte=filters['date_from'])
         if filters['date_to']:
             entries = entries.filter(created__date__lte=filters['date_to'])
+    page = paginate(request, entries)
+    page.object_list = add_links(request.user, page)
     return render(request, 'activity/log.html', {
-        'page_title': _('Activity'), 'form': form, 'page': paginate(request, entries),
+        'page_title': _('Activity'), 'form': form, 'page': page,
         'is_filtered': any(request.GET.get(name) for name in form.fields),
     })
 
@@ -69,8 +71,10 @@ def history(request, object_type, object_uuid):
         entries = entries.filter(changes__contains=[{'field': field}])
     urls = {'board': 'board_detail', 'card': 'card_detail', 'organization': 'organization_detail',
             'assistant': 'assistant_detail'}
+    page = paginate(request, entries)
+    page.object_list = add_links(request.user, page)
     return render(request, 'activity/history.html', {
-        'page_title': _('History of %(name)s') % {'name': target}, 'page': paginate(request, entries),
+        'page_title': _('History of %(name)s') % {'name': target}, 'page': page,
         'fields': sorted(fields.items(), key=lambda item: item[1]), 'selected_field': field,
         # In a dialog, only the card has a previous step. The others open over their own page.
         'back_url': '' if request.is_dialog and object_type != 'card' else reverse(
