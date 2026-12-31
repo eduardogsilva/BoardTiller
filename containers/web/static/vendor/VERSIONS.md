@@ -10,5 +10,6 @@ Served locally (no CDN). Update by replacing the files and this list. Checksums 
 | idiomorph | 0.9.0 | https://registry.npmjs.org/idiomorph/-/idiomorph-0.9.0.tgz | 0BSD |
 | SortableJS (`sortablejs`) | 1.15.7 | https://registry.npmjs.org/sortablejs/-/sortablejs-1.15.7.tgz | MIT |
 | Nunito (`@fontsource-variable/nunito`) | 6.0.2 | https://registry.npmjs.org/@fontsource-variable/nunito/-/nunito-6.0.2.tgz | OFL-1.1 |
+| Altcha (`altcha`) | 2.3.0 | https://registry.npmjs.org/altcha/-/altcha-2.3.0.tgz | MIT |
 
 Tabler UI bundles Bootstrap 5 (CSS and JS). Source map references were removed from its files.

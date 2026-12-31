@@ -1,0 +1,77 @@
+{% load static i18n login_challenge %}{# Below the form it protects. The form has data-login-challenge and a hidden altcha field. #}
+{% login_challenge_disabled as disabled %}
+{% if disabled %}
+<div class="login-challenge login-challenge-disabled" role="status">
+    <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+    <span>{% translate 'Browser verification is temporarily disabled. If you manage this server, restart the container to enable it.' %}</span>
+</div>
+{% else %}
+<noscript><div class="alert alert-warning mt-3">{% translate 'JavaScript is required to use this form.' %}</div></noscript>
+<details id="login-challenge" class="login-challenge" data-state="running" hidden{% if request.login_challenge_refusal %} open{% endif %}
+         data-url="{% url 'login_challenge' challenge_scope %}"
+         data-worker="{% static 'js/login-challenge-worker.js' %}"
+         data-idle="{% translate 'Browser verification' %}"
+         data-running="{% translate 'Verifying your browser...' %}"
+         data-ok="{% translate 'Browser verified' %}"
+         data-failed="{% translate 'We could not verify your browser' %}"
+         data-copied="{% translate 'Copied' %}">
+    <summary><span class="login-challenge-dot"></span> <span role="status">{% translate 'Verifying your browser...' %}</span> <i class="ti ti-chevron-down" aria-hidden="true"></i></summary>
+    <p>{% translate 'This check prevents bots from guessing passwords. If it fails, copy these details and send them to your administrator.' %}</p>
+    <dl>
+        {% if request.login_challenge_refusal %}
+            <div data-state="failed">
+                <dt>{% translate 'Last attempt' %}</dt>
+                <dd>
+                    {% if request.login_challenge_refusal == 'missing' %}
+                        {% translate 'The form was sent without the verification.' %}
+                    {% elif request.login_challenge_refusal == 'expired' %}
+                        {% translate 'The verification had expired.' %}
+                    {% elif request.login_challenge_refusal == 'used' %}
+                        {% translate 'The verification had already been used.' %}
+                    {% else %}
+                        {% translate 'The server did not accept the verification.' %}
+                    {% endif %}
+                </dd>
+            </div>
+        {% endif %}
+        <div data-step="files" data-ok="{% translate 'Loaded' %}"
+             data-failed="{% translate 'Some files could not be loaded. Disable ad blockers and extensions for this page and reload it.' %}">
+            <dt>{% translate 'Page files' %}</dt><dd>-</dd>
+        </div>
+        <div data-step="challenge" data-running="{% translate 'Waiting for the server' %}"
+             data-ok="{% translate 'Received in {time} ms' %}"
+             data-unreachable="{% translate 'Could not reach the server.' %}"
+             data-refused="{% translate 'The server returned error {status}.' %}"
+             data-unexpected="{% translate 'The server returned an unexpected response.' %}">
+            <dt>{% translate 'Challenge from the server' %}</dt><dd>-</dd>
+        </div>
+        <div data-step="calculation" data-running="{% translate 'In progress' %}"
+             data-ok="{% translate 'Finished in {time} s' %}"
+             data-failed="{% translate 'The browser could not finish the calculation. Disable ad blockers and extensions for this page and try again.' %}">
+            <dt>{% translate 'Calculation in the browser' %}</dt><dd>-</dd>
+        </div>
+        <div data-step="cookies" data-ok="{% translate 'Enabled' %}"
+             data-failed="{% translate 'Blocked. Allow cookies for this site.' %}">
+            <dt>{% translate 'Cookies' %}</dt><dd>-</dd>
+        </div>
+    </dl>
+    <div class="login-challenge-actions">
+        <button type="button" class="btn btn-sm btn-primary" data-action="retry" hidden>{% translate 'Try again' %}</button>
+        <button type="button" class="btn btn-sm btn-ghost-secondary" data-action="copy" hidden>{% translate 'Copy details' %}</button>
+    </div>
+</details>
+<script>
+    // Here because it has to work when the files below are blocked
+    function showLoginChallengeNotLoaded() {
+        const panel = document.getElementById('login-challenge');
+        const step = panel.querySelector('[data-step="files"]');
+        panel.dataset.state = step.dataset.state = 'failed';
+        panel.querySelector('[role="status"]').textContent = panel.dataset.failed;
+        step.querySelector('dd').textContent = step.dataset.failed;
+        panel.hidden = false;
+        panel.open = true;
+    }
+</script>
+<script type="module" src="{% static 'vendor/altcha/altcha.js' %}"></script>
+<script type="module" src="{% static 'js/login-challenge.js' %}" onerror="showLoginChallengeNotLoaded()"></script>
+{% endif %}

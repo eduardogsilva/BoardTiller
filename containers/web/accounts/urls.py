@@ -1,8 +1,10 @@
 from django.urls import path
 
 from accounts import views
+from accounts.challenge import login_challenge
 
 urlpatterns = [
+    path('challenge/<str:scope>/', login_challenge, name='login_challenge'),
     path('sign-up/', views.sign_up, name='sign_up'),
     path('email/verify/', views.unverified_email, name='unverified_email'),
     path('email/verify/<str:token>/', views.verify_email, name='verify_email'),

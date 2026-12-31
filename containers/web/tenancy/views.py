@@ -11,6 +11,7 @@ from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from accounts.forms import InvitedSignUpForm
+from accounts.protection import check_form, get_refused_values
 from accounts.services import find_verified
 from assistants.models import Assistant
 from boards.models import Board, Card
@@ -265,7 +266,9 @@ def invitation(request, token):
         return render(request, 'tenancy/invitation.html', context)
     if find_verified(found.email):
         return render(request, 'tenancy/invitation.html', {**context, 'has_account': True})
-    form = InvitedSignUpForm(request.POST or None, address=found.email)
+    refusal = check_form(request, 'invitation')
+    form = InvitedSignUpForm(
+        None if refusal else request.POST or None, address=found.email, initial=get_refused_values(request))
     if form.is_valid():
         try:
             user = invitation_services.create_invited_account(form, Actor.from_request(request).ip_address, found)

@@ -34,7 +34,8 @@ class SignUpForm(HelperMixin, BaseUserCreationForm):
 
 class InvitedSignUpForm(SignUpForm):
     def __init__(self, *args, address, **kwargs):
-        super().__init__(*args, initial={'email': address}, **kwargs)
+        super().__init__(*args, **kwargs)
+        self.initial['email'] = address
         self.fields['email'].disabled = True
 
 

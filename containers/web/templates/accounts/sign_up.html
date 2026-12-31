@@ -5,11 +5,14 @@
 <div class="card card-md">
   <div class="card-body">
     <h1 class="h2 text-center mb-4">{% translate "Create account" %}</h1>
-    <form method="post" novalidate>
+    {% include "accounts/includes/form_refusal.html" %}
+    <form method="post" data-login-challenge="onsubmit" novalidate>
       {% csrf_token %}
+      <input type="hidden" name="altcha">
       {% crispy form %}
       <button type="submit" class="btn btn-primary w-100 mt-2">{% translate "Create account" %}</button>
     </form>
+    {% include "accounts/includes/login_challenge.html" with challenge_scope="sign_up" %}
   </div>
 </div>
 <p class="text-center text-secondary mt-3">{% translate "Already have an account?" %} <a href="{% url 'login' %}">{% translate "Sign in" %}</a></p>

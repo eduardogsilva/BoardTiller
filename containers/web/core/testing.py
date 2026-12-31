@@ -1,5 +1,7 @@
 """Shared data for the tests: two accounts, with a complete board in the first one."""
 
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 
@@ -15,6 +17,12 @@ PASSWORD = 'test-only-Pass-123'
 @override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'], EMAILS_ENABLED=False,
                    SIGN_UP_MODE='open')
 class BoardTestCase(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        """The browser verification has its own tests."""
+        super().setUpClass()
+        cls.enterClassContext(patch('accounts.challenge.challenge_is_disabled', return_value=True))
+
     @classmethod
     def setUpTestData(cls):
         cls.ana = cls.create_person('ana')

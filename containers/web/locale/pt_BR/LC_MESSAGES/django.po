@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:37-0300\n"
+"POT-Creation-Date: 2026-12-31 17:49-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -22,7 +22,7 @@ msgstr "Olá, %(name)s."
 msgid "Hello."
 msgstr "Olá."
 
-#: accounts/emails.py:73 accounts/views.py:77 accounts/views.py:93
+#: accounts/emails.py:73 accounts/views.py:79 accounts/views.py:95
 #: templates/accounts/unverified_email.html:7
 #: templates/accounts/verify_email.html:8
 msgid "Verify your email address"
@@ -61,10 +61,10 @@ msgstr ""
 msgid "If this was not you, no action is needed."
 msgstr "Se não foi você, não é preciso fazer nada."
 
-#: accounts/emails.py:85 accounts/views.py:100
-#: templates/accounts/sign_in.html:7 templates/accounts/sign_in.html:12
-#: templates/accounts/sign_up.html:15 templates/accounts/verify_email.html:17
-#: templates/tenancy/invitation.html:26 templates/tenancy/invitation.html:37
+#: accounts/emails.py:85 accounts/views.py:102
+#: templates/accounts/sign_in.html:7 templates/accounts/sign_in.html:14
+#: templates/accounts/sign_up.html:18 templates/accounts/verify_email.html:17
+#: templates/tenancy/invitation.html:26 templates/tenancy/invitation.html:40
 msgid "Sign in"
 msgstr "Entrar"
 
@@ -88,7 +88,7 @@ msgid ""
 msgstr ""
 "Se você não pediu esta mensagem, ignore-a. Sua senha não será alterada."
 
-#: accounts/emails.py:94 accounts/views.py:132 accounts/views.py:144
+#: accounts/emails.py:94 accounts/views.py:142 accounts/views.py:154
 #: templates/accounts/recover_password.html:7
 msgid "Reset password"
 msgstr "Redefinir senha"
@@ -185,42 +185,42 @@ msgstr "Mínimo de 8 caracteres. Evite senhas comuns."
 msgid "This username is not available."
 msgstr "Este nome de usuário não está disponível."
 
-#: accounts/forms.py:42 templates/accounts/preferences.html:12
+#: accounts/forms.py:43 templates/accounts/preferences.html:12
 #: tenancy/forms.py:21
 msgid "Email address"
 msgstr "E-mail"
 
-#: accounts/forms.py:66
+#: accounts/forms.py:67
 msgid "New email address"
 msgstr "Novo e-mail"
 
-#: accounts/forms.py:68
+#: accounts/forms.py:69
 msgid "Current password"
 msgstr "Senha atual"
 
-#: accounts/forms.py:78
+#: accounts/forms.py:79
 msgid "This is already your email address."
 msgstr "Este já é o seu e-mail."
 
-#: accounts/forms.py:80
+#: accounts/forms.py:81
 msgid "Incorrect password."
 msgstr "Senha incorreta."
 
-#: accounts/forms.py:88
+#: accounts/forms.py:89
 msgid "Displayed to other people instead of your username."
 msgstr "Exibido para outras pessoas no lugar do nome de usuário."
 
-#: accounts/forms.py:89 assistants/forms.py:15
+#: accounts/forms.py:90 assistants/forms.py:15
 msgid "Avatar color"
 msgstr "Cor do avatar"
 
-#: accounts/forms.py:93 activity/models.py:16
+#: accounts/forms.py:94 activity/models.py:16
 #: templates/includes/language_options.html:5
 #: templates/includes/theme_options.html:3
 msgid "Automatic"
 msgstr "Automático"
 
-#: accounts/forms.py:96
+#: accounts/forms.py:97
 msgid "Default"
 msgstr "Padrão"
 
@@ -264,78 +264,82 @@ msgstr "tema"
 msgid "time zone"
 msgstr "fuso horário"
 
-#: accounts/views.py:31 tenancy/invitations.py:47
+#: accounts/protection.py:13
+msgid "Browser verification failed. Try again."
+msgstr "A verificação do navegador falhou. Tente novamente."
+
+#: accounts/views.py:32 tenancy/invitations.py:47
 msgid "Too many messages requested. Try again later."
 msgstr "Muitas mensagens solicitadas. Tente novamente mais tarde."
 
-#: accounts/views.py:40 accounts/views.py:58 templates/accounts/sign_in.html:17
-#: templates/accounts/sign_up.html:7 templates/accounts/sign_up.html:11
-#: templates/tenancy/invitation.html:31
+#: accounts/views.py:41 accounts/views.py:60 templates/accounts/sign_in.html:20
+#: templates/accounts/sign_up.html:7 templates/accounts/sign_up.html:13
+#: templates/tenancy/invitation.html:33
 msgid "Create account"
 msgstr "Criar conta"
 
-#: accounts/views.py:56
+#: accounts/views.py:58
 msgid "Welcome to BoardTiller. Create your first board to get started."
 msgstr "Boas-vindas ao BoardTiller. Crie seu primeiro quadro para começar."
 
-#: accounts/views.py:72
+#: accounts/views.py:74
 msgid "Message sent."
 msgstr "Mensagem enviada."
 
-#: accounts/views.py:86
+#: accounts/views.py:88
 msgid "Email address verified."
 msgstr "E-mail confirmado."
 
-#: accounts/views.py:129
+#: accounts/views.py:139
 msgid "If the address has an account, a message was sent to it."
 msgstr ""
 "Se houver uma conta com esse e-mail, uma mensagem foi enviada para ele."
 
-#: accounts/views.py:142
+#: accounts/views.py:152
 msgid "Password changed. Sign in with the new password."
 msgstr "Senha alterada. Entre com a nova senha."
 
-#: accounts/views.py:166
+#: accounts/views.py:176
 msgid "Preferences saved."
 msgstr "Preferências salvas."
 
-#: accounts/views.py:168 accounts/views.py:242 templates/base.html:37
+#: accounts/views.py:178 accounts/views.py:252 templates/base.html:37
 msgid "Account"
 msgstr "Conta"
 
-#: accounts/views.py:197
+#: accounts/views.py:207
 msgid "Open the link sent to the new address to complete the change."
 msgstr "Abra o link enviado ao novo e-mail para concluir a alteração."
 
-#: accounts/views.py:198
+#: accounts/views.py:208
 msgid "Email address changed."
 msgstr "E-mail alterado."
 
-#: accounts/views.py:202
+#: accounts/views.py:212
 msgid "Change email address"
 msgstr "Alterar e-mail"
 
-#: accounts/views.py:215
+#: accounts/views.py:225
 msgid "Password changed."
 msgstr "Senha alterada."
 
-#: accounts/views.py:218 templates/accounts/preferences.html:18
+#: accounts/views.py:228 templates/accounts/preferences.html:18
 #: templates/accounts/reset_password.html:12
 msgid "Change password"
 msgstr "Alterar senha"
 
-#: accounts/views.py:231
+#: accounts/views.py:241
 msgid "Account deleted."
 msgstr "Conta excluída."
 
-#: accounts/views.py:236
+#: accounts/views.py:246
 #, python-format
 msgid "%(count)d organization will be deleted."
 msgid_plural "%(count)d organizations will be deleted."
 msgstr[0] "%(count)d organização será excluída."
 msgstr[1] "%(count)d organizações serão excluídas."
 
-#: accounts/views.py:240 tenancy/views.py:119
+#: accounts/views.py:250 tenancy/views.py:120
 #, python-format
 msgid "%(count)d board will be deleted."
 msgid_plural "%(count)d boards will be deleted."
@@ -859,7 +863,7 @@ msgstr "Revogar"
 msgid "%(name)s loses API access through this key."
 msgstr "%(name)s perde o acesso à API por esta chave."
 
-#: boards/forms.py:18 tenancy/views.py:129 tenancy/views.py:324
+#: boards/forms.py:18 tenancy/views.py:130 tenancy/views.py:327
 msgid "Organization"
 msgstr "Organização"
 
@@ -1100,7 +1104,7 @@ msgid_plural "%(count)d members will lose access."
 msgstr[0] "%(count)d membro perderá o acesso."
 msgstr[1] "%(count)d membros perderão o acesso."
 
-#: boards/views.py:171 tenancy/views.py:324
+#: boards/views.py:171 tenancy/views.py:327
 msgid "Board"
 msgstr "Quadro"
 
@@ -1160,7 +1164,7 @@ msgstr "Cartão excluído."
 msgid "Column deleted."
 msgstr "Coluna excluída."
 
-#: boards/views.py:429 tenancy/views.py:122
+#: boards/views.py:429 tenancy/views.py:123
 #, python-format
 msgid "%(count)d card will be deleted."
 msgid_plural "%(count)d cards will be deleted."
@@ -1328,6 +1332,151 @@ msgstr "Ocorreu um erro"
 msgid "Try again in a few minutes."
 msgstr "Tente novamente em alguns minutos."
 
+#: templates/accounts/includes/login_challenge.html:6
+msgid ""
+"Browser verification is temporarily disabled. If you manage this server, "
+"restart the container to enable it."
+msgstr ""
+"A verificação do navegador está desativada temporariamente. Se você "
+"administra este servidor, reinicie o container para ativá-la."
+
+#: templates/accounts/includes/login_challenge.html:9
+msgid "JavaScript is required to use this form."
+msgstr "Este formulário precisa de JavaScript."
+
+#: templates/accounts/includes/login_challenge.html:13
+msgid "Browser verification"
+msgstr "Verificação do navegador"
+
+#: templates/accounts/includes/login_challenge.html:14
+#: templates/accounts/includes/login_challenge.html:18
+msgid "Verifying your browser..."
+msgstr "Verificando seu navegador..."
+
+#: templates/accounts/includes/login_challenge.html:15
+msgid "Browser verified"
+msgstr "Navegador verificado"
+
+#: templates/accounts/includes/login_challenge.html:16
+msgid "We could not verify your browser"
+msgstr "Não foi possível verificar seu navegador"
+
+#: templates/accounts/includes/login_challenge.html:17
+msgid "Copied"
+msgstr "Copiado"
+
+#: templates/accounts/includes/login_challenge.html:19
+msgid ""
+"This check prevents bots from guessing passwords. If it fails, copy these "
+"details and send them to your administrator."
+msgstr ""
+"Esta verificação evita que robôs adivinhem senhas. Se ela falhar, copie "
+"estes detalhes e envie para o administrador."
+
+#: templates/accounts/includes/login_challenge.html:23
+msgid "Last attempt"
+msgstr "Última tentativa"
+
+#: templates/accounts/includes/login_challenge.html:26
+msgid "The form was sent without the verification."
+msgstr "O formulário foi enviado sem a verificação."
+
+#: templates/accounts/includes/login_challenge.html:28
+msgid "The verification had expired."
+msgstr "A verificação estava vencida."
+
+#: templates/accounts/includes/login_challenge.html:30
+msgid "The verification had already been used."
+msgstr "A verificação já tinha sido usada."
+
+#: templates/accounts/includes/login_challenge.html:32
+msgid "The server did not accept the verification."
+msgstr "O servidor não aceitou a verificação."
+
+#: templates/accounts/includes/login_challenge.html:37
+msgid "Loaded"
+msgstr "Carregados"
+
+#: templates/accounts/includes/login_challenge.html:38
+msgid ""
+"Some files could not be loaded. Disable ad blockers and extensions for this "
+"page and reload it."
+msgstr ""
+"Alguns arquivos não foram carregados. Desative bloqueadores de anúncios e "
+"extensões nesta página e recarregue."
+
+#: templates/accounts/includes/login_challenge.html:39
+msgid "Page files"
+msgstr "Arquivos da página"
+
+#: templates/accounts/includes/login_challenge.html:41
+msgid "Waiting for the server"
+msgstr "Aguardando o servidor"
+
+#: templates/accounts/includes/login_challenge.html:42
+#, python-brace-format
+msgid "Received in {time} ms"
+msgstr "Recebido em {time} ms"
+
+#: templates/accounts/includes/login_challenge.html:43
+msgid "Could not reach the server."
+msgstr "Não foi possível acessar o servidor."
+
+#: templates/accounts/includes/login_challenge.html:44
+#, python-brace-format
+msgid "The server returned error {status}."
+msgstr "O servidor retornou o erro {status}."
+
+#: templates/accounts/includes/login_challenge.html:45
+msgid "The server returned an unexpected response."
+msgstr "O servidor retornou uma resposta inesperada."
+
+#: templates/accounts/includes/login_challenge.html:46
+msgid "Challenge from the server"
+msgstr "Desafio do servidor"
+
+#: templates/accounts/includes/login_challenge.html:48
+msgid "In progress"
+msgstr "Em andamento"
+
+#: templates/accounts/includes/login_challenge.html:49
+#, python-brace-format
+msgid "Finished in {time} s"
+msgstr "Concluído em {time} s"
+
+#: templates/accounts/includes/login_challenge.html:50
+msgid ""
+"The browser could not finish the calculation. Disable ad blockers and "
+"extensions for this page and try again."
+msgstr ""
+"O navegador não conseguiu concluir o cálculo. Desative bloqueadores de "
+"anúncios e extensões nesta página e tente novamente."
+
+#: templates/accounts/includes/login_challenge.html:51
+msgid "Calculation in the browser"
+msgstr "Cálculo no navegador"
+
+#: templates/accounts/includes/login_challenge.html:53
+msgid "Enabled"
+msgstr "Ativados"
+
+#: templates/accounts/includes/login_challenge.html:54
+msgid "Blocked. Allow cookies for this site."
+msgstr "Bloqueados. Permita os cookies deste site."
+
+#: templates/accounts/includes/login_challenge.html:55
+msgid "Cookies"
+msgstr "Cookies"
+
+#: templates/accounts/includes/login_challenge.html:59
+#: templates/core/offline.html:10
+msgid "Try again"
+msgstr "Tentar novamente"
+
+#: templates/accounts/includes/login_challenge.html:60
+msgid "Copy details"
+msgstr "Copiar detalhes"
+
 #: templates/accounts/preferences.html:11 tenancy/forms.py:34
 msgid "Username"
 msgstr "Nome de usuário"
@@ -1358,11 +1507,11 @@ msgid ""
 msgstr ""
 "Informe o e-mail da sua conta para receber um link e escolher uma nova senha."
 
-#: templates/accounts/recover_password.html:12
+#: templates/accounts/recover_password.html:14
 msgid "Send link"
 msgstr "Enviar link"
 
-#: templates/accounts/recover_password.html:16
+#: templates/accounts/recover_password.html:19
 #: templates/accounts/sign_up_closed.html:9
 #: templates/accounts/unverified_email.html:24
 msgid "Back to sign in"
@@ -1381,15 +1530,15 @@ msgstr "Link inválido ou vencido"
 msgid "Request another link"
 msgstr "Pedir outro link"
 
-#: templates/accounts/sign_in.html:14
+#: templates/accounts/sign_in.html:17
 msgid "Forgot password?"
 msgstr "Esqueceu a senha?"
 
-#: templates/accounts/sign_in.html:17
+#: templates/accounts/sign_in.html:20
 msgid "No account yet?"
 msgstr "Ainda não tem conta?"
 
-#: templates/accounts/sign_up.html:15 templates/tenancy/invitation.html:37
+#: templates/accounts/sign_up.html:18 templates/tenancy/invitation.html:40
 msgid "Already have an account?"
 msgstr "Já tem uma conta?"
 
@@ -1638,7 +1787,7 @@ msgstr "Menu principal"
 
 #: templates/base.html:18 templates/boards/includes/board_bar.html:3
 #: templates/tenancy/includes/organization_block.html:11
-#: templates/tenancy/organization.html:4 tenancy/views.py:53
+#: templates/tenancy/organization.html:4 tenancy/views.py:54
 msgid "Boards"
 msgstr "Quadros"
 
@@ -1654,7 +1803,7 @@ msgstr "Idioma"
 msgid "Account menu"
 msgstr "Menu da conta"
 
-#: templates/base.html:38 tenancy/views.py:211
+#: templates/base.html:38 tenancy/views.py:212
 msgid "Invite someone"
 msgstr "Convidar alguém"
 
@@ -2052,10 +2201,6 @@ msgstr "Você está sem conexão"
 msgid "This page reloads when the connection returns."
 msgstr "Esta página é recarregada quando a conexão voltar."
 
-#: templates/core/offline.html:10
-msgid "Try again"
-msgstr "Tentar novamente"
-
 #: templates/generic_delete_confirmation.html:4
 msgid "Confirm"
 msgstr "Confirmar"
@@ -2141,7 +2286,7 @@ msgstr "Olá, %(name)s"
 msgid "Continue where you left off, or start a new board."
 msgstr "Continue de onde parou ou comece um novo quadro."
 
-#: templates/tenancy/home.html:7 tenancy/views.py:97
+#: templates/tenancy/home.html:7 tenancy/views.py:98
 msgid "New organization"
 msgstr "Nova organização"
 
@@ -2210,7 +2355,7 @@ msgstr "Cancelar o convite para %(address)s"
 msgid "Members"
 msgstr "Membros"
 
-#: templates/tenancy/includes/organization_block.html:23 tenancy/views.py:325
+#: templates/tenancy/includes/organization_block.html:23 tenancy/views.py:328
 msgid "Leave"
 msgstr "Sair"
 
@@ -2349,69 +2494,69 @@ msgstr ""
 "%(name)s já tem o papel %(role)s pela organização. Selecione um papel "
 "superior."
 
-#: tenancy/views.py:94
+#: tenancy/views.py:95
 msgid "Organization saved."
 msgstr "Organização salva."
 
-#: tenancy/views.py:97
+#: tenancy/views.py:98
 msgid "Edit organization"
 msgstr "Editar organização"
 
-#: tenancy/views.py:112
+#: tenancy/views.py:113
 msgid "Organization deleted."
 msgstr "Organização excluída."
 
-#: tenancy/views.py:126
+#: tenancy/views.py:127
 #, python-format
 msgid "%(count)d assistant will be deleted and lose API access."
 msgid_plural "%(count)d assistants will be deleted and lose API access."
 msgstr[0] "%(count)d assistente será excluído e perderá o acesso à API."
 msgstr[1] "%(count)d assistentes serão excluídos e perderão o acesso à API."
 
-#: tenancy/views.py:157
+#: tenancy/views.py:158
 #, python-format
 msgid "%(name)s now has the %(role)s role."
 msgstr "%(name)s agora tem o papel %(role)s."
 
-#: tenancy/views.py:167
+#: tenancy/views.py:168
 #, python-format
 msgid "Share %(name)s"
 msgstr "Compartilhar %(name)s"
 
-#: tenancy/views.py:187 tenancy/views.py:232
+#: tenancy/views.py:188 tenancy/views.py:233
 #, python-format
 msgid "Invitation sent to %(address)s."
 msgstr "Convite enviado para %(address)s."
 
-#: tenancy/views.py:243
+#: tenancy/views.py:244
 msgid "Invitation canceled."
 msgstr "Convite cancelado."
 
-#: tenancy/views.py:250
+#: tenancy/views.py:251
 msgid "Invitation"
 msgstr "Convite"
 
-#: tenancy/views.py:263
+#: tenancy/views.py:264
 msgid "Invitation accepted."
 msgstr "Convite aceito."
 
-#: tenancy/views.py:276
+#: tenancy/views.py:279
 msgid "Welcome to BoardTiller."
 msgstr "Boas-vindas ao BoardTiller."
 
-#: tenancy/views.py:295
+#: tenancy/views.py:298
 msgid "Role updated."
 msgstr "Papel atualizado."
 
-#: tenancy/views.py:308
+#: tenancy/views.py:311
 msgid "Access removed."
 msgstr "Acesso removido."
 
-#: tenancy/views.py:321
+#: tenancy/views.py:324
 #, python-format
 msgid "You left %(name)s."
 msgstr "Você saiu de %(name)s."
 
-#: tenancy/views.py:326
+#: tenancy/views.py:329
 msgid "You will lose access until someone shares it with you again."
 msgstr "Você perderá o acesso até que alguém compartilhe com você novamente."

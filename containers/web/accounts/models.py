@@ -73,3 +73,10 @@ class EmailRequest(BaseModel):
 
     class Meta:
         indexes = [models.Index(fields=['address_hash', 'created']), models.Index(fields=['ip_address', 'created'])]
+
+
+class UsedChallenge(BaseModel):
+    """A solution accepted by a form, kept until it expires because each one is accepted only once."""
+
+    challenge = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField(db_index=True)

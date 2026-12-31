@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
 from accounts import emails, services
+from accounts.protection import check_form, get_refused_values
 from accounts.forms import (
     AddressForm, ChangeEmailForm, ChangePasswordForm, PreferencesForm, ResetPasswordForm, SignInForm, SignUpForm,
 )
@@ -38,7 +39,8 @@ def sign_up(request):
         services.delete_unverified_accounts()
     if not services.is_sign_up_open():
         return render(request, 'accounts/sign_up_closed.html', {'page_title': _('Create account')}, status=403)
-    form = SignUpForm(request.POST or None)
+    refusal = check_form(request, 'sign_up')
+    form = SignUpForm(initial=get_refused_values(request)) if refusal else SignUpForm(request.POST or None)
     if form.is_valid():
         ip_address = Actor.from_request(request).ip_address
         with transaction.atomic():
@@ -103,6 +105,13 @@ class SignInView(LoginView):
         return super().get_context_data(
             has_recovery=settings.EMAILS_ENABLED, has_sign_up=services.is_sign_up_open(), **kwargs)
 
+    def post(self, request, *args, **kwargs):
+        """The password is only checked if the form is accepted."""
+        if check_form(request, 'sign_in'):
+            form = SignInForm(request, initial=get_refused_values(request))
+            return self.render_to_response(self.get_context_data(form=form))
+        return super().post(request, *args, **kwargs)
+
     def form_valid(self, form):
         user = form.get_user()
         if services.needs_verification(user):
@@ -122,7 +131,8 @@ class SignInView(LoginView):
 def recover_password(request):
     if not settings.EMAILS_ENABLED:
         return redirect('login')
-    form = AddressForm(request.POST or None)
+    refusal = check_form(request, 'recovery')
+    form = AddressForm(initial=get_refused_values(request)) if refusal else AddressForm(request.POST or None)
     if form.is_valid():
         if services.request_recovery(request, form.cleaned_data['email'], Actor.from_request(request).ip_address):
             # The same answer for any address, so it does not reveal which ones have an account.

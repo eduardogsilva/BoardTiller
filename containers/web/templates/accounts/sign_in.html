@@ -5,12 +5,15 @@
 <div class="card card-md">
   <div class="card-body">
     <h1 class="h2 text-center mb-4">{% translate "Sign in" %}</h1>
-    <form method="post" novalidate>
+    {% include "accounts/includes/form_refusal.html" %}
+    <form method="post" data-login-challenge="onload" novalidate>
       {% csrf_token %}
+      <input type="hidden" name="altcha">
       <input type="hidden" name="next" value="{{ next }}">
       {% crispy form %}
       <button type="submit" class="btn btn-primary w-100 mt-2">{% translate "Sign in" %}</button>
     </form>
+    {% include "accounts/includes/login_challenge.html" with challenge_scope="sign_in" %}
     {% if has_recovery %}<p class="text-center mt-3 mb-0"><a href="{% url 'recover_password' %}">{% translate "Forgot password?" %}</a></p>{% endif %}
   </div>
 </div>
