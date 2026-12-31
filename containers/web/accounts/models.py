@@ -40,6 +40,8 @@ class User(AbstractUser, BaseModel):
     # A new address, which replaces the current one after it is verified.
     pending_email = models.EmailField(blank=True, editable=False)
 
+    activity_secret_fields = ('password',)
+
     class Meta(AbstractUser.Meta):
         constraints = [models.UniqueConstraint(
             Lower('email'), condition=models.Q(email_verified_at__isnull=False), name='unique_verified_email')]
