@@ -89,6 +89,16 @@ the same key: the API returns the object created the first time instead of a dup
 Call `GET /api/v1/changes?since=TIME` and save the `next_since` value for the next query. If `has_more` is true, query again
 immediately. Your own changes are left out unless you send `include_own=true`.
 
+## Limits
+{% if requests_limit or changes_limit %}
+{% if requests_limit %}- Requests: {{ requests_limit }} per minute, for all your keys together.
+{% endif %}{% if changes_limit %}- Changes, which are all requests except `GET`: {{ changes_limit }} per minute.
+{% endif %}
+Over a limit, the response is 429 and nothing is changed. Wait the number of seconds in the `Retry-After` header, and then
+send the same request again. Do not repeat it before that. For a large task, spread the changes over several minutes.
+{% else %}
+This installation has no request limits.
+{% endif %}
 ## Errors
 
 Errors have the format `{"code": "...", "message": "...", "fields": {}}`.
@@ -100,3 +110,4 @@ Errors have the format `{"code": "...", "message": "...", "fields": {}}`.
 | 404 | The item does not exist or you do not have access to it |
 | 409 | The card has a newer version |
 | 422 | Invalid values. `fields` shows the reason |
+| 429 | Request limit reached. Wait the seconds in `Retry-After` |

@@ -16,6 +16,7 @@ from ninja.errors import ValidationError as RequestValidationError
 from activity.models import ActivityEntry
 from api import schemas, serializers
 from api.auth import ApiKeyAuth
+from api.limits import LimitError
 from api.models import IdempotentRequest
 from boards import services
 from boards.forms import DueFilter
@@ -40,7 +41,7 @@ api = NinjaAPI(
     description='Work on boards as a member of the team. Send the API key in the header: Authorization: Bearer KEY. '
                 'Read the guide at /api/v1/guide.md first.',
 )
-ERRORS = {code: schemas.ErrorOut for code in (401, 403, 404, 409, 422)}
+ERRORS = {code: schemas.ErrorOut for code in (401, 403, 404, 409, 422, 429)}
 
 
 # Errors
@@ -53,6 +54,13 @@ def error(request, status, code, message, fields=None):
 @api.exception_handler(AuthenticationError)
 def handle_authentication(request, exception):
     return error(request, 401, 'invalid_key', 'The API key is missing, invalid, expired or revoked.')
+
+
+@api.exception_handler(LimitError)
+def handle_limit(request, exception):
+    response = error(request, 429, 'too_many_requests', exception)
+    response['Retry-After'] = exception.seconds
+    return response
 
 
 @api.exception_handler(Http404)

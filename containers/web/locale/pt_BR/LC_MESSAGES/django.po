@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:51-0300\n"
+"POT-Creation-Date: 2026-12-31 17:57-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -268,7 +268,7 @@ msgstr "Claro"
 msgid "Dark"
 msgstr "Escuro"
 
-#: accounts/models.py:33 assistants/models.py:32 boards/models.py:23
+#: accounts/models.py:33 assistants/models.py:34 boards/models.py:23
 #: boards/models.py:105 boards/models.py:123 tenancy/models.py:26
 msgid "name"
 msgstr "nome"
@@ -429,7 +429,7 @@ msgstr "Todas"
 msgid "Interface"
 msgstr "Interface"
 
-#: activity/models.py:15 api/views.py:11 templates/base.html:20
+#: activity/models.py:15 api/views.py:12 templates/base.html:20
 msgid "API"
 msgstr "API"
 
@@ -453,11 +453,11 @@ msgstr "acesso"
 msgid "invitation"
 msgstr "convite"
 
-#: activity/sentences.py:12 assistants/models.py:23
+#: activity/sentences.py:12 assistants/models.py:25
 msgid "assistant"
 msgstr "assistente"
 
-#: activity/sentences.py:13 assistants/models.py:46 assistants/views.py:110
+#: activity/sentences.py:13 assistants/models.py:48 assistants/views.py:110
 msgid "API key"
 msgstr "chave de API"
 
@@ -561,7 +561,7 @@ msgstr "Compartilhado"
 msgid "Removed access"
 msgstr "Acesso removido"
 
-#: activity/sentences.py:45 templates/assistants/detail.html:29
+#: activity/sentences.py:45 templates/assistants/detail.html:34
 msgid "Revoked"
 msgstr "Revogado"
 
@@ -850,7 +850,7 @@ msgstr "Selecione a data de hoje ou uma data futura."
 msgid "description"
 msgstr "descrição"
 
-#: assistants/models.py:35
+#: assistants/models.py:37
 msgid "expiration date"
 msgstr "data de validade"
 
@@ -900,7 +900,7 @@ msgstr[1] "Deixará de ser responsável por %(count)d cartões."
 msgid "API key created"
 msgstr "Chave de API criada"
 
-#: assistants/views.py:96 templates/assistants/detail.html:18
+#: assistants/views.py:96 templates/assistants/detail.html:23
 msgid "New API key"
 msgstr "Nova chave de API"
 
@@ -912,7 +912,7 @@ msgstr "Criar chave"
 msgid "API key revoked."
 msgstr "Chave de API revogada."
 
-#: assistants/views.py:111 templates/assistants/detail.html:31
+#: assistants/views.py:111 templates/assistants/detail.html:36
 msgid "Revoke"
 msgstr "Revogar"
 
@@ -1294,7 +1294,7 @@ msgstr "Comentário excluído."
 msgid "Comment"
 msgstr "Comentário"
 
-#: boardtiller/settings.py:168 templates/base_head.html:3
+#: boardtiller/settings.py:173 templates/base_head.html:3
 msgid "Boards for people and AI assistants"
 msgstr "Quadros para pessoas e assistentes de IA"
 
@@ -1786,45 +1786,54 @@ msgstr "Histórico"
 msgid "Edit"
 msgstr "Editar"
 
-#: templates/assistants/detail.html:17
+#: templates/assistants/detail.html:14
+#, python-format
+msgid ""
+"Request limit last reached on %(date)s. If this repeats, check the AI for "
+"errors."
+msgstr ""
+"Limite de pedidos atingido pela última vez em %(date)s. Se isso se repetir, "
+"verifique se a IA está com algum erro."
+
+#: templates/assistants/detail.html:22
 msgid "API keys"
 msgstr "Chaves de API"
 
-#: templates/assistants/detail.html:26
+#: templates/assistants/detail.html:31
 #, python-format
 msgid "Last used %(date)s"
 msgstr "Último uso em %(date)s"
 
-#: templates/assistants/detail.html:26
+#: templates/assistants/detail.html:31
 msgid "Never used"
 msgstr "Nunca usada"
 
-#: templates/assistants/detail.html:26
+#: templates/assistants/detail.html:31
 #, python-format
 msgid "Expires %(date)s"
 msgstr "Expira em %(date)s"
 
-#: templates/assistants/detail.html:30
+#: templates/assistants/detail.html:35
 msgid "Expired"
 msgstr "Expirada"
 
-#: templates/assistants/detail.html:34
+#: templates/assistants/detail.html:39
 msgid "The assistant needs an API key to access its boards."
 msgstr "O assistente precisa de uma chave de API para acessar os quadros."
 
-#: templates/assistants/detail.html:42
+#: templates/assistants/detail.html:47
 msgid "Access"
 msgstr "Acesso"
 
-#: templates/assistants/detail.html:43
+#: templates/assistants/detail.html:48
 msgid "Share organization"
 msgstr "Compartilhar organização"
 
-#: templates/assistants/detail.html:48
+#: templates/assistants/detail.html:53
 msgid "All boards"
 msgstr "Todos os quadros"
 
-#: templates/assistants/detail.html:52
+#: templates/assistants/detail.html:57
 msgid ""
 "No access yet. Use Share in a board, or share the organization to include "
 "all boards."

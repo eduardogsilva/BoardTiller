@@ -1,10 +1,15 @@
 import json
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
+from unittest.mock import patch
 
+from django.test import override_settings
+from django.urls import reverse
 from django.utils import timezone
 
 from activity.models import ActivityEntry
+from api.models import ApiUsage
 from assistants.models import ApiKey
+from assistants.services import create_api_key
 from boards import services
 from boards.models import Card
 from core.actor import Actor
@@ -153,3 +158,63 @@ class ApiBoardTests(ApiTestCase):
                 self.assertNotIn('"id"', response.content.decode())
         self.assertEqual(self.client.get('/api/v1/openapi.json').status_code, 200)
         self.assertContains(self.client.get('/api/v1/guide.md'), 'Idempotency-Key')
+
+
+@override_settings(API_REQUESTS_PER_MINUTE=4, API_CHANGES_PER_MINUTE=2, API_INVALID_KEYS_PER_MINUTE=2)
+class LimitTests(ApiTestCase):
+    def setUp(self):
+        self.assistant, self.key = self.create_assistant(scope=self.board)
+        self.clock = self.enterContext(patch('api.limits.now'))
+        self.clock.return_value = datetime(2027, 1, 15, 12, 0, 35, tzinfo=UTC)
+
+    def create_card(self, title='New', **headers):
+        return self.call('POST', f'/columns/{self.todo.uuid}/cards', {'title': title}, **headers)
+
+    def test_requests_over_the_limit_wait_for_the_next_minute(self):
+        for number in range(4):
+            self.assertEqual(self.call('GET', '/me').status_code, 200)
+        response = self.call('GET', '/me')
+        self.assertEqual((response.status_code, response['Retry-After']), (429, '25'))
+        self.assertEqual(response.result['code'], 'too_many_requests')
+        self.clock.return_value += timedelta(seconds=25)
+        self.assertEqual(self.call('GET', '/me').status_code, 200)
+
+    def test_refused_change_is_repeated_with_the_same_key(self):
+        self.create_card()
+        self.create_card()
+        headers = {'Idempotency-Key': 'third'}
+        self.assertEqual(self.create_card('Third', **headers).status_code, 429)
+        self.assertFalse(Card.objects.filter(title='Third').exists())
+        self.assertEqual(self.call('GET', '/me').status_code, 200)
+        self.clock.return_value += timedelta(minutes=1)
+        self.assertLess(self.create_card('Third', **headers).status_code, 300)
+        self.assertEqual(Card.objects.filter(title='Third').count(), 1)
+
+    def test_keys_of_an_assistant_share_the_limit_and_assistants_do_not(self):
+        second_key = create_api_key(Actor(self.ana), self.assistant, 'Second', None)[1]
+        for key in (self.key, second_key, self.key, second_key):
+            self.call('GET', '/me', key=key)
+        self.assertEqual(self.call('GET', '/me', key=second_key).status_code, 429)
+        other_key = self.create_assistant('Other', self.board)[1]
+        self.assertEqual(self.call('GET', '/me', key=other_key).status_code, 200)
+        self.client.force_login(self.ana)
+        page = reverse('assistant_detail', args=[self.assistant.uuid])
+        self.assertContains(self.client.get(page), 'Request limit last reached')
+
+    def test_invalid_keys_do_not_block_valid_ones_from_the_same_address(self):
+        statuses = [self.call('GET', '/me', key='bt_wrong').status_code for number in range(3)]
+        self.assertEqual(statuses, [401, 401, 429])
+        self.assertEqual(self.call('GET', '/me').status_code, 200)
+
+    def test_old_counts_are_deleted(self):
+        self.call('GET', '/me')
+        self.clock.return_value += timedelta(hours=2)
+        self.call('GET', '/me')
+        self.assertEqual(ApiUsage.objects.count(), 1)
+
+    @override_settings(API_REQUESTS_PER_MINUTE=0, API_CHANGES_PER_MINUTE=0, API_INVALID_KEYS_PER_MINUTE=0)
+    def test_zero_disables_the_limits(self):
+        for number in range(6):
+            self.assertLess(self.create_card().status_code, 300)
+            self.assertEqual(self.call('GET', '/me', key='bt_wrong').status_code, 401)
+        self.assertContains(self.client.get('/api/v1/guide.md'), 'This installation has no request limits.')

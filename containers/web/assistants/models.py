@@ -15,6 +15,8 @@ class Assistant(TenantModel):
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='created_assistants')
     description = models.CharField(_('description'), max_length=200, blank=True)
+    # The last time it reached the request limit of the API.
+    limited_at = models.DateTimeField(null=True, editable=False)
 
     view_permission = ASSISTANTS_MANAGE
     manage_permission = ASSISTANTS_MANAGE

@@ -22,7 +22,7 @@ Requirements: Docker with Compose, and a reverse proxy with HTTPS.
 
 3. Open the address of the server and create an account.
 
-API requests are not rate limited yet. Do not make the server available on the Internet before adding this protection.
+Use HTTPS if the server is available on the Internet. Passwords and API keys are sent in the requests.
 
 To close the sign-up after the first account, set `SIGN_UP_MODE=invite_only` in `.env`.
 
@@ -78,6 +78,12 @@ If the browser verification prevents you from signing in, disable it until the c
 ```bash
 docker compose exec web python manage.py disable_browser_verification
 ```
+
+## API limits
+
+Each AI assistant can send 120 requests per minute, of which 30 can be changes. Change the limits in `.env` with
+`API_REQUESTS_PER_MINUTE` and `API_CHANGES_PER_MINUTE`. `API_INVALID_KEYS_PER_MINUTE` limits the requests with an invalid
+key from each IP address, 20 by default. The page of the assistant displays when it last reached a limit.
 
 ## Administration
 

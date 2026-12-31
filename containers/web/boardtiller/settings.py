@@ -142,6 +142,11 @@ if SIGN_UP_MODE not in ('open', 'invite_only'):
 SIGN_IN_ATTEMPTS_PER_MINUTE = int(os.environ.get('SIGN_IN_ATTEMPTS_PER_MINUTE') or 5)
 SIGN_IN_ATTEMPTS_PER_HOUR = int(os.environ.get('SIGN_IN_ATTEMPTS_PER_HOUR') or 20)
 
+# For each assistant, and for each address that sends invalid keys. Zero disables the limit.
+API_REQUESTS_PER_MINUTE = int(os.environ.get('API_REQUESTS_PER_MINUTE') or 120)
+API_CHANGES_PER_MINUTE = int(os.environ.get('API_CHANGES_PER_MINUTE') or 30)
+API_INVALID_KEYS_PER_MINUTE = int(os.environ.get('API_INVALID_KEYS_PER_MINUTE') or 20)
+
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT') or 587)
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')

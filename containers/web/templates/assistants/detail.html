@@ -9,6 +9,11 @@
 {% endblock %}
 
 {% block content %}
+{% if assistant.limited_at %}
+<div class="alert alert-warning" role="status">
+  <i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>{% blocktranslate with date=assistant.limited_at|date:"SHORT_DATETIME_FORMAT" %}Request limit last reached on {{ date }}. If this repeats, check the AI for errors.{% endblocktranslate %}
+</div>
+{% endif %}
 {% if assistant.description %}<p class="text-secondary">{{ assistant.description }}</p>{% endif %}
 <div class="row g-3">
   <div class="col-12 col-lg-7">
