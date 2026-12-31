@@ -16,7 +16,7 @@
 <ul class="list-unstyled mb-0">
   {% for item in labels %}
   <li class="member-row">
-    <span class="badge bg-{{ item.color }}-lt fs-4">{{ item.name }}</span>
+    <span class="badge label-badge color-solid color-{{ item.color }} fs-4">{{ item.name }}</span>
     <span class="text-secondary flex-fill">{% blocktranslate count total=item.cards_total %}{{ total }} card{% plural %}{{ total }} cards{% endblocktranslate %}</span>
     <a href="{% url 'label_manage' board.uuid item.uuid %}" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=item.name %}Edit {{ name }}{% endblocktranslate %}"><i class="ti ti-pencil" aria-hidden="true"></i></a>
     <a href="{% url 'label_delete' item.uuid %}" class="btn btn-icon btn-ghost-danger" aria-label="{% blocktranslate with name=item.name %}Delete {{ name }}{% endblocktranslate %}"><i class="ti ti-trash" aria-hidden="true"></i></a>

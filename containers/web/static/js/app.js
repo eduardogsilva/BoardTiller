@@ -9,6 +9,7 @@
     var isOffline = false;
     var isDragging = false;
     var installPrompt = null;
+    var completedCards = {};
     var bootstrap = window.bootstrap || window.tabler;
 
     function text(name) {
@@ -413,12 +414,24 @@
         }
     }
 
+    // Marks the cards that changed to completed while the board is open.
+    function celebrateCompletedCards() {
+        document.querySelectorAll('.card-tile').forEach(function (tile) {
+            var isCompleted = tile.classList.contains('card-tile-completed');
+            if (isCompleted && completedCards[tile.id] === false) {
+                tile.classList.add('card-tile-celebrate');
+            }
+            completedCards[tile.id] = isCompleted;
+        });
+    }
+
     // Runs after every page or block change.
     function setupContent() {
         setupToasts();
         setupSorting();
         setupInstallButton();
         syncActivityPanel();
+        celebrateCompletedCards();
         applyTheme();
     }
 

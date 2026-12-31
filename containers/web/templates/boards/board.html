@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% block page_class %} board-page color-{{ board.color }}{% endblock %}
 {% block header_width %} container-board{% endblock %}
 {% block content_width %} container-board{% endblock %}
 {% block navbar_actions %}
 <button type="button" class="btn btn-ghost-secondary btn-icon" id="activity-button" aria-expanded="false" aria-controls="activity-panel" aria-label="{% translate 'Board activity' %}" title="{% translate 'Board activity' %}"><i class="ti ti-history" aria-hidden="true"></i></button>
 {% endblock %}
 {% block breadcrumb %}<a href="{% url 'home' %}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ board.organization }}</a>{% endblock %}
-{% block page_title %}<span class="board-color bg-{{ board.color }}" aria-hidden="true"></span>{{ board.name }}{% endblock %}
+{% block page_title %}{{ board.name }}{% endblock %}
+{% block page_description %}{% if board.description %}<p class="board-description">{{ board.description }}</p>{% endif %}{% endblock %}
 {% block page_actions %}
 <div class="d-flex gap-2">
   {% if can_share %}<a href="{% url 'members' 'board' board.uuid %}" class="btn btn-primary" data-dialog><i class="ti ti-user-plus me-2" aria-hidden="true"></i>{% translate "Share" %}</a>{% endif %}
@@ -24,7 +26,6 @@
 {% endblock %}
 
 {% block content %}
-{% if board.description %}<p class="text-secondary">{{ board.description }}</p>{% endif %}
 <details class="board-filters"{% if is_filtered %} open{% endif %}>
   <summary class="btn btn-ghost-secondary"><i class="ti ti-filter me-2" aria-hidden="true"></i>{% translate "Search and filter" %}</summary>
   <form method="get" class="row g-2 mt-1">

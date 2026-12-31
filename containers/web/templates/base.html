@@ -6,7 +6,7 @@
 </head>
 <body hx-boost="true" hx-ext="morph" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 <a href="#main" class="visually-hidden-focusable" hx-boost="false">{% translate "Skip to content" %}</a>
-<div class="page">
+<div class="page{% block page_class %}{% endblock %}">
   <header class="navbar navbar-expand d-print-none app-navbar">
     <div class="container-xl">
       <a href="{% url 'home' %}" class="navbar-brand d-flex align-items-center gap-2" aria-label="{{ app_name }}">
@@ -61,6 +61,7 @@
           <div class="col">
             {% block breadcrumb %}{% if back_url %}<a href="{{ back_url }}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Back" %}</a>{% endif %}{% endblock %}
             <h1 class="page-title">{% block page_title %}{{ page_title }}{% endblock %}</h1>
+            {% block page_description %}{% endblock %}
           </div>
           <div class="col-auto ms-auto page-actions">{% block page_actions %}{% endblock %}</div>
         </div>

@@ -19,6 +19,7 @@ OFFLINE_FILES = [
     'vendor/tabler-core/css/tabler.min.css', 'vendor/tabler-icons/tabler-icons.min.css', 'css/app.css',
     'vendor/tabler-core/js/tabler.min.js', 'vendor/htmx/htmx.min.js', 'vendor/idiomorph/idiomorph-ext.min.js',
     'vendor/sortablejs/Sortable.min.js', 'js/theme-init.js', 'js/app.js', 'img/icon.svg',
+    'vendor/nunito/nunito-latin-wght-normal.woff2',
 ]
 
 

@@ -1,5 +1,5 @@
 {% load i18n core_tags %}<a href="{% url 'card_detail' card.uuid %}" class="card-tile{% if card.completed %} card-tile-completed{% endif %}" id="card-{{ card.uuid }}" data-uuid="{{ card.uuid }}" data-move-url="{% url 'card_move' card.uuid %}" data-dialog draggable="false">
-  {% if card.labels.all %}<span class="card-tile-labels">{% for label in card.labels.all %}<span class="badge bg-{{ label.color }}-lt">{{ label.name }}</span>{% endfor %}</span>{% endif %}
+  {% if card.labels.all %}<span class="card-tile-labels">{% for label in card.labels.all %}<span class="badge label-badge color-solid color-{{ label.color }}">{{ label.name }}</span>{% endfor %}</span>{% endif %}
   <span class="card-tile-title">{% if card.completed %}<i class="ti ti-circle-check-filled text-success me-1" aria-hidden="true"></i><span class="visually-hidden">{% translate "Completed" %}</span>{% endif %}{{ card.title }}</span>
   {% if card.due_date or card.description or card.items_total or card.comments_total or card.assignees.all %}
   <span class="card-tile-meta">
