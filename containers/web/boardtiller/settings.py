@@ -43,6 +43,10 @@ INSTALLED_APPS = [
     'crispy_bootstrap5',
 ]
 
+if DEV_MODE:
+    # WhiteNoise also serves the static files of runserver, so the browser checks for changes on every load.
+    INSTALLED_APPS.insert(0, 'whitenoise.runserver_nostatic')
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
