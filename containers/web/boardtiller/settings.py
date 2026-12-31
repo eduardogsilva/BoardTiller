@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -131,5 +132,22 @@ CRISPY_TEMPLATE_PACK = 'bootstrap5'
 AUTO_REFRESH_SECONDS = int(os.environ.get('AUTO_REFRESH_SECONDS') or 30)
 # Without a key, boards have no photo backgrounds.
 UNSPLASH_ACCESS_KEY = os.environ.get('UNSPLASH_ACCESS_KEY', '')
+
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT') or 587)
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_SECURITY = os.environ.get('EMAIL_SECURITY') or 'starttls'
+if EMAIL_SECURITY not in ('starttls', 'ssl', 'none'):
+    raise ImproperlyConfigured('EMAIL_SECURITY must be starttls, ssl or none.')
+EMAIL_USE_TLS = EMAIL_SECURITY == 'starttls'
+EMAIL_USE_SSL = EMAIL_SECURITY == 'ssl'
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '')
+# Without a server and a sender, there is no email verification or password recovery.
+EMAILS_ENABLED = bool(EMAIL_HOST and DEFAULT_FROM_EMAIL)
+EMAIL_VERIFICATION_TIMEOUT = 24 * 60 * 60
+PASSWORD_RESET_TIMEOUT = 60 * 60
+
 APP_NAME = 'BoardTiller'
 APP_DESCRIPTION = _('Boards for people and AI assistants')

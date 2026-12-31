@@ -12,7 +12,7 @@ from tenancy.services import create_account, grant_role
 PASSWORD = 'test-only-Pass-123'
 
 
-@override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+@override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'], EMAILS_ENABLED=False)
 class BoardTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):

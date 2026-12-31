@@ -3,6 +3,7 @@ import zoneinfo
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
 from core.colors import COLOR_CHOICES, DEFAULT_COLOR
@@ -35,6 +36,13 @@ class User(AbstractUser, BaseModel):
     language = models.CharField(_('language'), max_length=10, choices=language_choices, blank=True)
     theme = models.CharField(_('theme'), max_length=10, choices=Theme, blank=True)
     timezone = models.CharField(_('time zone'), max_length=64, choices=timezone_choices, blank=True)
+    email_verified_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # A new address, which replaces the current one after it is verified.
+    pending_email = models.EmailField(blank=True, editable=False)
+
+    class Meta(AbstractUser.Meta):
+        constraints = [models.UniqueConstraint(
+            Lower('email'), condition=models.Q(email_verified_at__isnull=False), name='unique_verified_email')]
 
     def __str__(self):
         return self.name or self.username
@@ -53,3 +61,13 @@ class User(AbstractUser, BaseModel):
 
     def get_short_name(self):
         return str(self)
+
+
+class EmailRequest(BaseModel):
+    """A message requested by someone, kept for one day to limit how many are sent. The address is not readable."""
+
+    address_hash = models.CharField(max_length=64)
+    ip_address = models.GenericIPAddressField(null=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['address_hash', 'created']), models.Index(fields=['ip_address', 'created'])]

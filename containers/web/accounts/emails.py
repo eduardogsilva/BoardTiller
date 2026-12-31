@@ -1,0 +1,84 @@
+"""Messages about the accounts. They are sent outside the request, so a slow server does not hold the page."""
+
+import logging
+from datetime import timedelta
+from smtplib import SMTPResponseException
+from threading import Thread
+
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
+from django.db import transaction
+from django.template.loader import render_to_string
+from django.utils import timezone, translation
+from django.utils.crypto import salted_hmac
+from django.utils.translation import gettext as _
+
+from accounts.models import EmailRequest
+
+logger = logging.getLogger(__name__)
+
+ADDRESS_LIMIT_PER_MINUTE = 1
+ADDRESS_LIMIT_PER_HOUR = 5
+IP_LIMIT_PER_HOUR = 20
+
+
+def hash_address(address):
+    return salted_hmac('accounts.emails', address.lower(), algorithm='sha256').hexdigest()
+
+
+def allow_request(address, ip_address):
+    """Counts a requested message and returns whether it is within the limits.
+
+    Unknown addresses also count, so the answer does not reveal which ones have an account.
+    """
+    now = timezone.now()
+    EmailRequest.objects.filter(created__lt=now - timedelta(days=1)).delete()
+    address_hash = hash_address(address)
+    last_hour = EmailRequest.objects.filter(created__gt=now - timedelta(hours=1))
+    from_address = last_hour.filter(address_hash=address_hash)
+    if (from_address.filter(created__gt=now - timedelta(minutes=1)).count() >= ADDRESS_LIMIT_PER_MINUTE
+            or from_address.count() >= ADDRESS_LIMIT_PER_HOUR
+            or (ip_address and last_hour.filter(ip_address=ip_address).count() >= IP_LIMIT_PER_HOUR)):
+        return False
+    EmailRequest.objects.create(address_hash=address_hash, ip_address=ip_address or None)
+    return True
+
+
+def deliver(message, kind):
+    """The log never includes the address or the content of the message."""
+    try:
+        message.send()
+    except Exception as error:
+        code = f' {error.smtp_code}' if isinstance(error, SMTPResponseException) else ''
+        logger.error('The %s email was not sent: %s%s', kind, type(error).__name__, code)
+
+
+def send(kind, user, address, subject, paragraphs, button='', url=''):
+    context = {
+        'app_name': settings.APP_NAME, 'subject': subject, 'greeting': _('Hello, %(name)s.') % {'name': user},
+        'paragraphs': paragraphs, 'button': button, 'url': url, 'language': translation.get_language(),
+    }
+    message = EmailMultiAlternatives(subject, render_to_string('emails/message.txt', context), to=[address])
+    message.attach_alternative(render_to_string('emails/message.html', context), 'text/html')
+    transaction.on_commit(lambda: Thread(target=deliver, args=(message, kind)).start())
+
+
+def use_language_of(user):
+    return translation.override(user.language or translation.get_language())
+
+
+def send_verification(user, address, url):
+    with use_language_of(user):
+        send('verification', user, address, _('Verify your email address'), [
+            _('Use the button below to verify the email address of your account. The link is valid for 24 hours.'),
+            _('If you did not request this message, ignore it.'),
+        ], _('Verify email'), url)
+
+
+def send_existing_account(user, url):
+    with use_language_of(user):
+        send('existing account', user, user.email, _('You already have a BoardTiller account'), [
+            _('Someone tried to use this email address in another account, but it already belongs to yours. '
+              'Your username is %(username)s.') % {'username': user.username},
+            _('If it was not you, no action is needed.'),
+        ], _('Sign in'), url)

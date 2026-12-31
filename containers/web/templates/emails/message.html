@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{ subject }}</title>
+</head>
+<body style="margin: 0; padding: 24px 12px; background: #f1f5f4; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #1c2533;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 520px; background: #ffffff; border-radius: 12px;">
+          <tr>
+            <td style="padding: 32px; font-size: 16px; line-height: 1.5; color: #1c2533;">
+              <p style="margin: 0 0 24px; font-size: 18px; font-weight: 700; color: #0f766e;">{{ app_name }}</p>
+              <h1 style="margin: 0 0 16px; font-size: 22px; line-height: 1.3;">{{ subject }}</h1>
+              <p style="margin: 0 0 16px;">{{ greeting }}</p>
+              {% for paragraph in paragraphs %}
+              <p style="margin: 0 0 16px;">{{ paragraph }}</p>
+              {% if forloop.first and url %}
+              <p style="margin: 24px 0;"><a href="{{ url }}" style="display: inline-block; padding: 12px 24px; background: #0f766e; border-radius: 8px; color: #ffffff; font-weight: 700; text-decoration: none;">{{ button }}</a></p>
+              <p style="margin: 0 0 16px; font-size: 13px; color: #5b6675; word-break: break-all;">{{ url }}</p>
+              {% endif %}
+              {% endfor %}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

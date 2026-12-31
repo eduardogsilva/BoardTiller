@@ -1,0 +1,8 @@
+{% autoescape off %}{{ greeting }}
+{% for paragraph in paragraphs %}
+{{ paragraph }}
+{% if forloop.first and url %}
+{{ button }}: {{ url }}
+{% endif %}{% endfor %}
+{{ app_name }}
+{% endautoescape %}
