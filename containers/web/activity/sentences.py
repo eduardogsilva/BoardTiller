@@ -30,6 +30,7 @@ NAMED_OBJECTS = {
     'label': gettext_lazy('the label'),
     'checklist': gettext_lazy('the checklist'),
 }
+PHOTO_PREFIX = 'Photo by '
 ACTIONS = {
     'created': gettext_lazy('Created'),
     'updated': gettext_lazy('Updated'),
@@ -53,6 +54,18 @@ def get_change(entry, field, key):
     return next((change.get(key, '') for change in entry.changes if change['field'] == field), '')
 
 
+def translate_background(value):
+    """The stored name of a background, in the language of the reader."""
+    if value.startswith(PHOTO_PREFIX):
+        return _('Photo by %(name)s') % {'name': value.removeprefix(PHOTO_PREFIX)}
+    return _(value) if value else ''
+
+
+def get_field_name(change):
+    """Labels are stored capitalized, and the names of the fields are translated in lowercase."""
+    return _(change['label'][:1].lower() + change['label'][1:])
+
+
 def get_values(entry):
     role = get_change(entry, 'role', 'after')
     return {
@@ -60,6 +73,8 @@ def get_values(entry):
         'parent': entry.parent_name, 'column': get_change(entry, 'column', 'after'),
         'role': _(role) if role else '', 'place': entry.board_name or (
             entry.organization.name if entry.organization else ''),
+        'fields': ', '.join(get_field_name(change) for change in entry.changes),
+        'background': translate_background(get_change(entry, 'background', 'after')),
     }
 
 
@@ -112,9 +127,13 @@ def describe(entry, values=None):
         if entry.action == 'updated' and completed and len(entry.changes) == 1:
             return (_('completed the card "%(name)s"') if completed == 'Yes'
                     else _('reopened the card "%(name)s"')) % values
+    if entry.object_type == 'board' and entry.action == 'updated' and [
+            change['field'] for change in entry.changes] == ['background']:
+        return (_('changed the background of the board "%(name)s" to %(background)s') if values['background']
+                else _('removed the background of the board "%(name)s"')) % values
     return {
         'created': _('created %(object)s "%(name)s"'),
-        'updated': _('updated %(object)s "%(name)s"'),
+        'updated': _('updated %(object)s "%(name)s" (%(fields)s)'),
         'moved': _('moved %(object)s "%(name)s"'),
         'reordered': _('reordered %(object)s "%(name)s"'),
         'archived': _('archived %(object)s "%(name)s"'),

@@ -4,15 +4,14 @@ from django.utils.formats import date_format
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
-from activity.sentences import OBJECT_TYPES, describe_html
+from activity.sentences import OBJECT_TYPES, describe_html, translate_background
 from boards.unsplash import get_website_url
 from core.markdown import render_markdown
 
 register = template.Library()
 
 DATE_FIELDS = {'start_date', 'due_date', 'expires_at'}
-TRANSLATED_FIELDS = {'background', 'completed', 'color', 'role'}
-PHOTO_PREFIX = 'Photo by '
+TRANSLATED_FIELDS = {'completed', 'color', 'role'}
 
 
 @register.filter
@@ -36,8 +35,8 @@ def change_value(change, key):
     value = change.get(key, '')
     if change['field'] in DATE_FIELDS and value:
         return date_format(parse_date(value), 'SHORT_DATE_FORMAT')
-    if change['field'] == 'background' and value.startswith(PHOTO_PREFIX):
-        return _('Photo by %(name)s') % {'name': value.removeprefix(PHOTO_PREFIX)}
+    if change['field'] == 'background':
+        return translate_background(value)
     return _(value) if value and change['field'] in TRANSLATED_FIELDS else value
 
 

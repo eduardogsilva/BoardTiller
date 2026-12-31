@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 16:22-0300\n"
+"POT-Creation-Date: 2026-12-31 16:57-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -259,201 +259,216 @@ msgstr "a etiqueta"
 msgid "the checklist"
 msgstr "o checklist"
 
-#: activity/sentences.py:34
+#: activity/sentences.py:35
 msgid "Created"
 msgstr "Criado"
 
-#: activity/sentences.py:35
+#: activity/sentences.py:36
 msgid "Updated"
 msgstr "Atualizado"
 
-#: activity/sentences.py:36
+#: activity/sentences.py:37
 msgid "Moved"
 msgstr "Movido"
 
-#: activity/sentences.py:37
+#: activity/sentences.py:38
 msgid "Reordered"
 msgstr "Reordenado"
 
-#: activity/sentences.py:38
+#: activity/sentences.py:39
 msgid "Archived"
 msgstr "Arquivado"
 
-#: activity/sentences.py:39
+#: activity/sentences.py:40
 msgid "Restored"
 msgstr "Restaurado"
 
-#: activity/sentences.py:40
+#: activity/sentences.py:41
 msgid "Deleted"
 msgstr "Excluído"
 
-#: activity/sentences.py:41
+#: activity/sentences.py:42
 msgid "Shared"
 msgstr "Compartilhado"
 
-#: activity/sentences.py:42
+#: activity/sentences.py:43
 msgid "Removed access"
 msgstr "Acesso removido"
 
-#: activity/sentences.py:43 templates/assistants/detail.html:29
+#: activity/sentences.py:44 templates/assistants/detail.html:29
 msgid "Revoked"
 msgstr "Revogado"
 
-#: activity/sentences.py:44
+#: activity/sentences.py:45
 msgid "Signed up"
 msgstr "Cadastro"
 
-#: activity/sentences.py:45
+#: activity/sentences.py:46
 msgid "Signed in"
 msgstr "Login"
 
-#: activity/sentences.py:46
+#: activity/sentences.py:47
 msgid "Signed out"
 msgstr "Logout"
 
-#: activity/sentences.py:47
+#: activity/sentences.py:48
 msgid "Failed sign-in"
 msgstr "Falha no login"
 
-#: activity/sentences.py:48
+#: activity/sentences.py:49
 msgid "Changed password"
 msgstr "Senha alterada"
 
-#: activity/sentences.py:81
+#: activity/sentences.py:60 boards/models.py:73
+#, python-format
+msgid "Photo by %(name)s"
+msgstr "Foto de %(name)s"
+
+#: activity/sentences.py:96
 msgid "signed up"
 msgstr "criou a conta"
 
-#: activity/sentences.py:82
+#: activity/sentences.py:97
 msgid "signed in"
 msgstr "entrou"
 
-#: activity/sentences.py:83
+#: activity/sentences.py:98
 msgid "signed out"
 msgstr "saiu"
 
-#: activity/sentences.py:84
+#: activity/sentences.py:99
 msgid "failed to sign in"
 msgstr "não conseguiu entrar"
 
-#: activity/sentences.py:85
+#: activity/sentences.py:100
 msgid "changed the password"
 msgstr "alterou a senha"
 
-#: activity/sentences.py:86
+#: activity/sentences.py:101
 msgid "updated the account"
 msgstr "atualizou a conta"
 
-#: activity/sentences.py:89
+#: activity/sentences.py:104
 #, python-format
 msgid "gave %(name)s the %(role)s role in \"%(place)s\""
 msgstr "deu a %(name)s o papel %(role)s em \"%(place)s\""
 
-#: activity/sentences.py:90
+#: activity/sentences.py:105
 #, python-format
 msgid "changed the role of %(name)s in \"%(place)s\" to %(role)s"
 msgstr "alterou o papel de %(name)s em \"%(place)s\" para %(role)s"
 
-#: activity/sentences.py:91
+#: activity/sentences.py:106
 #, python-format
 msgid "removed the access of %(name)s to \"%(place)s\""
 msgstr "removeu o acesso de %(name)s a \"%(place)s\""
 
-#: activity/sentences.py:94
+#: activity/sentences.py:109
 #, python-format
 msgid "commented on \"%(parent)s\""
 msgstr "comentou em \"%(parent)s\""
 
-#: activity/sentences.py:95
+#: activity/sentences.py:110
 #, python-format
 msgid "edited a comment on \"%(parent)s\""
 msgstr "editou um comentário em \"%(parent)s\""
 
-#: activity/sentences.py:96
+#: activity/sentences.py:111
 #, python-format
 msgid "deleted a comment on \"%(parent)s\""
 msgstr "excluiu um comentário em \"%(parent)s\""
 
-#: activity/sentences.py:100
+#: activity/sentences.py:115
 #, python-format
 msgid "completed \"%(name)s\" on \"%(parent)s\""
 msgstr "concluiu \"%(name)s\" em \"%(parent)s\""
 
-#: activity/sentences.py:101
+#: activity/sentences.py:116
 #, python-format
 msgid "reopened \"%(name)s\" on \"%(parent)s\""
 msgstr "reabriu \"%(name)s\" em \"%(parent)s\""
 
-#: activity/sentences.py:103
+#: activity/sentences.py:118
 #, python-format
 msgid "added \"%(name)s\" to a checklist on \"%(parent)s\""
 msgstr "adicionou \"%(name)s\" a um checklist em \"%(parent)s\""
 
-#: activity/sentences.py:104
+#: activity/sentences.py:119
 #, python-format
 msgid "updated \"%(name)s\" on \"%(parent)s\""
 msgstr "atualizou \"%(name)s\" em \"%(parent)s\""
 
-#: activity/sentences.py:105
+#: activity/sentences.py:120
 #, python-format
 msgid "removed \"%(name)s\" from a checklist on \"%(parent)s\""
 msgstr "removeu \"%(name)s\" de um checklist em \"%(parent)s\""
 
-#: activity/sentences.py:108
+#: activity/sentences.py:123
 #, python-format
 msgid "created the card \"%(name)s\" in %(column)s"
 msgstr "criou o cartão \"%(name)s\" em %(column)s"
 
-#: activity/sentences.py:110
+#: activity/sentences.py:125
 #, python-format
 msgid "moved the card \"%(name)s\" to %(column)s"
 msgstr "moveu o cartão \"%(name)s\" para %(column)s"
 
-#: activity/sentences.py:113
+#: activity/sentences.py:128
 #, python-format
 msgid "completed the card \"%(name)s\""
 msgstr "concluiu o cartão \"%(name)s\""
 
-#: activity/sentences.py:114
+#: activity/sentences.py:129
 #, python-format
 msgid "reopened the card \"%(name)s\""
 msgstr "reabriu o cartão \"%(name)s\""
 
-#: activity/sentences.py:116
+#: activity/sentences.py:132
+#, python-format
+msgid "changed the background of the board \"%(name)s\" to %(background)s"
+msgstr "alterou o fundo do quadro \"%(name)s\" para %(background)s"
+
+#: activity/sentences.py:133
+#, python-format
+msgid "removed the background of the board \"%(name)s\""
+msgstr "removeu o fundo do quadro \"%(name)s\""
+
+#: activity/sentences.py:135
 #, python-format
 msgid "created %(object)s \"%(name)s\""
 msgstr "criou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:117
+#: activity/sentences.py:136
 #, python-format
-msgid "updated %(object)s \"%(name)s\""
-msgstr "atualizou %(object)s \"%(name)s\""
+msgid "updated %(object)s \"%(name)s\" (%(fields)s)"
+msgstr "atualizou %(object)s \"%(name)s\" (%(fields)s)"
 
-#: activity/sentences.py:118
+#: activity/sentences.py:137
 #, python-format
 msgid "moved %(object)s \"%(name)s\""
 msgstr "moveu %(object)s \"%(name)s\""
 
-#: activity/sentences.py:119
+#: activity/sentences.py:138
 #, python-format
 msgid "reordered %(object)s \"%(name)s\""
 msgstr "reordenou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:120
+#: activity/sentences.py:139
 #, python-format
 msgid "archived %(object)s \"%(name)s\""
 msgstr "arquivou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:121
+#: activity/sentences.py:140
 #, python-format
 msgid "restored %(object)s \"%(name)s\""
 msgstr "restaurou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:122
+#: activity/sentences.py:141
 #, python-format
 msgid "revoked %(object)s \"%(name)s\""
 msgstr "revogou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:123
+#: activity/sentences.py:142
 #, python-format
 msgid "deleted %(object)s \"%(name)s\""
 msgstr "excluiu %(object)s \"%(name)s\""
@@ -664,11 +679,6 @@ msgstr "estilo"
 #: boards/models.py:69
 msgid "background"
 msgstr "fundo"
-
-#: boards/models.py:73 core/templatetags/core_tags.py:40
-#, python-format
-msgid "Photo by %(name)s"
-msgstr "Foto de %(name)s"
 
 #: boards/models.py:135
 msgid "A label with this name already exists."
