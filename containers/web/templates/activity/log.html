@@ -27,7 +27,7 @@
   {% elif is_filtered %}
     {% include "includes/empty.html" with icon="ti-filter-off" title=_("No results") text=_("Change or clear the filters.") %}
   {% else %}
-    {% include "includes/empty.html" with icon="ti-history" title=_("No activity yet") %}
+    {% include "includes/empty.html" with icon="ti-history" title=_("No activity yet") text=_("Changes to boards and cards are listed here.") %}
   {% endif %}
 </div>
 {% endblock %}

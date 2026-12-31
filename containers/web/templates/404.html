@@ -6,7 +6,7 @@
 {% block content %}
 <div class="card">
   <div class="empty">
-    <i class="ti ti-compass-off empty-state-icon text-secondary" aria-hidden="true"></i>
+    {% include "includes/illustration.html" with icon="ti-compass-off" %}
     <p class="empty-title">{% translate "The item does not exist or you do not have access to it." %}</p>
     <div class="empty-action"><a href="{% url 'home' %}" class="btn btn-primary">{% translate "Go to boards" %}</a></div>
   </div>

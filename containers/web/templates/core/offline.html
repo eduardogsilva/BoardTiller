@@ -4,7 +4,7 @@
 {% block content %}
 <div class="card" id="offline-page">
   <div class="empty">
-    <i class="ti ti-cloud-off empty-state-icon text-secondary" aria-hidden="true"></i>
+    {% include "includes/illustration.html" with icon="ti-cloud-off" %}
     <h1 class="empty-title">{% translate "You are offline" %}</h1>
     <p class="empty-subtitle text-secondary">{% translate "This page reloads when the connection returns." %}</p>
     <div class="empty-action"><button type="button" class="btn btn-primary" id="retry-button"><i class="ti ti-refresh me-2" aria-hidden="true"></i>{% translate "Try again" %}</button></div>

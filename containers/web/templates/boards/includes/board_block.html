@@ -44,7 +44,7 @@
       {% endif %}
     </section>
   {% empty %}
-    {% if not can_edit_columns %}<div class="card flex-fill">{% include "includes/empty.html" with icon="ti-columns-3" title=_("No columns yet") %}</div>{% endif %}
+    {% if not can_edit_columns %}<div class="card flex-fill">{% include "includes/empty.html" with icon="ti-columns-3" title=_("No columns yet") text=_("Cards appear here after an editor adds the first column.") %}</div>{% endif %}
   {% endfor %}
   {% if can_edit_columns %}
   <form method="post" action="{% url 'column_create' board.uuid %}" class="board-column board-column-new" id="add-column">

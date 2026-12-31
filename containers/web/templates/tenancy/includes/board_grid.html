@@ -1,10 +1,9 @@
 {% load i18n %}{% if boards or can_create %}
 <div class="board-grid">
   {% for board in boards %}
-    <a href="{% url 'board_detail' board.uuid %}" class="board-tile">
-      <span class="board-tile-bar bg-{{ board.color }}"></span>
+    <a href="{% url 'board_detail' board.uuid %}" class="board-tile color-solid color-{{ board.color }}">
       <span class="board-tile-name">{{ board.name }}</span>
-      {% if board.description %}<span class="board-tile-text text-secondary">{{ board.description|truncatechars:90 }}</span>{% endif %}
+      {% if board.description %}<span class="board-tile-text">{{ board.description|truncatechars:90 }}</span>{% endif %}
     </a>
   {% endfor %}
   {% if can_create %}
