@@ -129,5 +129,7 @@ CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap5'
 CRISPY_TEMPLATE_PACK = 'bootstrap5'
 
 AUTO_REFRESH_SECONDS = int(os.environ.get('AUTO_REFRESH_SECONDS') or 30)
+# Without a key, boards have no photo backgrounds.
+UNSPLASH_ACCESS_KEY = os.environ.get('UNSPLASH_ACCESS_KEY', '')
 APP_NAME = 'BoardTiller'
 APP_DESCRIPTION = _('Boards for people and AI assistants')
