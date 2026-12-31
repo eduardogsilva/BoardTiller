@@ -69,6 +69,22 @@ class ApiAccessTests(ApiTestCase):
                 self.assertEqual(self.call(method, path, body, key).status_code, 403)
         self.assertEqual(self.call('GET', f'/boards/{self.board.uuid}', key=key).status_code, 200)
 
+    def test_one_key_works_in_several_organizations(self):
+        work = Organization.objects.create(tenant=self.ana.tenant, name='Work')
+        actor = Actor(self.ana)
+        for name in ('First', 'Second'):
+            services.create_board(actor, work, name)
+        other = Organization.objects.create(tenant=self.ana.tenant, name='Private')
+        hidden = services.create_board(actor, other, 'Hidden')
+        private = services.create_board(actor, self.organization, 'Not shared')
+        self.share(work, self.assistant.user, 'read_only')
+        roles = {board['name']: board['role'] for board in self.call('GET', '/boards').result}
+        self.assertEqual(roles, {'First': 'read_only', 'Second': 'read_only', 'Website': 'editor'})
+        for board in (hidden, private):
+            self.assertEqual(self.call('GET', f'/boards/{board.uuid}').status_code, 404)
+        places = {place['name']: place['all_boards'] for place in self.call('GET', '/me').result['organizations']}
+        self.assertEqual(places, {'Personal': False, 'Work': True})
+
     def test_admin_assistant_creates_boards_only_in_its_organization(self):
         assistant, key = self.create_assistant('Manager', self.organization, 'admin')
         other = Organization.objects.create(tenant=self.ana.tenant, name='Work')

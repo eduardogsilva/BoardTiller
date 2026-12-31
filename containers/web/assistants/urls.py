@@ -3,6 +3,7 @@ from django.urls import path
 from assistants import views
 
 urlpatterns = [
+    path('assistants/', views.assistant_list, name='assistant_list'),
     path('assistants/manage/', views.assistant_manage, name='assistant_create'),
     path('assistants/manage/<uuid:assistant_uuid>/', views.assistant_manage, name='assistant_manage'),
     path('assistants/delete/<uuid:assistant_uuid>/', views.assistant_delete, name='assistant_delete'),

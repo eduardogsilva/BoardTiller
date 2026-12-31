@@ -10,44 +10,56 @@ from assistants.forms import ApiKeyForm, AssistantForm
 from assistants.models import ApiKey, Assistant
 from assistants.services import create_api_key, delete_assistant, revoke_api_key, save_assistant
 from core.actor import Actor
-from core.http import parse_uuid
-from core.permissions import ASSISTANTS_MANAGE
-from tenancy.access import require_permission
 from tenancy.models import Organization
+
+
+@login_required
+def assistant_list(request):
+    assistants = Assistant.objects.accessible_by(request.user).select_related('user').prefetch_related(
+        'api_keys', 'user__role_assignments__organization', 'user__role_assignments__board__organization')
+    for assistant in assistants:
+        assignments = assistant.user.role_assignments.all()
+        assistant.place_names = sorted({str(assignment.scope_organization) for assignment in assignments})
+    return render(request, 'assistants/list.html', {
+        'page_title': _('AI assistants'), 'assistants': assistants,
+        'base_url': request.build_absolute_uri('/api/v1'),
+    })
 
 
 @login_required
 def assistant_detail(request, assistant_uuid):
     assistant = Assistant.objects.get_accessible_or_404(request.user, uuid=assistant_uuid)
-    return render(request, 'assistants/detail.html', get_detail_context(assistant))
-
-
-def get_detail_context(assistant):
-    return {
-        'page_title': str(assistant), 'assistant': assistant, 'api_keys': assistant.api_keys.all(),
-        'assignments': assistant.user.role_assignments.select_related('organization', 'board'),
+    groups = {
+        organization: {'organization': organization, 'assignment': None, 'board_assignments': []}
+        for organization in Organization.objects.filter(tenant=assistant.tenant)
     }
+    for assignment in assistant.user.role_assignments.select_related('organization', 'board__organization'):
+        group = groups[assignment.scope_organization]
+        if assignment.board:
+            group['board_assignments'].append(assignment)
+        else:
+            group['assignment'] = assignment
+    return render(request, 'assistants/detail.html', {
+        'page_title': str(assistant), 'assistant': assistant, 'api_keys': assistant.api_keys.all(),
+        'groups': groups.values(),
+    })
 
 
 @login_required
 def assistant_manage(request, assistant_uuid=None):
     if assistant_uuid:
         assistant = Assistant.objects.get_editable_or_404(request.user, uuid=assistant_uuid)
-        organization = assistant.organization
         initial = {'name': assistant.user.name, 'color': assistant.user.color, 'description': assistant.description}
         cancel_url = reverse('assistant_detail', args=[assistant.uuid])
     else:
         assistant = None
         initial = {}
-        organization = Organization.objects.get_accessible_or_404(
-            request.user, uuid=parse_uuid(request.GET.get('organization')))
-        require_permission(request.user, ASSISTANTS_MANAGE, organization)
-        cancel_url = reverse('organization_detail', args=[organization.uuid])
+        cancel_url = reverse('assistant_list')
     form = AssistantForm(request.POST or None, initial=initial)
     if form.is_valid():
-        saved = save_assistant(Actor.from_request(request), organization, assistant, **form.cleaned_data)
+        saved = save_assistant(Actor.from_request(request), assistant, **form.cleaned_data)
         messages.success(request, _('Assistant saved.') if assistant else _(
-            'Assistant created. Create an API key and share a board or the organization with it.'))
+            'Assistant created. Create an API key and share organizations or boards with it.'))
         return redirect('assistant_detail', saved.uuid)
     return render(request, 'generic_form.html', {
         'form': form, 'page_title': _('Edit assistant') if assistant else _('New assistant'),
@@ -61,10 +73,9 @@ def assistant_manage(request, assistant_uuid=None):
 def assistant_delete(request, assistant_uuid):
     assistant = Assistant.objects.get_editable_or_404(request.user, uuid=assistant_uuid)
     if request.method == 'POST':
-        organization = assistant.organization
         delete_assistant(Actor.from_request(request), assistant)
         messages.success(request, _('Assistant deleted.'))
-        return redirect('organization_detail', organization.uuid)
+        return redirect('assistant_list')
     keys = sum(api_key.is_active for api_key in assistant.api_keys.all())
     cards = assistant.user.assigned_cards.count()
     consequences = [_('Its comments and history remain available.')]

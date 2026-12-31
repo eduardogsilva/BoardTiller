@@ -13,33 +13,33 @@
   </div>
   <div class="col-12 col-lg-4">
     <div class="card mb-3">
-      <div class="card-header"><h2 class="card-title">{% translate "Members" %}</h2></div>
+      <div class="card-header"><h2 class="card-title">{% translate "People" %}</h2></div>
       <div class="list-group list-group-flush">
-        {% for member in members %}
+        {% for member in people %}
           <div class="list-group-item d-flex align-items-center gap-2">
             {% avatar member.user %}
-            <span class="text-break">{{ member.user }}</span>{% if member.user.is_assistant %}{% include "includes/ai_badge.html" %}{% endif %}
+            <span class="text-break">{{ member.user }}</span>
             <span class="ms-auto text-secondary">{{ member.role_label }}</span>
             {% if member.user == user and not member.is_owner %}<a href="{% url 'leave' 'organization' organization.uuid %}" class="btn btn-sm btn-ghost-danger">{% translate "Leave" %}</a>{% endif %}
           </div>
         {% endfor %}
       </div>
     </div>
-    {% if can_manage_assistants %}
+    {% if can_manage_assistants or assistants %}
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">{% translate "Assistants" %}</h2>
-        <div class="card-actions"><a href="{% url 'assistant_create' %}?organization={{ organization.uuid }}" class="btn btn-sm"><i class="ti ti-plus me-1" aria-hidden="true"></i>{% translate "New assistant" %}</a></div>
+        <h2 class="card-title">{% translate "AI assistants" %}</h2>
+        {% if can_manage_assistants %}<div class="card-actions"><a href="{% url 'assistant_list' %}" class="btn btn-sm">{% translate "Manage" %}</a></div>{% endif %}
       </div>
       <div class="list-group list-group-flush">
-        {% for assistant in assistants %}
-          <a href="{% url 'assistant_detail' assistant.uuid %}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
-            {% avatar assistant.user %}
-            <span class="text-break">{{ assistant }}{% if assistant.description %}<br><span class="text-secondary small">{{ assistant.description }}</span>{% endif %}</span>
-            <i class="ti ti-chevron-right ms-auto" aria-hidden="true"></i>
-          </a>
+        {% for member in assistants %}
+          <div class="list-group-item d-flex align-items-center gap-2">
+            {% include "assistants/includes/robot.html" with person=member.user %}
+            {% if can_manage_assistants %}<a href="{% url 'assistant_detail' member.user.assistant.uuid %}" class="text-break">{{ member.user }}</a>{% else %}<span class="text-break">{{ member.user }}</span>{% endif %}
+            <span class="ms-auto text-secondary">{{ member.role_label }}</span>
+          </div>
         {% empty %}
-          <div class="list-group-item text-secondary">{% translate "Connect an AI to work on your boards with its own identity." %}</div>
+          <div class="list-group-item text-secondary">{% translate "No assistant has access to all boards of this organization." %}</div>
         {% endfor %}
       </div>
     </div>

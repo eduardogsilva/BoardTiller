@@ -50,9 +50,9 @@ class BoardTestCase(TestCase):
         return grant_role(Actor(scope.tenant.owner), scope, user, role)
 
     def create_assistant(self, name='Atlas', scope=None, role='editor'):
-        """An assistant of the first organization and its full API key."""
+        """An assistant of the first account and its full API key."""
         actor = Actor(self.ana)
-        assistant = save_assistant(actor, self.organization, None, name, 'blue', 'Test assistant')
+        assistant = save_assistant(actor, None, name, 'blue', 'Test assistant')
         if scope:
             self.share(scope, assistant.user, role)
         return assistant, create_api_key(actor, assistant, 'Main', None)[1]

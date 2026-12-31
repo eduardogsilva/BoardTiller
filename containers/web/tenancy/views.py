@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -24,7 +25,7 @@ from core.permissions import (
 from core.refresh import AutoRefresh
 from tenancy import invitations as invitation_services
 from tenancy.access import require_permission, user_can
-from tenancy.forms import InvitationForm, OrganizationForm, ShareForm
+from tenancy.forms import InvitationForm, OrganizationForm, ShareAssistantForm, ShareForm
 from tenancy.models import Invitation, Organization, RoleAssignment
 from tenancy.services import delete_organization, get_members, grant_role, revoke_role, save_organization
 
@@ -61,14 +62,15 @@ def home(request):
 def organization_detail(request, organization_uuid):
     organization = Organization.objects.get_accessible_or_404(request.user, uuid=organization_uuid)
     boards = Board.objects.accessible_by(request.user).filter(organization=organization)
-    assistants = Assistant.objects.accessible_by(request.user).filter(organization=organization).select_related('user')
+    found = get_members(organization)
     auto_refresh = AutoRefresh(request, AutoRefresh.UPDATED, querysets=[
-        Organization.objects.accessible_by(request.user).filter(uuid=organization.uuid), boards, assistants,
+        Organization.objects.accessible_by(request.user).filter(uuid=organization.uuid), boards,
         RoleAssignment.objects.filter(organization=organization),
     ])
     return auto_refresh.render('tenancy/organization.html', 'tenancy/includes/organization_block.html', {
-        'page_title': organization.name, 'organization': organization, 'boards': boards, 'assistants': assistants,
-        'members': get_members(organization),
+        'page_title': organization.name, 'organization': organization, 'boards': boards,
+        'people': [member for member in found if not member['user'].is_assistant],
+        'assistants': [member for member in found if member['user'].is_assistant],
         'can_manage': user_can(request.user, ORGANIZATIONS_MANAGE, organization),
         'can_share': user_can(request.user, MEMBERS_MANAGE, organization),
         'can_create': user_can(request.user, BOARDS_CREATE, organization),
@@ -114,7 +116,8 @@ def organization_delete(request, organization_uuid):
         return redirect('home')
     boards = organization.boards.count()
     cards = Card.objects.filter(column__board__organization=organization).count()
-    assistants = organization.assistants.count()
+    assistants = Assistant.objects.filter(user__in=RoleAssignment.objects.filter(
+        Q(organization=organization) | Q(board__organization=organization)).values('user')).count()
     consequences = []
     if boards:
         consequences.append(ngettext('%(count)d board will be deleted.', '%(count)d boards will be deleted.', boards)
@@ -124,8 +127,8 @@ def organization_delete(request, organization_uuid):
                             % {'count': cards})
     if assistants:
         consequences.append(ngettext(
-            '%(count)d assistant will be deleted and lose API access.',
-            '%(count)d assistants will be deleted and lose API access.', assistants) % {'count': assistants})
+            '%(count)d assistant will lose access.',
+            '%(count)d assistants will lose access.', assistants) % {'count': assistants})
     return render(request, 'generic_delete_confirmation.html', {
         'object_type': _('Organization'), 'object_name': organization.name, 'consequences': consequences,
         'cancel_url': reverse('organization_manage', args=[organization.uuid]),
@@ -147,24 +150,34 @@ def redirect_to_members(scope_type, scope):
 @login_required
 def members(request, scope_type, scope_uuid):
     scope = get_scope(request, scope_type, scope_uuid)
-    form = ShareForm(request.POST or None, scope=scope)
-    if form.is_valid():
+    # The page has one form for people and another for assistants.
+    is_assistant = 'assistant' in request.POST
+    form = ShareForm(None if is_assistant else request.POST or None)
+    assistant_form = ShareAssistantForm(request.POST if is_assistant else None, user=request.user, scope=scope)
+    sent_form = assistant_form if is_assistant else form
+    if sent_form.is_valid():
         try:
             assignment = grant_role(
-                Actor.from_request(request), scope, form.cleaned_data['user'], form.cleaned_data['role'])
+                Actor.from_request(request), scope, sent_form.cleaned_data['user'], sent_form.cleaned_data['role'])
         except ValidationError as error:
-            add_validation_errors(form, error)
+            add_validation_errors(sent_form, error)
         else:
             messages.success(request, _('%(name)s now has the %(role)s role.') % {
                 'name': assignment.user, 'role': assignment.get_role_display()})
             return redirect_to_members(scope_type, scope)
-    return render_members(request, scope_type, scope, form, InvitationForm(scope=scope))
+    return render_members(request, scope_type, scope, form=form, assistant_form=assistant_form)
 
 
-def render_members(request, scope_type, scope, form, invitation_form):
+def render_members(request, scope_type, scope, **forms):
+    found = get_members(scope)
     return render(request, 'tenancy/members.html', {
-        'form': form, 'invitation_form': invitation_form,
-        'invitations': invitation_services.get_pending_invitations(request.user, scope), 'scope': scope, 'scope_type': scope_type, 'members': get_members(scope), 'roles': RoleChoices,
+        'form': ShareForm(), 'assistant_form': ShareAssistantForm(user=request.user, scope=scope),
+        'invitation_form': InvitationForm(scope=scope), **forms,
+        'invitations': invitation_services.get_pending_invitations(request.user, scope),
+        'scope': scope, 'scope_type': scope_type, 'roles': RoleChoices,
+        'people': [member for member in found if not member['user'].is_assistant],
+        'assistants': [member for member in found if member['user'].is_assistant],
+        'can_manage_assistants': user_can(request.user, ASSISTANTS_MANAGE, scope),
         'page_title': _('Share %(name)s') % {'name': scope},
         'back_url': reverse('board_detail' if scope_type == 'board' else 'organization_detail', args=[scope.uuid]),
     })
@@ -197,7 +210,7 @@ def member_invite(request, scope_type, scope_uuid):
     form = InvitationForm(request.POST, scope=scope)
     if send_from_form(request, form, scope):
         return redirect_to_members(scope_type, scope)
-    return render_members(request, scope_type, scope, ShareForm(scope=scope), form)
+    return render_members(request, scope_type, scope, invitation_form=form)
 
 
 @login_required

@@ -1,16 +1,35 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% block page_actions %}<a href="{% url 'assistant_create' %}" class="btn btn-primary"><i class="ti ti-plus me-2" aria-hidden="true"></i>{% translate "New assistant" %}</a>{% endblock %}
+
 {% block content %}
 <div class="row g-3">
   <div class="col-12 col-lg-7">
+    <div class="card mb-3">
+      <div class="list-group list-group-flush">
+        {% for assistant in assistants %}
+          <a href="{% url 'assistant_detail' assistant.uuid %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+            {% include "assistants/includes/robot.html" with person=assistant.user %}
+            <span class="flex-fill text-break">
+              <strong>{{ assistant }}</strong>{% if assistant.description %} <span class="text-secondary">{{ assistant.description }}</span>{% endif %}
+              <span class="d-block text-secondary small">{{ assistant.api_status }}</span>
+              <span class="d-block text-secondary small">{% if assistant.place_names %}{% translate "Access" %}: {{ assistant.place_names|join:", " }}{% else %}{% translate "No access" %}{% endif %}</span>
+            </span>
+            <i class="ti ti-chevron-right" aria-hidden="true"></i>
+          </a>
+        {% empty %}
+          <div class="list-group-item text-secondary">{% translate "Connect an AI to work on your boards with its own identity." %}</div>
+        {% endfor %}
+      </div>
+    </div>
     <div class="card">
       <div class="card-header"><h2 class="card-title">{% translate "Connect an AI assistant" %}</h2></div>
       <div class="card-body">
         <ol class="mb-0">
-          <li class="mb-2">{% translate "Open an organization and create an assistant." %}</li>
-          <li class="mb-2">{% translate "Share a board, or the whole organization, with the assistant." %}</li>
-          <li class="mb-2">{% translate "Create an API key for it." %}</li>
+          <li class="mb-2">{% translate "Create an assistant." %}</li>
+          <li class="mb-2">{% translate "Share organizations or boards with it." %}</li>
+          <li class="mb-2">{% translate "Create an API key for it. The same key works in all of them." %}</li>
           <li>{% translate "Provide the AI with the key and the address of the guide." %}</li>
         </ol>
       </div>

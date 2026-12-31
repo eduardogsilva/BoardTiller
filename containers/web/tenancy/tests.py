@@ -185,20 +185,68 @@ class RoleTests(BoardTestCase):
         self.client.post(reverse('leave', args=['board', self.board.uuid]))
         self.assertFalse(self.can(BOARDS_VIEW))
 
-    def test_assistant_of_another_organization_is_rejected(self):
-        organization = Organization.objects.create(tenant=self.ana.tenant, name='Work')
-        board = services.create_board(Actor(self.ana), organization, 'Other')
-        assistant, key = self.create_assistant()
-        with self.assertRaises(ValidationError):
-            grant_role(Actor(self.ana), board, assistant.user, 'editor')
-
-    def test_moving_a_board_removes_its_assistants(self):
+    def test_moving_a_board_keeps_only_the_roles_of_the_board(self):
         organization = Organization.objects.create(tenant=self.ana.tenant, name='Work')
         assistant, key = self.create_assistant(scope=self.board)
+        other, key = self.create_assistant('Other', self.organization)
         self.share(self.organization, self.bruno, 'editor')
         services.update_board(Actor(self.ana), self.board, {'organization': organization})
-        self.assertFalse(user_can(assistant.user, BOARDS_VIEW, self.board))
+        self.assertTrue(user_can(assistant.user, BOARDS_VIEW, self.board))
+        self.assertFalse(user_can(other.user, BOARDS_VIEW, self.board))
         self.assertFalse(self.can(BOARDS_VIEW))
+
+
+class AssistantAccessTests(BoardTestCase):
+    def setUp(self):
+        self.atlas = self.create_assistant()[0]
+        self.hidden = self.create_assistant('Hidden')[0]
+
+    def share_form(self, scope_type, scope, assistant):
+        return self.client.post(
+            reverse('members', args=[scope_type, scope.uuid]), {'assistant': assistant.uuid, 'role': 'editor'})
+
+    def test_admin_shares_only_assistants_already_in_the_organization(self):
+        self.share(self.organization, self.bruno, 'admin')
+        other = services.create_board(Actor(self.ana), self.organization, 'Other')
+        self.share(self.board, self.atlas.user, 'read_only')
+        self.client.force_login(self.bruno)
+        page = self.client.get(reverse('members', args=['board', other.uuid]))
+        self.assertContains(page, 'Atlas')
+        self.assertNotContains(page, 'Hidden')
+        self.share_form('board', other, self.atlas)
+        self.share_form('board', other, self.hidden)
+        self.assertTrue(user_can(self.atlas.user, CARDS_MANAGE, other))
+        self.assertFalse(user_can(self.hidden.user, BOARDS_VIEW, other))
+        with self.assertRaises(ValidationError):
+            grant_role(Actor(self.bruno), other, self.hidden.user, 'editor')
+
+    def test_admin_does_not_manage_assistants_or_keys(self):
+        self.share(self.organization, self.bruno, 'admin')
+        self.share(self.organization, self.atlas.user, 'editor')
+        self.client.force_login(self.bruno)
+        self.assertNotContains(self.client.get(reverse('assistant_list')), 'Atlas')
+        for name in ('assistant_detail', 'assistant_manage', 'assistant_delete', 'api_key_create'):
+            with self.subTest(name=name):
+                self.assertEqual(self.client.get(reverse(name, args=[self.atlas.uuid])).status_code, 404)
+        self.assertContains(self.client.get(reverse('organization_detail', args=[self.organization.uuid])), 'Atlas')
+
+    def test_assistants_of_another_account_cannot_be_shared(self):
+        organization = Organization.objects.get(tenant=self.bruno.tenant)
+        self.client.force_login(self.bruno)
+        self.assertNotContains(self.client.get(reverse('members', args=['organization', organization.uuid])), 'Atlas')
+        self.share_form('organization', organization, self.atlas)
+        self.assertFalse(RoleAssignment.objects.exists())
+        with self.assertRaises(ValidationError):
+            grant_role(Actor(self.bruno), organization, self.atlas.user, 'editor')
+
+    def test_sharing_page_separates_people_and_assistants(self):
+        self.share(self.board, self.bruno, 'editor')
+        self.client.force_login(self.ana)
+        self.assertRedirects(
+            self.share_form('board', self.board, self.atlas), reverse('members', args=['board', self.board.uuid]))
+        context = self.client.get(reverse('members', args=['board', self.board.uuid])).context
+        self.assertEqual([member['user'] for member in context['people']], [self.ana, self.bruno])
+        self.assertEqual([member['user'] for member in context['assistants']], [self.atlas.user])
 
 
 class AccountTests(BoardTestCase):
@@ -221,12 +269,13 @@ class AccountTests(BoardTestCase):
         with self.assertRaises(ValidationError):
             delete_organization(Actor(self.ana), self.organization)
 
-    def test_deleting_an_organization_deletes_its_assistants(self):
-        Organization.objects.create(tenant=self.ana.tenant, name='Work')
-        assistant, key = self.create_assistant()
+    def test_deleting_an_organization_keeps_its_assistants(self):
+        organization = Organization.objects.create(tenant=self.ana.tenant, name='Work')
+        assistant, key = self.create_assistant(scope=self.organization)
+        self.share(organization, assistant.user, 'editor')
         delete_organization(Actor(self.ana), self.organization)
         self.assertFalse(Board.objects.exists())
-        self.assertFalse(type(self.ana).objects.filter(uuid=assistant.user.uuid).exists())
+        self.assertTrue(user_can(assistant.user, CARDS_MANAGE, organization))
 
     def test_account_with_shared_content_cannot_be_deleted(self):
         assignment = self.share(self.board, self.bruno, 'read_only')

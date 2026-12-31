@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:57-0300\n"
+"POT-Creation-Date: 2026-12-31 18:32-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -254,7 +254,7 @@ msgstr "Padrão"
 msgid "Person"
 msgstr "Pessoa"
 
-#: accounts/models.py:25 assistants/views.py:79 tenancy/forms.py:36
+#: accounts/models.py:25 assistants/views.py:90 tenancy/forms.py:55
 msgid "Assistant"
 msgstr "Assistente"
 
@@ -268,7 +268,7 @@ msgstr "Claro"
 msgid "Dark"
 msgstr "Escuro"
 
-#: accounts/models.py:33 assistants/models.py:34 boards/models.py:23
+#: accounts/models.py:33 assistants/models.py:50 boards/models.py:23
 #: boards/models.py:105 boards/models.py:123 tenancy/models.py:26
 msgid "name"
 msgstr "nome"
@@ -389,7 +389,7 @@ msgid_plural "%(count)d organizations will be deleted."
 msgstr[0] "%(count)d organização será excluída."
 msgstr[1] "%(count)d organizações serão excluídas."
 
-#: accounts/views.py:298 tenancy/views.py:120
+#: accounts/views.py:298 tenancy/views.py:123
 #, python-format
 msgid "%(count)d board will be deleted."
 msgid_plural "%(count)d boards will be deleted."
@@ -429,7 +429,7 @@ msgstr "Todas"
 msgid "Interface"
 msgstr "Interface"
 
-#: activity/models.py:15 api/views.py:12 templates/base.html:20
+#: activity/models.py:15
 msgid "API"
 msgstr "API"
 
@@ -453,11 +453,11 @@ msgstr "acesso"
 msgid "invitation"
 msgstr "convite"
 
-#: activity/sentences.py:12 assistants/models.py:25
+#: activity/sentences.py:12 assistants/models.py:29
 msgid "assistant"
 msgstr "assistente"
 
-#: activity/sentences.py:13 assistants/models.py:48 assistants/views.py:110
+#: activity/sentences.py:13 assistants/models.py:64 assistants/views.py:121
 msgid "API key"
 msgstr "chave de API"
 
@@ -846,82 +846,106 @@ msgstr "Opcional. A chave é válida até o fim desta data."
 msgid "Select today or a later date."
 msgstr "Selecione a data de hoje ou uma data futura."
 
-#: assistants/models.py:17 boards/models.py:25 boards/models.py:148
+#: assistants/models.py:19 boards/models.py:25 boards/models.py:148
 msgid "description"
 msgstr "descrição"
 
-#: assistants/models.py:37
+#: assistants/models.py:39
+msgid "No API key"
+msgstr "Sem chave de API"
+
+#: assistants/models.py:42 templates/assistants/detail.html:31
+msgid "Never used"
+msgstr "Nunca usada"
+
+#: assistants/models.py:44
+msgid "Last used just now"
+msgstr "Último uso agora mesmo"
+
+#: assistants/models.py:45
+#, python-format
+msgid "Last used %(time)s ago"
+msgstr "Último uso há %(time)s"
+
+#: assistants/models.py:53
 msgid "expiration date"
 msgstr "data de validade"
 
-#: assistants/views.py:49
+#: assistants/views.py:24 templates/assistants/detail.html:4
+#: templates/base.html:20 templates/tenancy/includes/organization_block.html:31
+#: templates/tenancy/members.html:28
+msgid "AI assistants"
+msgstr "Assistentes de IA"
+
+#: assistants/views.py:61
 msgid "Assistant saved."
 msgstr "Assistente salvo."
 
-#: assistants/views.py:50
+#: assistants/views.py:62
 msgid ""
-"Assistant created. Create an API key and share a board or the organization "
-"with it."
+"Assistant created. Create an API key and share organizations or boards with "
+"it."
 msgstr ""
-"Assistente criado. Crie uma chave de API e compartilhe um quadro ou a "
-"organização com ele."
+"Assistente criado. Crie uma chave de API e compartilhe organizações ou "
+"quadros com ele."
 
-#: assistants/views.py:53
+#: assistants/views.py:65
 msgid "Edit assistant"
 msgstr "Editar assistente"
 
-#: assistants/views.py:53 templates/tenancy/includes/organization_block.html:32
+#: assistants/views.py:65 templates/assistants/list.html:4
+#: templates/tenancy/members.html:40
 msgid "New assistant"
 msgstr "Novo assistente"
 
-#: assistants/views.py:66
+#: assistants/views.py:77
 msgid "Assistant deleted."
 msgstr "Assistente excluído."
 
-#: assistants/views.py:70
+#: assistants/views.py:81
 msgid "Its comments and history remain available."
 msgstr "Os comentários e o histórico dele continuam disponíveis."
 
-#: assistants/views.py:73
+#: assistants/views.py:84
 #, python-format
 msgid "%(count)d API key will be revoked."
 msgid_plural "%(count)d API keys will be revoked."
 msgstr[0] "%(count)d chave de API será revogada."
 msgstr[1] "%(count)d chaves de API serão revogadas."
 
-#: assistants/views.py:76
+#: assistants/views.py:87
 #, python-format
 msgid "It will be unassigned from %(count)d card."
 msgid_plural "It will be unassigned from %(count)d cards."
 msgstr[0] "Deixará de ser responsável por %(count)d cartão."
 msgstr[1] "Deixará de ser responsável por %(count)d cartões."
 
-#: assistants/views.py:93
+#: assistants/views.py:104
 msgid "API key created"
 msgstr "Chave de API criada"
 
-#: assistants/views.py:96 templates/assistants/detail.html:23
+#: assistants/views.py:107 templates/assistants/detail.html:23
 msgid "New API key"
 msgstr "Nova chave de API"
 
-#: assistants/views.py:96
+#: assistants/views.py:107
 msgid "Create key"
 msgstr "Criar chave"
 
-#: assistants/views.py:107
+#: assistants/views.py:118
 msgid "API key revoked."
 msgstr "Chave de API revogada."
 
-#: assistants/views.py:111 templates/assistants/detail.html:36
+#: assistants/views.py:122 templates/assistants/detail.html:36
 msgid "Revoke"
 msgstr "Revogar"
 
-#: assistants/views.py:112
+#: assistants/views.py:123
 #, python-format
 msgid "%(name)s loses API access through this key."
 msgstr "%(name)s perde o acesso à API por esta chave."
 
-#: boards/forms.py:18 tenancy/views.py:130 tenancy/views.py:327
+#: boards/forms.py:18 tenancy/views.py:133 tenancy/views.py:340
 msgid "Organization"
 msgstr "Organização"
 
@@ -1057,52 +1081,52 @@ msgstr "O prazo não pode ser anterior à data de início."
 msgid "text"
 msgstr "texto"
 
-#: boards/services.py:90
+#: boards/services.py:89
 msgid "Select an organization of the same account."
 msgstr "Selecione uma organização da mesma conta."
 
-#: boards/services.py:193
+#: boards/services.py:188
 msgid "Archived items cannot be changed. Restore the item first."
 msgstr "Itens arquivados não podem ser alterados. Restaure o item primeiro."
 
-#: boards/services.py:195 boards/services.py:305
+#: boards/services.py:190 boards/services.py:300
 msgid "This card is in an archived column. Restore the column first."
 msgstr "Este cartão está em uma coluna arquivada. Restaure a coluna primeiro."
 
-#: boards/services.py:204
+#: boards/services.py:199
 msgid "The reference item is not in this location."
 msgstr "O item de referência não está neste local."
 
-#: boards/services.py:210
+#: boards/services.py:205
 msgid "Select labels of this board."
 msgstr "Selecione etiquetas deste quadro."
 
-#: boards/services.py:212
+#: boards/services.py:207
 msgid "Select people or assistants with access to this board."
 msgstr "Selecione pessoas ou assistentes com acesso a este quadro."
 
-#: boards/services.py:243
+#: boards/services.py:238
 #, python-format
 msgid "%(name)s changed this card while you were editing it."
 msgstr "%(name)s alterou este cartão enquanto você o editava."
 
-#: boards/services.py:243
+#: boards/services.py:238
 msgid "Someone"
 msgstr "Alguém"
 
-#: boards/services.py:268
+#: boards/services.py:263
 msgid "Select a column of the same board."
 msgstr "Selecione uma coluna do mesmo quadro."
 
-#: boards/services.py:320
+#: boards/services.py:315
 msgid "Archive the item before deleting it."
 msgstr "Arquive o item antes de excluí-lo."
 
-#: boards/services.py:427
+#: boards/services.py:422
 msgid "Only the author can edit a comment."
 msgstr "Somente o autor pode editar um comentário."
 
-#: boards/services.py:437
+#: boards/services.py:432
 msgid "Only the author or an Admin can delete a comment."
 msgstr "Somente o autor ou um Admin pode excluir um comentário."
 
@@ -1162,7 +1186,7 @@ msgid_plural "%(count)d members will lose access."
 msgstr[0] "%(count)d membro perderá o acesso."
 msgstr[1] "%(count)d membros perderão o acesso."
 
-#: boards/views.py:171 tenancy/views.py:327
+#: boards/views.py:171 tenancy/views.py:340
 msgid "Board"
 msgstr "Quadro"
 
@@ -1222,7 +1246,7 @@ msgstr "Cartão excluído."
 msgid "Column deleted."
 msgstr "Coluna excluída."
 
-#: boards/views.py:429 tenancy/views.py:123
+#: boards/views.py:429 tenancy/views.py:126
 #, python-format
 msgid "%(count)d card will be deleted."
 msgid_plural "%(count)d cards will be deleted."
@@ -1718,62 +1742,6 @@ msgstr "Altere ou limpe os filtros."
 msgid "Changes to boards and cards are listed here."
 msgstr "As alterações em quadros e cartões aparecem aqui."
 
-#: templates/api/overview.html:8
-msgid "Connect an AI assistant"
-msgstr "Conectar um assistente de IA"
-
-#: templates/api/overview.html:11
-msgid "Open an organization and create an assistant."
-msgstr "Abra uma organização e crie um assistente."
-
-#: templates/api/overview.html:12
-msgid "Share a board, or the whole organization, with the assistant."
-msgstr "Compartilhe um quadro, ou a organização inteira, com o assistente."
-
-#: templates/api/overview.html:13
-msgid "Create an API key for it."
-msgstr "Crie uma chave de API para ele."
-
-#: templates/api/overview.html:14
-msgid "Provide the AI with the key and the address of the guide."
-msgstr "Forneça à IA a chave e o endereço do guia."
-
-#: templates/api/overview.html:21
-msgid "Specification"
-msgstr "Especificação"
-
-#: templates/api/overview.html:23
-msgid "Guide for AI assistants"
-msgstr "Guia para assistentes de IA"
-
-#: templates/api/overview.html:23
-msgid "OpenAPI specification"
-msgstr "Especificação OpenAPI"
-
-#: templates/api/overview.html:27
-msgid "Copy the guide address"
-msgstr "Copiar o endereço do guia"
-
-#: templates/api/overview.html:28
-msgid "Open the guide"
-msgstr "Abrir o guia"
-
-#: templates/api/overview.html:33
-msgid "Copy the specification address"
-msgstr "Copiar o endereço da especificação"
-
-#: templates/api/overview.html:34
-msgid "Open the specification"
-msgstr "Abrir a especificação"
-
-#: templates/api/overview.html:36
-msgid ""
-"AIs that run in the cloud can connect only if this address is available on "
-"the Internet with HTTPS."
-msgstr ""
-"IAs que rodam na nuvem só conseguem se conectar se este endereço estiver "
-"disponível na Internet com HTTPS."
-
 #: templates/assistants/detail.html:7
 #: templates/boards/includes/card_block.html:97
 #: templates/tenancy/includes/organization_block.html:6
@@ -1805,10 +1773,6 @@ msgid "Last used %(date)s"
 msgstr "Último uso em %(date)s"
 
 #: templates/assistants/detail.html:31
-msgid "Never used"
-msgstr "Nunca usada"
-
-#: templates/assistants/detail.html:31
 #, python-format
 msgid "Expires %(date)s"
 msgstr "Expira em %(date)s"
@@ -1821,25 +1785,33 @@ msgstr "Expirada"
 msgid "The assistant needs an API key to access its boards."
 msgstr "O assistente precisa de uma chave de API para acessar os quadros."
 
-#: templates/assistants/detail.html:47
+#: templates/assistants/detail.html:46 templates/assistants/list.html:17
 msgid "Access"
 msgstr "Acesso"
 
-#: templates/assistants/detail.html:48
-msgid "Share organization"
-msgstr "Compartilhar organização"
+#: templates/assistants/detail.html:52 tenancy/views.py:181
+#, python-format
+msgid "Share %(name)s"
+msgstr "Compartilhar %(name)s"
 
-#: templates/assistants/detail.html:53
+#: templates/assistants/detail.html:52
+#: templates/boards/includes/board_bar.html:17
+#: templates/tenancy/includes/organization_block.html:4
+#: templates/tenancy/members.html:14 templates/tenancy/members.html:36
+msgid "Share"
+msgstr "Compartilhar"
+
+#: templates/assistants/detail.html:54
 msgid "All boards"
 msgstr "Todos os quadros"
 
-#: templates/assistants/detail.html:57
-msgid ""
-"No access yet. Use Share in a board, or share the organization to include "
-"all boards."
-msgstr ""
-"Ainda sem acesso. Use Compartilhar em um quadro, ou compartilhe a "
-"organização para incluir todos os quadros."
+#: templates/assistants/detail.html:58 templates/assistants/list.html:17
+msgid "No access"
+msgstr "Sem acesso"
+
+#: templates/assistants/detail.html:62
+msgid "To share a single board, open it and select Share."
+msgstr "Para compartilhar um único quadro, abra-o e selecione Compartilhar."
 
 #: templates/assistants/help/assistant.html:2
 msgid "How assistants work"
@@ -1855,10 +1827,10 @@ msgstr ""
 
 #: templates/assistants/help/assistant.html:4
 msgid ""
-"After creating it, share a board or the organization with it and create an "
-"API key. It cannot share content or manage members."
+"After creating it, share organizations or boards with it and create an API "
+"key. It cannot share content or manage members."
 msgstr ""
-"Depois de criá-lo, compartilhe um quadro ou a organização com ele e crie uma "
+"Depois de criá-lo, compartilhe organizações ou quadros com ele e crie uma "
 "chave de API. Ele não pode compartilhar conteúdo nem gerenciar membros."
 
 #: templates/assistants/key_created.html:9
@@ -1882,6 +1854,66 @@ msgstr "Abrir o guia da API"
 msgid "Done"
 msgstr "Concluir"
 
+#: templates/assistants/list.html:22 templates/tenancy/members.html:40
+msgid "Connect an AI to work on your boards with its own identity."
+msgstr "Conecte uma IA para trabalhar nos seus quadros com identidade própria."
+
+#: templates/assistants/list.html:27
+msgid "Connect an AI assistant"
+msgstr "Conectar um assistente de IA"
+
+#: templates/assistants/list.html:30
+msgid "Create an assistant."
+msgstr "Crie um assistente."
+
+#: templates/assistants/list.html:31
+msgid "Share organizations or boards with it."
+msgstr "Compartilhe organizações ou quadros com ele."
+
+#: templates/assistants/list.html:32
+msgid "Create an API key for it. The same key works in all of them."
+msgstr "Crie uma chave de API para ele. A mesma chave vale para todos."
+
+#: templates/assistants/list.html:33
+msgid "Provide the AI with the key and the address of the guide."
+msgstr "Forneça à IA a chave e o endereço do guia."
+
+#: templates/assistants/list.html:40
+msgid "Specification"
+msgstr "Especificação"
+
+#: templates/assistants/list.html:42
+msgid "Guide for AI assistants"
+msgstr "Guia para assistentes de IA"
+
+#: templates/assistants/list.html:42
+msgid "OpenAPI specification"
+msgstr "Especificação OpenAPI"
+
+#: templates/assistants/list.html:46
+msgid "Copy the guide address"
+msgstr "Copiar o endereço do guia"
+
+#: templates/assistants/list.html:47
+msgid "Open the guide"
+msgstr "Abrir o guia"
+
+#: templates/assistants/list.html:52
+msgid "Copy the specification address"
+msgstr "Copiar o endereço da especificação"
+
+#: templates/assistants/list.html:53
+msgid "Open the specification"
+msgstr "Abrir a especificação"
+
+#: templates/assistants/list.html:55
+msgid ""
+"AIs that run in the cloud can connect only if this address is available on "
+"the Internet with HTTPS."
+msgstr ""
+"IAs que rodam na nuvem só conseguem se conectar se este endereço estiver "
+"disponível na Internet com HTTPS."
+
 #: templates/base.html:8
 msgid "Skip to content"
 msgstr "Ir para o conteúdo"
@@ -1892,9 +1924,13 @@ msgstr "Menu principal"
 
 #: templates/base.html:18 templates/boards/includes/board_bar.html:3
 #: templates/tenancy/includes/organization_block.html:11
-#: templates/tenancy/organization.html:4 tenancy/views.py:54
+#: templates/tenancy/organization.html:4 tenancy/views.py:55
 msgid "Boards"
 msgstr "Quadros"
+
+#: templates/base.html:20
+msgid "Assistants"
+msgstr ""
 
 #: templates/base.html:24 templates/base.html:42 templates/base_minimal.html:15
 msgid "Theme"
@@ -1908,7 +1944,7 @@ msgstr "Idioma"
 msgid "Account menu"
 msgstr "Menu da conta"
 
-#: templates/base.html:38 tenancy/views.py:212
+#: templates/base.html:38 tenancy/views.py:225
 msgid "Invite someone"
 msgstr "Convidar alguém"
 
@@ -2058,12 +2094,6 @@ msgstr "Restaurar"
 #, python-format
 msgid "Delete %(name)s"
 msgstr "Excluir %(name)s"
-
-#: templates/boards/includes/board_bar.html:17
-#: templates/tenancy/includes/organization_block.html:4
-#: templates/tenancy/members.html:12
-msgid "Share"
-msgstr "Compartilhar"
 
 #: templates/boards/includes/board_bar.html:19
 msgid "Board menu"
@@ -2391,7 +2421,7 @@ msgstr "Olá, %(name)s"
 msgid "Continue where you left off, or start a new board."
 msgstr "Continue de onde parou ou comece um novo quadro."
 
-#: templates/tenancy/home.html:7 tenancy/views.py:98
+#: templates/tenancy/home.html:7 tenancy/views.py:100
 msgid "New organization"
 msgstr "Nova organização"
 
@@ -2455,22 +2485,37 @@ msgstr "Reenviar o convite para %(address)s"
 msgid "Cancel the invitation to %(address)s"
 msgstr "Cancelar o convite para %(address)s"
 
-#: templates/tenancy/includes/organization_block.html:16
-#: templates/tenancy/members.html:21
-msgid "Members"
-msgstr "Membros"
+#: templates/tenancy/includes/member_row.html:6
+#, python-format
+msgid "%(role)s, from organization"
+msgstr "%(role)s, pela organização"
 
-#: templates/tenancy/includes/organization_block.html:23 tenancy/views.py:328
+#: templates/tenancy/includes/member_row.html:13
+#, python-format
+msgid "Role of %(name)s"
+msgstr "Papel de %(name)s"
+
+#: templates/tenancy/includes/member_row.html:19
+#, python-format
+msgid "Remove %(name)s"
+msgstr "Remover %(name)s"
+
+#: templates/tenancy/includes/organization_block.html:16
+#: templates/tenancy/members.html:7
+msgid "People"
+msgstr "Pessoas"
+
+#: templates/tenancy/includes/organization_block.html:23 tenancy/views.py:341
 msgid "Leave"
 msgstr "Sair"
 
-#: templates/tenancy/includes/organization_block.html:31
-msgid "Assistants"
-msgstr "Assistentes"
+#: templates/tenancy/includes/organization_block.html:32
+msgid "Manage"
+msgstr "Gerenciar"
 
 #: templates/tenancy/includes/organization_block.html:42
-msgid "Connect an AI to work on your boards with its own identity."
-msgstr "Conecte uma IA para trabalhar nos seus quadros com identidade própria."
+msgid "No assistant has access to all boards of this organization."
+msgstr "Nenhum assistente tem acesso a todos os quadros desta organização."
 
 #: templates/tenancy/invitation.html:8
 msgid "Invalid or expired invitation"
@@ -2503,7 +2548,7 @@ msgstr "Conectado como @%(username)s"
 msgid "This email address already has an account. Sign in to continue."
 msgstr "Este e-mail já tem uma conta. Entre para continuar."
 
-#: templates/tenancy/members.html:14
+#: templates/tenancy/members.html:5
 msgid ""
 "Gives access to this board only. Share the organization to give access to "
 "all its boards."
@@ -2511,44 +2556,25 @@ msgstr ""
 "Dá acesso somente a este quadro. Compartilhe a organização para dar acesso a "
 "todos os quadros dela."
 
-#: templates/tenancy/members.html:14
+#: templates/tenancy/members.html:5
 msgid "Gives access to all boards of the organization, including new ones."
 msgstr "Dá acesso a todos os quadros da organização, inclusive os novos."
 
-#: templates/tenancy/members.html:17
+#: templates/tenancy/members.html:21
 msgid "Invite by email"
 msgstr "Convidar por e-mail"
 
-#: templates/tenancy/members.html:28
-#, python-format
-msgid "%(role)s, from organization"
-msgstr "%(role)s, pela organização"
-
-#: templates/tenancy/members.html:35
-#, python-format
-msgid "Role of %(name)s"
-msgstr "Papel de %(name)s"
-
-#: templates/tenancy/members.html:41
-#, python-format
-msgid "Remove %(name)s"
-msgstr "Remover %(name)s"
-
-#: tenancy/forms.py:22 tenancy/forms.py:37
+#: tenancy/forms.py:22 tenancy/forms.py:35 tenancy/forms.py:56
 msgid "Role"
 msgstr "Papel"
 
-#: tenancy/forms.py:36
-msgid "Select an assistant"
-msgstr "Selecione um assistente"
-
-#: tenancy/forms.py:51
-msgid "Enter a username or select an assistant."
-msgstr "Informe um nome de usuário ou selecione um assistente."
-
-#: tenancy/forms.py:60
+#: tenancy/forms.py:46
 msgid "User not found."
 msgstr "Usuário não encontrado."
+
+#: tenancy/forms.py:55
+msgid "Select an assistant"
+msgstr "Selecione um assistente"
 
 #: tenancy/invitations.py:60
 msgid "Daily limit of invitations reached. Try again tomorrow."
@@ -2570,27 +2596,27 @@ msgstr "papel"
 msgid "email address"
 msgstr "endereço de e-mail"
 
-#: tenancy/services.py:51
+#: tenancy/services.py:52
 msgid "The last organization of an account cannot be deleted."
 msgstr "A última organização de uma conta não pode ser excluída."
 
-#: tenancy/services.py:68
+#: tenancy/services.py:64
 msgid "Remove the other people from your organizations and boards first."
 msgstr "Remova primeiro as outras pessoas das suas organizações e quadros."
 
-#: tenancy/services.py:80
+#: tenancy/services.py:76
 msgid "Owner"
 msgstr "Proprietário"
 
-#: tenancy/services.py:109
+#: tenancy/services.py:105
 msgid "The owner already has full access."
 msgstr "O proprietário já tem acesso total."
 
-#: tenancy/services.py:111
-msgid "This assistant belongs to another organization."
-msgstr "Este assistente pertence a outra organização."
+#: tenancy/services.py:107
+msgid "You cannot share content with this assistant."
+msgstr "Você não pode compartilhar conteúdo com este assistente."
 
-#: tenancy/services.py:116
+#: tenancy/services.py:112
 #, python-format
 msgid ""
 "%(name)s already has the %(role)s role from the organization. Select a "
@@ -2599,69 +2625,64 @@ msgstr ""
 "%(name)s já tem o papel %(role)s pela organização. Selecione um papel "
 "superior."
 
-#: tenancy/views.py:95
+#: tenancy/views.py:97
 msgid "Organization saved."
 msgstr "Organização salva."
 
-#: tenancy/views.py:98
+#: tenancy/views.py:100
 msgid "Edit organization"
 msgstr "Editar organização"
 
-#: tenancy/views.py:113
+#: tenancy/views.py:115
 msgid "Organization deleted."
 msgstr "Organização excluída."
 
-#: tenancy/views.py:127
+#: tenancy/views.py:130
 #, python-format
-msgid "%(count)d assistant will be deleted and lose API access."
-msgid_plural "%(count)d assistants will be deleted and lose API access."
-msgstr[0] "%(count)d assistente será excluído e perderá o acesso à API."
-msgstr[1] "%(count)d assistentes serão excluídos e perderão o acesso à API."
+msgid "%(count)d assistant will lose access."
+msgid_plural "%(count)d assistants will lose access."
+msgstr[0] "%(count)d assistente perderá o acesso."
+msgstr[1] "%(count)d assistentes perderão o acesso."
 
-#: tenancy/views.py:158
+#: tenancy/views.py:165
 #, python-format
 msgid "%(name)s now has the %(role)s role."
 msgstr "%(name)s agora tem o papel %(role)s."
 
-#: tenancy/views.py:168
-#, python-format
-msgid "Share %(name)s"
-msgstr "Compartilhar %(name)s"
-
-#: tenancy/views.py:188 tenancy/views.py:233
+#: tenancy/views.py:201 tenancy/views.py:246
 #, python-format
 msgid "Invitation sent to %(address)s."
 msgstr "Convite enviado para %(address)s."
 
-#: tenancy/views.py:244
+#: tenancy/views.py:257
 msgid "Invitation canceled."
 msgstr "Convite cancelado."
 
-#: tenancy/views.py:251
+#: tenancy/views.py:264
 msgid "Invitation"
 msgstr "Convite"
 
-#: tenancy/views.py:264
+#: tenancy/views.py:277
 msgid "Invitation accepted."
 msgstr "Convite aceito."
 
-#: tenancy/views.py:279
+#: tenancy/views.py:292
 msgid "Welcome to BoardTiller."
 msgstr "Boas-vindas ao BoardTiller."
 
-#: tenancy/views.py:298
+#: tenancy/views.py:311
 msgid "Role updated."
 msgstr "Papel atualizado."
 
-#: tenancy/views.py:311
+#: tenancy/views.py:324
 msgid "Access removed."
 msgstr "Acesso removido."
 
-#: tenancy/views.py:324
+#: tenancy/views.py:337
 #, python-format
 msgid "You left %(name)s."
 msgstr "Você saiu de %(name)s."
 
-#: tenancy/views.py:329
+#: tenancy/views.py:342
 msgid "You will lose access until someone shares it with you again."
 msgstr "Você perderá o acesso até que alguém compartilhe com você novamente."

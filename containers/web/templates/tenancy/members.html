@@ -2,46 +2,46 @@
 {% load i18n core_tags crispy_forms_tags %}
 
 {% block content %}
-<form method="post" action="{% url 'members' scope_type scope.uuid %}" class="mb-4" novalidate>
-  {% csrf_token %}
-  {{ form.non_field_errors }}
-  <div class="row g-2 align-items-start">
-    <div class="col-12 col-sm">{{ form.username|as_crispy_field }}</div>
-    {% if form.has_assistants %}<div class="col-12 col-sm">{{ form.assistant|as_crispy_field }}</div>{% endif %}
-    <div class="col-8 col-sm-3">{{ form.role|as_crispy_field }}</div>
-    <div class="col-4 col-sm-auto"><button type="submit" class="btn btn-primary w-100 share-submit">{% translate "Share" %}</button></div>
-  </div>
-  <p class="form-hint mb-0">{% if scope_type == 'board' %}{% translate "Gives access to this board only. Share the organization to give access to all its boards." %}{% else %}{% translate "Gives access to all boards of the organization, including new ones." %}{% endif %}</p>
-</form>
-{% if emails_enabled %}
-<h3>{% translate "Invite by email" %}</h3>
-{% url 'member_invite' scope_type scope.uuid as invite_url %}
-{% include "tenancy/includes/invitations.html" %}
+<p class="form-hint">{% if scope_type == 'board' %}{% translate "Gives access to this board only. Share the organization to give access to all its boards." %}{% else %}{% translate "Gives access to all boards of the organization, including new ones." %}{% endif %}</p>
+<section class="share-section" aria-labelledby="share-people">
+  <h3 id="share-people"><i class="ti ti-users me-2" aria-hidden="true"></i>{% translate "People" %}</h3>
+  <form method="post" action="{% url 'members' scope_type scope.uuid %}" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="row g-2 align-items-start">
+      <div class="col-12 col-sm">{{ form.username|as_crispy_field }}</div>
+      <div class="col-8 col-sm-3">{{ form.role|as_crispy_field }}</div>
+      <div class="col-4 col-sm-auto"><button type="submit" class="btn btn-primary w-100 share-submit">{% translate "Share" %}</button></div>
+    </div>
+  </form>
+  <ul class="list-unstyled mb-4">
+    {% for member in people %}{% include "tenancy/includes/member_row.html" %}{% endfor %}
+  </ul>
+  {% if emails_enabled %}
+  <h4>{% translate "Invite by email" %}</h4>
+  {% url 'member_invite' scope_type scope.uuid as invite_url %}
+  {% include "tenancy/includes/invitations.html" %}
+  {% endif %}
+</section>
+{% if can_manage_assistants or assistants or assistant_form.has_assistants %}
+<section class="share-section" aria-labelledby="share-assistants">
+  <h3 id="share-assistants"><i class="ti ti-robot me-2" aria-hidden="true"></i>{% translate "AI assistants" %}</h3>
+  {% if assistant_form.has_assistants or assistant_form.errors %}
+  <form method="post" action="{% url 'members' scope_type scope.uuid %}" novalidate>
+    {% csrf_token %}
+    {{ assistant_form.non_field_errors }}
+    <div class="row g-2 align-items-start">
+      <div class="col-12 col-sm">{{ assistant_form.assistant|as_crispy_field }}</div>
+      <div class="col-8 col-sm-3">{{ assistant_form.role|as_crispy_field }}</div>
+      <div class="col-4 col-sm-auto"><button type="submit" class="btn btn-primary w-100 share-submit">{% translate "Share" %}</button></div>
+    </div>
+  </form>
+  {% elif not assistants %}
+  <p class="text-secondary">{% translate "Connect an AI to work on your boards with its own identity." %} <a href="{% url 'assistant_create' %}">{% translate "New assistant" %}</a></p>
+  {% endif %}
+  <ul class="list-unstyled mb-0">
+    {% for member in assistants %}{% include "tenancy/includes/member_row.html" %}{% endfor %}
+  </ul>
+</section>
 {% endif %}
-<h3>{% translate "Members" %}</h3>
-<ul class="list-unstyled mb-0">
-  {% for member in members %}
-    <li class="member-row">
-      {% avatar member.user %}
-      <div class="flex-fill text-break">
-        {{ member.user }}{% if member.user.is_assistant %} {% include "includes/ai_badge.html" %}{% else %} <span class="text-secondary">@{{ member.user.username }}</span>{% endif %}
-        {% if member.is_inherited %}<div class="text-secondary small">{% blocktranslate with role=member.role_label %}{{ role }}, from organization{% endblocktranslate %}</div>{% endif %}
-      </div>
-      {% if member.is_owner %}
-        <span class="text-secondary">{{ member.role_label }}</span>
-      {% elif not member.is_inherited %}
-        <form method="post" action="{% url 'member_role' scope_type scope.uuid member.assignment.uuid %}">
-          {% csrf_token %}
-          <select name="role" class="form-select" data-submit-on-change aria-label="{% blocktranslate with name=member.user %}Role of {{ name }}{% endblocktranslate %}">
-            {% for value, label in roles.choices %}<option value="{{ value }}"{% if value == member.role %} selected{% endif %}>{{ label }}</option>{% endfor %}
-          </select>
-        </form>
-        <form method="post" action="{% url 'member_remove' scope_type scope.uuid member.assignment.uuid %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-icon btn-ghost-danger" aria-label="{% blocktranslate with name=member.user %}Remove {{ name }}{% endblocktranslate %}"><i class="ti ti-x" aria-hidden="true"></i></button>
-        </form>
-      {% endif %}
-    </li>
-  {% endfor %}
-</ul>
 {% endblock %}

@@ -12,7 +12,7 @@
           <input type="text" id="full-key" class="form-control font-monospace" value="{{ full_key }}" readonly>
           <button type="button" class="btn" data-copy="#full-key"><i class="ti ti-copy me-2" aria-hidden="true"></i>{% translate "Copy" %}</button>
         </div>
-        <p class="mb-0">{% blocktranslate with name=assistant %}Give this key to {{ name }} together with the API guide.{% endblocktranslate %} <a href="{% url 'api_overview' %}">{% translate "Open the API guide" %}</a></p>
+        <p class="mb-0">{% blocktranslate with name=assistant %}Give this key to {{ name }} together with the API guide.{% endblocktranslate %} <a href="{% url 'assistant_list' %}">{% translate "Open the API guide" %}</a></p>
       </div>
       <div class="card-footer"><a href="{% url 'assistant_detail' assistant.uuid %}" class="btn btn-primary">{% translate "Done" %}</a></div>
     </div>

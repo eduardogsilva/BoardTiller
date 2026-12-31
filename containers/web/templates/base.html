@@ -17,7 +17,7 @@
       <nav class="navbar-nav me-auto" aria-label="{% translate 'Main menu' %}">
         <a class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="{% url 'home' %}">{% translate "Boards" %}</a>
         <a class="nav-link{% if request.resolver_match.url_name == 'activity_log' %} active{% endif %}" href="{% url 'activity_log' %}">{% translate "Activity" %}</a>
-        <a class="nav-link{% if request.resolver_match.url_name == 'api_overview' %} active{% endif %}" href="{% url 'api_overview' %}">{% translate "API" %}</a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'assistant_list' or request.resolver_match.url_name == 'assistant_detail' %} active{% endif %}" href="{% url 'assistant_list' %}"><span class="d-sm-none">{% translate "Assistants" %}</span><span class="d-none d-sm-inline">{% translate "AI assistants" %}</span></a>
       </nav>
       {% block navbar_actions %}{% endblock %}
       <div class="dropdown d-none d-md-block">

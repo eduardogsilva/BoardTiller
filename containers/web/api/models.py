@@ -15,7 +15,7 @@ class IdempotentRequest(TenantModel):
 
     view_permission = ASSISTANTS_MANAGE
     manage_permission = ASSISTANTS_MANAGE
-    organization_path = 'assistant__organization'
+    organization_path = None
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['assistant', 'key'], name='unique_idempotency_key')]

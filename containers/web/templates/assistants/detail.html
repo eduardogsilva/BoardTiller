@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n core_tags %}
 
-{% block breadcrumb %}<a href="{% url 'organization_detail' assistant.organization.uuid %}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ assistant.organization }}</a>{% endblock %}
+{% block breadcrumb %}<a href="{% url 'assistant_list' %}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "AI assistants" %}</a>{% endblock %}
 {% block page_title %}{% avatar assistant.user 'sm' %}<span class="mx-2">{{ assistant }}</span>{% include "includes/ai_badge.html" %}{% endblock %}
 {% block page_actions %}
 <a href="{% url 'history' 'assistant' assistant.uuid %}" class="btn"><i class="ti ti-history me-2" aria-hidden="true"></i>{% translate "History" %}</a>
@@ -43,20 +43,23 @@
   </div>
   <div class="col-12 col-lg-5">
     <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">{% translate "Access" %}</h2>
-        <div class="card-actions"><a href="{% url 'members' 'organization' assistant.organization.uuid %}" class="btn btn-sm" data-dialog>{% translate "Share organization" %}</a></div>
-      </div>
+      <div class="card-header"><h2 class="card-title">{% translate "Access" %}</h2></div>
       <div class="list-group list-group-flush">
-        {% for assignment in assignments %}
-          <div class="list-group-item d-flex gap-2">
-            {% if assignment.board %}<a href="{% url 'board_detail' assignment.board.uuid %}" class="text-break">{{ assignment.board }}</a>{% else %}<span>{% translate "All boards" %}</span>{% endif %}
-            <span class="ms-auto text-secondary">{{ assignment.get_role_display }}</span>
+        {% for group in groups %}
+          <div class="list-group-item">
+            <div class="d-flex align-items-center gap-2">
+              <a href="{% url 'organization_detail' group.organization.uuid %}" class="text-break fw-bold">{{ group.organization }}</a>
+              <a href="{% url 'members' 'organization' group.organization.uuid %}" class="btn btn-sm ms-auto" data-dialog aria-label="{% blocktranslate with name=group.organization %}Share {{ name }}{% endblocktranslate %}">{% translate "Share" %}</a>
+            </div>
+            {% if group.assignment %}<div class="d-flex gap-2 mt-1"><span>{% translate "All boards" %}</span><span class="ms-auto text-secondary">{{ group.assignment.get_role_display }}</span></div>{% endif %}
+            {% for assignment in group.board_assignments %}
+              <div class="d-flex gap-2 mt-1"><a href="{% url 'board_detail' assignment.board.uuid %}" class="text-break">{{ assignment.board }}</a><span class="ms-auto text-secondary">{{ assignment.get_role_display }}</span></div>
+            {% endfor %}
+            {% if not group.assignment and not group.board_assignments %}<div class="text-secondary mt-1">{% translate "No access" %}</div>{% endif %}
           </div>
-        {% empty %}
-          <div class="list-group-item text-secondary">{% translate "No access yet. Use Share in a board, or share the organization to include all boards." %}</div>
         {% endfor %}
       </div>
+      <div class="card-footer text-secondary small">{% translate "To share a single board, open it and select Share." %}</div>
     </div>
   </div>
 </div>

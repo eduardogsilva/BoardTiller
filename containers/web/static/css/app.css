@@ -1018,6 +1018,16 @@ img.board-backdrop {
     border: 1px solid var(--tblr-border-color);
 }
 
+.avatar-assistant .ti {
+    font-size: 1.15rem;
+}
+
+.share-section + .share-section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--tblr-border-color);
+}
+
 .member-row {
     display: flex;
     align-items: center;

@@ -16,7 +16,6 @@ from core.permissions import (
     BOARDS_CREATE, BOARDS_MANAGE, CARDS_MANAGE, COLUMNS_MANAGE, COMMENTS_MANAGE, LABELS_MANAGE,
 )
 from tenancy.access import require_permission, user_can
-from tenancy.models import RoleAssignment
 from tenancy.services import get_board_users, remove_lost_assignees
 
 BOARD_FIELDS = ['name', 'description', 'color']
@@ -89,10 +88,6 @@ def update_board(actor, board, values):
         if organization.tenant != board.tenant:
             raise ValidationError({'organization': _('Select an organization of the same account.')})
         former_users = get_board_users(board)
-        # Assistants belong to one organization, so they do not follow the board.
-        for assignment in RoleAssignment.objects.filter(board=board, user__kind='assistant'):
-            record(actor, 'unshared', assignment, BOARDS_MANAGE, describe_fields(assignment, ['role'], 'before'))
-            assignment.delete()
         save_values(actor, board, BOARDS_MANAGE, values)
         remove_lost_assignees(actor, [board], former_users)
         return board

@@ -20,8 +20,8 @@ def hash_key(key):
 
 
 @transaction.atomic
-def save_assistant(actor, organization, assistant, name, color, description):
-    require_permission(actor.user, ASSISTANTS_MANAGE, assistant or organization)
+def save_assistant(actor, assistant, name, color, description):
+    """Creates an assistant in the user's own account, or changes an existing one."""
     if assistant is None:
         user_model = get_user_model()
         user = user_model(
@@ -29,11 +29,11 @@ def save_assistant(actor, organization, assistant, name, color, description):
         user.set_unusable_password()
         user.save()
         assistant = Assistant.objects.create(
-            tenant=organization.tenant, organization=organization, user=user, created_by=actor.user,
-            description=description,
+            tenant=actor.user.tenant, user=user, created_by=actor.user, description=description,
         )
         record(actor, 'created', assistant, ASSISTANTS_MANAGE, describe_fields(assistant, ['description'], 'after'))
         return assistant
+    require_permission(actor.user, ASSISTANTS_MANAGE, assistant)
     user = assistant.user
     user_changes = []
     if user.name != name:

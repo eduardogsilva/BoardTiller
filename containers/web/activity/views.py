@@ -55,7 +55,7 @@ def history(request, object_type, object_uuid):
     if object_type == 'board':
         condition = Q(board_uuid=target.uuid)
     elif object_type == 'assistant':
-        condition = Q(user=target.user, organization=target.organization) | Q(object_uuid=target.uuid) | Q(
+        condition = Q(user=target.user) | Q(object_uuid=target.uuid) | Q(
             parent_uuid=target.uuid)
     elif object_type == 'organization':
         require_permission(request.user, ACTIVITY_VIEW, target)

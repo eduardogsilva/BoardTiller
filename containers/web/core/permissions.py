@@ -26,8 +26,10 @@ class RoleChoices(models.TextChoices):
 READ_ONLY_PERMISSIONS = frozenset({ORGANIZATIONS_VIEW, BOARDS_VIEW})
 EDITOR_PERMISSIONS = READ_ONLY_PERMISSIONS | {COLUMNS_MANAGE, LABELS_MANAGE, CARDS_MANAGE, COMMENTS_MANAGE}
 ADMIN_PERMISSIONS = EDITOR_PERMISSIONS | {
-    ORGANIZATIONS_MANAGE, MEMBERS_MANAGE, ASSISTANTS_MANAGE, ACTIVITY_VIEW, BOARDS_CREATE, BOARDS_MANAGE,
+    ORGANIZATIONS_MANAGE, MEMBERS_MANAGE, ACTIVITY_VIEW, BOARDS_CREATE, BOARDS_MANAGE,
 }
+# Never granted by a role. An API key opens every place shared with its assistant, even those an Admin cannot see.
+OWNER_PERMISSIONS = ADMIN_PERMISSIONS | {ASSISTANTS_MANAGE}
 ROLE_PERMISSIONS = {
     RoleChoices.READ_ONLY: READ_ONLY_PERMISSIONS,
     RoleChoices.EDITOR: EDITOR_PERMISSIONS,
@@ -41,6 +43,6 @@ ASSISTANT_DENIED_PERMISSIONS = frozenset({ORGANIZATIONS_MANAGE, MEMBERS_MANAGE, 
 
 
 def roles_granting(permission):
-    if permission not in ADMIN_PERMISSIONS:
+    if permission not in OWNER_PERMISSIONS:
         raise ValueError(f'Unknown permission code: {permission}')
     return [role for role, permissions in ROLE_PERMISSIONS.items() if permission in permissions]

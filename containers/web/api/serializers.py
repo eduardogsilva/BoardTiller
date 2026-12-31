@@ -1,6 +1,7 @@
 """Plain representations of the objects. They are written field by field so that an internal field, such as the
 numeric id, is never exposed by accident."""
 
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import translation
 
@@ -8,7 +9,7 @@ from activity.sentences import describe
 from boards.models import Card
 from boards.queries import get_columns, with_counts
 from core.permissions import ROLE_ORDER
-from tenancy.models import RoleAssignment
+from tenancy.models import Organization, RoleAssignment
 from tenancy.services import get_members
 
 
@@ -21,9 +22,13 @@ def organization(target):
 
 
 def me(assistant):
+    shared = {assignment.organization for assignment in assistant.user.role_assignments.select_related('organization')}
     return {
         **member(assistant.user), 'description': assistant.description,
-        'organization': organization(assistant.organization),
+        'organizations': [
+            {**organization(place), 'all_boards': place in shared} for place in Organization.objects.filter(
+                Q(role_assignments__user=assistant.user) | Q(boards__role_assignments__user=assistant.user)).distinct()
+        ],
     }
 
 

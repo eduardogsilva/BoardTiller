@@ -32,9 +32,13 @@ class OrganizationOut(Schema):
     name: str
 
 
+class PlaceOut(OrganizationOut):
+    all_boards: bool
+
+
 class MeOut(MemberOut):
     description: str
-    organization: OrganizationOut
+    organizations: list[PlaceOut]
 
 
 class LabelOut(Schema):

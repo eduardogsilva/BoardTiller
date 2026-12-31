@@ -1,13 +1,14 @@
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from activity.services import describe_fields, record, record_account, set_fields
 from assistants.models import Assistant
 from boards.models import Board, Card
 from core.permissions import (
-    BOARDS_VIEW, MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, ROLE_ORDER, RoleChoices,
+    ASSISTANTS_MANAGE, BOARDS_VIEW, MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, ROLE_ORDER, RoleChoices,
 )
 from tenancy.access import require_permission, user_can
 from tenancy.models import Organization, RoleAssignment, Tenant
@@ -51,13 +52,8 @@ def delete_organization(actor, organization):
         raise ValidationError(_('The last organization of an account cannot be deleted.'))
     for board in organization.boards.all():
         record(actor, 'deleted', board, ORGANIZATIONS_MANAGE, describe_fields(board, ['name', 'description'], 'before'))
-    assistant_users = [assistant.user for assistant in organization.assistants.select_related('user')]
-    for assistant in organization.assistants.all():
-        record(actor, 'deleted', assistant, ORGANIZATIONS_MANAGE)
     record(actor, 'deleted', organization, ORGANIZATIONS_MANAGE, describe_fields(organization, ['name'], 'before'))
     organization.delete()
-    for assistant_user in assistant_users:
-        assistant_user.delete()
 
 
 @transaction.atomic
@@ -107,8 +103,8 @@ def grant_role(actor, scope, user, role):
     role = RoleChoices(role)
     if user == scope.tenant.owner:
         raise ValidationError(_('The owner already has full access.'))
-    if user.is_assistant and user.assistant.organization != scope.scope_organization:
-        raise ValidationError(_('This assistant belongs to another organization.'))
+    if user.is_assistant and not get_shareable_assistants(actor.user, scope).filter(user=user).exists():
+        raise ValidationError(_('You cannot share content with this assistant.'))
     if isinstance(scope, Board):
         inherited = RoleAssignment.objects.filter(organization=scope.organization, user=user).first()
         if inherited and ROLE_ORDER.index(inherited.role) >= ROLE_ORDER.index(role):
@@ -155,5 +151,15 @@ def remove_lost_assignees(actor, boards, users):
                 record(actor, 'updated', card, MEMBERS_MANAGE, [{**before, **(after[0] if after else {})}])
 
 
-def get_organization_assistants(scope):
-    return Assistant.objects.filter(organization=scope.scope_organization).select_related('user')
+def get_shareable_assistants(user, scope):
+    """The owner can share with any assistant of the account, and the others only with those already present."""
+    assistants = Assistant.objects.filter(tenant=scope.tenant).select_related('user').prefetch_related('api_keys')
+    if user_can(user, ASSISTANTS_MANAGE, scope):
+        return assistants
+    organization = scope.scope_organization
+    condition = Q(organization=organization)
+    if user_can(user, MEMBERS_MANAGE, organization):
+        condition |= Q(board__organization=organization)
+    elif isinstance(scope, Board):
+        condition |= Q(board=scope)
+    return assistants.filter(user__in=RoleAssignment.objects.filter(condition).values('user'))

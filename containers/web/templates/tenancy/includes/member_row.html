@@ -1,0 +1,22 @@
+{% load i18n core_tags %}<li class="member-row">
+  {% if member.user.is_assistant %}{% include "assistants/includes/robot.html" with person=member.user %}{% else %}{% avatar member.user %}{% endif %}
+  <div class="flex-fill text-break">
+    {% if member.user.is_assistant and can_manage_assistants %}<a href="{% url 'assistant_detail' member.user.assistant.uuid %}">{{ member.user }}</a>{% else %}{{ member.user }}{% endif %}{% if not member.user.is_assistant %} <span class="text-secondary">@{{ member.user.username }}</span>{% endif %}
+    {% if member.user.is_assistant %}<div class="text-secondary small">{{ member.user.assistant.api_status }}</div>{% endif %}
+    {% if member.is_inherited %}<div class="text-secondary small">{% blocktranslate with role=member.role_label %}{{ role }}, from organization{% endblocktranslate %}</div>{% endif %}
+  </div>
+  {% if member.is_owner %}
+    <span class="text-secondary">{{ member.role_label }}</span>
+  {% elif not member.is_inherited %}
+    <form method="post" action="{% url 'member_role' scope_type scope.uuid member.assignment.uuid %}">
+      {% csrf_token %}
+      <select name="role" class="form-select" data-submit-on-change aria-label="{% blocktranslate with name=member.user %}Role of {{ name }}{% endblocktranslate %}">
+        {% for value, label in roles.choices %}<option value="{{ value }}"{% if value == member.role %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </form>
+    <form method="post" action="{% url 'member_remove' scope_type scope.uuid member.assignment.uuid %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-icon btn-ghost-danger" aria-label="{% blocktranslate with name=member.user %}Remove {{ name }}{% endblocktranslate %}"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </form>
+  {% endif %}
+</li>

@@ -20,8 +20,9 @@ class TenantQuerySet(models.QuerySet):
         if user.is_assistant and permission in ASSISTANT_DENIED_PERMISSIONS:
             return self.none()
         assignments = apps.get_model('tenancy', 'RoleAssignment').objects.filter(user=user, role__in=roles)
-        condition = Q(tenant__owner=user) | Exists(
-            assignments.filter(organization=OuterRef(self.model.organization_path)))
+        condition = Q(tenant__owner=user)
+        if self.model.organization_path:
+            condition |= Exists(assignments.filter(organization=OuterRef(self.model.organization_path)))
         if self.model.board_path:
             condition |= Exists(assignments.filter(board=OuterRef(self.model.board_path)))
         return self.filter(condition)
@@ -65,7 +66,8 @@ class TenantModel(BaseModel):
     # Permission codes. Every model sets both.
     view_permission = None
     manage_permission = None
-    # Paths to the organization and to the board that contain the object. 'pk' is the object itself.
+    # Paths to the organization and to the board that contain the object. 'pk' is the object itself, and None is for
+    # objects of the whole account, available only to its owner.
     organization_path = 'organization'
     board_path = None
     # Fields whose values are never recorded in the activity log.
