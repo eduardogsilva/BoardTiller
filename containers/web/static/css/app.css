@@ -307,53 +307,60 @@ fieldset legend {
     font-weight: 600;
 }
 
-/* Recent activity: beside the columns on wide screens, and below them on the others */
-.board-layout > .board-columns {
-    min-width: 0;
+/* Activity of the board: a panel on the right, over the page and below the menu, which stays visible */
+.activity-panel {
+    display: none;
+    position: fixed;
+    top: calc(3.5rem + env(safe-area-inset-top));
+    right: 0;
+    bottom: 0;
+    z-index: 1010;
+    width: max(30vw, 22rem);
+    padding-right: env(safe-area-inset-right);
+    background: var(--tblr-bg-surface);
+    border-left: 1px solid var(--tblr-border-color);
+    box-shadow: 0 0 1.5rem rgba(0, 0, 0, .15);
 }
 
-.board-activity-title {
+.activity-open .activity-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.activity-open .app-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    height: calc(3.5rem + env(safe-area-inset-top));
+}
+
+.activity-panel-header {
     display: flex;
     align-items: center;
-    gap: .5rem;
-    min-height: 44px;
-    padding: .5rem 1rem;
-    list-style: none;
-    cursor: pointer;
+    padding: .5rem .5rem .5rem 1rem;
+    border-bottom: 1px solid var(--tblr-border-color);
 }
 
-.board-activity-title::-webkit-details-marker {
-    display: none;
-}
-
-.board-activity[open] .ti-chevron-down {
-    transform: rotate(180deg);
-}
-
-.board-activity .activity-list {
-    max-height: 24rem;
+.activity-panel-body {
+    flex: 1;
     overflow-y: auto;
-    border-top: 1px solid var(--tblr-border-color);
+    overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom);
 }
 
-@media (min-width: 1200px) {
-    .board-layout {
-        display: flex;
-        align-items: flex-start;
-        gap: 1rem;
+/* Room to scroll the last columns out from under the panel. */
+.activity-open .board-columns {
+    padding-right: max(30vw, 22rem);
+}
+
+@media (max-width: 575.98px) {
+    .activity-panel {
+        width: 100%;
+        border-left: 0;
     }
 
-    .board-layout > .board-columns {
-        flex: 1;
-    }
-
-    .board-activity[open] {
-        flex: 0 0 19rem;
-    }
-
-    .board-activity .activity-list {
-        max-height: calc(100vh - 20rem);
-        min-height: 12rem;
+    .activity-open .board-columns {
+        padding-right: 0;
     }
 }
 

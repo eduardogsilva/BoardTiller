@@ -164,24 +164,21 @@
         showToast(message, true);
     }
 
-    // Panels that stay open or closed as the person left them.
+    // Activity panel of a board. The state is on the body, so refreshing the board does not close the panel.
 
-    function restorePanels() {
-        document.querySelectorAll('details[data-remember-open]').forEach(function (panel) {
-            try {
-                panel.open = localStorage.getItem('boardtiller-' + panel.id) !== 'closed';
-            } catch (error) {
-                // Storage blocked: the panel keeps its initial state.
-            }
-        });
+    function syncActivityPanel() {
+        var button = document.getElementById('activity-button');
+        if (button) {
+            button.setAttribute('aria-expanded', document.body.classList.contains('activity-open') ? 'true' : 'false');
+        } else {
+            document.body.classList.remove('activity-open');
+        }
     }
 
-    function rememberPanel(panel) {
-        try {
-            localStorage.setItem('boardtiller-' + panel.id, panel.open ? 'open' : 'closed');
-        } catch (error) {
-            // Storage blocked: the choice lasts until the next update.
-        }
+    function toggleActivityPanel(isOpen) {
+        document.body.classList.toggle('activity-open', isOpen);
+        syncActivityPanel();
+        document.getElementById(isOpen ? 'activity-close' : 'activity-button').focus();
     }
 
     function applyRefresh(block, response, html) {
@@ -198,7 +195,6 @@
         block.dataset.refreshVersion = response.headers.get('X-Refresh-Version');
         block.dataset.refreshSince = response.headers.get('X-Refresh-Since');
         window.htmx.process(block);
-        restorePanels();
         setupSorting();
         var notice = decodeURIComponent(response.headers.get('X-Refresh-Notice') || '');
         // With a dialog open, both blocks may notice the same change.
@@ -419,7 +415,7 @@
         setupToasts();
         setupSorting();
         setupInstallButton();
-        restorePanels();
+        syncActivityPanel();
         applyTheme();
     }
 
@@ -445,16 +441,24 @@
                 showToast(text('copied'));
             });
         }
-        var summary = event.target.closest('details[data-remember-open] > summary');
-        if (summary) {
-            // The panel opens or closes right after this event.
-            window.setTimeout(rememberPanel, 0, summary.parentElement);
+        if (event.target.closest('#activity-button')) {
+            toggleActivityPanel(!document.body.classList.contains('activity-open'));
+        } else if (event.target.closest('#activity-close')) {
+            toggleActivityPanel(false);
         }
         if (event.target.closest('#install-button')) {
             install();
         }
         if (event.target.closest('#retry-button')) {
             retry();
+        }
+    }, true);
+
+    document.addEventListener('keydown', function (event) {
+        // Escape closes an open dialog or menu first.
+        if (event.key === 'Escape' && document.body.classList.contains('activity-open')
+                && !document.querySelector('.modal.show, .dropdown-menu.show')) {
+            toggleActivityPanel(false);
         }
     }, true);
 

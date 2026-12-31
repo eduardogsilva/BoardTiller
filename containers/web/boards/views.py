@@ -32,7 +32,7 @@ from tenancy.services import get_members
 
 # People and assistants work on a board at the same time, so it follows a faster pace than other pages.
 BOARD_REFRESH_SECONDS = 5
-RECENT_ACTIVITY_SIZE = 15
+RECENT_ACTIVITY_SIZE = 30
 ARCHIVABLE = {'card': Card, 'column': Column}
 
 

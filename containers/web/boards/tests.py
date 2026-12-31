@@ -163,3 +163,16 @@ class PageTests(BoardTestCase):
         self.assertNotIn('href="javascript', html)
         self.assertNotIn('<img', html)
         self.assertIn('<strong>b</strong>', html)
+
+    def test_board_activity_is_visible_to_readers_without_access_changes(self):
+        self.share(self.board, self.bruno, 'read_only')
+        url = reverse('board_detail', args=[self.board.uuid])
+        panels = {}
+        for user in (self.ana, self.bruno):
+            self.client.force_login(user)
+            response = self.client.get(url)
+            self.assertContains(response, 'id="activity-button"')
+            panels[user.username] = response.content.decode().split('id="activity-panel"')[1].split('</aside>')[0]
+        self.assertIn('created the card', panels['bruno'])
+        self.assertNotIn('gave', panels['bruno'])
+        self.assertIn('gave', panels['ana'])

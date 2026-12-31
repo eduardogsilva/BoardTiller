@@ -3,7 +3,6 @@
   {% for member in members %}{% avatar member.user %}{% endfor %}
 </div>
 {% if is_filtered %}<p class="text-secondary">{% translate "Showing only the cards that match the filters." %}</p>{% endif %}
-<div class="board-layout">
 {# Changes made here replace only this block, so the page keeps its position. #}
 <div class="board-columns" hx-target="#auto-refresh" hx-select="#auto-refresh" hx-swap="morph:outerHTML" hx-select-oob="#toasts" hx-push-url="false"{% if can_edit_columns %} data-sort-columns{% endif %}>
   {% for column in columns %}
@@ -58,13 +57,17 @@
   </form>
   {% endif %}
 </div>
-<details class="board-activity card" id="board-activity" data-remember-open open>
-  <summary class="board-activity-title"><i class="ti ti-history" aria-hidden="true"></i><h2 class="h4 mb-0">{% translate "Activity" %}</h2><i class="ti ti-chevron-down ms-auto" aria-hidden="true"></i></summary>
-  {% if recent_activity %}
-    <ul class="activity-list">{% for entry in recent_activity %}{% include "activity/includes/entry.html" with is_compact=True %}{% endfor %}</ul>
-    <a href="{% url 'history' 'board' board.uuid %}" class="btn btn-ghost-secondary w-100" data-dialog>{% translate "View full history" %}</a>
-  {% else %}
-    <p class="text-secondary p-3 mb-0">{% translate "No activity yet" %}</p>
-  {% endif %}
-</details>
-</div>
+<aside class="activity-panel" id="activity-panel" aria-labelledby="activity-title">
+  <div class="activity-panel-header">
+    <h2 class="h3 mb-0" id="activity-title">{% translate "Board activity" %}</h2>
+    <button type="button" class="btn btn-icon btn-ghost-secondary ms-auto" id="activity-close" aria-label="{% translate 'Close' %}"><i class="ti ti-x" aria-hidden="true"></i></button>
+  </div>
+  <div class="activity-panel-body" id="activity-panel-body">
+    {% if recent_activity %}
+      <ul class="activity-list">{% for entry in recent_activity %}{% include "activity/includes/entry.html" with is_compact=True %}{% endfor %}</ul>
+      <a href="{% url 'history' 'board' board.uuid %}" class="btn btn-ghost-secondary w-100 my-2" data-dialog>{% translate "View full history" %}</a>
+    {% else %}
+      <p class="text-secondary p-3 mb-0">{% translate "No activity yet" %}</p>
+    {% endif %}
+  </div>
+</aside>
