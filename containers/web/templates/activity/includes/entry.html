@@ -2,7 +2,7 @@
   {% if entry.user %}{% avatar entry.user %}{% else %}<span class="avatar avatar-sm rounded-circle"><i class="ti ti-user" aria-hidden="true"></i></span>{% endif %}
   <div class="flex-fill">
     <div class="text-break"><strong>{{ entry.user_name|translate_text }}</strong>{% if entry.user_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %} {{ entry|sentence }}</div>
-    {% if entry.changes and entry.object_type != 'roleassignment' %}
+    {% if entry.changes and not is_compact and entry.object_type != 'roleassignment' %}
       <ul class="activity-changes">
         {% for change in entry.changes %}{% if change.field != 'name' or change.before %}
           {% change_value change 'before' as before %}{% change_value change 'after' as after %}

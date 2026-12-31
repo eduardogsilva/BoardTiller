@@ -164,6 +164,26 @@
         showToast(message, true);
     }
 
+    // Panels that stay open or closed as the person left them.
+
+    function restorePanels() {
+        document.querySelectorAll('details[data-remember-open]').forEach(function (panel) {
+            try {
+                panel.open = localStorage.getItem('boardtiller-' + panel.id) !== 'closed';
+            } catch (error) {
+                // Storage blocked: the panel keeps its initial state.
+            }
+        });
+    }
+
+    function rememberPanel(panel) {
+        try {
+            localStorage.setItem('boardtiller-' + panel.id, panel.open ? 'open' : 'closed');
+        } catch (error) {
+            // Storage blocked: the choice lasts until the next update.
+        }
+    }
+
     function applyRefresh(block, response, html) {
         var details = Array.from(block.querySelectorAll('details[open][id]')).map(function (element) {
             return element.id;
@@ -178,6 +198,7 @@
         block.dataset.refreshVersion = response.headers.get('X-Refresh-Version');
         block.dataset.refreshSince = response.headers.get('X-Refresh-Since');
         window.htmx.process(block);
+        restorePanels();
         setupSorting();
         var notice = decodeURIComponent(response.headers.get('X-Refresh-Notice') || '');
         // With a dialog open, both blocks may notice the same change.
@@ -398,6 +419,7 @@
         setupToasts();
         setupSorting();
         setupInstallButton();
+        restorePanels();
         applyTheme();
     }
 
@@ -422,6 +444,11 @@
             navigator.clipboard.writeText(source.value).then(function () {
                 showToast(text('copied'));
             });
+        }
+        var summary = event.target.closest('details[data-remember-open] > summary');
+        if (summary) {
+            // The panel opens or closes right after this event.
+            window.setTimeout(rememberPanel, 0, summary.parentElement);
         }
         if (event.target.closest('#install-button')) {
             install();

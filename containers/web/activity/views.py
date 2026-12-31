@@ -7,15 +7,15 @@ from django.utils.translation import gettext as _
 
 from activity.forms import ActivityFilterForm
 from activity.models import ActivityEntry
+from activity.queries import get_visible_entries
 from assistants.models import Assistant
 from boards.models import Board, Card
 from core.pagination import paginate
-from core.permissions import ACTIVITY_VIEW, ASSISTANTS_MANAGE, MEMBERS_MANAGE
-from tenancy.access import require_permission, user_can
+from core.permissions import ACTIVITY_VIEW
+from tenancy.access import require_permission
 from tenancy.models import Organization
 
 HISTORY_MODELS = {'board': Board, 'card': Card, 'organization': Organization, 'assistant': Assistant}
-RESTRICTED_PERMISSIONS = [MEMBERS_MANAGE, ASSISTANTS_MANAGE]
 
 
 @login_required
@@ -60,9 +60,7 @@ def history(request, object_type, object_uuid):
         condition = Q(organization=target)
     else:
         condition = Q(object_uuid=target.uuid) | Q(parent_uuid=target.uuid)
-    entries = ActivityEntry.objects.filter(condition, tenant=target.tenant).select_related('user', 'organization')
-    if not user_can(request.user, MEMBERS_MANAGE, target):
-        entries = entries.exclude(permission__in=RESTRICTED_PERMISSIONS)
+    entries = get_visible_entries(request.user, target, condition)
     fields = {
         change['field']: change['label'] for changes in entries.values_list('changes', flat=True) for change in changes
     }

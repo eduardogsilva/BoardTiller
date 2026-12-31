@@ -151,8 +151,10 @@ class PageTests(BoardTestCase):
     def test_filters(self):
         services.create_card(Actor(self.ana), self.todo, 'Other card')
         url = reverse('board_detail', args=[self.board.uuid])
-        self.assertNotContains(self.client.get(url, {'label': self.label.uuid}), 'Other card')
-        self.assertContains(self.client.get(url, {'q': 'other'}), 'Other card')
+        # The title also appears in the recent activity, which is not filtered.
+        tile = '<span class="card-tile-title">Other card</span>'
+        self.assertNotContains(self.client.get(url, {'label': self.label.uuid}), tile, html=True)
+        self.assertContains(self.client.get(url, {'q': 'other'}), tile, html=True)
 
 
     def test_markdown_is_safe(self):

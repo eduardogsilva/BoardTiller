@@ -3,7 +3,7 @@ from urllib.parse import urlsplit
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -12,6 +12,7 @@ from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from activity.models import ActivityEntry
+from activity.queries import get_visible_entries
 from activity.sentences import describe
 from boards import services
 from boards.forms import BoardFilterForm, BoardForm, CardForm, CommentForm, LabelForm
@@ -31,6 +32,7 @@ from tenancy.services import get_members
 
 # People and assistants work on a board at the same time, so it follows a faster pace than other pages.
 BOARD_REFRESH_SECONDS = 5
+RECENT_ACTIVITY_SIZE = 15
 ARCHIVABLE = {'card': Card, 'column': Column}
 
 
@@ -102,6 +104,8 @@ def board_detail(request, board_uuid):
         'can_edit_columns': user_can(request.user, COLUMNS_MANAGE, board),
         'can_edit_labels': user_can(request.user, LABELS_MANAGE, board),
         'can_edit_cards': user_can(request.user, CARDS_MANAGE, board),
+        'recent_activity': get_visible_entries(
+            request.user, board, Q(board_uuid=board.uuid))[:RECENT_ACTIVITY_SIZE],
         'can_leave': RoleAssignment.objects.filter(board=board, user=request.user).exists(),
     }, notice=get_notice(request, auto_refresh, entries))
 

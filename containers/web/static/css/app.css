@@ -307,6 +307,56 @@ fieldset legend {
     font-weight: 600;
 }
 
+/* Recent activity: beside the columns on wide screens, and below them on the others */
+.board-layout > .board-columns {
+    min-width: 0;
+}
+
+.board-activity-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    padding: .5rem 1rem;
+    list-style: none;
+    cursor: pointer;
+}
+
+.board-activity-title::-webkit-details-marker {
+    display: none;
+}
+
+.board-activity[open] .ti-chevron-down {
+    transform: rotate(180deg);
+}
+
+.board-activity .activity-list {
+    max-height: 24rem;
+    overflow-y: auto;
+    border-top: 1px solid var(--tblr-border-color);
+}
+
+@media (min-width: 1200px) {
+    .board-layout {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .board-layout > .board-columns {
+        flex: 1;
+    }
+
+    .board-activity[open] {
+        flex: 0 0 19rem;
+    }
+
+    .board-activity .activity-list {
+        max-height: calc(100vh - 20rem);
+        min-height: 12rem;
+    }
+}
+
 /* Card */
 .card-view-title {
     font-size: 1.5rem;
