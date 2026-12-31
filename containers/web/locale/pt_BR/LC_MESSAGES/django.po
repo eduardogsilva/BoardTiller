@@ -1930,7 +1930,7 @@ msgstr "Quadros"
 
 #: templates/base.html:20
 msgid "Assistants"
-msgstr ""
+msgstr "Assistentes"
 
 #: templates/base.html:24 templates/base.html:42 templates/base_minimal.html:15
 msgid "Theme"
