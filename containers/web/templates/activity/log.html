@@ -2,12 +2,13 @@
 {% load i18n %}
 
 {% block content %}
-<form method="get" class="card mb-3">
-  <div class="card-body">
+<details class="board-filters"{% if is_filtered %} open{% endif %}>
+  <summary class="btn btn-ghost-secondary"><i class="ti ti-filter me-2" aria-hidden="true"></i>{% translate "Search and filter" %}</summary>
+  <form method="get" class="mt-2">
     <div class="row g-2">
-      <div class="col-12 col-md-4"><label class="form-label" for="id_q">{{ form.q.label }}</label><input type="search" name="q" id="id_q" class="form-control" value="{{ form.q.value|default:'' }}" placeholder="{% translate 'Person, assistant or item' %}"></div>
+      <div class="col-12 col-md-3"><label class="form-label" for="id_q">{{ form.q.label }}</label><input type="search" name="q" id="id_q" class="form-control" value="{{ form.q.value|default:'' }}" placeholder="{% translate 'Person, assistant or item' %}"></div>
       {% for field in form %}{% if field.name == 'action' or field.name == 'area' or field.name == 'origin' %}
-        <div class="col-12 col-sm-4 col-md"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div class="col-12 col-sm-4 col-md-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
           <select name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-select">{% for value, label in field.field.choices %}<option value="{{ value }}"{% if value == field.value %} selected{% endif %}>{{ label|capfirst }}</option>{% endfor %}</select></div>
       {% endif %}{% endfor %}
       <div class="col-6 col-md-3"><label class="form-label" for="id_date_from">{{ form.date_from.label }}</label><input type="date" name="date_from" id="id_date_from" class="form-control" value="{{ form.date_from.value|default:'' }}"></div>
@@ -17,8 +18,8 @@
         {% if is_filtered %}<a href="{% url 'activity_log' %}" class="btn btn-ghost-secondary">{% translate "Clear" %}</a>{% endif %}
       </div>
     </div>
-  </div>
-</form>
+  </form>
+</details>
 <div class="card">
   {% if page.object_list %}
     <ul class="activity-list">{% for entry in page %}{% include "activity/includes/entry.html" with show_place=True %}{% endfor %}</ul>

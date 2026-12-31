@@ -2,7 +2,7 @@
 {% load i18n core_tags %}
 
 {% block breadcrumb %}<a href="{% url 'organization_detail' assistant.organization.uuid %}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ assistant.organization }}</a>{% endblock %}
-{% block page_title %}{% avatar assistant.user 'sm' %} {{ assistant }} {% include "includes/ai_badge.html" %}{% endblock %}
+{% block page_title %}{% avatar assistant.user 'sm' %}<span class="mx-2">{{ assistant }}</span>{% include "includes/ai_badge.html" %}{% endblock %}
 {% block page_actions %}
 <a href="{% url 'history' 'assistant' assistant.uuid %}" class="btn"><i class="ti ti-history me-2" aria-hidden="true"></i>{% translate "History" %}</a>
 <a href="{% url 'assistant_manage' assistant.uuid %}" class="btn"><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit" %}</a>

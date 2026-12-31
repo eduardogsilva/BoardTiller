@@ -9,4 +9,4 @@ if [ "$DEV_MODE" = "true" ]; then
     exec python manage.py runserver 0.0.0.0:8000
 fi
 
-exec gunicorn boardtiller.wsgi:application --bind 0.0.0.0:8000 --workers "${GUNICORN_WORKERS:-3}" --access-logfile -
+exec gunicorn boardtiller.wsgi:application --bind 0.0.0.0:8000 --workers "${GUNICORN_WORKERS:-3}" --no-control-socket --access-logfile -
