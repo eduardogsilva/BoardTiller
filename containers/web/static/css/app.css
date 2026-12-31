@@ -395,12 +395,24 @@ img.board-backdrop {
 }
 
 .photo-credit {
+    /* Over the end of the columns, just above their scroll bar. */
     position: sticky;
-    bottom: .5rem;
+    bottom: 1.25rem;
+    z-index: 1;
     width: fit-content;
-    margin: .25rem 0 .5rem auto;
-    padding: .25rem .5rem;
+    max-width: 100%;
+    height: 1.75rem;
+    margin: -3rem 0 1.25rem auto;
+    padding: 0 .5rem;
+    overflow: hidden;
     font-size: .75rem;
+    line-height: 1.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.board-page .board-columns:has(+ .photo-credit) {
+    padding-bottom: 3.5rem;
 }
 
 .background-options {
