@@ -78,13 +78,17 @@ def get_values(entry):
     }
 
 
-def describe_html(entry, card_url, opens_dialog=False):
-    """The same sentence as HTML, with the card, or what was changed in it, as a link."""
+def describe_html(entry, opens_dialog=False):
+    """The same sentence as HTML, with links to what it mentions. The links come from add_links()."""
     values = {key: conditional_escape(value) for key, value in get_values(entry).items()}
-    if card_url:
+    if entry.card_url:
         key = 'parent' if entry.object_type in ('comment', 'checklistitem') else 'name'
         template = '<a href="{}" data-dialog>{}</a>' if opens_dialog else '<a href="{}">{}</a>'
-        values[key] = format_html(template, card_url, values[key])
+        values[key] = format_html(template, entry.card_url, values[key])
+    # These are whole pages, which must not open inside the dialog of the history.
+    for key, url in (('name', entry.object_url), ('place', entry.place_url)):
+        if url:
+            values[key] = format_html('<a href="{}" hx-boost="false">{}</a>', url, values[key])
     return mark_safe(describe(entry, values))
 
 

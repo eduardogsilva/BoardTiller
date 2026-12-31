@@ -54,5 +54,12 @@ class ActivityEntry(TenantModel):
             return self.object_uuid
         return self.parent_uuid if self.parent_type == 'card' else None
 
+    @property
+    def assistant_uuid(self):
+        """The assistant that was changed, or that owns the API key."""
+        if self.object_type == 'assistant':
+            return self.object_uuid
+        return self.parent_uuid if self.parent_type == 'assistant' else None
+
     def __str__(self):
         return f'{self.user_name}: {self.action} {self.object_type}'

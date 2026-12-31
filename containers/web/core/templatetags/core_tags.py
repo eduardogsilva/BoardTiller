@@ -21,7 +21,7 @@ def markdown(text):
 
 @register.simple_tag
 def sentence(entry, opens_dialog=False):
-    return describe_html(entry, entry.card_url, opens_dialog)
+    return describe_html(entry, opens_dialog)
 
 
 @register.filter
