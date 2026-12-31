@@ -205,6 +205,7 @@
         if (notice && (block.id === 'dialog-refresh' || !document.getElementById('dialog-refresh'))) {
             showToast(notice);
         }
+        celebrateCompletedCards();
     }
 
     function refresh(block) {

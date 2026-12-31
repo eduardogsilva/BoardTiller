@@ -458,6 +458,11 @@ fieldset legend {
     animation: check-pop .6s ease-out;
 }
 
+/* Waits for the dialog to close, so the person sees it. */
+.modal-open .card-tile-celebrate .ti-circle-check-filled {
+    animation-play-state: paused;
+}
+
 @keyframes check-pop {
     0% {
         transform: scale(0) rotate(-45deg);
