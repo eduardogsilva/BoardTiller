@@ -3,6 +3,8 @@
 {{ paragraph }}
 {% if forloop.first and url %}
 {{ button }}: {{ url }}
+{% endif %}{% if forloop.first and code %}
+{{ code }}
 {% endif %}{% endfor %}
 {{ app_name }}
 {% endautoescape %}

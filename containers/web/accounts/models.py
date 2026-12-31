@@ -90,3 +90,15 @@ class SignInAttempt(BaseModel):
 
     class Meta:
         indexes = [models.Index(fields=['network', 'created'])]
+
+
+class SignInCode(BaseModel):
+    """A code sent by email to complete a sign-in, kept for one hour to limit how many are sent."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sign_in_codes')
+    code_hash = models.CharField(max_length=64)
+    failures = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['-created']

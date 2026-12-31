@@ -53,11 +53,12 @@ def deliver(message, kind):
         logger.error('The %s email was not sent: %s%s', kind, type(error).__name__, code)
 
 
-def send(kind, user, address, subject, paragraphs, button='', url=''):
+def send(kind, user, address, subject, paragraphs, button='', url='', code=''):
     context = {
         'app_name': settings.APP_NAME, 'subject': subject,
         'greeting': _('Hello, %(name)s.') % {'name': user} if user else _('Hello.'),
-        'paragraphs': paragraphs, 'button': button, 'url': url, 'language': translation.get_language(),
+        'paragraphs': paragraphs, 'button': button, 'url': url, 'code': code,
+        'language': translation.get_language(),
     }
     message = EmailMultiAlternatives(subject, render_to_string('emails/message.txt', context), to=[address])
     message.attach_alternative(render_to_string('emails/message.html', context), 'text/html')
@@ -116,6 +117,15 @@ def send_invitation(invitation, invited_user, url):
             _('The invitation is valid for 24 hours and can be used once.'),
             _('If you do not know this person, ignore this message.'),
         ], _('Accept invitation'), url)
+
+
+def send_sign_in_code(user, code):
+    with use_language_of(user):
+        send('sign-in code', user, user.email, _('Your sign-in code'), [
+            _('Enter this code to sign in as %(username)s. It is valid for 10 minutes and can be used once.') % {
+                'username': user.username},
+            _('If you did not try to sign in, someone else knows your password. Change it immediately.'),
+        ], code=code)
 
 
 def send_password_notice(user):

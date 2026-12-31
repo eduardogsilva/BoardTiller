@@ -9,6 +9,7 @@ urlpatterns = [
     path('email/verify/', views.unverified_email, name='unverified_email'),
     path('email/verify/<str:token>/', views.verify_email, name='verify_email'),
     path('sign-in/', views.SignInView.as_view(), name='login'),
+    path('sign-in/code/', views.sign_in_code, name='sign_in_code'),
     path('password/recover/', views.recover_password, name='recover_password'),
     path('password/reset/<uuid:user_uuid>/<str:token>/', views.reset_password, name='reset_password'),
     path('sign-out/', views.sign_out, name='logout'),

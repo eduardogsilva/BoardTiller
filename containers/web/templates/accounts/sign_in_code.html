@@ -1,0 +1,23 @@
+{% extends "base_minimal.html" %}
+{% load i18n crispy_forms_tags %}
+
+{% block content %}
+<div class="card card-md">
+  <div class="card-body">
+    <h1 class="h2 text-center mb-3">{% translate "Enter the code" %}</h1>
+    <p class="text-center text-break">{% blocktranslate %}A 6-digit code was sent to <strong>{{ address }}</strong>. It is valid for 10 minutes.{% endblocktranslate %}</p>
+    {% include "accounts/includes/form_refusal.html" %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% crispy form %}
+      <button type="submit" class="btn btn-primary w-100 mt-2">{% translate "Sign in" %}</button>
+    </form>
+    <form method="post" class="mt-3">
+      {% csrf_token %}
+      <button type="submit" class="btn w-100"><i class="ti ti-send me-2" aria-hidden="true"></i>{% translate "Resend code" %}</button>
+    </form>
+    <p class="text-center text-secondary mt-3 mb-0">{% translate "If the message does not arrive, check the spam folder." %}</p>
+  </div>
+</div>
+<p class="text-center mt-3"><a href="{% url 'login' %}">{% translate "Back to sign in" %}</a></p>
+{% endblock %}

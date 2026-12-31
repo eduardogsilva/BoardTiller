@@ -157,6 +157,9 @@ EMAIL_CERTIFICATE_SHA256 = os.environ.get('EMAIL_CERTIFICATE_SHA256', '').replac
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '')
 # Without a server and a sender, there is no email verification or password recovery.
 EMAILS_ENABLED = bool(EMAIL_HOST and DEFAULT_FROM_EMAIL)
+EMAIL_2FA_ENABLED = os.environ.get('EMAIL_2FA_ENABLED', '').lower() == 'true'
+if EMAIL_2FA_ENABLED and not EMAILS_ENABLED:
+    raise ImproperlyConfigured('EMAIL_2FA_ENABLED requires EMAIL_HOST and DEFAULT_FROM_EMAIL.')
 EMAIL_VERIFICATION_TIMEOUT = 24 * 60 * 60
 PASSWORD_RESET_TIMEOUT = 60 * 60
 

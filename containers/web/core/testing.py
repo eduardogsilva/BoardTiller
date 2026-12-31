@@ -15,7 +15,8 @@ PASSWORD = 'test-only-Pass-123'
 
 
 @override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'], EMAILS_ENABLED=False,
-                   SIGN_UP_MODE='open', SIGN_IN_ATTEMPTS_PER_MINUTE=0, SIGN_IN_ATTEMPTS_PER_HOUR=0)
+                   SIGN_UP_MODE='open', EMAIL_2FA_ENABLED=False, SIGN_IN_ATTEMPTS_PER_MINUTE=0,
+                   SIGN_IN_ATTEMPTS_PER_HOUR=0)
 class BoardTestCase(TestCase):
     @classmethod
     def setUpClass(cls):

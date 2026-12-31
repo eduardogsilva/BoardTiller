@@ -43,6 +43,14 @@ class AddressForm(HelperMixin, forms.Form):
     email = forms.EmailField(label=_('Email address'), widget=forms.EmailInput(attrs={'autocomplete': 'email'}))
 
 
+class SignInCodeForm(HelperMixin, forms.Form):
+    code = forms.CharField(label=_('Code'), max_length=20, widget=forms.TextInput(attrs={
+        'autocomplete': 'one-time-code', 'inputmode': 'numeric', 'autofocus': True}))
+
+    def clean_code(self):
+        return ''.join(self.cleaned_data['code'].split())
+
+
 class SignInForm(HelperMixin, AuthenticationForm):
     def clean(self):
         if self.cleaned_data.get('username'):

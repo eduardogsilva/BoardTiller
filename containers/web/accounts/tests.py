@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.emails import ADDRESS_LIMIT_PER_HOUR
-from accounts.models import EmailRequest, User
+from accounts.models import EmailRequest, SignInCode, User
 from activity.models import ActivityEntry
 from core.actor import Actor
 from core.testing import PASSWORD, BoardTestCase
@@ -322,3 +322,76 @@ class InvitationTests(EmailTestCase):
         self.assertEqual(self.client.get(reverse('invitations')).status_code, 404)
         self.assertNotContains(
             self.client.get(reverse('members', args=['board', self.board.uuid])), 'Invite by email')
+
+
+@override_settings(EMAIL_2FA_ENABLED=True)
+class SignInCodeTests(EmailTestCase):
+    def get_code(self):
+        return search(r'\n(\d{6})\n', mail.outbox[-1].body).group(1)
+
+    def enter(self, code):
+        return self.post(reverse('sign_in_code'), code=code)
+
+    def get_wrong_code(self):
+        return '000000' if self.get_code() != '000000' else '111111'
+
+    def age_codes(self, minutes):
+        SignInCode.objects.update(created=timezone.now() - timedelta(minutes=minutes))
+
+    def test_code_is_required_after_the_password_and_used_once(self):
+        target = reverse('board_detail', args=[self.board.uuid])
+        response = self.post(reverse('login') + f'?next={target}', username='ana', password=PASSWORD, next=target)
+        self.assertRedirects(response, reverse('sign_in_code'))
+        self.assertEqual(mail.outbox[-1].to, ['ana@example.com'])
+        self.assertFalse(self.is_signed_in())
+        code = self.get_code()
+        self.assertFalse(SignInCode.objects.filter(code_hash__contains=code).exists())
+        self.assertRedirects(self.enter(f'{code[:3]} {code[3:]}'), target)
+        self.client.logout()
+        self.sign_in('ana')
+        self.assertContains(self.enter(code), 'Expired code')
+        self.assertFalse(self.is_signed_in())
+
+    def test_code_requires_the_password_in_the_same_browser(self):
+        self.sign_in('ana')
+        code = self.get_code()
+        self.client.logout()
+        self.assertRedirects(self.enter(code), reverse('login'))
+        self.sign_in('bruno')
+        self.assertContains(self.enter(code), 'Invalid code')
+        self.assertFalse(self.is_signed_in())
+
+    def test_code_is_refused_after_five_failures_or_ten_minutes(self):
+        self.sign_in('ana')
+        code, wrong = self.get_code(), self.get_wrong_code()
+        for number in range(4):
+            self.assertContains(self.enter(wrong), 'Invalid code')
+        self.assertRedirects(self.enter(wrong), reverse('login'))
+        self.assertRedirects(self.enter(code), reverse('login'))
+        self.assertEqual(ActivityEntry.objects.filter(action='code_refused').count(), 5)
+        self.age_codes(2)
+        self.sign_in('ana')
+        code = self.get_code()
+        self.age_codes(11)
+        self.assertContains(self.enter(code), 'Expired code')
+        self.assertFalse(self.is_signed_in())
+
+    def test_resending_is_limited_and_replaces_the_code(self):
+        self.sign_in('ana')
+        first = self.get_code()
+        self.post(reverse('sign_in_code'))
+        self.assertEqual(len(mail.outbox), 1)
+        self.age_codes(2)
+        self.post(reverse('sign_in_code'))
+        self.assertEqual(len(mail.outbox), 2)
+        if first != self.get_code():
+            self.assertContains(self.enter(first), 'Invalid code')
+        self.enter(self.get_code())
+        self.assertTrue(self.is_signed_in())
+
+    def test_changing_the_password_cancels_the_sign_in(self):
+        self.sign_in('ana')
+        code = self.get_code()
+        self.ana.set_password(NEW_PASSWORD)
+        self.ana.save()
+        self.assertRedirects(self.enter(code), reverse('login'))

@@ -13,11 +13,12 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
-from accounts import emails, services
-from accounts.protection import check_form, get_refused_values, get_status
+from accounts import emails, services, two_factor
+from accounts.protection import check_attempts, check_form, get_refused_values, get_status
 from accounts.attempts import mark_succeeded
 from accounts.forms import (
-    AddressForm, ChangeEmailForm, ChangePasswordForm, PreferencesForm, ResetPasswordForm, SignInForm, SignUpForm,
+    AddressForm, ChangeEmailForm, ChangePasswordForm, PreferencesForm, ResetPasswordForm, SignInCodeForm, SignInForm,
+    SignUpForm,
 )
 from accounts.models import User
 from activity.services import record_account, set_fields
@@ -120,6 +121,10 @@ class SignInView(LoginView):
         if services.needs_verification(user):
             self.request.session[UNVERIFIED_KEY] = str(user.uuid)
             return redirect('unverified_email')
+        if settings.EMAIL_2FA_ENABLED:
+            two_factor.remember_password(self.request, user, self.get_success_url())
+            two_factor.send_code(user)
+            return redirect('sign_in_code')
         response = super().form_valid(form)
         record_account(Actor.from_request(self.request), 'signed_in', form.get_user())
         return response
@@ -129,6 +134,39 @@ class SignInView(LoginView):
         user = User.objects.filter(username=username, kind=User.Kind.PERSON).first()
         record_account(Actor.from_request(self.request), 'sign_in_failed', user)
         return super().form_invalid(form)
+
+
+def sign_in_code(request):
+    """The second step of the sign-in, only for who entered the correct password in this browser."""
+    user = two_factor.get_waiting_user(request)
+    if user is None or request.user.is_authenticated:
+        return redirect('login')
+    form = SignInCodeForm()
+    if request.method == 'POST' and 'code' not in request.POST:
+        if two_factor.send_code(user):
+            messages.success(request, _('Code sent.'))
+        else:
+            messages.error(request, REQUEST_LIMIT_MESSAGE)
+        return redirect('sign_in_code')
+    if request.method == 'POST' and not check_attempts(request):
+        form = SignInCodeForm(request.POST)
+        if form.is_valid():
+            refusal = two_factor.check_code(user, form.cleaned_data['code'])
+            if not refusal:
+                mark_succeeded(request)
+                next_url = request.session.pop(two_factor.SESSION_KEY)['next']
+                login(request, user)
+                record_account(Actor.from_request(request), 'signed_in', user)
+                return redirect(next_url)
+            record_account(Actor(user=user, ip_address=Actor.from_request(request).ip_address), 'code_refused', user)
+            if refusal == two_factor.TOO_MANY:
+                del request.session[two_factor.SESSION_KEY]
+                messages.error(request, refusal)
+                return redirect('login')
+            form.add_error('code', refusal)
+    return render(request, 'accounts/sign_in_code.html', {
+        'form': form, 'address': two_factor.mask_address(user.email), 'page_title': _('Enter the code')},
+        status=get_status(request))
 
 
 def recover_password(request):
