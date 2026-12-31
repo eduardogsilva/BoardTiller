@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:11-0300\n"
+"POT-Creation-Date: 2026-12-31 17:12-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -924,38 +924,38 @@ msgid_plural "It will be removed from %(count)d cards."
 msgstr[0] "Será removida de %(count)d cartão."
 msgstr[1] "Será removida de %(count)d cartões."
 
-#: boards/views.py:497
+#: boards/views.py:505
 msgid "Checklist deleted."
 msgstr "Checklist excluído."
 
-#: boards/views.py:501
+#: boards/views.py:509
 msgid "Checklist"
 msgstr "Checklist"
 
-#: boards/views.py:504
+#: boards/views.py:512
 #, python-format
 msgid "%(count)d item will be deleted."
 msgid_plural "%(count)d items will be deleted."
 msgstr[0] "%(count)d item será excluído."
 msgstr[1] "%(count)d itens serão excluídos."
 
-#: boards/views.py:533
+#: boards/views.py:549
 msgid "Checklist item"
 msgstr "Item de checklist"
 
-#: boards/views.py:552
+#: boards/views.py:568
 msgid "Comment saved."
 msgstr "Comentário salvo."
 
-#: boards/views.py:556 templates/boards/includes/card_block.html:93
+#: boards/views.py:572 templates/boards/includes/card_block.html:108
 msgid "Edit comment"
 msgstr "Editar comentário"
 
-#: boards/views.py:565
+#: boards/views.py:581
 msgid "Comment deleted."
 msgstr "Comentário excluído."
 
-#: boards/views.py:568
+#: boards/views.py:584
 msgid "Comment"
 msgstr "Comentário"
 
@@ -1060,7 +1060,8 @@ msgid "Username"
 msgstr "Nome de usuário"
 
 #: templates/accounts/preferences.html:15 templates/boards/card_form.html:15
-#: templates/generic_form.html:11
+#: templates/boards/includes/card_block.html:47
+#: templates/boards/includes/card_block.html:65 templates/generic_form.html:11
 msgid "Save"
 msgstr "Salvar"
 
@@ -1178,7 +1179,7 @@ msgstr ""
 "disponível na Internet com HTTPS."
 
 #: templates/assistants/detail.html:7
-#: templates/boards/includes/card_block.html:82
+#: templates/boards/includes/card_block.html:97
 #: templates/tenancy/includes/organization_block.html:6
 msgid "History"
 msgstr "Histórico"
@@ -1414,7 +1415,8 @@ msgid "Replace and save"
 msgstr "Substituir e salvar"
 
 #: templates/boards/card_form.html:16 templates/boards/card_move.html:19
-#: templates/boards/labels.html:13
+#: templates/boards/includes/card_block.html:48
+#: templates/boards/includes/card_block.html:66 templates/boards/labels.html:13
 #: templates/generic_delete_confirmation.html:23 templates/generic_form.html:12
 msgid "Cancel"
 msgstr "Cancelar"
@@ -1441,8 +1443,8 @@ msgid "Restore"
 msgstr "Restaurar"
 
 #: templates/boards/includes/archive_actions.html:5
-#: templates/boards/includes/card_block.html:42
-#: templates/boards/includes/card_block.html:53 templates/boards/labels.html:22
+#: templates/boards/includes/card_block.html:50
+#: templates/boards/includes/card_block.html:68 templates/boards/labels.html:22
 #, python-format
 msgid "Delete %(name)s"
 msgstr "Excluir %(name)s"
@@ -1565,7 +1567,7 @@ msgid "Status"
 msgstr "Status"
 
 #: templates/boards/includes/card_block.html:26
-#: templates/boards/includes/card_block.html:55
+#: templates/boards/includes/card_block.html:70
 #: templates/boards/includes/card_tile.html:3
 msgid "Completed"
 msgstr "Concluído"
@@ -1574,61 +1576,72 @@ msgstr "Concluído"
 msgid "Start date"
 msgstr "Data de início"
 
-#: templates/boards/includes/card_block.html:55
+#: templates/boards/includes/card_block.html:43
+#: templates/boards/includes/card_block.html:61 templates/boards/labels.html:21
+#, python-format
+msgid "Edit %(name)s"
+msgstr "Editar %(name)s"
+
+#: templates/boards/includes/card_block.html:46
+#: templates/boards/includes/card_block.html:89
+msgid "Checklist title"
+msgstr "Título do checklist"
+
+#: templates/boards/includes/card_block.html:64
+msgid "Item text"
+msgstr "Texto do item"
+
+#: templates/boards/includes/card_block.html:70
 msgid "Not completed"
 msgstr "Não concluído"
 
-#: templates/boards/includes/card_block.html:63
+#: templates/boards/includes/card_block.html:78
 msgid "Add an item"
 msgstr "Adicionar um item"
 
-#: templates/boards/includes/card_block.html:63
+#: templates/boards/includes/card_block.html:78
 #, python-format
 msgid "Add an item to %(name)s"
 msgstr "Adicionar um item em %(name)s"
 
-#: templates/boards/includes/card_block.html:64
+#: templates/boards/includes/card_block.html:79
 msgid "Add item"
 msgstr "Adicionar item"
 
-#: templates/boards/includes/card_block.html:71
+#: templates/boards/includes/card_block.html:86
 msgid "Add checklist"
 msgstr "Adicionar checklist"
 
-#: templates/boards/includes/card_block.html:74
-msgid "Checklist title"
-msgstr "Título do checklist"
-
-#: templates/boards/includes/card_block.html:75
+#: templates/boards/includes/card_block.html:90
 msgid "Add"
 msgstr "Adicionar"
 
-#: templates/boards/includes/card_block.html:81
+#: templates/boards/includes/card_block.html:96
 #: templates/boards/includes/card_tile.html:9
 msgid "Comments"
 msgstr "Comentários"
 
-#: templates/boards/includes/card_block.html:91
+#: templates/boards/includes/card_block.html:106
 msgid "edited"
 msgstr "editado"
 
-#: templates/boards/includes/card_block.html:94
+#: templates/boards/includes/card_block.html:109
 msgid "Delete comment"
 msgstr "Excluir comentário"
 
-#: templates/boards/includes/card_block.html:101
+#: templates/boards/includes/card_block.html:116
 msgid "No comments yet."
 msgstr "Nenhum comentário ainda."
 
-#: templates/boards/includes/card_block.html:107
+#: templates/boards/includes/card_block.html:122
 msgid "New comment"
 msgstr "Novo comentário"
 
-#: templates/boards/includes/card_block.html:108
+#: templates/boards/includes/card_block.html:123
 msgid "Supports Markdown"
 msgstr "Aceita Markdown"
 
-#: templates/boards/includes/card_block.html:109
+#: templates/boards/includes/card_block.html:124
 msgctxt "button"
 msgid "Comment"
 msgstr "Comentar"
@@ -1666,11 +1679,6 @@ msgid "%(total)s card"
 msgid_plural "%(total)s cards"
 msgstr[0] "%(total)s cartão"
 msgstr[1] "%(total)s cartões"
-
-#: templates/boards/labels.html:21
-#, python-format
-msgid "Edit %(name)s"
-msgstr "Editar %(name)s"
 
 #: templates/boards/labels.html:27
 msgid "No labels yet"

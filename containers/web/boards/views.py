@@ -489,6 +489,14 @@ def checklist_create(request, card_uuid):
     return redirect('card_detail', card.uuid)
 
 
+@require_POST
+@login_required
+def checklist_rename(request, checklist_uuid):
+    checklist = Checklist.objects.get_accessible_or_404(request.user, uuid=checklist_uuid)
+    run(request, services.rename_checklist, checklist, request.POST.get('title', '').strip())
+    return redirect('card_detail', checklist.card.uuid)
+
+
 @login_required
 def checklist_delete(request, checklist_uuid):
     checklist = Checklist.objects.get_editable_or_404(request.user, uuid=checklist_uuid)
@@ -512,6 +520,14 @@ def item_create(request, checklist_uuid):
     checklist = Checklist.objects.get_accessible_or_404(request.user, uuid=checklist_uuid)
     run(request, services.create_checklist_item, checklist, request.POST.get('text', '').strip())
     return redirect('card_detail', checklist.card.uuid)
+
+
+@require_POST
+@login_required
+def item_rename(request, item_uuid):
+    item = ChecklistItem.objects.get_accessible_or_404(request.user, uuid=item_uuid)
+    run(request, services.update_checklist_item, item, {'text': request.POST.get('text', '').strip()})
+    return redirect('card_detail', item.checklist.card.uuid)
 
 
 @require_POST

@@ -205,6 +205,20 @@
         }
     }
 
+    // Texts edited in place.
+
+    function setEditing(container, isEditing) {
+        var field = container.querySelector('.inline-edit-form input[type="text"]');
+        container.classList.toggle('is-editing', isEditing);
+        if (isEditing) {
+            field.focus();
+            field.select();
+        } else {
+            field.value = field.defaultValue;
+            container.querySelector('[data-edit]').focus();
+        }
+    }
+
     function applyRefresh(block, response, html) {
         var details = Array.from(block.querySelectorAll('details[open][id]')).map(function (element) {
             return element.id;
@@ -489,6 +503,10 @@
         if (event.target.closest('#filter-button')) {
             toggleFilters();
         }
+        var edit = event.target.closest('[data-edit], [data-edit-cancel]');
+        if (edit) {
+            setEditing(edit.closest('[data-inline-edit]'), edit.matches('[data-edit]'));
+        }
         var themeOption = event.target.closest('[data-theme-option]');
         if (themeOption) {
             document.documentElement.dataset.themeChoiceSaved = themeOption.dataset.themeOption;
@@ -503,6 +521,13 @@
     }, true);
 
     document.addEventListener('keydown', function (event) {
+        // Escape cancels an edited text without closing the dialog.
+        if (event.key === 'Escape' && event.target.closest('.inline-edit-form')) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            setEditing(event.target.closest('[data-inline-edit]'), false);
+            return;
+        }
         // Escape closes an open dialog or menu first.
         if (event.key === 'Escape' && document.body.classList.contains('activity-open')
                 && !document.querySelector('.modal.show, .dropdown-menu.show')) {

@@ -951,6 +951,18 @@ img.board-backdrop {
     gap: .5rem;
 }
 
+/* A text that is replaced by a field while it is being edited. */
+[data-inline-edit] > .inline-edit-form,
+[data-inline-edit].is-editing > :not(.inline-edit-form) {
+    display: none;
+}
+
+[data-inline-edit].is-editing > .inline-edit-form {
+    display: flex;
+    flex: 1;
+    gap: .5rem;
+}
+
 .checklist-item form {
     flex: 1;
 }

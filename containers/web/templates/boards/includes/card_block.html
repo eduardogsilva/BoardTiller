@@ -37,20 +37,35 @@
   {% endif %}
   {% for checklist in checklists %}
   <section class="mb-4" id="checklist-{{ checklist.uuid }}">
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex align-items-center gap-2" data-inline-edit>
       <h3 class="mb-0 text-break"><i class="ti ti-checkbox me-2" aria-hidden="true"></i>{{ checklist.title }}</h3>
-      {% if can_edit %}<a href="{% url 'checklist_delete' checklist.uuid %}" class="btn btn-icon btn-ghost-secondary ms-auto" aria-label="{% blocktranslate with name=checklist.title %}Delete {{ name }}{% endblocktranslate %}"><i class="ti ti-trash" aria-hidden="true"></i></a>{% endif %}
+      {% if can_edit %}
+        <button type="button" class="btn btn-icon btn-ghost-secondary ms-auto" data-edit aria-label="{% blocktranslate with name=checklist.title %}Edit {{ name }}{% endblocktranslate %}"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+        <form method="post" action="{% url 'checklist_rename' checklist.uuid %}" class="inline-edit-form">
+          {% csrf_token %}
+          <input type="text" name="title" class="form-control" value="{{ checklist.title }}" maxlength="100" required aria-label="{% translate 'Checklist title' %}" autocomplete="off">
+          <button type="submit" class="btn btn-icon btn-primary" aria-label="{% translate 'Save' %}" title="{% translate 'Save' %}"><i class="ti ti-check" aria-hidden="true"></i></button>
+          <button type="button" class="btn btn-icon" data-edit-cancel aria-label="{% translate 'Cancel' %}" title="{% translate 'Cancel' %}"><i class="ti ti-x" aria-hidden="true"></i></button>
+        </form>
+        <a href="{% url 'checklist_delete' checklist.uuid %}" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=checklist.title %}Delete {{ name }}{% endblocktranslate %}"><i class="ti ti-trash" aria-hidden="true"></i></a>{% endif %}
     </div>
     <ul class="list-unstyled mb-2">
       {% for item in checklist.items.all %}
-      <li class="checklist-item" id="item-{{ item.uuid }}">
+      <li class="checklist-item" id="item-{{ item.uuid }}" data-inline-edit>
         {% if can_edit %}
         <form method="post" action="{% url 'checklist_item_complete' item.uuid %}">
           {% csrf_token %}
           <input type="hidden" name="completed" value="{% if item.completed %}false{% else %}true{% endif %}">
           <button type="submit" class="checklist-toggle" role="checkbox" aria-checked="{% if item.completed %}true{% else %}false{% endif %}"><i class="ti {% if item.completed %}ti-square-check-filled text-primary{% else %}ti-square text-secondary{% endif %}" aria-hidden="true"></i><span{% if item.completed %} class="text-secondary text-decoration-line-through"{% endif %}>{{ item.text }}</span></button>
         </form>
-        <a href="{% url 'checklist_item_delete' item.uuid %}" class="btn btn-icon btn-ghost-secondary ms-auto" aria-label="{% blocktranslate with name=item.text %}Delete {{ name }}{% endblocktranslate %}"><i class="ti ti-x" aria-hidden="true"></i></a>
+        <button type="button" class="btn btn-icon btn-ghost-secondary ms-auto" data-edit aria-label="{% blocktranslate with name=item.text %}Edit {{ name }}{% endblocktranslate %}"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+        <form method="post" action="{% url 'checklist_item_rename' item.uuid %}" class="inline-edit-form">
+          {% csrf_token %}
+          <input type="text" name="text" class="form-control" value="{{ item.text }}" maxlength="250" required aria-label="{% translate 'Item text' %}" autocomplete="off">
+          <button type="submit" class="btn btn-icon btn-primary" aria-label="{% translate 'Save' %}" title="{% translate 'Save' %}"><i class="ti ti-check" aria-hidden="true"></i></button>
+          <button type="button" class="btn btn-icon" data-edit-cancel aria-label="{% translate 'Cancel' %}" title="{% translate 'Cancel' %}"><i class="ti ti-x" aria-hidden="true"></i></button>
+        </form>
+        <a href="{% url 'checklist_item_delete' item.uuid %}" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=item.text %}Delete {{ name }}{% endblocktranslate %}"><i class="ti ti-x" aria-hidden="true"></i></a>
         {% else %}
         <span><i class="ti {% if item.completed %}ti-square-check-filled text-primary{% else %}ti-square text-secondary{% endif %} me-2" aria-hidden="true"></i><span class="visually-hidden">{% if item.completed %}{% translate "Completed" %}{% else %}{% translate "Not completed" %}{% endif %}</span>{{ item.text }}</span>
         {% endif %}
