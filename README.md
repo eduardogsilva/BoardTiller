@@ -22,7 +22,30 @@ Requirements: Docker with Compose, and a reverse proxy with HTTPS.
 
 3. Open the address of the server and create an account.
 
-Use HTTPS if the server is available on the Internet. Passwords and API keys are sent in the requests.
+### Reverse proxy
+
+Use HTTPS if the server is available on the Internet. Passwords and API keys are sent in the requests. For a proxy on
+the same server and the address `boards.example.com`, set these values in `.env`:
+
+```
+ALLOWED_HOSTS=boards.example.com
+CSRF_TRUSTED_ORIGINS=https://boards.example.com
+TRUSTED_PROXY_COUNT=1
+WEB_PORT=127.0.0.1:8000
+```
+
+- `WEB_PORT` with `127.0.0.1` accepts connections only from the server itself. If the port is open to others, they
+  can forge their IP address and avoid the limits. If the proxy is on another server, allow only its address in the firewall.
+- The proxy must send the `Host`, `X-Forwarded-For` and `X-Forwarded-Proto` headers, and redirect HTTP to HTTPS. Example
+  for Caddy, which does this by default and obtains the certificate:
+
+  ```
+  boards.example.com {
+      reverse_proxy 127.0.0.1:8000
+  }
+  ```
+
+Create your account before sharing the address. The first account can be created by anyone who opens it.
 
 To close the sign-up after the first account, set `SIGN_UP_MODE=invite_only` in `.env`.
 
