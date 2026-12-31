@@ -7,6 +7,7 @@ def interface(request):
         'base_template': 'dialog.html' if is_dialog else 'base.html',
         'is_dialog': is_dialog,
         'app_name': settings.APP_NAME,
+        'emails_enabled': settings.EMAILS_ENABLED,
         'languages': settings.LANGUAGES,
         'chosen_language': request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME, ''),
     }

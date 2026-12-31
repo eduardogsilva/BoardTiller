@@ -1,11 +1,16 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from core.models import BaseModel
 from core.permissions import MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, ORGANIZATIONS_VIEW, RoleChoices
-from tenancy.access import TenantModel
+from tenancy.access import TenantModel, user_can
+
+INVITATION_DAYS = 7
 
 
 class Tenant(BaseModel):
@@ -75,3 +80,46 @@ class RoleAssignment(TenantModel):
     @property
     def scope_organization(self):
         return self.scope.scope_organization
+
+
+class Invitation(TenantModel):
+    """An invitation to an address. Without an organization, it only allows the person to create an account."""
+
+    email = models.EmailField(_('email address'))
+    # A board invitation also has the organization of the board, so its administrators can manage it.
+    organization = models.ForeignKey(
+        Organization, on_delete=models.CASCADE, null=True, blank=True, related_name='invitations')
+    board = models.ForeignKey(
+        'boards.Board', on_delete=models.CASCADE, null=True, blank=True, related_name='invitations')
+    role = models.CharField(_('role'), max_length=10, choices=RoleChoices, blank=True)
+    invited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sent_invitations')
+    sent_at = models.DateTimeField()
+    accepted_at = models.DateTimeField(null=True, blank=True)
+
+    view_permission = MEMBERS_MANAGE
+    manage_permission = MEMBERS_MANAGE
+    board_path = 'board'
+
+    class Meta:
+        verbose_name = _('invitation')
+        ordering = ['created']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['tenant', 'email', 'organization', 'board'], condition=Q(accepted_at__isnull=True),
+                nulls_distinct=False, name='unique_pending_invitation'),
+        ]
+
+    def __str__(self):
+        return self.email
+
+    @property
+    def scope(self):
+        return self.board or self.organization
+
+    @property
+    def is_valid(self):
+        """The sender must still be able to give the access."""
+        if self.sent_at < timezone.now() - timedelta(days=INVITATION_DAYS) or not self.invited_by.is_active:
+            return False
+        return self.scope is None or user_can(self.invited_by, MEMBERS_MANAGE, self.scope)

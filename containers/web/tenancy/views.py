@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.http import Http404
@@ -8,6 +10,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
+from accounts.forms import InvitedSignUpForm
+from accounts.services import find_verified
 from assistants.models import Assistant
 from boards.models import Board, Card
 from core.actor import Actor
@@ -17,9 +21,10 @@ from core.permissions import (
     ACTIVITY_VIEW, ASSISTANTS_MANAGE, BOARDS_CREATE, MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, RoleChoices,
 )
 from core.refresh import AutoRefresh
+from tenancy import invitations as invitation_services
 from tenancy.access import require_permission, user_can
-from tenancy.forms import OrganizationForm, ShareForm
-from tenancy.models import Organization, RoleAssignment
+from tenancy.forms import InvitationForm, OrganizationForm, ShareForm
+from tenancy.models import Invitation, Organization, RoleAssignment
 from tenancy.services import delete_organization, get_members, grant_role, revoke_role, save_organization
 
 SCOPES = {'organization': Organization, 'board': Board}
@@ -152,11 +157,125 @@ def members(request, scope_type, scope_uuid):
             messages.success(request, _('%(name)s now has the %(role)s role.') % {
                 'name': assignment.user, 'role': assignment.get_role_display()})
             return redirect_to_members(scope_type, scope)
+    return render_members(request, scope_type, scope, form, InvitationForm(scope=scope))
+
+
+def render_members(request, scope_type, scope, form, invitation_form):
     return render(request, 'tenancy/members.html', {
-        'form': form, 'scope': scope, 'scope_type': scope_type, 'members': get_members(scope), 'roles': RoleChoices,
+        'form': form, 'invitation_form': invitation_form,
+        'invitations': invitation_services.get_pending_invitations(request.user, scope), 'scope': scope, 'scope_type': scope_type, 'members': get_members(scope), 'roles': RoleChoices,
         'page_title': _('Share %(name)s') % {'name': scope},
         'back_url': reverse('board_detail' if scope_type == 'board' else 'organization_detail', args=[scope.uuid]),
     })
+
+
+def require_emails():
+    if not settings.EMAILS_ENABLED:
+        raise Http404
+
+
+def send_from_form(request, form, scope=None):
+    """Returns whether the invitation was sent. Errors are added to the form."""
+    if not form.is_valid():
+        return False
+    try:
+        sent = invitation_services.send_invitation(
+            request, Actor.from_request(request), scope, form.cleaned_data['email'], form.cleaned_data.get('role', ''))
+    except ValidationError as error:
+        add_validation_errors(form, error)
+        return False
+    messages.success(request, _('Invitation sent to %(address)s.') % {'address': sent.email})
+    return True
+
+
+@require_POST
+@login_required
+def member_invite(request, scope_type, scope_uuid):
+    require_emails()
+    scope = get_scope(request, scope_type, scope_uuid)
+    form = InvitationForm(request.POST, scope=scope)
+    if send_from_form(request, form, scope):
+        return redirect_to_members(scope_type, scope)
+    return render_members(request, scope_type, scope, ShareForm(scope=scope), form)
+
+
+@login_required
+def invitations(request):
+    """Invitations that only create an account, without access to any board."""
+    require_emails()
+    form = InvitationForm(request.POST or None)
+    if send_from_form(request, form):
+        return redirect('invitations')
+    return render(request, 'tenancy/invitations.html', {
+        'invitation_form': form, 'invitations': invitation_services.get_pending_invitations(request.user),
+        'invite_url': reverse('invitations'), 'page_title': _('Invite someone'), 'back_url': reverse('home'),
+    })
+
+
+def get_pending_invitation(request, invitation_uuid):
+    return Invitation.objects.get_editable_or_404(request.user, uuid=invitation_uuid, accepted_at__isnull=True)
+
+
+def redirect_to_invitations(found):
+    if found.scope is None:
+        return redirect('invitations')
+    return redirect_to_members('board' if found.board else 'organization', found.scope)
+
+
+@require_POST
+@login_required
+def invitation_resend(request, invitation_uuid):
+    require_emails()
+    found = get_pending_invitation(request, invitation_uuid)
+    try:
+        invitation_services.resend_invitation(request, Actor.from_request(request), found)
+        messages.success(request, _('Invitation sent to %(address)s.') % {'address': found.email})
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+    return redirect_to_invitations(found)
+
+
+@require_POST
+@login_required
+def invitation_cancel(request, invitation_uuid):
+    found = get_pending_invitation(request, invitation_uuid)
+    invitation_services.cancel_invitation(Actor.from_request(request), found)
+    messages.success(request, _('Invitation canceled.'))
+    return redirect_to_invitations(found)
+
+
+def invitation(request, token):
+    """Accepts an invitation, with the account of the person or with a new one."""
+    found = invitation_services.read_invitation(token)
+    context = {'invitation': found, 'page_title': _('Invitation')}
+    if found is None:
+        return render(request, 'tenancy/invitation.html', context)
+    place = reverse('home')
+    if found.scope:
+        place = reverse('board_detail' if found.board else 'organization_detail', args=[found.scope.uuid])
+    if request.user.is_authenticated:
+        if request.method == 'POST' and found.scope:
+            try:
+                invitation_services.accept_invitation(Actor.from_request(request), found)
+            except ValidationError as error:
+                messages.error(request, error.messages[0])
+                return redirect('home')
+            messages.success(request, _('Invitation accepted.'))
+            return redirect(place)
+        return render(request, 'tenancy/invitation.html', context)
+    if find_verified(found.email):
+        return render(request, 'tenancy/invitation.html', {**context, 'has_account': True})
+    form = InvitedSignUpForm(request.POST or None, address=found.email)
+    if form.is_valid():
+        try:
+            user = invitation_services.create_invited_account(form, Actor.from_request(request).ip_address, found)
+        except ValidationError as error:
+            add_validation_errors(form, error)
+        else:
+            login(request, user)
+            messages.success(request, _('Welcome to BoardTiller.'))
+            return redirect(place)
+    return render(request, 'tenancy/invitation.html', {**context, 'form': form})
 
 
 def get_assignment(scope_type, scope, assignment_uuid):

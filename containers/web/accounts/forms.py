@@ -32,6 +32,12 @@ class SignUpForm(HelperMixin, BaseUserCreationForm):
         return cleaned_data
 
 
+class InvitedSignUpForm(SignUpForm):
+    def __init__(self, *args, address, **kwargs):
+        super().__init__(*args, initial={'email': address}, **kwargs)
+        self.fields['email'].disabled = True
+
+
 class AddressForm(HelperMixin, forms.Form):
     email = forms.EmailField(label=_('Email address'), widget=forms.EmailInput(attrs={'autocomplete': 'email'}))
 

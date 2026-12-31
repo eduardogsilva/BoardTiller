@@ -1,0 +1,38 @@
+{% extends "base_minimal.html" %}
+{% load i18n crispy_forms_tags %}
+
+{% block content %}
+<div class="card card-md">
+  <div class="card-body">
+    {% if not invitation %}
+    <h1 class="h2 text-center mb-3">{% translate "Invalid or expired invitation" %}</h1>
+    <p class="text-center text-secondary">{% translate "Ask the person who invited you to send another invitation." %}</p>
+    <a href="{% url 'home' %}" class="btn btn-primary w-100">{% translate "Go to BoardTiller" %}</a>
+    {% else %}
+    <h1 class="h2 text-center text-break mb-3">{% if invitation.scope %}{% blocktranslate with name=invitation.invited_by place=invitation.scope %}{{ name }} invited you to "{{ place }}"{% endblocktranslate %}{% else %}{% blocktranslate with name=invitation.invited_by %}{{ name }} invited you to BoardTiller{% endblocktranslate %}{% endif %}</h1>
+    {% if invitation.scope %}<p class="text-center text-secondary">{% blocktranslate with role=invitation.get_role_display %}Role: {{ role }}{% endblocktranslate %}</p>{% endif %}
+    {% if user.is_authenticated %}
+    <p class="text-center text-secondary">{% blocktranslate with username=user.username %}Signed in as @{{ username }}{% endblocktranslate %}</p>
+    {% if invitation.scope %}
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary w-100">{% translate "Accept invitation" %}</button>
+    </form>
+    {% else %}
+    <a href="{% url 'home' %}" class="btn btn-primary w-100">{% translate "Go to BoardTiller" %}</a>
+    {% endif %}
+    {% elif has_account %}
+    <p class="text-center text-secondary">{% translate "This email address already has an account. Sign in to continue." %}</p>
+    <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary w-100">{% translate "Sign in" %}</a>
+    {% else %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% crispy form %}
+      <button type="submit" class="btn btn-primary w-100 mt-2">{% translate "Create account" %}</button>
+    </form>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% if form and invitation.scope %}<p class="text-center text-secondary mt-3">{% translate "Already have an account?" %} <a href="{% url 'login' %}?next={{ request.path|urlencode }}">{% translate "Sign in" %}</a></p>{% endif %}
+{% endblock %}

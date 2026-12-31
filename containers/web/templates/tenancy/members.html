@@ -13,6 +13,11 @@
   </div>
   <p class="form-hint mb-0">{% if scope_type == 'board' %}{% translate "Gives access to this board only. Share the organization to give access to all its boards." %}{% else %}{% translate "Gives access to all boards of the organization, including new ones." %}{% endif %}</p>
 </form>
+{% if emails_enabled %}
+<h3>{% translate "Invite by email" %}</h3>
+{% url 'member_invite' scope_type scope.uuid as invite_url %}
+{% include "tenancy/includes/invitations.html" %}
+{% endif %}
 <h3>{% translate "Members" %}</h3>
 <ul class="list-unstyled mb-0">
   {% for member in members %}

@@ -10,7 +10,11 @@ from django.utils import timezone
 from accounts.emails import ADDRESS_LIMIT_PER_HOUR
 from accounts.models import EmailRequest, User
 from activity.models import ActivityEntry
+from core.actor import Actor
 from core.testing import PASSWORD, BoardTestCase
+from tenancy.invitations import INVITATIONS_PER_DAY
+from tenancy.models import Invitation, RoleAssignment
+from tenancy.services import revoke_role
 
 NEW_PASSWORD = 'another-Pass-456'
 
@@ -205,3 +209,116 @@ class ClosedSignUpTests(EmailTestCase):
         self.assertEqual(self.sign_up('daniel', 'daniel@example.com').status_code, 403)
         self.post(self.get_link())
         self.assertTrue(self.is_signed_in())
+
+
+@override_settings(SIGN_UP_MODE='invite_only')
+class InvitationTests(EmailTestCase):
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(self.ana)
+
+    def invite(self, email='carla@example.com', role='editor', scope_type='board', scope=None):
+        self.forget_requests()
+        return self.post(
+            reverse('member_invite', args=[scope_type, (scope or self.board).uuid]), email=email, role=role)
+
+    def accept_with_new_account(self, link, username='carla', **values):
+        self.client.logout()
+        return self.post(link, username=username, password1=PASSWORD, password2=PASSWORD, **values)
+
+    def get_role(self, username):
+        return RoleAssignment.objects.filter(user__username=username).values_list('role', flat=True).first()
+
+    def test_new_person_creates_a_verified_account_with_the_role(self):
+        self.invite(role='read_only')
+        self.assertEqual(mail.outbox[-1].to, ['carla@example.com'])
+        link = self.get_link()
+        response = self.accept_with_new_account(link, email='other@example.com')
+        self.assertRedirects(response, reverse('board_detail', args=[self.board.uuid]))
+        carla = User.objects.get(username='carla')
+        self.assertEqual(carla.email, 'carla@example.com')
+        self.assertIsNotNone(carla.email_verified_at)
+        self.assertEqual(self.get_role('carla'), 'read_only')
+        self.assertEqual(
+            set(ActivityEntry.objects.filter(object_type='invitation').values_list('action', flat=True)),
+            {'invited', 'accepted'})
+        self.assertContains(self.client.get(link), 'Invalid or expired invitation')
+        self.accept_with_new_account(link, 'daniel')
+        self.assertFalse(User.objects.filter(username='daniel').exists())
+
+    def test_existing_account_accepts_and_the_sender_sees_no_difference(self):
+        unknown = self.invite()
+        known = self.invite('bruno@example.com')
+        self.assertEqual((known.status_code, known.url), (unknown.status_code, unknown.url))
+        link = self.get_link()
+        self.client.logout()
+        self.assertContains(self.client.get(link), 'Sign in to continue')
+        self.client.force_login(self.bruno)
+        self.client.get(link)
+        self.assertIsNone(self.get_role('bruno'))
+        self.assertRedirects(self.post(link), reverse('board_detail', args=[self.board.uuid]))
+        self.assertEqual(self.get_role('bruno'), 'editor')
+
+    def test_accepting_never_lowers_a_role(self):
+        self.share(self.board, self.bruno, 'admin')
+        self.invite('bruno@example.com', 'read_only')
+        link = self.get_link()
+        self.client.force_login(self.bruno)
+        self.post(link)
+        self.assertEqual(self.get_role('bruno'), 'admin')
+
+    def test_expired_and_canceled_invitations_are_refused(self):
+        self.invite()
+        link = self.get_link()
+        Invitation.objects.update(sent_at=timezone.now() - timedelta(days=8))
+        self.accept_with_new_account(link)
+        self.client.force_login(self.ana)
+        self.forget_requests()
+        invitation = Invitation.objects.get()
+        self.post(reverse('invitation_resend', args=[invitation.uuid]))
+        self.assertTrue(Invitation.objects.get().is_valid)
+        self.post(reverse('invitation_cancel', args=[invitation.uuid]))
+        self.accept_with_new_account(link)
+        self.assertFalse(User.objects.filter(username='carla').exists())
+
+    def test_invitation_is_refused_if_the_sender_lost_the_permission(self):
+        assignment = self.share(self.board, self.bruno, 'admin')
+        self.client.force_login(self.bruno)
+        self.invite()
+        revoke_role(Actor(self.ana), self.board, assignment)
+        self.accept_with_new_account(self.get_link())
+        self.assertFalse(User.objects.filter(username='carla').exists())
+
+    def test_only_who_manages_the_members_can_use_the_invitations(self):
+        self.invite()
+        invitation = Invitation.objects.get()
+        urls = [reverse(name, args=[invitation.uuid]) for name in ('invitation_resend', 'invitation_cancel')]
+        self.client.force_login(self.bruno)
+        self.assertEqual(self.invite('daniel@example.com').status_code, 404)
+        for role, status in ((None, 404), ('editor', 404)):
+            if role:
+                self.share(self.board, self.bruno, role)
+            for url in urls:
+                self.assertEqual(self.post(url).status_code, status)
+        self.assertEqual(self.invite('daniel@example.com').status_code, 403)
+        self.assertEqual(Invitation.objects.count(), 1)
+        self.assertNotContains(self.client.get(reverse('invitations')), 'carla@example.com')
+
+    def test_invitation_without_a_board_only_creates_the_account(self):
+        self.post(reverse('invitations'), email='carla@example.com')
+        self.assertContains(self.client.get(reverse('invitations')), 'carla@example.com')
+        self.assertRedirects(self.accept_with_new_account(self.get_link()), reverse('home'))
+        self.assertIsNone(self.get_role('carla'))
+
+    def test_daily_limit_also_counts_canceled_invitations(self):
+        for number in range(INVITATIONS_PER_DAY):
+            self.invite(f'person{number}@example.com')
+            Invitation.objects.all().delete()
+        self.assertContains(self.invite(), 'Daily limit of invitations reached')
+        self.assertEqual(len(mail.outbox), INVITATIONS_PER_DAY)
+
+    @override_settings(EMAILS_ENABLED=False)
+    def test_invitations_require_the_email_server(self):
+        self.assertEqual(self.client.get(reverse('invitations')).status_code, 404)
+        self.assertNotContains(
+            self.client.get(reverse('members', args=['board', self.board.uuid])), 'Invite by email')

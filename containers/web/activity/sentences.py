@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy
 OBJECT_TYPES = {
     'organization': gettext_lazy('organization'),
     'roleassignment': gettext_lazy('access'),
+    'invitation': gettext_lazy('invitation'),
     'assistant': gettext_lazy('assistant'),
     'apikey': gettext_lazy('API key'),
     'board': gettext_lazy('board'),
@@ -42,6 +43,10 @@ ACTIONS = {
     'shared': gettext_lazy('Shared'),
     'unshared': gettext_lazy('Removed access'),
     'revoked': gettext_lazy('Revoked'),
+    'invited': gettext_lazy('Invited'),
+    'resent': gettext_lazy('Resent'),
+    'canceled': gettext_lazy('Canceled'),
+    'accepted': gettext_lazy('Accepted'),
     'signed_up': gettext_lazy('Signed up'),
     'signed_in': gettext_lazy('Signed in'),
     'signed_out': gettext_lazy('Signed out'),
@@ -112,6 +117,16 @@ def describe(entry, values=None):
             'shared': _('gave %(name)s the %(role)s role in "%(place)s"'),
             'updated': _('changed the role of %(name)s in "%(place)s" to %(role)s'),
         }.get(entry.action, _('removed the access of %(name)s to "%(place)s"')) % values
+    if entry.object_type == 'invitation':
+        if entry.action == 'invited':
+            return (_('invited %(name)s to "%(place)s"') if values['place']
+                    else _('invited %(name)s to create an account')) % values
+        if entry.action == 'accepted':
+            return (_('accepted the invitation to "%(place)s"') if values['place']
+                    else _('accepted an invitation')) % values
+        return {
+            'resent': _('resent the invitation to %(name)s'),
+        }.get(entry.action, _('canceled the invitation to %(name)s')) % values
     if entry.object_type == 'comment':
         return {
             'created': _('commented on "%(parent)s"'),

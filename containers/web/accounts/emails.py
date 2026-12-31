@@ -55,7 +55,8 @@ def deliver(message, kind):
 
 def send(kind, user, address, subject, paragraphs, button='', url=''):
     context = {
-        'app_name': settings.APP_NAME, 'subject': subject, 'greeting': _('Hello, %(name)s.') % {'name': user},
+        'app_name': settings.APP_NAME, 'subject': subject,
+        'greeting': _('Hello, %(name)s.') % {'name': user} if user else _('Hello.'),
         'paragraphs': paragraphs, 'button': button, 'url': url, 'language': translation.get_language(),
     }
     message = EmailMultiAlternatives(subject, render_to_string('emails/message.txt', context), to=[address])
@@ -91,6 +92,30 @@ def send_recovery(user, url):
               'used once.') % {'username': user.username},
             _('If you did not request this message, ignore it. Your password will not change.'),
         ], _('Reset password'), url)
+
+
+def send_invitation(invitation, invited_user, url):
+    """In the language of the person who has the address, or else of the sender."""
+    sender = invitation.invited_by
+    with use_language_of(invited_user or sender):
+        values = {
+            'name': sender, 'username': sender.username, 'place': invitation.scope,
+            'role': invitation.get_role_display(),
+        }
+        if invitation.scope is None:
+            subject = _('%(name)s invited you to BoardTiller')
+            text = _('%(name)s (@%(username)s) invited you to create a BoardTiller account.')
+        else:
+            subject = _('%(name)s invited you to "%(place)s" on BoardTiller')
+            text = (
+                _('%(name)s (@%(username)s) invited you to the board "%(place)s" with the %(role)s role.')
+                if invitation.board else
+                _('%(name)s (@%(username)s) invited you to the organization "%(place)s" with the %(role)s role.'))
+        send('invitation', invited_user, invitation.email, subject % values, [
+            text % values,
+            _('The invitation is valid for 7 days and can be used once.'),
+            _('If you do not know this person, ignore this message.'),
+        ], _('Accept invitation'), url)
 
 
 def send_password_notice(user):

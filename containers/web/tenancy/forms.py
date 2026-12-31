@@ -17,6 +17,17 @@ class OrganizationForm(HelperMixin, forms.ModelForm):
         fields = ['name']
 
 
+class InvitationForm(HelperMixin, forms.Form):
+    email = forms.EmailField(label=_('Email address'), widget=forms.EmailInput(attrs={'autocomplete': 'off'}))
+    role = forms.ChoiceField(label=_('Role'), choices=RoleChoices, initial=RoleChoices.EDITOR)
+
+    def __init__(self, *args, scope=None, **kwargs):
+        # The sharing dialog has another form with a role.
+        super().__init__(*args, auto_id='id_invitation_%s', **kwargs)
+        if scope is None:
+            del self.fields['role']
+
+
 class ShareForm(HelperMixin, forms.Form):
     """Gives a role to a person, found by username, or to an assistant of the organization."""
 

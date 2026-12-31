@@ -1030,6 +1030,12 @@ img.board-backdrop {
     min-width: 0;
 }
 
+@media (min-width: 576px) {
+    .invite-submit {
+        margin-top: 1.75rem;
+    }
+}
+
 /* Aligned with the fields, below the height of their labels. */
 .share-submit {
     margin-top: 1.75rem;
