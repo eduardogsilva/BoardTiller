@@ -4,6 +4,7 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
+from boards.models import BoardBackground
 from core.colors import COLOR_CHOICES
 
 Color = Literal[tuple(value for value, label in COLOR_CHOICES)]
@@ -95,11 +96,19 @@ class CardOut(CardSummaryOut):
     comments: list[CommentOut]
 
 
+class BackgroundOut(Schema):
+    style: Literal[tuple(value for value, label in BoardBackground.STYLE_CHOICES)]
+    color: Color | None = Field(description='Only for the solid style.')
+    photographer_name: str = Field(description='Only for the photo style. Photos are from Unsplash.')
+    photographer_url: str
+
+
 class BoardSummaryOut(Schema):
     uuid: UUID
     name: str
     description: str
     color: Color
+    background: BackgroundOut | None = Field(description='Chosen by people in the interface. Read only.')
     organization: OrganizationOut
     role: Role = Field(description='What you can do in this board.')
     url: str

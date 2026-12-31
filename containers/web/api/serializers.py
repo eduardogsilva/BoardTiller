@@ -83,10 +83,18 @@ def get_role(user, board):
     return max((assignment.role for assignment in roles), key=ROLE_ORDER.index)
 
 
+def background(target):
+    found = getattr(target, 'background', None)
+    return {
+        'style': found.style, 'color': found.color or None, 'photographer_name': found.photographer_name,
+        'photographer_url': found.photographer_url,
+    } if found else None
+
+
 def board_summary(request, target):
     return {
         'uuid': target.uuid, 'name': target.name, 'description': target.description, 'color': target.color,
-        'organization': organization(target.organization), 'role': get_role(request.user, target),
+        'background': background(target), 'organization': organization(target.organization), 'role': get_role(request.user, target),
         'url': request.build_absolute_uri(reverse('board_detail', args=[target.uuid])),
     }
 

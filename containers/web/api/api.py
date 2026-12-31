@@ -190,7 +190,7 @@ def list_changes(request, since: datetime, board: UUID = None, include_own: bool
 
 @api.get('/boards', response={200: list[schemas.BoardSummaryOut], **ERRORS}, tags=['Boards'], summary='Your boards')
 def list_boards(request):
-    boards = Board.objects.accessible_by(request.user).select_related('organization')
+    boards = Board.objects.accessible_by(request.user).select_related('organization', 'background')
     return [serializers.board_summary(request, board) for board in boards]
 
 
