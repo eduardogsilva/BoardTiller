@@ -2175,6 +2175,8 @@ msgid ""
 "The person creates an account, without access to your boards. The link is "
 "valid for 24 hours."
 msgstr ""
+"A pessoa cria uma conta, sem acesso aos seus quadros. O link vale por 24 "
+"horas."
 
 #: templates/tenancy/includes/invitations.html:12
 msgid "Pending invitations"
