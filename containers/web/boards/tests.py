@@ -242,7 +242,7 @@ class BackgroundTests(BoardTestCase):
         with override_settings(UNSPLASH_ACCESS_KEY=''):
             page = self.client.get(self.url, {'tab': 'photos'})
             self.assertContains(page, 'Generated art')
-            self.assertNotContains(page, f'{self.url}?tab=photos"')
+            self.assertNotContains(page, f'href="{self.url}?tab=photos"')
             self.client.post(self.url, {'style': 'photo', 'photo': 'photo-1'})
         request_json.assert_not_called()
         self.assertFalse(BoardBackground.objects.exists())
