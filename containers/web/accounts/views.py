@@ -14,7 +14,8 @@ from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
 from accounts import emails, services
-from accounts.protection import check_form, get_refused_values
+from accounts.protection import check_form, get_refused_values, get_status
+from accounts.attempts import mark_succeeded
 from accounts.forms import (
     AddressForm, ChangeEmailForm, ChangePasswordForm, PreferencesForm, ResetPasswordForm, SignInForm, SignUpForm,
 )
@@ -57,7 +58,8 @@ def sign_up(request):
         login(request, user)
         messages.success(request, _('Welcome to BoardTiller. Create your first board to get started.'))
         return redirect('home')
-    return render(request, 'accounts/sign_up.html', {'form': form, 'page_title': _('Create account')})
+    return render(
+        request, 'accounts/sign_up.html', {'form': form, 'page_title': _('Create account')}, status=get_status(request))
 
 
 def unverified_email(request):
@@ -109,11 +111,12 @@ class SignInView(LoginView):
         """The password is only checked if the form is accepted."""
         if check_form(request, 'sign_in'):
             form = SignInForm(request, initial=get_refused_values(request))
-            return self.render_to_response(self.get_context_data(form=form))
+            return self.render_to_response(self.get_context_data(form=form), status=get_status(request))
         return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
         user = form.get_user()
+        mark_succeeded(self.request)
         if services.needs_verification(user):
             self.request.session[UNVERIFIED_KEY] = str(user.uuid)
             return redirect('unverified_email')
@@ -139,7 +142,9 @@ def recover_password(request):
             messages.success(request, _('If the address has an account, a message was sent to it.'))
             return redirect('login')
         form.add_error(None, REQUEST_LIMIT_MESSAGE)
-    return render(request, 'accounts/recover_password.html', {'form': form, 'page_title': _('Reset password')})
+    return render(
+        request, 'accounts/recover_password.html', {'form': form, 'page_title': _('Reset password')},
+        status=get_status(request))
 
 
 def reset_password(request, user_uuid, token):

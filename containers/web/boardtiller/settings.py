@@ -137,6 +137,10 @@ SIGN_UP_MODE = os.environ.get('SIGN_UP_MODE') or 'open'
 if SIGN_UP_MODE not in ('open', 'invite_only'):
     raise ImproperlyConfigured('SIGN_UP_MODE must be open or invite_only.')
 
+# For each IP address. Zero disables the limit.
+SIGN_IN_ATTEMPTS_PER_MINUTE = int(os.environ.get('SIGN_IN_ATTEMPTS_PER_MINUTE') or 5)
+SIGN_IN_ATTEMPTS_PER_HOUR = int(os.environ.get('SIGN_IN_ATTEMPTS_PER_HOUR') or 20)
+
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT') or 587)
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')

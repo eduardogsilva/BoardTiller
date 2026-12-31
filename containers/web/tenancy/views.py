@@ -11,7 +11,7 @@ from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from accounts.forms import InvitedSignUpForm
-from accounts.protection import check_form, get_refused_values
+from accounts.protection import check_form, get_refused_values, get_status
 from accounts.services import find_verified
 from assistants.models import Assistant
 from boards.models import Board, Card
@@ -278,7 +278,7 @@ def invitation(request, token):
             login(request, user)
             messages.success(request, _('Welcome to BoardTiller.'))
             return redirect(place)
-    return render(request, 'tenancy/invitation.html', {**context, 'form': form})
+    return render(request, 'tenancy/invitation.html', {**context, 'form': form}, status=get_status(request))
 
 
 def get_assignment(scope_type, scope, assignment_uuid):

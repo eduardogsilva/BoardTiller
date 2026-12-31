@@ -80,3 +80,13 @@ class UsedChallenge(BaseModel):
 
     challenge = models.CharField(max_length=64, unique=True)
     expires_at = models.DateTimeField(db_index=True)
+
+
+class SignInAttempt(BaseModel):
+    """A form sent without signing in, kept for one hour to limit how many each address sends."""
+
+    network = models.GenericIPAddressField()
+    succeeded = models.BooleanField(default=False)
+
+    class Meta:
+        indexes = [models.Index(fields=['network', 'created'])]

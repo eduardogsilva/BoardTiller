@@ -8,11 +8,12 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.core.management import call_command
+from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from accounts import challenge
-from accounts.models import User
+from accounts.models import SignInAttempt, User
 from core.testing import PASSWORD, BoardTestCase
 
 
@@ -77,3 +78,55 @@ class ChallengeTests(BoardTestCase):
         self.assertContains(self.client.get(reverse('login')), 'Browser verification is temporarily disabled')
         call_command('disable_browser_verification', '--enable', stdout=StringIO())
         self.assertFalse(self.sign_in())
+
+
+@override_settings(SIGN_IN_ATTEMPTS_PER_MINUTE=3, SIGN_IN_ATTEMPTS_PER_HOUR=4)
+class AttemptTests(BoardTestCase):
+    message = 'Too many attempts'
+
+    def sign_in(self, password='wrong', address='192.0.2.10', **headers):
+        self.client.logout()
+        return self.client.post(
+            reverse('login'), {'username': 'ana', 'password': password}, REMOTE_ADDR=address, headers=headers)
+
+    def pass_minutes(self, minutes):
+        for attempt in SignInAttempt.objects.all():
+            SignInAttempt.objects.filter(uuid=attempt.uuid).update(created=attempt.created - timedelta(minutes=minutes))
+
+    def test_minute_counts_every_attempt_and_refuses_the_correct_password(self):
+        for password in ('wrong', PASSWORD, 'wrong'):
+            self.assertNotContains(self.sign_in(password), self.message, status_code=302 if password == PASSWORD else 200)
+        self.assertContains(self.sign_in(PASSWORD), self.message, status_code=429)
+        self.assertNotContains(self.sign_in(address='192.0.2.11'), self.message)
+        self.pass_minutes(2)
+        self.assertEqual(self.sign_in(PASSWORD).status_code, 302)
+
+    def test_hour_counts_only_failures_and_a_success_does_not_reset_it(self):
+        for password in ('wrong', PASSWORD, 'wrong', PASSWORD, 'wrong', PASSWORD, 'wrong'):
+            self.sign_in(password)
+            self.pass_minutes(2)
+        self.assertContains(self.sign_in(PASSWORD), self.message, status_code=429)
+        self.pass_minutes(60)
+        self.assertEqual(self.sign_in(PASSWORD).status_code, 302)
+
+    def test_forms_share_the_limit(self):
+        for number in range(3):
+            self.sign_in()
+        response = self.client.post(reverse('sign_up'), {'username': 'carla'}, REMOTE_ADDR='192.0.2.10')
+        self.assertContains(response, self.message, status_code=429)
+
+    def test_ipv6_addresses_of_the_same_network_count_together(self):
+        for number in range(3):
+            self.sign_in(address=f'2001:db8:0:1::{number + 1}')
+        self.assertContains(self.sign_in(address='2001:db8:0:1:ffff::1'), self.message, status_code=429)
+        self.assertNotContains(self.sign_in(address='2001:db8:0:2::1'), self.message)
+
+    def test_forged_proxy_header_does_not_change_the_address(self):
+        for number in range(3):
+            self.sign_in(x_forwarded_for=f'198.51.100.{number}')
+        self.assertContains(self.sign_in(x_forwarded_for='198.51.100.9'), self.message, status_code=429)
+
+    @override_settings(SIGN_IN_ATTEMPTS_PER_MINUTE=0, SIGN_IN_ATTEMPTS_PER_HOUR=0)
+    def test_zero_disables_the_limits(self):
+        for number in range(8):
+            self.assertNotContains(self.sign_in(), self.message)
