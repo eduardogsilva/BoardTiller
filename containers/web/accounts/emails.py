@@ -82,3 +82,12 @@ def send_existing_account(user, url):
               'Your username is %(username)s.') % {'username': user.username},
             _('If it was not you, no action is needed.'),
         ], _('Sign in'), url)
+
+
+def send_recovery(user, url):
+    with use_language_of(user):
+        send('recovery', user, user.email, _('Reset your password'), [
+            _('Use the button below to choose a new password for %(username)s. The link is valid for 1 hour and can be '
+              'used once.') % {'username': user.username},
+            _('If you did not request this message, ignore it. Your password remains the same.'),
+        ], _('Reset password'), url)

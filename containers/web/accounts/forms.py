@@ -1,7 +1,7 @@
 from crispy_forms.layout import Column, Layout, Row
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm, BaseUserCreationForm, PasswordChangeForm
+from django.contrib.auth.forms import AuthenticationForm, BaseUserCreationForm, PasswordChangeForm, SetPasswordForm
 from django.utils.translation import gettext_lazy as _
 
 from core.forms import HelperMixin
@@ -49,6 +49,10 @@ class SignInForm(HelperMixin, AuthenticationForm):
 
 
 class ChangePasswordForm(HelperMixin, PasswordChangeForm):
+    pass
+
+
+class ResetPasswordForm(HelperMixin, SetPasswordForm):
     pass
 
 

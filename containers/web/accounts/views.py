@@ -14,7 +14,7 @@ from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
 from accounts import services
-from accounts.forms import AddressForm, ChangePasswordForm, PreferencesForm, SignInForm, SignUpForm
+from accounts.forms import AddressForm, ChangePasswordForm, PreferencesForm, ResetPasswordForm, SignInForm, SignUpForm
 from accounts.models import User
 from activity.services import record_account, set_fields
 from boards.models import Board
@@ -90,7 +90,7 @@ class SignInView(LoginView):
     template_name = 'accounts/sign_in.html'
     authentication_form = SignInForm
     redirect_authenticated_user = True
-    extra_context = {'page_title': gettext_lazy('Sign in')}
+    extra_context = {'page_title': gettext_lazy('Sign in'), 'has_recovery': settings.EMAILS_ENABLED}
 
     def form_valid(self, form):
         user = form.get_user()
@@ -106,6 +106,31 @@ class SignInView(LoginView):
         user = User.objects.filter(username=username, kind=User.Kind.PERSON).first()
         record_account(Actor.from_request(self.request), 'sign_in_failed', user)
         return super().form_invalid(form)
+
+
+def recover_password(request):
+    if not settings.EMAILS_ENABLED:
+        return redirect('login')
+    form = AddressForm(request.POST or None)
+    if form.is_valid():
+        if services.request_recovery(request, form.cleaned_data['email'], Actor.from_request(request).ip_address):
+            # The same answer for any address, so it does not reveal which ones have an account.
+            messages.success(request, _('If the address has an account, a message was sent to it.'))
+            return redirect('login')
+        form.add_error(None, REQUEST_LIMIT_MESSAGE)
+    return render(request, 'accounts/recover_password.html', {'form': form, 'page_title': _('Recover password')})
+
+
+def reset_password(request, user_uuid, token):
+    user = services.read_recovery(user_uuid, token) if settings.EMAILS_ENABLED else None
+    form = ResetPasswordForm(user, request.POST or None) if user else None
+    if form and form.is_valid():
+        services.reset_password(
+            Actor(user=user, ip_address=Actor.from_request(request).ip_address), user,
+            form.cleaned_data['new_password1'])
+        messages.success(request, _('Password changed. Sign in with the new password.'))
+        return redirect('login')
+    return render(request, 'accounts/reset_password.html', {'form': form, 'page_title': _('Reset password')})
 
 
 @require_POST

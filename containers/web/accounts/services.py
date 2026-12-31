@@ -1,9 +1,10 @@
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth.tokens import default_token_generator
 from django.core import signing
 from django.db import transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, F, OuterRef
 from django.urls import reverse
 from django.utils import timezone
 
@@ -65,6 +66,35 @@ def verify_email(actor, user, address):
     user.save()
     record_account(actor, 'email_verified', user)
     return user
+
+
+def request_recovery(request, address, ip_address):
+    """Sends a recovery link if the address has an account. Returns False only if over the limits."""
+    if not emails.allow_request(address, ip_address):
+        return False
+    user = find_verified(address) or User.objects.filter(
+        email__iexact=address, kind=User.Kind.PERSON, is_active=True,
+    ).order_by(F('last_login').desc(nulls_last=True)).first()
+    if user:
+        emails.send_recovery(user, request.build_absolute_uri(
+            reverse('reset_password', args=[user.uuid, default_token_generator.make_token(user)])))
+    return True
+
+
+def read_recovery(user_uuid, token):
+    user = User.objects.filter(uuid=user_uuid, kind=User.Kind.PERSON, is_active=True).first()
+    return user if user and default_token_generator.check_token(user, token) else None
+
+
+@transaction.atomic
+def reset_password(actor, user, password):
+    """Also verifies the address, because the link was sent to it. Every session of the person ends."""
+    user.set_password(password)
+    if user.email_verified_at is None and find_verified(user.email) is None:
+        user.email_verified_at = timezone.now()
+        record_account(actor, 'email_verified', user)
+    user.save()
+    record_account(actor, 'password_reset', user)
 
 
 def delete_unverified_accounts():
