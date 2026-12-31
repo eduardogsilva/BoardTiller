@@ -47,6 +47,7 @@ ACTIONS = {
     'signed_out': gettext_lazy('Signed out'),
     'sign_in_failed': gettext_lazy('Failed sign-in'),
     'password_changed': gettext_lazy('Changed password'),
+    'email_verified': gettext_lazy('Verified email address'),
 }
 
 
@@ -102,6 +103,7 @@ def describe(entry, values=None):
             'signed_out': _('signed out'),
             'sign_in_failed': _('failed to sign in'),
             'password_changed': _('changed the password'),
+            'email_verified': _('verified the email address'),
         }.get(entry.action, _('updated the account'))
     if entry.object_type == 'roleassignment':
         return {

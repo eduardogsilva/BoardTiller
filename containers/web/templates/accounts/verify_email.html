@@ -1,0 +1,21 @@
+{% extends "base_minimal.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card card-md">
+  <div class="card-body">
+    {% if is_valid %}
+    <h1 class="h2 text-center mb-3">{% translate "Verify your email address" %}</h1>
+    <p class="text-center text-break"><strong>{{ address }}</strong></p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary w-100">{% translate "Verify email" %}</button>
+    </form>
+    {% else %}
+    <h1 class="h2 text-center mb-3">{% translate "Invalid or expired link" %}</h1>
+    <p class="text-center text-secondary">{% translate "Sign in to request another message." %}</p>
+    <a href="{% url 'login' %}" class="btn btn-primary w-100">{% translate "Sign in" %}</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

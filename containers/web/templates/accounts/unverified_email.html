@@ -1,0 +1,25 @@
+{% extends "base_minimal.html" %}
+{% load i18n crispy_forms_tags %}
+
+{% block content %}
+<div class="card card-md">
+  <div class="card-body">
+    <h1 class="h2 text-center mb-3">{% translate "Verify your email address" %}</h1>
+    <p class="text-center text-break">{% blocktranslate %}Open the link sent to <strong>{{ address }}</strong>. It is valid for 24 hours.{% endblocktranslate %}</p>
+    <p class="text-center text-secondary">{% translate "If the message does not arrive, check the spam folder." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn w-100"><i class="ti ti-send me-2" aria-hidden="true"></i>{% translate "Resend message" %}</button>
+    </form>
+    <details class="mt-3"{% if form.errors %} open{% endif %}>
+      <summary class="btn btn-ghost-secondary w-100">{% translate "Correct the address" %}</summary>
+      <form method="post" class="mt-3" novalidate>
+        {% csrf_token %}
+        {% crispy form %}
+        <button type="submit" class="btn btn-primary w-100 mt-2">{% translate "Save and send" %}</button>
+      </form>
+    </details>
+  </div>
+</div>
+<p class="text-center mt-3"><a href="{% url 'login' %}">{% translate "Back to sign in" %}</a></p>
+{% endblock %}

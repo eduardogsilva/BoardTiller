@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -12,7 +13,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
-from accounts.forms import ChangePasswordForm, PreferencesForm, SignInForm, SignUpForm
+from accounts import services
+from accounts.forms import AddressForm, ChangePasswordForm, PreferencesForm, SignInForm, SignUpForm
 from accounts.models import User
 from activity.services import record_account, set_fields
 from boards.models import Board
@@ -22,20 +24,66 @@ from tenancy.services import create_account, delete_account
 
 # Personal preferences are not part of the activity log.
 RECORDED_FIELDS = ['name', 'email']
+# The account of someone who entered the correct password, but still has to verify the address.
+UNVERIFIED_KEY = 'unverified_user'
+REQUEST_LIMIT_MESSAGE = gettext_lazy('Too many messages requested. Try again later.')
 
 
 def sign_up(request):
     if request.user.is_authenticated:
         return redirect('home')
+    if request.method == 'POST' and settings.EMAILS_ENABLED:
+        services.delete_unverified_accounts()
     form = SignUpForm(request.POST or None)
     if form.is_valid():
+        ip_address = Actor.from_request(request).ip_address
         with transaction.atomic():
             user = form.save()
-            create_account(Actor(user=user, ip_address=Actor.from_request(request).ip_address), user)
+            create_account(Actor(user=user, ip_address=ip_address), user)
+        if services.needs_verification(user):
+            request.session[UNVERIFIED_KEY] = str(user.uuid)
+            if not services.request_verification(request, user, ip_address):
+                messages.error(request, REQUEST_LIMIT_MESSAGE)
+            return redirect('unverified_email')
         login(request, user)
         messages.success(request, _('Welcome to BoardTiller. Create your first board to get started.'))
         return redirect('home')
     return render(request, 'accounts/sign_up.html', {'form': form, 'page_title': _('Create account')})
+
+
+def unverified_email(request):
+    """Resends the message or corrects the address. Only for who entered the password of the account."""
+    user = User.objects.filter(uuid=request.session.get(UNVERIFIED_KEY), email_verified_at__isnull=True).first()
+    if user is None or not settings.EMAILS_ENABLED:
+        return redirect('login')
+    form = AddressForm(request.POST if 'email' in request.POST else None, initial={'email': user.email})
+    if request.method == 'POST' and (form.is_valid() or not form.is_bound):
+        if form.is_bound:
+            user.email = form.cleaned_data['email']
+            user.save()
+        if services.request_verification(request, user, Actor.from_request(request).ip_address):
+            messages.success(request, _('Message sent.'))
+        else:
+            messages.error(request, REQUEST_LIMIT_MESSAGE)
+        return redirect('unverified_email')
+    return render(request, 'accounts/unverified_email.html', {
+        'form': form, 'address': user.email, 'page_title': _('Verify your email address')})
+
+
+def verify_email(request, token):
+    """The address is verified by the button, because some email services open the links to scan them."""
+    user, address = services.read_verification(token)
+    if user and request.method == 'POST':
+        user = services.verify_email(
+            Actor(user=user, ip_address=Actor.from_request(request).ip_address), user, address)
+        messages.success(request, _('Email address verified.'))
+        # The password was entered in this browser, so there is no need to ask for it again.
+        if request.session.get(UNVERIFIED_KEY) == str(user.uuid) and not request.user.is_authenticated:
+            login(request, user)
+            record_account(Actor.from_request(request), 'signed_in', user)
+        return redirect('home')
+    return render(request, 'accounts/verify_email.html', {
+        'is_valid': bool(user), 'address': address, 'page_title': _('Verify your email address')})
 
 
 class SignInView(LoginView):
@@ -45,6 +93,10 @@ class SignInView(LoginView):
     extra_context = {'page_title': gettext_lazy('Sign in')}
 
     def form_valid(self, form):
+        user = form.get_user()
+        if services.needs_verification(user):
+            self.request.session[UNVERIFIED_KEY] = str(user.uuid)
+            return redirect('unverified_email')
         response = super().form_valid(form)
         record_account(Actor.from_request(self.request), 'signed_in', form.get_user())
         return response

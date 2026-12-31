@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 
+from accounts.services import needs_verification
 from core.forms import HelperMixin
 from core.permissions import RoleChoices
 from tenancy.models import Organization
@@ -43,6 +44,7 @@ class ShareForm(HelperMixin, forms.Form):
             return cleaned_data
         cleaned_data['user'] = User.objects.filter(
             username=username, kind=User.Kind.PERSON, is_active=True).first()
-        if cleaned_data['user'] is None:
+        # An unverified account may be using the address of someone else.
+        if cleaned_data['user'] is None or needs_verification(cleaned_data['user']):
             self.add_error('username', _('User not found.'))
         return cleaned_data

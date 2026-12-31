@@ -32,6 +32,10 @@ class SignUpForm(HelperMixin, BaseUserCreationForm):
         return cleaned_data
 
 
+class AddressForm(HelperMixin, forms.Form):
+    email = forms.EmailField(label=_('Email address'), widget=forms.EmailInput(attrs={'autocomplete': 'email'}))
+
+
 class SignInForm(HelperMixin, AuthenticationForm):
     def clean(self):
         if self.cleaned_data.get('username'):
