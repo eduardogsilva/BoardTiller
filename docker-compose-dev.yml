@@ -8,16 +8,13 @@ services:
     depends_on:
       - db
     ports:
-      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./containers/web:/app
     environment:
       DEV_MODE: "true"
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
-      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
-      TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-0}
       AUTO_REFRESH_SECONDS: ${AUTO_REFRESH_SECONDS:-30}
       GUNICORN_WORKERS: ${GUNICORN_WORKERS:-3}
       UNSPLASH_ACCESS_KEY: ${UNSPLASH_ACCESS_KEY:-}

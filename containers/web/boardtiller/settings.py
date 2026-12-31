@@ -6,25 +6,25 @@ from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
-def env_list(name, default=''):
-    return [item.strip() for item in os.environ.get(name, default).split(',') if item.strip()]
-
-
 # Set only in the compose files. Without it, the application runs as production.
 DEV_MODE = os.environ.get('DEV_MODE', '').lower() == 'true'
 DEBUG = DEV_MODE
 
 SECRET_KEY = os.environ['SECRET_KEY']
-ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1')
-CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
-TRUSTED_PROXY_COUNT = int(os.environ.get('TRUSTED_PROXY_COUNT') or 0)
-if TRUSTED_PROXY_COUNT:
+# The public address, without https://. Production is always behind a reverse proxy with HTTPS.
+SITE_HOST = os.environ.get('SITE_HOST', '').strip()
+if '/' in SITE_HOST or ',' in SITE_HOST:
+    raise ImproperlyConfigured('SITE_HOST must be a single host name, without https://. Example: boards.example.com')
+if DEV_MODE:
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+    TRUSTED_PROXY_COUNT = 0
+else:
+    ALLOWED_HOSTS = [SITE_HOST.partition(':')[0]]
+    CSRF_TRUSTED_ORIGINS = [f'https://{SITE_HOST}']
+    TRUSTED_PROXY_COUNT = int(os.environ.get('TRUSTED_PROXY_COUNT') or 1)
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-# Secure cookies need HTTPS, so they follow the public addresses of the installation.
-USES_HTTPS = any(origin.startswith('https://') for origin in CSRF_TRUSTED_ORIGINS)
-SESSION_COOKIE_SECURE = USES_HTTPS
-CSRF_COOKIE_SECURE = USES_HTTPS
+SESSION_COOKIE_SECURE = not DEV_MODE
+CSRF_COOKIE_SECURE = not DEV_MODE
 X_FRAME_OPTIONS = 'DENY'
 
 INSTALLED_APPS = [

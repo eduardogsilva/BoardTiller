@@ -24,18 +24,15 @@ Requirements: Docker with Compose, and a reverse proxy with HTTPS.
 
 ### Reverse proxy
 
-Use HTTPS if the server is available on the Internet. Passwords and API keys are sent in the requests. For a proxy on
-the same server and the address `boards.example.com`, set these values in `.env`:
+Production requires a reverse proxy with HTTPS. Set the public address in `.env`, without `https://`:
 
 ```
-ALLOWED_HOSTS=boards.example.com
-CSRF_TRUSTED_ORIGINS=https://boards.example.com
-TRUSTED_PROXY_COUNT=1
-WEB_PORT=127.0.0.1:8000
+SITE_HOST=boards.example.com
 ```
 
-- `WEB_PORT` with `127.0.0.1` accepts connections only from the server itself. If the port is open to others, they
-  can forge their IP address and avoid the limits. If the proxy is on another server, allow only its address in the firewall.
+- The proxy connects to `WEB_PORT`, by default `127.0.0.1:8000`, which accepts connections only from the server itself.
+  If the port is open to others, they can forge their IP address and avoid the limits. If the proxy is on another
+  server, allow only its address in the firewall.
 - The proxy must send the `Host`, `X-Forwarded-For` and `X-Forwarded-Proto` headers, and redirect HTTP to HTTPS. Example
   for Caddy, which does this by default and obtains the certificate:
 
@@ -44,6 +41,9 @@ WEB_PORT=127.0.0.1:8000
       reverse_proxy 127.0.0.1:8000
   }
   ```
+
+- With Cloudflare Tunnel, set the service of the route to `http://127.0.0.1:8000`.
+- With more than one proxy in sequence, add `TRUSTED_PROXY_COUNT` to `.env` with the number of proxies.
 
 Create your account before sharing the address. The first account can be created by anyone who opens it.
 
@@ -93,8 +93,8 @@ Repeat these steps when the certificate of the mail server is replaced. Until th
   `SIGN_IN_ATTEMPTS_PER_MINUTE` and `SIGN_IN_ATTEMPTS_PER_HOUR`.
 - **Sign-in code by email:** set `EMAIL_2FA_ENABLED=true` in `.env` to ask everyone for a code after the password.
 
-Behind a reverse proxy, set `TRUSTED_PROXY_COUNT` in `.env` to the number of proxies. Otherwise, everyone shares the same
-limit. To confirm it, open "Account" and check that "Active sessions" displays your own address, not that of the proxy.
+The limits depend on the address that the reverse proxy sends. To confirm it, open "Account"
+and check that "Active sessions" displays your own address, not that of the proxy.
 
 If the browser verification prevents you from signing in, disable it until the container restarts:
 
