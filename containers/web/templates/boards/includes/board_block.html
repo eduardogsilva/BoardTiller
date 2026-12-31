@@ -1,4 +1,12 @@
 {% load i18n core_tags %}
+{% if background %}
+  {# In the block, so a new background also reaches the pages that are already open. #}
+  {% if background.image_url %}
+    <img class="board-backdrop" src="{{ background.image_url }}"{% if background.image_sizes %} srcset="{{ background.image_sizes }}" sizes="100vw"{% endif %} alt="">
+  {% else %}
+    <div class="board-backdrop color-{{ background.color }}"></div>
+  {% endif %}
+{% endif %}
 <div class="board-members">
   {% for member in members %}{% avatar member.user %}{% endfor %}
 </div>
@@ -57,6 +65,9 @@
   </form>
   {% endif %}
 </div>
+{% if background.style == 'photo' %}
+  <p class="photo-credit">{% include "boards/includes/photo_credit.html" with name=background.photographer_name url=background.photographer_url %}</p>
+{% endif %}
 <aside class="activity-panel" id="activity-panel" aria-labelledby="activity-title">
   <div class="activity-panel-header">
     <h2 class="h3 mb-0" id="activity-title">{% translate "Board activity" %}</h2>

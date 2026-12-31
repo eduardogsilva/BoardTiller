@@ -5,12 +5,12 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F, Max
 from django.http import Http404
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 
 from activity.models import ActivityEntry
 from activity.services import build_change, describe_fields, display_value, record, set_fields
-from boards.models import Board, Card, Checklist, ChecklistItem, Column, Comment, Label
+from boards.models import Board, BoardBackground, Card, Checklist, ChecklistItem, Column, Comment, Label
 from core.exceptions import ConflictError
 from core.permissions import (
     BOARDS_CREATE, BOARDS_MANAGE, CARDS_MANAGE, COLUMNS_MANAGE, COMMENTS_MANAGE, LABELS_MANAGE,
@@ -102,8 +102,44 @@ def update_board(actor, board, values):
 @transaction.atomic
 def delete_board(actor, board):
     begin(actor, BOARDS_MANAGE, board)
-    record(actor, 'deleted', board, BOARDS_MANAGE, describe_fields(board, BOARD_FIELDS, 'before'))
+    changes = describe_fields(board, BOARD_FIELDS, 'before')
+    if name := get_background_name(board):
+        changes.append(build_background_change(name, ''))
+    record(actor, 'deleted', board, BOARDS_MANAGE, changes)
     board.delete()
+
+
+def get_background_name(board):
+    with translation.override('en'):
+        background = BoardBackground.objects.filter(board=board).first()
+        return str(background) if background else ''
+
+
+def build_background_change(before, after):
+    change = {'field': 'background', 'label': 'Background', 'before': before, 'after': after}
+    return {key: value for key, value in change.items() if value}
+
+
+@transaction.atomic
+def set_background(actor, board, style='', **values):
+    """Changes the background of a board. Without a style, the board returns to the tint of its color."""
+    begin(actor, BOARDS_MANAGE, board)
+    before = get_background_name(board)
+    current = BoardBackground.objects.filter(board=board).first()
+    if not style:
+        if current is None:
+            return
+        current.delete()
+    else:
+        background = BoardBackground(tenant=board.tenant, board=board, style=style, **values)
+        background.full_clean(validate_unique=False)
+        fields = ['style', 'color', 'seed', 'photo_code']
+        if current and all(getattr(current, field) == getattr(background, field) for field in fields):
+            return
+        if current:
+            current.delete()
+        background.save()
+    record(actor, 'updated', board, BOARDS_MANAGE, [build_background_change(before, get_background_name(board))])
 
 
 # Columns

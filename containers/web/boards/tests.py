@@ -1,9 +1,13 @@
+from unittest.mock import patch
+
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.test import override_settings
 from django.urls import reverse
 
 from activity.models import ActivityEntry
 from boards import services
-from boards.models import Card, Column
+from boards.models import BoardBackground, Card, Column
+from boards.unsplash import UnsplashError
 from core.actor import Actor
 from core.exceptions import ConflictError
 from core.markdown import render_markdown
@@ -176,3 +180,73 @@ class PageTests(BoardTestCase):
         self.assertIn('created the card', panels['bruno'])
         self.assertNotIn('gave', panels['bruno'])
         self.assertIn('gave', panels['ana'])
+
+
+PHOTO = {
+    'id': 'photo-1', 'image_url': 'https://images.unsplash.com/photo-1?ixid=abc', 'description': 'Mountains',
+    'thumbnail_url': 'https://images.unsplash.com/photo-1?ixid=abc&w=400', 'photographer_name': 'Jane Doe',
+    'photographer_url': 'https://unsplash.com/@jane', 'download_url': 'https://api.unsplash.com/photos/photo-1/download',
+}
+
+
+@override_settings(UNSPLASH_ACCESS_KEY='test-access-key')
+class BackgroundTests(BoardTestCase):
+    def setUp(self):
+        self.url = reverse('board_background', args=[self.board.uuid])
+        self.board_url = reverse('board_detail', args=[self.board.uuid])
+        self.client.force_login(self.ana)
+
+    def test_only_people_who_manage_the_board_change_it(self):
+        self.client.force_login(self.bruno)
+        self.assertEqual(self.client.post(self.url, {'style': 'solid', 'color': 'red'}).status_code, 404)
+        self.share(self.board, self.bruno, 'editor')
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.assertEqual(self.client.post(self.url, {'style': 'solid', 'color': 'red'}).status_code, 403)
+        self.assertNotContains(self.client.get(self.board_url), self.url)
+        self.assertFalse(BoardBackground.objects.exists())
+        self.share(self.board, self.bruno, 'admin')
+        self.client.post(self.url, {'style': 'solid', 'color': 'red'})
+        self.assertEqual(BoardBackground.objects.get().color, 'red')
+
+    def test_changes_are_recorded(self):
+        self.client.post(self.url, {'style': 'solid', 'color': 'red'})
+        self.client.post(self.url, {'style': 'waves', 'seed': 7})
+        self.client.post(self.url, {'style': 'waves', 'seed': 7})
+        self.client.post(self.url, {})
+        entries = ActivityEntry.objects.filter(object_type='board', action='updated').order_by('created')
+        self.assertEqual([entry.changes[0] for entry in entries], [
+            {'field': 'background', 'label': 'Background', 'after': 'Red'},
+            {'field': 'background', 'label': 'Background', 'before': 'Red', 'after': 'Waves'},
+            {'field': 'background', 'label': 'Background', 'before': 'Waves'},
+        ])
+        self.assertFalse(BoardBackground.objects.exists())
+
+    @patch('boards.unsplash.track_selection')
+    @patch('boards.unsplash.get_photo', return_value=PHOTO)
+    def test_photo_is_credited_and_reported(self, get_photo, track_selection):
+        self.client.post(self.url, {'style': 'photo', 'photo': 'photo-1'})
+        track_selection.assert_called_once_with(PHOTO)
+        page = self.client.get(self.board_url)
+        self.assertContains(page, 'https://images.unsplash.com/photo-1?ixid=abc&amp;')
+        self.assertContains(page, 'Jane Doe')
+        self.assertContains(page, 'https://unsplash.com/@jane')
+
+    @patch('boards.unsplash.list_photos', return_value=([PHOTO], False))
+    def test_access_key_is_never_displayed(self, list_photos):
+        page = self.client.get(self.url, {'tab': 'photos'})
+        self.assertContains(page, 'Jane Doe')
+        self.assertNotContains(page, 'test-access-key')
+
+    @patch('boards.unsplash.request_json')
+    def test_without_a_key_only_the_included_backgrounds_are_available(self, request_json):
+        with override_settings(UNSPLASH_ACCESS_KEY=''):
+            page = self.client.get(self.url, {'tab': 'photos'})
+            self.assertContains(page, 'Generated art')
+            self.assertNotContains(page, f'{self.url}?tab=photos"')
+            self.client.post(self.url, {'style': 'photo', 'photo': 'photo-1'})
+        request_json.assert_not_called()
+        self.assertFalse(BoardBackground.objects.exists())
+
+    @patch('boards.unsplash.list_photos', side_effect=UnsplashError('Photos are unavailable.'))
+    def test_unavailable_service_shows_a_message(self, list_photos):
+        self.assertContains(self.client.get(self.url, {'tab': 'photos'}), 'Photos are unavailable.')

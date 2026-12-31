@@ -1,0 +1,69 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block content %}
+{% if has_photos %}
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link{% if not is_photo_tab %} active{% endif %}" href="{% url 'board_background' board.uuid %}"{% if not is_photo_tab %} aria-current="page"{% endif %}>{% translate "Colors and art" %}</a></li>
+  <li class="nav-item"><a class="nav-link{% if is_photo_tab %} active{% endif %}" href="{% url 'board_background' board.uuid %}?tab=photos"{% if is_photo_tab %} aria-current="page"{% endif %}>{% translate "Photos" %}</a></li>
+</ul>
+{% endif %}
+{% if background %}
+<form method="post" action="{% url 'board_background' board.uuid %}" class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  {% csrf_token %}
+  <span class="flex-fill">{% translate "Current background:" %} <strong>{{ background }}</strong></span>
+  <button type="submit" class="btn"><i class="ti ti-x me-2" aria-hidden="true"></i>{% translate "Remove background" %}</button>
+</form>
+{% endif %}
+{% if is_photo_tab %}
+<form method="get" action="{% url 'board_background' board.uuid %}" class="d-flex gap-2 mb-3">
+  <input type="hidden" name="tab" value="photos">
+  <input type="search" name="q" class="form-control" value="{{ search }}" maxlength="100" placeholder="{% translate 'Search photos' %}" aria-label="{% translate 'Search photos' %}">
+  <button type="submit" class="btn btn-primary">{% translate "Search" %}</button>
+</form>
+{% if photo_error %}
+  {% include "includes/empty.html" with icon="ti-photo-off" title=photo_error text="" %}
+{% elif not photos %}
+  {% include "includes/empty.html" with icon="ti-photo-search" title=_("No results") text=_("Try another search.") %}
+{% else %}
+<div class="background-options background-photos">
+  {% for photo in photos %}
+  <figure>
+    <form method="post" action="{% url 'board_background' board.uuid %}?tab=photos">
+      {% csrf_token %}
+      <input type="hidden" name="style" value="photo">
+      <button type="submit" name="photo" value="{{ photo.id }}" class="background-option" aria-label="{% blocktranslate with name=photo.photographer_name description=photo.description %}Use the photo by {{ name }}: {{ description }}{% endblocktranslate %}"><img src="{{ photo.thumbnail_url }}" alt="" loading="lazy"></button>
+    </form>
+    <figcaption>{% include "boards/includes/photo_credit.html" with name=photo.photographer_name url=photo.photographer_url %}</figcaption>
+  </figure>
+  {% endfor %}
+</div>
+<nav class="d-flex justify-content-between mt-3" aria-label="{% translate 'Pages' %}">
+  {% if previous_page %}<a class="btn" href="{% url 'board_background' board.uuid %}?tab=photos&amp;q={{ search|urlencode }}&amp;page={{ previous_page }}"><i class="ti ti-chevron-left me-1" aria-hidden="true"></i>{% translate "Previous" %}</a>{% else %}<span></span>{% endif %}
+  {% if next_page %}<a class="btn" href="{% url 'board_background' board.uuid %}?tab=photos&amp;q={{ search|urlencode }}&amp;page={{ next_page }}">{% translate "Next" %}<i class="ti ti-chevron-right ms-1" aria-hidden="true"></i></a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="d-flex align-items-center gap-2 mb-2">
+  <h3 class="mb-0 flex-fill">{% translate "Generated art" %}</h3>
+  <a href="{% url 'board_background' board.uuid %}" class="btn"><i class="ti ti-arrows-shuffle me-2" aria-hidden="true"></i>{% translate "Shuffle" %}</a>
+</div>
+<div class="background-options mb-4">
+  {% for style, label, seed in art %}
+  <form method="post" action="{% url 'board_background' board.uuid %}">
+    {% csrf_token %}
+    <input type="hidden" name="style" value="{{ style }}">
+    <button type="submit" name="seed" value="{{ seed|stringformat:'d' }}" class="background-option" aria-label="{{ label }}"><img src="{% url 'background_image' style seed %}" alt=""></button>
+  </form>
+  {% endfor %}
+</div>
+<h3 class="mb-2">{% translate "Solid colors" %}</h3>
+<form method="post" action="{% url 'board_background' board.uuid %}" class="background-options background-colors">
+  {% csrf_token %}
+  <input type="hidden" name="style" value="solid">
+  {% for color, label in colors %}
+  <button type="submit" name="color" value="{{ color }}" class="background-option color-{{ color }}" aria-label="{{ label }}" title="{{ label }}"></button>
+  {% endfor %}
+</form>
+{% endif %}
+{% endblock %}

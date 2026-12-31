@@ -1,3 +1,4 @@
+from random import randint
 from urllib.parse import urlsplit
 
 from django.contrib import messages
@@ -9,16 +10,18 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
+from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 
 from activity.models import ActivityEntry
 from activity.queries import add_links, get_visible_entries
 from activity.sentences import describe
-from boards import services
-from boards.forms import BoardFilterForm, BoardForm, CardForm, CommentForm, LabelForm
-from boards.models import Board, Card, Checklist, ChecklistItem, Column, Comment, Label
+from boards import backgrounds, services, unsplash
+from boards.forms import BackgroundForm, BoardFilterForm, BoardForm, CardForm, CommentForm, LabelForm
+from boards.models import Board, BoardBackground, Card, Checklist, ChecklistItem, Column, Comment, Label
 from boards.queries import get_columns, with_counts
 from core.actor import Actor
+from core.colors import COLOR_CHOICES
 from core.exceptions import ConflictError
 from core.forms import add_validation_errors
 from core.http import parse_uuid, redirect_page
@@ -33,6 +36,8 @@ from tenancy.services import get_members
 # People and assistants work on a board at the same time, so it follows a faster pace than other pages.
 BOARD_REFRESH_SECONDS = 5
 RECENT_ACTIVITY_SIZE = 30
+ART_OPTIONS_PER_STYLE = 3
+PHOTO_PAGES = 50
 ARCHIVABLE = {'card': Card, 'column': Column}
 
 
@@ -96,8 +101,9 @@ def board_detail(request, board_uuid):
         filters = {
             'search': values['q'], 'label': values['label'], 'assignee': values['assignee'], 'due': values['due']}
     entries = ActivityEntry.objects.filter(board_uuid=board.uuid).exclude(permission=MEMBERS_MANAGE)
+    background = BoardBackground.objects.accessible_by(request.user).filter(board=board).first()
     return auto_refresh.render('boards/board.html', 'boards/includes/board_block.html', {
-        'page_title': board.name, 'board': board, 'columns': get_columns(board, **filters), 'members': members,
+        'page_title': board.name, 'board': board, 'background': background, 'columns': get_columns(board, **filters), 'members': members,
         'filter_form': form, 'is_filtered': any(filters.values()),
         'can_manage': user_can(request.user, BOARDS_MANAGE, board),
         'can_share': user_can(request.user, MEMBERS_MANAGE, board),
@@ -165,6 +171,72 @@ def board_delete(request, board_uuid):
         'object_type': _('Board'), 'object_name': board.name, 'consequences': consequences,
         'cancel_url': reverse('board_manage', args=[board.uuid]),
     })
+
+
+def choose_background(request, board, values):
+    """Applies the chosen option and returns whether it was possible."""
+    style, photo, options = values['style'], None, {}
+    if style == BoardBackground.PHOTO:
+        try:
+            photo = unsplash.get_photo(values['photo'])
+        except unsplash.UnsplashError as error:
+            messages.error(request, str(error))
+            return False
+        options = {
+            'photo_code': photo['id'], 'photo_url': photo['image_url'],
+            'photographer_name': photo['photographer_name'], 'photographer_url': photo['photographer_url']}
+    elif style == BoardBackground.SOLID:
+        options = {'color': values['color']}
+    elif style:
+        options = {'seed': values['seed']}
+    if not run(request, services.set_background, board, style, success=_('Background updated.'), **options):
+        return False
+    if photo:
+        unsplash.track_selection(photo)
+    return True
+
+
+@login_required
+def board_background(request, board_uuid):
+    board = Board.objects.get_editable_or_404(request.user, uuid=board_uuid)
+    has_photos = unsplash.is_enabled()
+    if request.method == 'POST':
+        form = BackgroundForm(request.POST)
+        if not form.is_valid() or (form.cleaned_data['style'] == BoardBackground.PHOTO and not has_photos):
+            messages.error(request, _('Select a background.'))
+        elif choose_background(request, board, form.cleaned_data):
+            return redirect_page(request, 'board_detail', board.uuid)
+    context = {
+        'board': board, 'background': BoardBackground.objects.accessible_by(request.user).filter(board=board).first(),
+        'has_photos': has_photos, 'is_photo_tab': has_photos and request.GET.get('tab') == 'photos',
+        'page_title': _('Background'), 'back_url': reverse('board_detail', args=[board.uuid]),
+    }
+    if context['is_photo_tab']:
+        search = request.GET.get('q', '').strip()[:100]
+        page = request.GET.get('page', '')
+        page = min(max(int(page), 1), PHOTO_PAGES) if page.isdecimal() else 1
+        photos, has_more, error = [], False, ''
+        try:
+            photos, has_more = unsplash.list_photos(search, page)
+        except unsplash.UnsplashError as unsplash_error:
+            error = str(unsplash_error)
+        context.update({
+            'photos': photos, 'search': search, 'photo_error': error,
+            'previous_page': page - 1, 'next_page': page + 1 if has_more and page < PHOTO_PAGES else 0})
+    else:
+        context.update({
+            'colors': COLOR_CHOICES,
+            'art': [(style, label, randint(0, backgrounds.MAX_SEED)) for style, label in BoardBackground.STYLE_CHOICES
+                    if style in backgrounds.ART_STYLES for option in range(ART_OPTIONS_PER_STYLE)]})
+    return render(request, 'boards/background.html', context)
+
+
+@login_required
+@cache_control(private=True, max_age=31536000, immutable=True)
+def background_image(request, style, seed):
+    if style not in backgrounds.ART_STYLES or seed > backgrounds.MAX_SEED:
+        raise Http404
+    return HttpResponse(backgrounds.draw(style, seed), content_type='image/svg+xml')
 
 
 # Columns

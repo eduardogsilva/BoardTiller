@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator
 from django.db import models
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -34,6 +35,59 @@ class Board(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+class BoardBackground(TenantModel):
+    """What is displayed behind the columns. A board without one has a tint of its own color."""
+
+    SOLID, WAVES, TRIANGLES, BUBBLES, GLOW, PHOTO = 'solid', 'waves', 'triangles', 'bubbles', 'glow', 'photo'
+    STYLE_CHOICES = [
+        (SOLID, _('Solid color')),
+        (WAVES, _('Waves')),
+        (TRIANGLES, _('Triangles')),
+        (BUBBLES, _('Bubbles')),
+        (GLOW, _('Glow')),
+        (PHOTO, _('Photo')),
+    ]
+    PHOTO_WIDTHS = (640, 1280, 1920, 2560)
+
+    board = models.OneToOneField(Board, on_delete=models.CASCADE, related_name='background', verbose_name=_('board'))
+    style = models.CharField(_('style'), max_length=10, choices=STYLE_CHOICES)
+    color = models.CharField(_('color'), max_length=10, choices=COLOR_CHOICES, blank=True)
+    seed = models.PositiveIntegerField(null=True, blank=True)
+    photo_code = models.CharField(max_length=64, blank=True)
+    photo_url = models.URLField(max_length=1000, blank=True)
+    photographer_name = models.CharField(max_length=200, blank=True)
+    photographer_url = models.URLField(max_length=500, blank=True)
+
+    view_permission = BOARDS_VIEW
+    manage_permission = BOARDS_MANAGE
+    organization_path = 'board__organization'
+    board_path = 'board'
+
+    class Meta:
+        verbose_name = _('background')
+
+    def __str__(self):
+        if self.style == self.PHOTO:
+            return str(_('Photo by %(name)s') % {'name': self.photographer_name})
+        return str(self.get_color_display() if self.style == self.SOLID else self.get_style_display())
+
+    @property
+    def image_url(self):
+        if self.style == self.PHOTO:
+            return self.get_photo_url(self.PHOTO_WIDTHS[-2])
+        return '' if self.style == self.SOLID else reverse('background_image', args=[self.style, self.seed])
+
+    @property
+    def image_sizes(self):
+        """The same photo in several widths, for the browser to choose from."""
+        if self.style != self.PHOTO:
+            return ''
+        return ', '.join(f'{self.get_photo_url(width)} {width}w' for width in self.PHOTO_WIDTHS)
+
+    def get_photo_url(self, width):
+        return f'{self.photo_url}&auto=format&fit=max&q=75&w={width}'
 
 
 class BoardItem(TenantModel):

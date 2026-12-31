@@ -49,6 +49,10 @@ def add_referral(url):
     return f'{url}?{urlencode({"utm_source": settings.APP_NAME.lower(), "utm_medium": "referral"})}'
 
 
+def get_website_url():
+    return add_referral(f'{WEBSITE_URL}/')
+
+
 def read_photo(photo):
     return {
         'id': photo['id'],

@@ -4,7 +4,9 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 
-from boards.models import Board, Card, Comment, Label
+from boards.backgrounds import MAX_SEED
+from boards.models import Board, BoardBackground, Card, Comment, Label
+from core.colors import COLOR_CHOICES
 from core.forms import DateInput, HelperMixin
 from core.permissions import BOARDS_CREATE
 from tenancy.models import Organization
@@ -33,6 +35,23 @@ class BoardForm(HelperMixin, forms.ModelForm):
             'name', Row(LayoutColumn('organization', css_class='col-md-6'), LayoutColumn('color', css_class='col-md-6')),
             'description',
         )
+
+
+class BackgroundForm(forms.Form):
+    """The option chosen in the background dialog: a style, with the color, the number or the photo it needs."""
+
+    style = forms.ChoiceField(choices=[('', ''), *BoardBackground.STYLE_CHOICES], required=False)
+    color = forms.ChoiceField(choices=COLOR_CHOICES, required=False)
+    seed = forms.IntegerField(min_value=0, max_value=MAX_SEED, required=False)
+    photo = forms.RegexField(r'^[\w-]{1,64}$', required=False)
+
+    def clean(self):
+        values = super().clean()
+        style = values.get('style')
+        required = {'solid': 'color', 'photo': 'photo'}.get(style, 'seed')
+        if style and values.get(required) in (None, ''):
+            raise forms.ValidationError(_('Select a background.'))
+        return values
 
 
 class CardForm(HelperMixin, forms.ModelForm):
