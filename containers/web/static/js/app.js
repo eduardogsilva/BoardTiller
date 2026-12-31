@@ -480,6 +480,11 @@
         if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) {
             event.preventDefault();
             event.stopImmediatePropagation();
+            var menu = link.closest('.dropdown');
+            var toggle = menu && menu.querySelector('[data-bs-toggle="dropdown"]');
+            if (toggle) {
+                bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+            }
             openDialog(link.href);
             return;
         }
