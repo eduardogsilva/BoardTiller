@@ -1,0 +1,9 @@
+{% load i18n %}{# The language changes the whole page, so it reloads. #}
+<form method="post" action="{% url 'save_display_option' %}" hx-boost="false">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" name="language" value="" class="dropdown-item" aria-pressed="{% if user.language %}false{% else %}true{% endif %}">{% translate "Automatic" %}<i class="ti ti-check option-check" aria-hidden="true"></i></button>
+  {% for code, name in languages %}
+  <button type="submit" name="language" value="{{ code }}" class="dropdown-item" lang="{{ code }}" aria-pressed="{% if user.language == code %}true{% else %}false{% endif %}">{{ name }}<i class="ti ti-check option-check" aria-hidden="true"></i></button>
+  {% endfor %}
+</form>

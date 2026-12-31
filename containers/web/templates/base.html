@@ -20,6 +20,14 @@
         <a class="nav-link{% if request.resolver_match.url_name == 'api_overview' %} active{% endif %}" href="{% url 'api_overview' %}">{% translate "API" %}</a>
       </nav>
       {% block navbar_actions %}{% endblock %}
+      <div class="dropdown d-none d-md-block">
+        <button type="button" class="btn btn-ghost-secondary btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Theme' %}" title="{% translate 'Theme' %}"><i class="ti ti-sun-moon" aria-hidden="true"></i></button>
+        <div class="dropdown-menu dropdown-menu-end">{% include "includes/theme_options.html" %}</div>
+      </div>
+      <div class="dropdown d-none d-md-block me-2">
+        <button type="button" class="btn btn-ghost-secondary btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Language' %}" title="{% translate 'Language' %}"><i class="ti ti-language" aria-hidden="true"></i></button>
+        <div class="dropdown-menu dropdown-menu-end">{% include "includes/language_options.html" %}</div>
+      </div>
       <div class="dropdown">
         <button type="button" class="btn btn-ghost-secondary btn-icon rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Account menu' %}">
           {% avatar user 'sm' %}
@@ -28,6 +36,14 @@
           <div class="dropdown-header">{{ user }}<br><span class="text-secondary">@{{ user.username }}</span></div>
           <a class="dropdown-item" href="{% url 'preferences' %}"><i class="ti ti-user-cog me-2" aria-hidden="true"></i>{% translate "Account" %}</a>
           <button type="button" class="dropdown-item" id="install-button" hidden><i class="ti ti-download me-2" aria-hidden="true"></i>{% translate "Install app" %}</button>
+          <div class="d-md-none">
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-header">{% translate "Theme" %}</div>
+            {% include "includes/theme_options.html" %}
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-header">{% translate "Language" %}</div>
+            {% include "includes/language_options.html" %}
+          </div>
           <div class="dropdown-divider"></div>
           <form method="post" action="{% url 'logout' %}" hx-boost="false">
             {% csrf_token %}

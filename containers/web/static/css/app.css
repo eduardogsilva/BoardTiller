@@ -101,6 +101,21 @@ body {
     text-transform: none;
 }
 
+.app-navbar .dropdown-menu {
+    max-height: calc(100vh - 5rem);
+    overflow-y: auto;
+}
+
+.option-check {
+    margin-left: auto;
+    padding-left: 1rem;
+    visibility: hidden;
+}
+
+[aria-pressed="true"] > .option-check {
+    visibility: visible;
+}
+
 fieldset legend {
     font-size: .875rem;
     font-weight: 500;

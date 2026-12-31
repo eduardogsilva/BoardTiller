@@ -81,6 +81,9 @@
         if (select) {
             select.value = choice;
         }
+        document.querySelectorAll('[data-theme-option]').forEach(function (option) {
+            option.setAttribute('aria-pressed', String(option.dataset.themeOption === choice));
+        });
     }
 
     function saveTheme(choice) {
@@ -445,6 +448,11 @@
             toggleActivityPanel(!document.body.classList.contains('activity-open'));
         } else if (event.target.closest('#activity-close')) {
             toggleActivityPanel(false);
+        }
+        var themeOption = event.target.closest('[data-theme-option]');
+        if (themeOption) {
+            document.documentElement.dataset.themeChoiceSaved = themeOption.dataset.themeOption;
+            applyTheme();
         }
         if (event.target.closest('#install-button')) {
             install();

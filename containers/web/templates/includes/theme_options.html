@@ -1,0 +1,6 @@
+{% load i18n %}{# The choice applies at once and is saved in the background. #}
+<form method="post" action="{% url 'save_display_option' %}" hx-post="{% url 'save_display_option' %}" hx-swap="none">
+  <button type="submit" name="theme" value="" class="dropdown-item" data-theme-option="auto" aria-pressed="{% if user.theme %}false{% else %}true{% endif %}"><i class="ti ti-device-desktop me-2" aria-hidden="true"></i>{% translate "Automatic" %}<i class="ti ti-check option-check" aria-hidden="true"></i></button>
+  <button type="submit" name="theme" value="light" class="dropdown-item" data-theme-option="light" aria-pressed="{% if user.theme == 'light' %}true{% else %}false{% endif %}"><i class="ti ti-sun me-2" aria-hidden="true"></i>{% translate "Light" %}<i class="ti ti-check option-check" aria-hidden="true"></i></button>
+  <button type="submit" name="theme" value="dark" class="dropdown-item" data-theme-option="dark" aria-pressed="{% if user.theme == 'dark' %}true{% else %}false{% endif %}"><i class="ti ti-moon me-2" aria-hidden="true"></i>{% translate "Dark" %}<i class="ti ti-check option-check" aria-hidden="true"></i></button>
+</form>

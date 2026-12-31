@@ -4,7 +4,7 @@
 {% block header_width %} container-board{% endblock %}
 {% block content_width %} container-board{% endblock %}
 {% block navbar_actions %}
-<button type="button" class="btn btn-ghost-secondary btn-icon me-2" id="activity-button" aria-expanded="false" aria-controls="activity-panel" aria-label="{% translate 'Board activity' %}" title="{% translate 'Board activity' %}"><i class="ti ti-history" aria-hidden="true"></i></button>
+<button type="button" class="btn btn-ghost-secondary btn-icon" id="activity-button" aria-expanded="false" aria-controls="activity-panel" aria-label="{% translate 'Board activity' %}" title="{% translate 'Board activity' %}"><i class="ti ti-history" aria-hidden="true"></i></button>
 {% endblock %}
 {% block breadcrumb %}<a href="{% url 'home' %}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ board.organization }}</a>{% endblock %}
 {% block page_title %}<span class="board-color bg-{{ board.color }}" aria-hidden="true"></span>{{ board.name }}{% endblock %}

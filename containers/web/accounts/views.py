@@ -4,8 +4,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
@@ -76,6 +78,26 @@ def preferences(request):
         messages.success(request, _('Preferences saved.'))
         return redirect('preferences')
     return render(request, 'accounts/preferences.html', {'form': form, 'page_title': _('Account')})
+
+
+@require_POST
+@login_required
+def save_display_option(request):
+    """Saves the theme or the language chosen in the menu bar."""
+    user = User.objects.get(uuid=request.user.uuid)
+    names = [name for name in ('theme', 'language') if name in request.POST]
+    for name in names:
+        setattr(user, name, request.POST[name])
+    try:
+        user.clean_fields(exclude=[field.name for field in User._meta.fields if field.name not in names])
+    except ValidationError:
+        return HttpResponseBadRequest()
+    user.save(update_fields=[*names, 'updated'])
+    if request.headers.get('HX-Request') == 'true':
+        return HttpResponse(status=204)
+    page = request.POST.get('next', '')
+    is_safe = url_has_allowed_host_and_scheme(page, allowed_hosts={request.get_host()}, require_https=request.is_secure())
+    return redirect(page if is_safe else 'home')
 
 
 @login_required
