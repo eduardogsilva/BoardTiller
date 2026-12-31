@@ -398,7 +398,7 @@ img.board-backdrop {
     position: sticky;
     bottom: .5rem;
     width: fit-content;
-    margin: .75rem 0 0 auto;
+    margin: .25rem 0 .5rem auto;
     padding: .25rem .5rem;
     font-size: .75rem;
 }
@@ -454,8 +454,35 @@ img.board-backdrop {
     color: var(--item-text);
 }
 
+.board-page {
+    min-height: 100dvh;
+}
+
 .board-page .page-body {
-    margin-top: 1rem;
+    display: flex;
+    flex: 1;
+    margin: 1rem 0 0;
+}
+
+/* The columns fill the window, so the scroll bar and the photo credit stay at the end of the page. */
+.board-page .page-body > [class*="container"],
+.board-page .refresh-block {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.board-page .board-columns {
+    flex: 1;
+}
+
+.board-page .board-filters {
+    align-self: flex-start;
+}
+
+.board-page .board-filters[open] {
+    align-self: stretch;
 }
 
 .board-page .page-title,
