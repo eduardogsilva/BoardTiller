@@ -1,0 +1,1792 @@
+# Brazilian Portuguese translation of BoardTiller.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: BoardTiller\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 16:01-0300\n"
+"PO-Revision-Date: 2026-12-31 16:10-0300\n"
+"Language-Team: Brazilian Portuguese\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: accounts/forms.py:16
+msgid ""
+"Letters, numbers and @ . + - _ only. Others use it to share boards with you."
+msgstr ""
+"Use apenas letras, números e @ . + - _. Outras pessoas usam esse nome para "
+"compartilhar quadros com você."
+
+#: accounts/forms.py:21
+msgid "At least 8 characters. Avoid common passwords."
+msgstr "Mínimo de 8 caracteres. Evite senhas comuns."
+
+#: accounts/forms.py:31
+msgid "This username is not available."
+msgstr "Este nome de usuário não está disponível."
+
+#: accounts/forms.py:55
+msgid "Displayed to other people instead of your username."
+msgstr "Exibido para outras pessoas no lugar do nome de usuário."
+
+#: accounts/forms.py:56 assistants/forms.py:15
+msgid "Avatar color"
+msgstr "Cor do avatar"
+
+#: accounts/forms.py:61 activity/models.py:16
+#: templates/includes/language_options.html:5
+#: templates/includes/theme_options.html:3
+msgid "Automatic"
+msgstr "Automático"
+
+#: accounts/forms.py:64
+msgid "Default"
+msgstr "Padrão"
+
+#: accounts/models.py:22
+msgid "Person"
+msgstr "Pessoa"
+
+#: accounts/models.py:23 assistants/views.py:79 tenancy/forms.py:24
+msgid "Assistant"
+msgstr "Assistente"
+
+#: accounts/models.py:26 templates/base_minimal.html:17
+#: templates/includes/theme_options.html:4
+msgid "Light"
+msgstr "Claro"
+
+#: accounts/models.py:27 templates/base_minimal.html:18
+#: templates/includes/theme_options.html:5
+msgid "Dark"
+msgstr "Escuro"
+
+#: accounts/models.py:31 assistants/models.py:32 boards/models.py:22
+#: boards/models.py:50 boards/models.py:68 tenancy/models.py:21
+msgid "name"
+msgstr "nome"
+
+#: accounts/models.py:33 boards/models.py:25 boards/models.py:69
+msgid "color"
+msgstr "cor"
+
+#: accounts/models.py:35
+msgid "language"
+msgstr "idioma"
+
+#: accounts/models.py:36
+msgid "theme"
+msgstr "tema"
+
+#: accounts/models.py:37
+msgid "time zone"
+msgstr "fuso horário"
+
+#: accounts/views.py:36
+msgid "Welcome to BoardTiller. Create your first board to get started."
+msgstr "Boas-vindas ao BoardTiller. Crie seu primeiro quadro para começar."
+
+#: accounts/views.py:38 templates/accounts/sign_in.html:16
+#: templates/accounts/sign_up.html:7 templates/accounts/sign_up.html:11
+msgid "Create account"
+msgstr "Criar conta"
+
+#: accounts/views.py:45 templates/accounts/sign_in.html:7
+#: templates/accounts/sign_in.html:12 templates/accounts/sign_up.html:15
+msgid "Sign in"
+msgstr "Entrar"
+
+#: accounts/views.py:78
+msgid "Preferences saved."
+msgstr "Preferências salvas."
+
+#: accounts/views.py:80 accounts/views.py:138 templates/base.html:37
+msgid "Account"
+msgstr "Conta"
+
+#: accounts/views.py:111
+msgid "Password changed."
+msgstr "Senha alterada."
+
+#: accounts/views.py:114 templates/accounts/preferences.html:16
+msgid "Change password"
+msgstr "Alterar senha"
+
+#: accounts/views.py:127
+msgid "Account deleted."
+msgstr "Conta excluída."
+
+#: accounts/views.py:132
+#, python-format
+msgid "%(count)d organization will be deleted."
+msgid_plural "%(count)d organizations will be deleted."
+msgstr[0] "%(count)d organização será excluída."
+msgstr[1] "%(count)d organizações serão excluídas."
+
+#: accounts/views.py:136 tenancy/views.py:114
+#, python-format
+msgid "%(count)d board will be deleted."
+msgid_plural "%(count)d boards will be deleted."
+msgstr[0] "%(count)d quadro será excluído."
+msgstr[1] "%(count)d quadros serão excluídos."
+
+#: activity/forms.py:10 templates/boards/board.html:37
+msgid "Search"
+msgstr "Buscar"
+
+#: activity/forms.py:11
+msgid "Action"
+msgstr "Ação"
+
+#: activity/forms.py:12
+msgid "Area"
+msgstr "Área"
+
+#: activity/forms.py:13
+msgid "Origin"
+msgstr "Origem"
+
+#: activity/forms.py:14
+msgid "From"
+msgstr "De"
+
+#: activity/forms.py:15
+msgid "To"
+msgstr "Até"
+
+#: activity/forms.py:19
+msgid "All"
+msgstr "Todas"
+
+#: activity/models.py:14
+msgid "Interface"
+msgstr "Interface"
+
+#: activity/models.py:15 api/views.py:11 templates/base.html:20
+msgid "API"
+msgstr "API"
+
+#: activity/models.py:17
+msgid "Server command"
+msgstr "Comando no servidor"
+
+#: activity/models.py:46
+msgid "activity entry"
+msgstr "registro de atividade"
+
+#: activity/sentences.py:9 boards/models.py:21 tenancy/models.py:28
+msgid "organization"
+msgstr "organização"
+
+#: activity/sentences.py:10
+msgid "access"
+msgstr "acesso"
+
+#: activity/sentences.py:11 assistants/models.py:23
+msgid "assistant"
+msgstr "assistente"
+
+#: activity/sentences.py:12 assistants/models.py:46 assistants/views.py:110
+msgid "API key"
+msgstr "chave de API"
+
+#: activity/sentences.py:13 boards/models.py:32
+msgid "board"
+msgstr "quadro"
+
+#: activity/sentences.py:14 boards/models.py:59 boards/models.py:90
+msgid "column"
+msgstr "coluna"
+
+#: activity/sentences.py:15 boards/models.py:110
+msgid "card"
+msgstr "cartão"
+
+#: activity/sentences.py:16 boards/models.py:76
+msgid "label"
+msgstr "etiqueta"
+
+#: activity/sentences.py:17 boards/models.py:143
+msgid "checklist"
+msgstr "checklist"
+
+#: activity/sentences.py:18 boards/models.py:162
+msgid "checklist item"
+msgstr "item de checklist"
+
+#: activity/sentences.py:19 boards/models.py:184
+msgid "comment"
+msgstr "comentário"
+
+#: activity/sentences.py:20
+msgid "account"
+msgstr "conta"
+
+#: activity/sentences.py:24
+msgid "the organization"
+msgstr "a organização"
+
+#: activity/sentences.py:25
+msgid "the assistant"
+msgstr "o assistente"
+
+#: activity/sentences.py:26
+msgid "the API key"
+msgstr "a chave de API"
+
+#: activity/sentences.py:27
+msgid "the board"
+msgstr "o quadro"
+
+#: activity/sentences.py:28
+msgid "the column"
+msgstr "a coluna"
+
+#: activity/sentences.py:29
+msgid "the card"
+msgstr "o cartão"
+
+#: activity/sentences.py:30
+msgid "the label"
+msgstr "a etiqueta"
+
+#: activity/sentences.py:31
+msgid "the checklist"
+msgstr "o checklist"
+
+#: activity/sentences.py:34
+msgid "Created"
+msgstr "Criado"
+
+#: activity/sentences.py:35
+msgid "Updated"
+msgstr "Atualizado"
+
+#: activity/sentences.py:36
+msgid "Moved"
+msgstr "Movido"
+
+#: activity/sentences.py:37
+msgid "Reordered"
+msgstr "Reordenado"
+
+#: activity/sentences.py:38
+msgid "Archived"
+msgstr "Arquivado"
+
+#: activity/sentences.py:39
+msgid "Restored"
+msgstr "Restaurado"
+
+#: activity/sentences.py:40
+msgid "Deleted"
+msgstr "Excluído"
+
+#: activity/sentences.py:41
+msgid "Shared"
+msgstr "Compartilhado"
+
+#: activity/sentences.py:42
+msgid "Removed access"
+msgstr "Acesso removido"
+
+#: activity/sentences.py:43 templates/assistants/detail.html:29
+msgid "Revoked"
+msgstr "Revogado"
+
+#: activity/sentences.py:44
+msgid "Signed up"
+msgstr "Cadastro"
+
+#: activity/sentences.py:45
+msgid "Signed in"
+msgstr "Login"
+
+#: activity/sentences.py:46
+msgid "Signed out"
+msgstr "Logout"
+
+#: activity/sentences.py:47
+msgid "Failed sign-in"
+msgstr "Falha no login"
+
+#: activity/sentences.py:48
+msgid "Changed password"
+msgstr "Senha alterada"
+
+#: activity/sentences.py:81
+msgid "signed up"
+msgstr "criou a conta"
+
+#: activity/sentences.py:82
+msgid "signed in"
+msgstr "entrou"
+
+#: activity/sentences.py:83
+msgid "signed out"
+msgstr "saiu"
+
+#: activity/sentences.py:84
+msgid "failed to sign in"
+msgstr "não conseguiu entrar"
+
+#: activity/sentences.py:85
+msgid "changed the password"
+msgstr "alterou a senha"
+
+#: activity/sentences.py:86
+msgid "updated the account"
+msgstr "atualizou a conta"
+
+#: activity/sentences.py:89
+#, python-format
+msgid "gave %(name)s the %(role)s role in \"%(place)s\""
+msgstr "deu a %(name)s o papel %(role)s em \"%(place)s\""
+
+#: activity/sentences.py:90
+#, python-format
+msgid "changed the role of %(name)s in \"%(place)s\" to %(role)s"
+msgstr "alterou o papel de %(name)s em \"%(place)s\" para %(role)s"
+
+#: activity/sentences.py:91
+#, python-format
+msgid "removed the access of %(name)s to \"%(place)s\""
+msgstr "removeu o acesso de %(name)s a \"%(place)s\""
+
+#: activity/sentences.py:94
+#, python-format
+msgid "commented on \"%(parent)s\""
+msgstr "comentou em \"%(parent)s\""
+
+#: activity/sentences.py:95
+#, python-format
+msgid "edited a comment on \"%(parent)s\""
+msgstr "editou um comentário em \"%(parent)s\""
+
+#: activity/sentences.py:96
+#, python-format
+msgid "deleted a comment on \"%(parent)s\""
+msgstr "excluiu um comentário em \"%(parent)s\""
+
+#: activity/sentences.py:100
+#, python-format
+msgid "completed \"%(name)s\" on \"%(parent)s\""
+msgstr "concluiu \"%(name)s\" em \"%(parent)s\""
+
+#: activity/sentences.py:101
+#, python-format
+msgid "reopened \"%(name)s\" on \"%(parent)s\""
+msgstr "reabriu \"%(name)s\" em \"%(parent)s\""
+
+#: activity/sentences.py:103
+#, python-format
+msgid "added \"%(name)s\" to a checklist on \"%(parent)s\""
+msgstr "adicionou \"%(name)s\" a um checklist em \"%(parent)s\""
+
+#: activity/sentences.py:104
+#, python-format
+msgid "updated \"%(name)s\" on \"%(parent)s\""
+msgstr "atualizou \"%(name)s\" em \"%(parent)s\""
+
+#: activity/sentences.py:105
+#, python-format
+msgid "removed \"%(name)s\" from a checklist on \"%(parent)s\""
+msgstr "removeu \"%(name)s\" de um checklist em \"%(parent)s\""
+
+#: activity/sentences.py:108
+#, python-format
+msgid "created the card \"%(name)s\" in %(column)s"
+msgstr "criou o cartão \"%(name)s\" em %(column)s"
+
+#: activity/sentences.py:110
+#, python-format
+msgid "moved the card \"%(name)s\" to %(column)s"
+msgstr "moveu o cartão \"%(name)s\" para %(column)s"
+
+#: activity/sentences.py:113
+#, python-format
+msgid "completed the card \"%(name)s\""
+msgstr "concluiu o cartão \"%(name)s\""
+
+#: activity/sentences.py:114
+#, python-format
+msgid "reopened the card \"%(name)s\""
+msgstr "reabriu o cartão \"%(name)s\""
+
+#: activity/sentences.py:116
+#, python-format
+msgid "created %(object)s \"%(name)s\""
+msgstr "criou %(object)s \"%(name)s\""
+
+#: activity/sentences.py:117
+#, python-format
+msgid "updated %(object)s \"%(name)s\""
+msgstr "atualizou %(object)s \"%(name)s\""
+
+#: activity/sentences.py:118
+#, python-format
+msgid "moved %(object)s \"%(name)s\""
+msgstr "moveu %(object)s \"%(name)s\""
+
+#: activity/sentences.py:119
+#, python-format
+msgid "reordered %(object)s \"%(name)s\""
+msgstr "reordenou %(object)s \"%(name)s\""
+
+#: activity/sentences.py:120
+#, python-format
+msgid "archived %(object)s \"%(name)s\""
+msgstr "arquivou %(object)s \"%(name)s\""
+
+#: activity/sentences.py:121
+#, python-format
+msgid "restored %(object)s \"%(name)s\""
+msgstr "restaurou %(object)s \"%(name)s\""
+
+#: activity/sentences.py:122
+#, python-format
+msgid "revoked %(object)s \"%(name)s\""
+msgstr "revogou %(object)s \"%(name)s\""
+
+#: activity/sentences.py:123
+#, python-format
+msgid "deleted %(object)s \"%(name)s\""
+msgstr "excluiu %(object)s \"%(name)s\""
+
+#: activity/services.py:85
+msgid "Unknown user"
+msgstr "Usuário desconhecido"
+
+#: activity/views.py:44 templates/base.html:19
+msgid "Activity"
+msgstr "Atividade"
+
+#: activity/views.py:77
+#, python-format
+msgid "History of %(name)s"
+msgstr "Histórico de %(name)s"
+
+#: assistants/forms.py:11
+msgid "Name"
+msgstr "Nome"
+
+#: assistants/forms.py:11
+msgid "Displayed on cards, comments and history."
+msgstr "Exibido em cartões, comentários e histórico."
+
+#: assistants/forms.py:13 templates/boards/includes/card_block.html:34
+msgid "Description"
+msgstr "Descrição"
+
+#: assistants/forms.py:14
+msgid "Optional. Example: Personal assistant."
+msgstr "Opcional. Exemplo: Assistente pessoal."
+
+#: assistants/forms.py:23
+msgid "Optional. The key is valid through this date."
+msgstr "Opcional. A chave é válida até o fim desta data."
+
+#: assistants/forms.py:29
+msgid "Select today or a later date."
+msgstr "Selecione a data de hoje ou uma data futura."
+
+#: assistants/models.py:17 boards/models.py:24 boards/models.py:93
+msgid "description"
+msgstr "descrição"
+
+#: assistants/models.py:35
+msgid "expiration date"
+msgstr "data de validade"
+
+#: assistants/views.py:49
+msgid "Assistant saved."
+msgstr "Assistente salvo."
+
+#: assistants/views.py:50
+msgid ""
+"Assistant created. Create an API key and share a board or the organization "
+"with it."
+msgstr ""
+"Assistente criado. Crie uma chave de API e compartilhe um quadro ou a "
+"organização com ele."
+
+#: assistants/views.py:53
+msgid "Edit assistant"
+msgstr "Editar assistente"
+
+#: assistants/views.py:53 templates/tenancy/includes/organization_block.html:32
+msgid "New assistant"
+msgstr "Novo assistente"
+
+#: assistants/views.py:66
+msgid "Assistant deleted."
+msgstr "Assistente excluído."
+
+#: assistants/views.py:70
+msgid "Its comments and history remain available."
+msgstr "Os comentários e o histórico dele continuam disponíveis."
+
+#: assistants/views.py:73
+#, python-format
+msgid "%(count)d API key will be revoked."
+msgid_plural "%(count)d API keys will be revoked."
+msgstr[0] "%(count)d chave de API será revogada."
+msgstr[1] "%(count)d chaves de API serão revogadas."
+
+#: assistants/views.py:76
+#, python-format
+msgid "It will be unassigned from %(count)d card."
+msgid_plural "It will be unassigned from %(count)d cards."
+msgstr[0] "Deixará de ser responsável por %(count)d cartão."
+msgstr[1] "Deixará de ser responsável por %(count)d cartões."
+
+#: assistants/views.py:93
+msgid "API key created"
+msgstr "Chave de API criada"
+
+#: assistants/views.py:96 templates/assistants/detail.html:18
+msgid "New API key"
+msgstr "Nova chave de API"
+
+#: assistants/views.py:96
+msgid "Create key"
+msgstr "Criar chave"
+
+#: assistants/views.py:107
+msgid "API key revoked."
+msgstr "Chave de API revogada."
+
+#: assistants/views.py:111 templates/assistants/detail.html:31
+msgid "Revoke"
+msgstr "Revogar"
+
+#: assistants/views.py:112
+#, python-format
+msgid "%(name)s loses API access through this key."
+msgstr "%(name)s perde o acesso à API por esta chave."
+
+#: boards/forms.py:16 tenancy/views.py:124 tenancy/views.py:205
+msgid "Organization"
+msgstr "Organização"
+
+#: boards/forms.py:40 boards/views.py:387 templates/boards/board.html:20
+#: templates/boards/includes/card_block.html:28
+msgid "Labels"
+msgstr "Etiquetas"
+
+#: boards/forms.py:42 templates/boards/includes/card_block.html:27
+msgid "Assignees"
+msgstr "Responsáveis"
+
+#: boards/forms.py:52 boards/forms.py:82
+msgid "Supports Markdown."
+msgstr "Aceita Markdown."
+
+#: boards/forms.py:89 templates/boards/includes/card_block.html:30
+#: templates/boards/includes/card_tile.html:6
+msgid "Overdue"
+msgstr "Atrasado"
+
+#: boards/forms.py:89
+msgid "Next 7 days"
+msgstr "Próximos 7 dias"
+
+#: boards/forms.py:89
+msgid "No due date"
+msgstr "Sem prazo"
+
+#: boards/forms.py:93 templates/boards/board.html:32
+msgid "Search cards"
+msgstr "Buscar cartões"
+
+#: boards/forms.py:95 boards/views.py:400
+msgid "Label"
+msgstr "Etiqueta"
+
+#: boards/forms.py:95
+msgid "All labels"
+msgstr "Todas as etiquetas"
+
+#: boards/forms.py:97
+msgid "Assignee"
+msgstr "Responsável"
+
+#: boards/forms.py:97
+msgid "All assignees"
+msgstr "Todos os responsáveis"
+
+#: boards/forms.py:98 templates/boards/includes/card_block.html:30
+#: templates/boards/includes/card_tile.html:6
+msgid "Due date"
+msgstr "Prazo"
+
+#: boards/forms.py:98
+msgid "Any due date"
+msgstr "Qualquer prazo"
+
+#: boards/models.py:81
+msgid "A label with this name already exists."
+msgstr "Já existe uma etiqueta com este nome."
+
+#: boards/models.py:91 boards/models.py:134
+msgid "title"
+msgstr "título"
+
+#: boards/models.py:94
+msgid "start date"
+msgstr "data de início"
+
+#: boards/models.py:95
+msgid "due date"
+msgstr "prazo"
+
+#: boards/models.py:96 boards/models.py:153
+msgid "completed"
+msgstr "concluído"
+
+#: boards/models.py:97
+msgid "labels"
+msgstr "etiquetas"
+
+#: boards/models.py:99
+msgid "assignees"
+msgstr "responsáveis"
+
+#: boards/models.py:118
+msgid "The due date must not be before the start date."
+msgstr "O prazo não pode ser anterior à data de início."
+
+#: boards/models.py:152 boards/models.py:175
+msgid "text"
+msgstr "texto"
+
+#: boards/services.py:90
+msgid "Select an organization of the same account."
+msgstr "Selecione uma organização da mesma conta."
+
+#: boards/services.py:148
+msgid "Archived items cannot be changed. Restore the item first."
+msgstr "Itens arquivados não podem ser alterados. Restaure o item primeiro."
+
+#: boards/services.py:150 boards/services.py:260
+msgid "This card is in an archived column. Restore the column first."
+msgstr "Este cartão está em uma coluna arquivada. Restaure a coluna primeiro."
+
+#: boards/services.py:159
+msgid "The reference item is not in this location."
+msgstr "O item de referência não está neste local."
+
+#: boards/services.py:165
+msgid "Select labels of this board."
+msgstr "Selecione etiquetas deste quadro."
+
+#: boards/services.py:167
+msgid "Select people or assistants with access to this board."
+msgstr "Selecione pessoas ou assistentes com acesso a este quadro."
+
+#: boards/services.py:198
+#, python-format
+msgid "%(name)s changed this card while you were editing it."
+msgstr "%(name)s alterou este cartão enquanto você o editava."
+
+#: boards/services.py:198
+msgid "Someone"
+msgstr "Alguém"
+
+#: boards/services.py:223
+msgid "Select a column of the same board."
+msgstr "Selecione uma coluna do mesmo quadro."
+
+#: boards/services.py:275
+msgid "Archive the item before deleting it."
+msgstr "Arquive o item antes de excluí-lo."
+
+#: boards/services.py:382
+msgid "Only the author can edit a comment."
+msgstr "Somente o autor pode editar um comentário."
+
+#: boards/services.py:392
+msgid "Only the author or an Admin can delete a comment."
+msgstr "Somente o autor ou um Admin pode excluir um comentário."
+
+#: boards/views.py:81
+#, python-format
+msgid "%(count)d changes by %(names)s."
+msgstr "%(count)d alterações por %(names)s."
+
+#: boards/views.py:134
+msgid "Board saved."
+msgstr "Quadro salvo."
+
+#: boards/views.py:137 templates/boards/board.html:19
+msgid "Edit board"
+msgstr "Editar quadro"
+
+#: boards/views.py:137 templates/tenancy/includes/board_grid.html:10
+msgid "New board"
+msgstr "Novo quadro"
+
+#: boards/views.py:148
+msgid "Board deleted."
+msgstr "Quadro excluído."
+
+#: boards/views.py:156
+#, python-format
+msgid "%(count)d column will be deleted."
+msgid_plural "%(count)d columns will be deleted."
+msgstr[0] "%(count)d coluna será excluída."
+msgstr[1] "%(count)d colunas serão excluídas."
+
+#: boards/views.py:159
+#, python-format
+msgid "%(count)d card will be deleted, including archived cards."
+msgid_plural "%(count)d cards will be deleted, including archived cards."
+msgstr[0] "%(count)d cartão será excluído, incluindo os arquivados."
+msgstr[1] "%(count)d cartões serão excluídos, incluindo os arquivados."
+
+#: boards/views.py:163
+#, python-format
+msgid "%(count)d member will lose access."
+msgid_plural "%(count)d members will lose access."
+msgstr[0] "%(count)d membro perderá o acesso."
+msgstr[1] "%(count)d membros perderão o acesso."
+
+#: boards/views.py:165 tenancy/views.py:205
+msgid "Board"
+msgstr "Quadro"
+
+#: boards/views.py:263
+msgid "Card saved."
+msgstr "Cartão salvo."
+
+#: boards/views.py:266
+msgid "Edit card"
+msgstr "Editar cartão"
+
+#: boards/views.py:281
+msgid "Card moved."
+msgstr "Cartão movido."
+
+#: boards/views.py:286
+msgid "Move card"
+msgstr "Mover cartão"
+
+#: boards/views.py:311 templates/boards/board.html:21
+msgid "Archived items"
+msgstr "Itens arquivados"
+
+#: boards/views.py:325
+msgid "Card archived."
+msgstr "Cartão arquivado."
+
+#: boards/views.py:325
+msgid "Column archived."
+msgstr "Coluna arquivada."
+
+#: boards/views.py:336
+msgid "Card restored."
+msgstr "Cartão restaurado."
+
+#: boards/views.py:337
+msgid "Column restored."
+msgstr "Coluna restaurada."
+
+#: boards/views.py:347
+msgid "Card deleted."
+msgstr "Cartão excluído."
+
+#: boards/views.py:348
+msgid "Column deleted."
+msgstr "Coluna excluída."
+
+#: boards/views.py:354 tenancy/views.py:117
+#, python-format
+msgid "%(count)d card will be deleted."
+msgid_plural "%(count)d cards will be deleted."
+msgstr[0] "%(count)d cartão será excluído."
+msgstr[1] "%(count)d cartões serão excluídos."
+
+#: boards/views.py:358
+#, python-format
+msgid "%(count)d comment will be deleted."
+msgid_plural "%(count)d comments will be deleted."
+msgstr[0] "%(count)d comentário será excluído."
+msgstr[1] "%(count)d comentários serão excluídos."
+
+#: boards/views.py:361 templates/boards/card.html:6
+msgid "Card"
+msgstr "Cartão"
+
+#: boards/views.py:361 templates/boards/card_move.html:10
+msgid "Column"
+msgstr "Coluna"
+
+#: boards/views.py:383
+msgid "Label saved."
+msgstr "Etiqueta salva."
+
+#: boards/views.py:396
+msgid "Label deleted."
+msgstr "Etiqueta excluída."
+
+#: boards/views.py:402
+#, python-format
+msgid "It will be removed from %(count)d card."
+msgid_plural "It will be removed from %(count)d cards."
+msgstr[0] "Será removida de %(count)d cartão."
+msgstr[1] "Será removida de %(count)d cartões."
+
+#: boards/views.py:422
+msgid "Checklist deleted."
+msgstr "Checklist excluído."
+
+#: boards/views.py:426
+msgid "Checklist"
+msgstr "Checklist"
+
+#: boards/views.py:429
+#, python-format
+msgid "%(count)d item will be deleted."
+msgid_plural "%(count)d items will be deleted."
+msgstr[0] "%(count)d item será excluído."
+msgstr[1] "%(count)d itens serão excluídos."
+
+#: boards/views.py:458
+msgid "Checklist item"
+msgstr "Item de checklist"
+
+#: boards/views.py:477
+msgid "Comment saved."
+msgstr "Comentário salvo."
+
+#: boards/views.py:481 templates/boards/includes/card_block.html:93
+msgid "Edit comment"
+msgstr "Editar comentário"
+
+#: boards/views.py:490
+msgid "Comment deleted."
+msgstr "Comentário excluído."
+
+#: boards/views.py:493
+msgid "Comment"
+msgstr "Comentário"
+
+#: boardtiller/settings.py:133 templates/base_head.html:3
+msgid "Boards for people and AI assistants"
+msgstr "Quadros para pessoas e assistentes de IA"
+
+#: core/colors.py:4
+msgid "Blue"
+msgstr "Azul"
+
+#: core/colors.py:5
+msgid "Azure"
+msgstr "Azul-celeste"
+
+#: core/colors.py:6
+msgid "Indigo"
+msgstr "Índigo"
+
+#: core/colors.py:7
+msgid "Purple"
+msgstr "Roxo"
+
+#: core/colors.py:8
+msgid "Pink"
+msgstr "Rosa"
+
+#: core/colors.py:9
+msgid "Red"
+msgstr "Vermelho"
+
+#: core/colors.py:10
+msgid "Orange"
+msgstr "Laranja"
+
+#: core/colors.py:11
+msgid "Yellow"
+msgstr "Amarelo"
+
+#: core/colors.py:12
+msgid "Lime"
+msgstr "Verde-limão"
+
+#: core/colors.py:13
+msgid "Green"
+msgstr "Verde"
+
+#: core/colors.py:14
+msgid "Teal"
+msgstr "Verde-azulado"
+
+#: core/colors.py:15
+msgid "Cyan"
+msgstr "Ciano"
+
+#: core/permissions.py:21
+msgid "Read only"
+msgstr "Somente leitura"
+
+#: core/permissions.py:22
+msgid "Editor"
+msgstr "Editor"
+
+#: core/permissions.py:23
+msgid "Admin"
+msgstr "Admin"
+
+#: core/views.py:65
+msgid "Offline"
+msgstr "Sem conexão"
+
+#: templates/403.html:4
+msgid "Access denied"
+msgstr "Acesso negado"
+
+#: templates/403.html:10 templates/includes/shared_body.html:35
+msgid "You do not have permission to do this."
+msgstr "Você não tem permissão para fazer isso."
+
+#: templates/403.html:11 templates/404.html:11 templates/500.html:15
+msgid "Go to boards"
+msgstr "Ir para os quadros"
+
+#: templates/404.html:4
+msgid "Page not found"
+msgstr "Página não encontrada"
+
+#: templates/404.html:10
+msgid "The item does not exist or you do not have access to it."
+msgstr "O item não existe ou você não tem acesso a ele."
+
+#: templates/500.html:6 templates/500.html:13
+msgid "Something went wrong"
+msgstr "Ocorreu um erro"
+
+#: templates/500.html:14
+msgid "Try again in a few minutes."
+msgstr "Tente novamente em alguns minutos."
+
+#: templates/accounts/preferences.html:11 tenancy/forms.py:22
+msgid "Username"
+msgstr "Nome de usuário"
+
+#: templates/accounts/preferences.html:15 templates/boards/card_form.html:15
+#: templates/generic_form.html:11
+msgid "Save"
+msgstr "Salvar"
+
+#: templates/accounts/preferences.html:17
+msgid "Delete account"
+msgstr "Excluir conta"
+
+#: templates/accounts/sign_in.html:16
+msgid "No account yet?"
+msgstr "Ainda não tem conta?"
+
+#: templates/accounts/sign_up.html:15
+msgid "Already have an account?"
+msgstr "Já tem uma conta?"
+
+#: templates/activity/history.html:5 templates/base.html:62
+msgid "Back"
+msgstr "Voltar"
+
+#: templates/activity/history.html:8
+msgid "Field"
+msgstr "Campo"
+
+#: templates/activity/history.html:10
+msgid "All changes"
+msgstr "Todas as alterações"
+
+#: templates/activity/history.html:20 templates/activity/log.html:30
+#: templates/boards/includes/board_block.html:70
+msgid "No activity yet"
+msgstr "Nenhuma atividade ainda"
+
+#: templates/activity/log.html:6 templates/boards/board.html:30
+msgid "Search and filter"
+msgstr "Buscar e filtrar"
+
+#: templates/activity/log.html:9
+msgid "Person, assistant or item"
+msgstr "Pessoa, assistente ou item"
+
+#: templates/activity/log.html:17
+msgid "Filter"
+msgstr "Filtrar"
+
+#: templates/activity/log.html:18 templates/boards/board.html:38
+msgid "Clear"
+msgstr "Limpar"
+
+#: templates/activity/log.html:28
+msgid "No results"
+msgstr "Nenhum resultado"
+
+#: templates/activity/log.html:28
+msgid "Change or clear the filters."
+msgstr "Altere ou limpe os filtros."
+
+#: templates/activity/log.html:30
+msgid "Changes to boards and cards are listed here."
+msgstr "As alterações em quadros e cartões aparecem aqui."
+
+#: templates/api/overview.html:8
+msgid "Connect an AI assistant"
+msgstr "Conectar um assistente de IA"
+
+#: templates/api/overview.html:11
+msgid "Open an organization and create an assistant."
+msgstr "Abra uma organização e crie um assistente."
+
+#: templates/api/overview.html:12
+msgid "Share a board, or the whole organization, with the assistant."
+msgstr "Compartilhe um quadro, ou a organização inteira, com o assistente."
+
+#: templates/api/overview.html:13
+msgid "Create an API key for it."
+msgstr "Crie uma chave de API para ele."
+
+#: templates/api/overview.html:14
+msgid "Provide the AI with the key and the address of the guide."
+msgstr "Forneça à IA a chave e o endereço do guia."
+
+#: templates/api/overview.html:21
+msgid "Specification"
+msgstr "Especificação"
+
+#: templates/api/overview.html:23
+msgid "Guide for AI assistants"
+msgstr "Guia para assistentes de IA"
+
+#: templates/api/overview.html:23
+msgid "OpenAPI specification"
+msgstr "Especificação OpenAPI"
+
+#: templates/api/overview.html:27
+msgid "Copy the guide address"
+msgstr "Copiar o endereço do guia"
+
+#: templates/api/overview.html:28
+msgid "Open the guide"
+msgstr "Abrir o guia"
+
+#: templates/api/overview.html:33
+msgid "Copy the specification address"
+msgstr "Copiar o endereço da especificação"
+
+#: templates/api/overview.html:34
+msgid "Open the specification"
+msgstr "Abrir a especificação"
+
+#: templates/api/overview.html:36
+msgid ""
+"AIs that run in the cloud can connect only if this address is available on "
+"the Internet with HTTPS."
+msgstr ""
+"IAs que rodam na nuvem só conseguem se conectar se este endereço estiver "
+"disponível na Internet com HTTPS."
+
+#: templates/assistants/detail.html:7
+#: templates/boards/includes/card_block.html:82
+#: templates/tenancy/includes/organization_block.html:6
+msgid "History"
+msgstr "Histórico"
+
+#: templates/assistants/detail.html:8
+#: templates/boards/includes/card_block.html:12
+#: templates/tenancy/includes/organization_block.html:5
+msgid "Edit"
+msgstr "Editar"
+
+#: templates/assistants/detail.html:17
+msgid "API keys"
+msgstr "Chaves de API"
+
+#: templates/assistants/detail.html:26
+#, python-format
+msgid "Last used %(date)s"
+msgstr "Último uso em %(date)s"
+
+#: templates/assistants/detail.html:26
+msgid "Never used"
+msgstr "Nunca usada"
+
+#: templates/assistants/detail.html:26
+#, python-format
+msgid "Expires %(date)s"
+msgstr "Expira em %(date)s"
+
+#: templates/assistants/detail.html:30
+msgid "Expired"
+msgstr "Expirada"
+
+#: templates/assistants/detail.html:34
+msgid "The assistant needs an API key to access its boards."
+msgstr "O assistente precisa de uma chave de API para acessar os quadros."
+
+#: templates/assistants/detail.html:42
+msgid "Access"
+msgstr "Acesso"
+
+#: templates/assistants/detail.html:43
+msgid "Share organization"
+msgstr "Compartilhar organização"
+
+#: templates/assistants/detail.html:48
+msgid "All boards"
+msgstr "Todos os quadros"
+
+#: templates/assistants/detail.html:52
+msgid ""
+"No access yet. Use Share in a board, or share the organization to include "
+"all boards."
+msgstr ""
+"Ainda sem acesso. Use Compartilhar em um quadro, ou compartilhe a "
+"organização para incluir todos os quadros."
+
+#: templates/assistants/help/assistant.html:2
+msgid "How assistants work"
+msgstr "Como funcionam os assistentes"
+
+#: templates/assistants/help/assistant.html:3
+msgid ""
+"An assistant is a member with its own name. Cards, comments and history show "
+"what it did."
+msgstr ""
+"Um assistente é um membro com nome próprio. Cartões, comentários e histórico "
+"mostram o que ele fez."
+
+#: templates/assistants/help/assistant.html:4
+msgid ""
+"After creating it, share a board or the organization with it and create an "
+"API key. It cannot share content or manage members."
+msgstr ""
+"Depois de criá-lo, compartilhe um quadro ou a organização com ele e crie uma "
+"chave de API. Ele não pode compartilhar conteúdo nem gerenciar membros."
+
+#: templates/assistants/key_created.html:9
+msgid "Copy the key now. It is displayed only once."
+msgstr "Copie a chave agora. Ela é exibida uma única vez."
+
+#: templates/assistants/key_created.html:13
+msgid "Copy"
+msgstr "Copiar"
+
+#: templates/assistants/key_created.html:15
+#, python-format
+msgid "Give this key to %(name)s together with the API guide."
+msgstr "Forneça esta chave a %(name)s junto com o guia da API."
+
+#: templates/assistants/key_created.html:15
+msgid "Open the API guide"
+msgstr "Abrir o guia da API"
+
+#: templates/assistants/key_created.html:17
+msgid "Done"
+msgstr "Concluir"
+
+#: templates/base.html:8
+msgid "Skip to content"
+msgstr "Ir para o conteúdo"
+
+#: templates/base.html:17
+msgid "Main menu"
+msgstr "Menu principal"
+
+#: templates/base.html:18 templates/tenancy/includes/organization_block.html:11
+#: templates/tenancy/organization.html:4 tenancy/views.py:48
+msgid "Boards"
+msgstr "Quadros"
+
+#: templates/base.html:24 templates/base.html:41 templates/base_minimal.html:15
+msgid "Theme"
+msgstr "Tema"
+
+#: templates/base.html:28 templates/base.html:44 templates/base_minimal.html:23
+msgid "Language"
+msgstr "Idioma"
+
+#: templates/base.html:32
+msgid "Account menu"
+msgstr "Menu da conta"
+
+#: templates/base.html:38
+msgid "Install app"
+msgstr "Instalar aplicativo"
+
+#: templates/base.html:50
+msgid "Sign out"
+msgstr "Sair"
+
+#: templates/base_minimal.html:16
+msgid "Automatic theme"
+msgstr "Tema automático"
+
+#: templates/base_minimal.html:24
+msgid "Automatic language"
+msgstr "Idioma automático"
+
+#: templates/boards/archive.html:6
+msgid "No archived items"
+msgstr "Nenhum item arquivado"
+
+#: templates/boards/archive.html:6
+msgid "Archived cards and columns can be restored from here."
+msgstr "Cartões e colunas arquivados podem ser restaurados aqui."
+
+#: templates/boards/archive.html:9
+msgid "Columns"
+msgstr "Colunas"
+
+#: templates/boards/archive.html:20
+msgid "Cards"
+msgstr "Cartões"
+
+#: templates/boards/board.html:8 templates/boards/includes/board_block.html:62
+msgid "Board activity"
+msgstr "Atividade do quadro"
+
+#: templates/boards/board.html:15
+#: templates/tenancy/includes/organization_block.html:4
+#: templates/tenancy/members.html:12
+msgid "Share"
+msgstr "Compartilhar"
+
+#: templates/boards/board.html:17
+msgid "Board menu"
+msgstr "Menu do quadro"
+
+#: templates/boards/board.html:22
+msgid "Leave board"
+msgstr "Sair do quadro"
+
+#: templates/boards/card_form.html:10
+msgid "Save again to replace those changes with yours, or cancel to keep them."
+msgstr ""
+"Salve novamente para substituir essas alterações pelas suas, ou cancele para "
+"mantê-las."
+
+#: templates/boards/card_form.html:15
+msgid "Replace and save"
+msgstr "Substituir e salvar"
+
+#: templates/boards/card_form.html:16 templates/boards/card_move.html:19
+#: templates/boards/labels.html:13
+#: templates/generic_delete_confirmation.html:23 templates/generic_form.html:12
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: templates/boards/card_move.html:14
+msgid "Position"
+msgstr "Posição"
+
+#: templates/boards/card_move.html:15
+msgid "Top"
+msgstr "Início"
+
+#: templates/boards/card_move.html:15
+msgid "Bottom"
+msgstr "Fim"
+
+#: templates/boards/card_move.html:18
+#: templates/boards/includes/card_block.html:13
+msgid "Move"
+msgstr "Mover"
+
+#: templates/boards/includes/archive_actions.html:3
+msgid "Restore"
+msgstr "Restaurar"
+
+#: templates/boards/includes/archive_actions.html:5
+#: templates/boards/includes/card_block.html:42
+#: templates/boards/includes/card_block.html:53 templates/boards/labels.html:22
+#, python-format
+msgid "Delete %(name)s"
+msgstr "Excluir %(name)s"
+
+#: templates/boards/includes/board_block.html:5
+msgid "Showing only the cards that match the filters."
+msgstr "Exibindo somente os cartões que atendem aos filtros."
+
+#: templates/boards/includes/board_block.html:15
+#, python-format
+msgid "Menu of %(name)s"
+msgstr "Menu de %(name)s"
+
+#: templates/boards/includes/board_block.html:19
+#: templates/boards/includes/board_block.html:54
+msgid "Column name"
+msgstr "Nome da coluna"
+
+#: templates/boards/includes/board_block.html:20
+msgid "Rename"
+msgstr "Renomear"
+
+#: templates/boards/includes/board_block.html:24
+msgid "Move left"
+msgstr "Mover para a esquerda"
+
+#: templates/boards/includes/board_block.html:25
+msgid "Move right"
+msgstr "Mover para a direita"
+
+#: templates/boards/includes/board_block.html:29
+msgid "Archive column"
+msgstr "Arquivar coluna"
+
+#: templates/boards/includes/board_block.html:41
+msgid "Add a card"
+msgstr "Adicionar um cartão"
+
+#: templates/boards/includes/board_block.html:41
+#, python-format
+msgid "Add a card to %(name)s"
+msgstr "Adicionar um cartão em %(name)s"
+
+#: templates/boards/includes/board_block.html:42
+msgid "Add card"
+msgstr "Adicionar cartão"
+
+#: templates/boards/includes/board_block.html:47
+msgid "No columns yet"
+msgstr "Nenhuma coluna ainda"
+
+#: templates/boards/includes/board_block.html:47
+msgid "Cards appear here after an editor adds the first column."
+msgstr ""
+"Os cartões aparecem aqui depois que um editor adiciona a primeira coluna."
+
+#: templates/boards/includes/board_block.html:52
+msgid "New column"
+msgstr "Nova coluna"
+
+#: templates/boards/includes/board_block.html:52
+msgid "Add the first column, such as To do"
+msgstr "Adicione a primeira coluna, como A fazer"
+
+#: templates/boards/includes/board_block.html:55
+msgid "Add column"
+msgstr "Adicionar coluna"
+
+#: templates/boards/includes/board_block.html:63 templates/dialog.html:3
+#: templates/includes/shared_body.html:18
+#: templates/includes/shared_body.html:31 templates/includes/toasts.html:7
+msgid "Close"
+msgstr "Fechar"
+
+#: templates/boards/includes/board_block.html:68
+msgid "View full history"
+msgstr "Ver histórico completo"
+
+#: templates/boards/includes/card_block.html:5
+msgid "This card is archived."
+msgstr "Este cartão está arquivado."
+
+#: templates/boards/includes/card_block.html:5
+msgid "This card is in an archived column."
+msgstr "Este cartão está em uma coluna arquivada."
+
+#: templates/boards/includes/card_block.html:9
+#, python-format
+msgid "In %(column)s, %(board)s"
+msgstr "Em %(column)s, %(board)s"
+
+#: templates/boards/includes/card_block.html:17
+msgid "Reopen"
+msgstr "Reabrir"
+
+#: templates/boards/includes/card_block.html:17
+msgid "Complete"
+msgstr "Concluir"
+
+#: templates/boards/includes/card_block.html:21
+msgid "Archive"
+msgstr "Arquivar"
+
+#: templates/boards/includes/card_block.html:26
+msgid "Status"
+msgstr "Status"
+
+#: templates/boards/includes/card_block.html:26
+#: templates/boards/includes/card_block.html:55
+#: templates/boards/includes/card_tile.html:3
+msgid "Completed"
+msgstr "Concluído"
+
+#: templates/boards/includes/card_block.html:29
+msgid "Start date"
+msgstr "Data de início"
+
+#: templates/boards/includes/card_block.html:55
+msgid "Not completed"
+msgstr "Não concluído"
+
+#: templates/boards/includes/card_block.html:63
+msgid "Add an item"
+msgstr "Adicionar um item"
+
+#: templates/boards/includes/card_block.html:63
+#, python-format
+msgid "Add an item to %(name)s"
+msgstr "Adicionar um item em %(name)s"
+
+#: templates/boards/includes/card_block.html:64
+msgid "Add item"
+msgstr "Adicionar item"
+
+#: templates/boards/includes/card_block.html:71
+msgid "Add checklist"
+msgstr "Adicionar checklist"
+
+#: templates/boards/includes/card_block.html:74
+msgid "Checklist title"
+msgstr "Título do checklist"
+
+#: templates/boards/includes/card_block.html:75
+msgid "Add"
+msgstr "Adicionar"
+
+#: templates/boards/includes/card_block.html:81
+#: templates/boards/includes/card_tile.html:9
+msgid "Comments"
+msgstr "Comentários"
+
+#: templates/boards/includes/card_block.html:91
+msgid "edited"
+msgstr "editado"
+
+#: templates/boards/includes/card_block.html:94
+msgid "Delete comment"
+msgstr "Excluir comentário"
+
+#: templates/boards/includes/card_block.html:101
+msgid "No comments yet."
+msgstr "Nenhum comentário ainda."
+
+#: templates/boards/includes/card_block.html:107
+msgid "New comment"
+msgstr "Novo comentário"
+
+#: templates/boards/includes/card_block.html:108
+msgid "Supports Markdown"
+msgstr "Aceita Markdown"
+
+#: templates/boards/includes/card_block.html:109
+msgctxt "button"
+msgid "Comment"
+msgstr "Comentar"
+
+#: templates/boards/includes/card_tile.html:7
+msgid "Has a description"
+msgstr "Tem descrição"
+
+#: templates/boards/includes/card_tile.html:8
+msgid "Checklist items"
+msgstr "Itens de checklist"
+
+#: templates/boards/labels.html:12
+msgid "Save label"
+msgstr "Salvar etiqueta"
+
+#: templates/boards/labels.html:12
+msgid "Add label"
+msgstr "Adicionar etiqueta"
+
+#: templates/boards/labels.html:20
+#, python-format
+msgid "%(total)s card"
+msgid_plural "%(total)s cards"
+msgstr[0] "%(total)s cartão"
+msgstr[1] "%(total)s cartões"
+
+#: templates/boards/labels.html:21
+#, python-format
+msgid "Edit %(name)s"
+msgstr "Editar %(name)s"
+
+#: templates/boards/labels.html:27
+msgid "No labels yet"
+msgstr "Nenhuma etiqueta ainda"
+
+#: templates/boards/labels.html:27
+msgid "Labels group cards by subject, priority or type."
+msgstr "As etiquetas agrupam cartões por assunto, prioridade ou tipo."
+
+#: templates/core/offline.html:8
+msgid "You are offline"
+msgstr "Você está sem conexão"
+
+#: templates/core/offline.html:9
+msgid "This page reloads when the connection returns."
+msgstr "Esta página é recarregada quando a conexão voltar."
+
+#: templates/core/offline.html:10
+msgid "Try again"
+msgstr "Tentar novamente"
+
+#: templates/generic_delete_confirmation.html:4
+msgid "Confirm"
+msgstr "Confirmar"
+
+#: templates/generic_delete_confirmation.html:20
+msgid "This action cannot be undone."
+msgstr "Esta ação não pode ser desfeita."
+
+#: templates/generic_delete_confirmation.html:24 templates/generic_form.html:13
+msgid "Delete"
+msgstr "Excluir"
+
+#: templates/includes/ai_badge.html:1
+msgid "AI assistant"
+msgstr "Assistente de IA"
+
+#: templates/includes/ai_badge.html:1 templates/includes/avatar.html:1
+msgid "AI"
+msgstr "IA"
+
+#: templates/includes/pagination.html:2
+msgid "Pages"
+msgstr "Páginas"
+
+#: templates/includes/pagination.html:3
+msgid "Previous"
+msgstr "Anterior"
+
+#: templates/includes/pagination.html:4
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Página %(number)s de %(total)s"
+
+#: templates/includes/pagination.html:5
+msgid "Next"
+msgstr "Próxima"
+
+#: templates/includes/shared_body.html:5
+msgid "Offline. Last updated at"
+msgstr "Sem conexão. Última atualização às"
+
+#: templates/includes/shared_body.html:17
+msgid "Install on iPhone or iPad"
+msgstr "Instalar no iPhone ou iPad"
+
+#: templates/includes/shared_body.html:22
+msgid "Open this page in Safari."
+msgstr "Abra esta página no Safari."
+
+#: templates/includes/shared_body.html:23
+msgid "Tap the Share button."
+msgstr "Toque no botão Compartilhar."
+
+#: templates/includes/shared_body.html:24
+msgid "Select Add to Home Screen, then tap Add."
+msgstr "Selecione Adicionar à Tela de Início e toque em Adicionar."
+
+#: templates/includes/shared_body.html:32
+msgid "You are offline. This page stays open until the connection returns."
+msgstr ""
+"Você está sem conexão. Esta página continua aberta até a conexão voltar."
+
+#: templates/includes/shared_body.html:33
+msgid "Not saved. You are offline. Try again when the connection returns."
+msgstr ""
+"Não foi salvo. Você está sem conexão. Tente novamente quando a conexão "
+"voltar."
+
+#: templates/includes/shared_body.html:34
+msgid "The request failed. Try again."
+msgstr "A solicitação falhou. Tente novamente."
+
+#: templates/includes/shared_body.html:36
+msgid "This item is no longer available."
+msgstr "Este item não está mais disponível."
+
+#: templates/includes/shared_body.html:37
+msgid "A new version is available."
+msgstr "Uma nova versão está disponível."
+
+#: templates/includes/shared_body.html:38
+msgid "Update"
+msgstr "Atualizar"
+
+#: templates/includes/shared_body.html:39
+msgid "Copied."
+msgstr "Copiado."
+
+#: templates/tenancy/home.html:4
+#, python-format
+msgid "Hello, %(name)s"
+msgstr "Olá, %(name)s"
+
+#: templates/tenancy/home.html:5
+msgid "Continue where you left off, or start a new board."
+msgstr "Continue de onde parou ou comece um novo quadro."
+
+#: templates/tenancy/home.html:7 tenancy/views.py:92
+msgid "New organization"
+msgstr "Nova organização"
+
+#: templates/tenancy/includes/board_grid.html:13
+msgid "No boards yet."
+msgstr "Nenhum quadro ainda."
+
+#: templates/tenancy/includes/home_block.html:4
+msgid "Shared with me"
+msgstr "Compartilhados comigo"
+
+#: templates/tenancy/includes/home_group.html:5
+#, python-format
+msgid "by %(name)s"
+msgstr "de %(name)s"
+
+#: templates/tenancy/includes/home_group.html:7
+msgid "Open organization"
+msgstr "Abrir organização"
+
+#: templates/tenancy/includes/organization_block.html:16
+#: templates/tenancy/members.html:16
+msgid "Members"
+msgstr "Membros"
+
+#: templates/tenancy/includes/organization_block.html:23 tenancy/views.py:206
+msgid "Leave"
+msgstr "Sair"
+
+#: templates/tenancy/includes/organization_block.html:31
+msgid "Assistants"
+msgstr "Assistentes"
+
+#: templates/tenancy/includes/organization_block.html:42
+msgid "Connect an AI to work on your boards with its own identity."
+msgstr "Conecte uma IA para trabalhar nos seus quadros com identidade própria."
+
+#: templates/tenancy/members.html:14
+msgid ""
+"Gives access to this board only. Share the organization to give access to "
+"all its boards."
+msgstr ""
+"Dá acesso somente a este quadro. Compartilhe a organização para dar acesso a "
+"todos os quadros dela."
+
+#: templates/tenancy/members.html:14
+msgid "Gives access to all boards of the organization, including new ones."
+msgstr "Dá acesso a todos os quadros da organização, inclusive os novos."
+
+#: templates/tenancy/members.html:23
+#, python-format
+msgid "%(role)s, from organization"
+msgstr "%(role)s, pela organização"
+
+#: templates/tenancy/members.html:30
+#, python-format
+msgid "Role of %(name)s"
+msgstr "Papel de %(name)s"
+
+#: templates/tenancy/members.html:36
+#, python-format
+msgid "Remove %(name)s"
+msgstr "Remover %(name)s"
+
+#: tenancy/forms.py:24
+msgid "Select an assistant"
+msgstr "Selecione um assistente"
+
+#: tenancy/forms.py:25
+msgid "Role"
+msgstr "Papel"
+
+#: tenancy/forms.py:39
+msgid "Enter a username or select an assistant."
+msgstr "Informe um nome de usuário ou selecione um assistente."
+
+#: tenancy/forms.py:47
+msgid "User not found."
+msgstr "Usuário não encontrado."
+
+#: tenancy/models.py:33
+msgid "An organization with this name already exists."
+msgstr "Já existe uma organização com este nome."
+
+#: tenancy/models.py:49 tenancy/models.py:56
+msgid "role"
+msgstr "papel"
+
+#: tenancy/services.py:51
+msgid "The last organization of an account cannot be deleted."
+msgstr "A última organização de uma conta não pode ser excluída."
+
+#: tenancy/services.py:68
+msgid "Remove the other people from your organizations and boards first."
+msgstr "Remova primeiro as outras pessoas das suas organizações e quadros."
+
+#: tenancy/services.py:80
+msgid "Owner"
+msgstr "Proprietário"
+
+#: tenancy/services.py:109
+msgid "The owner already has full access."
+msgstr "O proprietário já tem acesso total."
+
+#: tenancy/services.py:111
+msgid "This assistant belongs to another organization."
+msgstr "Este assistente pertence a outra organização."
+
+#: tenancy/services.py:116
+#, python-format
+msgid ""
+"%(name)s already has the %(role)s role from the organization. Select a "
+"higher role."
+msgstr ""
+"%(name)s já tem o papel %(role)s pela organização. Selecione um papel "
+"superior."
+
+#: tenancy/views.py:89
+msgid "Organization saved."
+msgstr "Organização salva."
+
+#: tenancy/views.py:92
+msgid "Edit organization"
+msgstr "Editar organização"
+
+#: tenancy/views.py:107
+msgid "Organization deleted."
+msgstr "Organização excluída."
+
+#: tenancy/views.py:121
+#, python-format
+msgid "%(count)d assistant will be deleted and lose API access."
+msgid_plural "%(count)d assistants will be deleted and lose API access."
+msgstr[0] "%(count)d assistente será excluído e perderá o acesso à API."
+msgstr[1] "%(count)d assistentes serão excluídos e perderão o acesso à API."
+
+#: tenancy/views.py:152
+#, python-format
+msgid "%(name)s now has the %(role)s role."
+msgstr "%(name)s agora tem o papel %(role)s."
+
+#: tenancy/views.py:157
+#, python-format
+msgid "Share %(name)s"
+msgstr "Compartilhar %(name)s"
+
+#: tenancy/views.py:176
+msgid "Role updated."
+msgstr "Papel atualizado."
+
+#: tenancy/views.py:189
+msgid "Access removed."
+msgstr "Acesso removido."
+
+#: tenancy/views.py:202
+#, python-format
+msgid "You left %(name)s."
+msgstr "Você saiu de %(name)s."
+
+#: tenancy/views.py:207
+msgid "You will lose access until someone shares it with you again."
+msgstr "Você perderá o acesso até que alguém compartilhe com você novamente."

@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils import timezone, translation
+from django.utils.translation import gettext_noop
 
 from activity.models import ActivityEntry
 
@@ -81,7 +82,7 @@ def record(actor, action, target, permission, changes=()):
 def record_account(actor, action, user, changes=()):
     """Sign-ins and changes of the user's own account. The user is None if the username does not exist."""
     return ActivityEntry.objects.create(
-        tenant=getattr(user, 'tenant', None), user=user, user_name=str(user) if user else 'Unknown user',
+        tenant=getattr(user, 'tenant', None), user=user, user_name=str(user) if user else gettext_noop('Unknown user'),
         origin=actor.origin, ip_address=actor.ip_address or None, action=action, object_type='user',
         object_uuid=user.uuid if user else None, object_name=str(user) if user else '', changes=list(changes),
     )

@@ -19,6 +19,17 @@ OBJECT_TYPES = {
     'comment': gettext_lazy('comment'),
     'user': gettext_lazy('account'),
 }
+# With the article, which in some languages depends on the noun.
+NAMED_OBJECTS = {
+    'organization': gettext_lazy('the organization'),
+    'assistant': gettext_lazy('the assistant'),
+    'apikey': gettext_lazy('the API key'),
+    'board': gettext_lazy('the board'),
+    'column': gettext_lazy('the column'),
+    'card': gettext_lazy('the card'),
+    'label': gettext_lazy('the label'),
+    'checklist': gettext_lazy('the checklist'),
+}
 ACTIONS = {
     'created': gettext_lazy('Created'),
     'updated': gettext_lazy('Updated'),
@@ -43,10 +54,11 @@ def get_change(entry, field, key):
 
 
 def get_values(entry):
+    role = get_change(entry, 'role', 'after')
     return {
-        'name': entry.object_name, 'type': OBJECT_TYPES.get(entry.object_type, entry.object_type),
+        'name': entry.object_name, 'object': NAMED_OBJECTS.get(entry.object_type, entry.object_type),
         'parent': entry.parent_name, 'column': get_change(entry, 'column', 'after'),
-        'role': _(get_change(entry, 'role', 'after') or ' '), 'place': entry.board_name or (
+        'role': _(role) if role else '', 'place': entry.board_name or (
             entry.organization.name if entry.organization else ''),
     }
 
@@ -101,11 +113,11 @@ def describe(entry, values=None):
             return (_('completed the card "%(name)s"') if completed == 'Yes'
                     else _('reopened the card "%(name)s"')) % values
     return {
-        'created': _('created the %(type)s "%(name)s"'),
-        'updated': _('updated the %(type)s "%(name)s"'),
-        'moved': _('moved the %(type)s "%(name)s"'),
-        'reordered': _('reordered the %(type)s "%(name)s"'),
-        'archived': _('archived the %(type)s "%(name)s"'),
-        'restored': _('restored the %(type)s "%(name)s"'),
-        'revoked': _('revoked the %(type)s "%(name)s"'),
-    }.get(entry.action, _('deleted the %(type)s "%(name)s"')) % values
+        'created': _('created %(object)s "%(name)s"'),
+        'updated': _('updated %(object)s "%(name)s"'),
+        'moved': _('moved %(object)s "%(name)s"'),
+        'reordered': _('reordered %(object)s "%(name)s"'),
+        'archived': _('archived %(object)s "%(name)s"'),
+        'restored': _('restored %(object)s "%(name)s"'),
+        'revoked': _('revoked %(object)s "%(name)s"'),
+    }.get(entry.action, _('deleted %(object)s "%(name)s"')) % values

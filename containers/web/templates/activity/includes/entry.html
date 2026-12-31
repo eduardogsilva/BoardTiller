@@ -6,7 +6,7 @@
       <ul class="activity-changes">
         {% for change in entry.changes %}{% if change.field != 'name' or change.before %}
           {% change_value change 'before' as before %}{% change_value change 'after' as after %}
-          <li><span class="text-secondary">{{ change.label|translate_text }}:</span>
+          <li><span class="text-secondary">{{ change.label|field_label }}:</span>
             {% if before %}<del>{{ before|truncatechars:200 }}</del>{% endif %}
             {% if after %}<span>{{ after|truncatechars:200 }}</span>{% endif %}</li>
         {% endif %}{% endfor %}

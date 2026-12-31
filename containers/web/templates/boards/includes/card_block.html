@@ -106,7 +106,7 @@
       {% csrf_token %}
       <label class="form-label" for="new-comment">{% translate "New comment" %}</label>
       <textarea name="text" id="new-comment" class="form-control mb-2" rows="3" maxlength="10000" required placeholder="{% translate 'Supports Markdown' %}"></textarea>
-      <button type="submit" class="btn btn-primary">{% translate "Comment" %}</button>
+      <button type="submit" class="btn btn-primary">{% translate "Comment" context "button" %}</button>
     </form>
     {% endif %}
   </section>

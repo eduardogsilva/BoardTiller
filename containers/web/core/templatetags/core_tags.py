@@ -1,6 +1,7 @@
 from django import template
 from django.utils.dateparse import parse_date
 from django.utils.formats import date_format
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
 from activity.sentences import OBJECT_TYPES, describe_html
@@ -39,6 +40,12 @@ def change_value(change, key):
 @register.filter
 def translate_text(text):
     return _(text) if text else ''
+
+
+@register.filter
+def field_label(label):
+    """The label stored with a change is the name of the field, capitalized."""
+    return capfirst(_(label[:1].lower() + label[1:]))
 
 
 @register.inclusion_tag('includes/avatar.html')

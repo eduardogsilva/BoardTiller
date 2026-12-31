@@ -1,5 +1,5 @@
 {% extends base_template %}
-{% load i18n %}
+{% load i18n core_tags %}
 
 {% block content %}
 {% if is_dialog and back_url %}<a href="{{ back_url }}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Back" %}</a>{% endif %}
@@ -8,7 +8,7 @@
   <label class="form-label" for="history-field">{% translate "Field" %}</label>
   <select name="field" id="history-field" class="form-select" data-submit-on-change>
     <option value="">{% translate "All changes" %}</option>
-    {% for value, label in fields %}<option value="{{ value }}"{% if value == selected_field %} selected{% endif %}>{% translate label %}</option>{% endfor %}
+    {% for value, label in fields %}<option value="{{ value }}"{% if value == selected_field %} selected{% endif %}>{{ label|field_label }}</option>{% endfor %}
   </select>
 </form>
 {% endif %}
