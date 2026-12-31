@@ -8,12 +8,12 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.core.management import call_command
-from django.test import override_settings
+from django.test import Client, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from accounts import challenge
-from accounts.models import SignInAttempt, User
+from accounts.models import SignInAttempt, User, UserSession
 from core.testing import PASSWORD, BoardTestCase
 
 
@@ -130,3 +130,49 @@ class AttemptTests(BoardTestCase):
     def test_zero_disables_the_limits(self):
         for number in range(8):
             self.assertNotContains(self.sign_in(), self.message)
+
+
+class SessionTests(BoardTestCase):
+    def sign_in(self, username='ana', address='192.0.2.10'):
+        client = Client(REMOTE_ADDR=address)
+        client.post(reverse('login'), {'username': username, 'password': PASSWORD})
+        client.get(reverse('home'))
+        return client
+
+    def test_account_page_lists_only_the_active_sessions_of_the_person(self):
+        first, second = self.sign_in(), self.sign_in(address='192.0.2.11')
+        self.sign_in('bruno', '192.0.2.12')
+        page = first.get(reverse('preferences'))
+        for address in ('192.0.2.10', '192.0.2.11'):
+            self.assertContains(page, address)
+        self.assertNotContains(page, '192.0.2.12')
+        self.assertContains(page, 'This session', count=1)
+        second.post(reverse('logout'))
+        self.assertNotContains(first.get(reverse('preferences')), '192.0.2.11')
+
+    def test_changing_the_password_ends_the_other_sessions(self):
+        first, second = self.sign_in(), self.sign_in(address='192.0.2.11')
+        signed_in_at = UserSession.objects.get(ip_address='192.0.2.10').signed_in_at
+        first.post(reverse('change_password'), {
+            'old_password': PASSWORD, 'new_password1': 'another-Pass-456', 'new_password2': 'another-Pass-456'})
+        self.assertNotContains(first.get(reverse('preferences')), '192.0.2.11')
+        self.assertEqual(second.get(reverse('home')).status_code, 302)
+        self.assertEqual(UserSession.objects.get().signed_in_at, signed_in_at)
+
+    def test_automatic_refresh_is_not_an_activity(self):
+        client = self.sign_in()
+        before = timezone.now() - timedelta(minutes=5)
+        UserSession.objects.update(last_activity=before)
+        client.get(reverse('home'), headers={'X-Refresh-Version': 'x'})
+        self.assertEqual(UserSession.objects.get().last_activity, before)
+        client.get(reverse('home'))
+        self.assertGreater(UserSession.objects.get().last_activity, before)
+
+    @override_settings(TRUSTED_PROXY_COUNT=1)
+    def test_address_comes_from_the_trusted_proxy(self):
+        self.sign_in()
+        client = self.sign_in(address='192.0.2.1')
+        client.get(reverse('home'), headers={'X-Forwarded-For': '203.0.113.9, 198.51.100.7'})
+        self.assertContains(client.get(
+            reverse('preferences'), headers={'X-Forwarded-For': '198.51.100.7'}), '198.51.100.7')
+        self.assertFalse(UserSession.objects.filter(ip_address='203.0.113.9').exists())

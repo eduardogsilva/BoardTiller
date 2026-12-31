@@ -2,6 +2,7 @@ import zoneinfo
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
+from django.contrib.sessions.models import Session
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
@@ -102,3 +103,16 @@ class SignInCode(BaseModel):
 
     class Meta:
         ordering = ['-created']
+
+
+class UserSession(BaseModel):
+    """What the account page displays about a session. It is deleted with the session."""
+
+    session = models.OneToOneField(Session, on_delete=models.CASCADE, related_name='user_session')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sessions')
+    ip_address = models.GenericIPAddressField(null=True)
+    signed_in_at = models.DateTimeField()
+    last_activity = models.DateTimeField()
+
+    class Meta:
+        ordering = ['-last_activity']

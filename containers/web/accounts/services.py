@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from accounts import emails
 from accounts.models import User
+from accounts.sessions import end_other_sessions
 from activity.services import record_account, set_fields
 from boards.models import Board
 
@@ -131,6 +132,7 @@ def reset_password(actor, user, password):
         user.email_verified_at = timezone.now()
         record_account(actor, 'email_verified', user)
     user.save()
+    end_other_sessions(user)
     record_account(actor, 'password_reset', user)
     emails.send_password_notice(user)
 

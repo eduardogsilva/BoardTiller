@@ -1,0 +1,59 @@
+"""Active sessions of a person, displayed in the account page."""
+
+from datetime import datetime, timedelta
+
+from django.contrib.sessions.models import Session
+from django.db import IntegrityError
+from django.utils import timezone
+
+from accounts.models import UserSession
+from core.actor import get_client_ip
+
+SIGNED_IN_KEY = 'signed_in_at'
+# How often the last activity is saved.
+ACTIVITY_INTERVAL = timedelta(minutes=1)
+
+
+def track_session(request):
+    """Saves the address and the last activity. The automatic refresh of an open page is not an activity."""
+    now = timezone.now()
+    if SIGNED_IN_KEY not in request.session:
+        request.session[SIGNED_IN_KEY] = now.isoformat()
+    found = UserSession.objects.filter(session=request.session.session_key).first()
+    address = get_client_ip(request)
+    if found is None:
+        # The key of a session changes when the password does, but not when the person signed in.
+        found = UserSession(
+            session_id=request.session.session_key, user=request.user,
+            signed_in_at=datetime.fromisoformat(request.session[SIGNED_IN_KEY]))
+    elif 'X-Refresh-Version' in request.headers or (
+            found.ip_address == address and found.last_activity > now - ACTIVITY_INTERVAL):
+        return
+    found.ip_address = address or None
+    found.last_activity = now
+    try:
+        found.save()
+    except IntegrityError:
+        # Another request of the same page saved it first, or the session has just ended.
+        pass
+
+
+class SessionActivityMiddleware:
+    """Runs after the authentication."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.user.is_authenticated:
+            track_session(request)
+        return self.get_response(request)
+
+
+def get_active_sessions(user):
+    return UserSession.objects.filter(user=user, session__expire_date__gt=timezone.now())
+
+
+def end_other_sessions(user, session_key=''):
+    """A new password already invalidates them. Deleting them also removes them from the list."""
+    Session.objects.filter(user_session__user=user).exclude(session_key=session_key).delete()

@@ -19,6 +19,29 @@
         <a href="{% url 'account_delete' %}" class="btn btn-ghost-danger ms-auto">{% translate "Delete account" %}</a>
       </div>
     </form>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">{% translate "Active sessions" %}</h2>
+          <p class="card-subtitle mb-0">{% translate "If you do not recognize a session, change your password to end all the others." %}</p>
+        </div>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for session in sessions %}
+        <li class="list-group-item">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <i class="ti ti-device-desktop" aria-hidden="true"></i>
+            <strong class="text-break">{{ session.ip_address|default:_("Unknown address") }}</strong>
+            {% if session.session_id == current_session %}<span class="badge bg-primary-lt">{% translate "This session" %}</span>{% endif %}
+          </div>
+          <div class="row g-1 mt-1 text-secondary small">
+            <div class="col-12 col-sm-6">{% translate "Signed in" %}: {{ session.signed_in_at|date:"SHORT_DATETIME_FORMAT" }}</div>
+            <div class="col-12 col-sm-6">{% translate "Last activity" %}: {{ session.last_activity|date:"SHORT_DATETIME_FORMAT" }}</div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
   </div>
 </div>
 {% endblock %}

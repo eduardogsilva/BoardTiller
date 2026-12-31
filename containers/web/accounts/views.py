@@ -21,6 +21,7 @@ from accounts.forms import (
     SignUpForm,
 )
 from accounts.models import User
+from accounts.sessions import end_other_sessions, get_active_sessions
 from activity.services import record_account, set_fields
 from boards.models import Board
 from core.actor import Actor
@@ -218,7 +219,10 @@ def preferences(request):
                 record_account(Actor.from_request(request), 'updated', user, recorded)
         messages.success(request, _('Preferences saved.'))
         return redirect('preferences')
-    return render(request, 'accounts/preferences.html', {'form': form, 'page_title': _('Account')})
+    return render(request, 'accounts/preferences.html', {
+        'form': form, 'sessions': get_active_sessions(user), 'current_session': request.session.session_key,
+        'page_title': _('Account'),
+    })
 
 
 @require_POST
@@ -265,6 +269,7 @@ def change_password(request):
             record_account(Actor.from_request(request), 'password_changed', request.user)
             emails.send_password_notice(request.user)
         update_session_auth_hash(request, request.user)
+        end_other_sessions(request.user, request.session.session_key)
         messages.success(request, _('Password changed.'))
         return redirect('preferences')
     return render(request, 'generic_form.html', {
