@@ -7,4 +7,5 @@ urlpatterns = [
     path('', include('assistants.urls')),
     path('', include('activity.urls')),
     path('', include('boards.urls')),
+    path('', include('api.urls')),
 ]

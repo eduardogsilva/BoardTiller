@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">{% translate "Connect an AI assistant" %}</h2></div>
+      <div class="card-body">
+        <ol class="mb-0">
+          <li class="mb-2">{% translate "Open an organization and create an assistant." %}</li>
+          <li class="mb-2">{% translate "Share a board, or the whole organization, with the assistant." %}</li>
+          <li class="mb-2">{% translate "Create an API key for it." %}</li>
+          <li>{% translate "Give the key and the address of the guide to the AI." %}</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">{% translate "Specification" %}</h2></div>
+      <div class="card-body">
+        {% translate "Guide for AI assistants" as guide_label %}{% translate "OpenAPI specification" as openapi_label %}
+        <label class="form-label" for="guide-url">{{ guide_label }}</label>
+        <div class="input-group mb-3">
+          <input type="text" id="guide-url" class="form-control" value="{{ base_url }}/guide.md" readonly>
+          <button type="button" class="btn btn-icon" data-copy="#guide-url" aria-label="{% translate 'Copy the guide address' %}"><i class="ti ti-copy" aria-hidden="true"></i></button>
+          <a class="btn btn-icon" href="{{ base_url }}/guide.md" target="_blank" rel="noopener" aria-label="{% translate 'Open the guide' %}"><i class="ti ti-external-link" aria-hidden="true"></i></a>
+        </div>
+        <label class="form-label" for="openapi-url">{{ openapi_label }}</label>
+        <div class="input-group">
+          <input type="text" id="openapi-url" class="form-control" value="{{ base_url }}/openapi.json" readonly>
+          <button type="button" class="btn btn-icon" data-copy="#openapi-url" aria-label="{% translate 'Copy the specification address' %}"><i class="ti ti-copy" aria-hidden="true"></i></button>
+          <a class="btn btn-icon" href="{{ base_url }}/openapi.json" target="_blank" rel="noopener" aria-label="{% translate 'Open the specification' %}"><i class="ti ti-external-link" aria-hidden="true"></i></a>
+        </div>
+        <p class="form-hint mt-3 mb-0">{% translate "AIs that run in the cloud can connect only if this address is available on the Internet with HTTPS." %}</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

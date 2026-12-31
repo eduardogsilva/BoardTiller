@@ -1,0 +1,440 @@
+"""REST API. Each endpoint reads the request, calls the same service functions as the interface and returns JSON."""
+
+from datetime import datetime, timedelta
+from hashlib import sha256
+from typing import Literal
+from uuid import UUID
+
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.http import Http404
+from django.utils import timezone
+from ninja import NinjaAPI, Query
+from ninja.errors import AuthenticationError
+from ninja.errors import ValidationError as RequestValidationError
+
+from activity.models import ActivityEntry
+from api import schemas, serializers
+from api.auth import ApiKeyAuth
+from api.models import IdempotentRequest
+from boards import services
+from boards.forms import DueFilter
+from boards.models import Board, Card, Checklist, ChecklistItem, Column, Comment, Label
+from boards.queries import filter_cards, with_counts
+from core.exceptions import ConflictError
+from core.permissions import MEMBERS_MANAGE
+from tenancy.models import Organization
+from tenancy.services import get_board_users
+
+CHANGES_PAGE_SIZE = 100
+CARDS_PAGE_SIZE = 100
+# Changes appear in the log only when their transaction ends, so the newest seconds wait for the next query.
+CHANGES_DELAY = timedelta(seconds=2)
+
+DueOption = Literal[DueFilter.OVERDUE, DueFilter.WEEK, DueFilter.NONE]
+
+api = NinjaAPI(
+    title='BoardTiller API', version='1', urls_namespace='api', auth=ApiKeyAuth(),
+    # The interactive page of the library loads files from a CDN.
+    docs_url=None,
+    description='Work on boards as a member of the team. Send the API key in the header: Authorization: Bearer KEY. '
+                'Read the guide at /api/v1/guide.md first.',
+)
+ERRORS = {code: schemas.ErrorOut for code in (401, 403, 404, 409, 422)}
+
+
+# Errors
+
+def error(request, status, code, message, fields=None):
+    return api.create_response(
+        request, {'code': code, 'message': str(message), 'fields': fields or {}}, status=status)
+
+
+@api.exception_handler(AuthenticationError)
+def handle_authentication(request, exception):
+    return error(request, 401, 'invalid_key', 'The API key is missing, invalid, expired or revoked.')
+
+
+@api.exception_handler(Http404)
+def handle_not_found(request, exception):
+    return error(request, 404, 'not_found', 'The item does not exist or you do not have access to it.')
+
+
+@api.exception_handler(PermissionDenied)
+def handle_permission(request, exception):
+    return error(request, 403, 'forbidden', 'Your role does not allow this action.')
+
+
+@api.exception_handler(ConflictError)
+def handle_conflict(request, exception):
+    return error(
+        request, 409, 'version_conflict', f'{exception.message} Read the card again and repeat the change if it still '
+        f'applies. Current version: {exception.current.version}.')
+
+
+@api.exception_handler(ValidationError)
+def handle_validation(request, exception):
+    fields = exception.message_dict if hasattr(exception, 'error_dict') else {}
+    return error(request, 422, 'invalid', ' '.join(exception.messages), fields)
+
+
+@api.exception_handler(RequestValidationError)
+def handle_request_validation(request, exception):
+    fields = {}
+    for item in exception.errors:
+        fields.setdefault(str(item['loc'][-1]), []).append(item['msg'])
+    return error(request, 422, 'invalid', 'The request has invalid values.', fields)
+
+
+# Helpers
+
+def get_or_404(request, model, uuid):
+    return model.objects.get_accessible_or_404(request.user, uuid=uuid)
+
+
+def select_related_objects(queryset, uuids, field):
+    found = list(queryset.filter(uuid__in=uuids))
+    if len(found) != len(set(uuids)):
+        raise ValidationError({field: 'One or more items do not exist in this board.'})
+    return found
+
+
+def get_card_values(board, payload):
+    values = payload.dict(exclude_unset=True)
+    if 'labels' in values:
+        values['labels'] = select_related_objects(Label.objects.filter(board=board), values['labels'], 'labels')
+    if 'assignees' in values:
+        users = {user.uuid: user for user in get_board_users(board)}
+        if not set(values['assignees']) <= set(users):
+            raise ValidationError({'assignees': 'One or more items are not members of this board.'})
+        values['assignees'] = [users[uuid] for uuid in set(values['assignees'])]
+    return values
+
+
+@transaction.atomic
+def create_once(request, model, create):
+    """Runs a creation. With an Idempotency-Key, a repeated request returns the object created the first time."""
+    key = request.headers.get('Idempotency-Key', '')
+    if not key:
+        return create()
+    if len(key) > 100:
+        raise ValidationError('The Idempotency-Key must have at most 100 characters.')
+    assistant = request.auth.assistant
+    fingerprint = sha256(f'{request.method} {request.path}\n'.encode() + request.body).hexdigest()
+    saved, is_new = IdempotentRequest.objects.get_or_create(
+        assistant=assistant, key=key, defaults={'tenant': assistant.tenant, 'fingerprint': fingerprint})
+    if not is_new:
+        if saved.fingerprint != fingerprint:
+            raise ValidationError('This Idempotency-Key was already used with a different request.')
+        return get_or_404(request, model, saved.object_uuid)
+    created = create()
+    saved.object_uuid = created.uuid
+    saved.save()
+    return created
+
+
+# Identity
+
+@api.get('/me', response={200: schemas.MeOut, **ERRORS}, tags=['Identity'], summary='Your identity')
+def get_me(request):
+    return serializers.me(request.auth.assistant)
+
+
+@api.get('/me/cards', response={200: schemas.CardListOut, **ERRORS}, tags=['Identity'],
+         summary='Cards assigned to you')
+def list_my_cards(request, include_completed: bool = False, offset: int = Query(0, ge=0)):
+    cards = Card.objects.filter(assignees=request.user)
+    if not include_completed:
+        cards = cards.filter(completed=False)
+    return list_cards(request, cards, offset)
+
+
+def list_cards(request, cards, offset):
+    cards = cards.filter(
+        uuid__in=Card.objects.accessible_by(request.user).values('uuid'), archived_at=None, column__archived_at=None,
+    ).order_by('due_date', 'created')
+    page = with_counts(cards).select_related('column__board')[offset:offset + CARDS_PAGE_SIZE]
+    return {'total': cards.count(), 'cards': [serializers.card_summary(request, card) for card in page]}
+
+
+@api.get('/organizations', response={200: list[schemas.OrganizationOut], **ERRORS}, tags=['Identity'],
+         summary='Organizations where you have a role for all boards')
+def list_organizations(request):
+    return [serializers.organization(item) for item in Organization.objects.accessible_by(request.user)]
+
+
+@api.get('/changes', response={200: schemas.ChangeListOut, **ERRORS}, tags=['Identity'],
+         summary='Changes in your boards since a date')
+def list_changes(request, since: datetime, board: UUID = None, include_own: bool = False):
+    if timezone.is_naive(since):
+        raise ValidationError({'since': 'Include the time zone. Example: 2027-01-15T12:00:00Z.'})
+    until = max(since, timezone.now() - CHANGES_DELAY)
+    boards = Board.objects.accessible_by(request.user)
+    if board:
+        boards = boards.filter(uuid=get_or_404(request, Board, board).uuid)
+    entries = ActivityEntry.objects.filter(
+        board_uuid__in=boards.values('uuid'), created__gt=since, created__lte=until,
+    ).exclude(permission=MEMBERS_MANAGE).select_related('organization').order_by('created')
+    if not include_own:
+        entries = entries.exclude(user=request.user)
+    page = list(entries[:CHANGES_PAGE_SIZE + 1])
+    has_more = len(page) > CHANGES_PAGE_SIZE
+    page = page[:CHANGES_PAGE_SIZE]
+    return {
+        'changes': [serializers.change(entry) for entry in page], 'has_more': has_more,
+        'next_since': page[-1].created if has_more else until,
+    }
+
+
+# Boards
+
+@api.get('/boards', response={200: list[schemas.BoardSummaryOut], **ERRORS}, tags=['Boards'], summary='Your boards')
+def list_boards(request):
+    boards = Board.objects.accessible_by(request.user).select_related('organization')
+    return [serializers.board_summary(request, board) for board in boards]
+
+
+@api.post('/boards', response={201: schemas.BoardOut, **ERRORS}, tags=['Boards'], summary='Create a board')
+def create_board(request, payload: schemas.BoardIn):
+    organization = get_or_404(request, Organization, payload.organization)
+    board = create_once(request, Board, lambda: services.create_board(
+        request.actor, organization, payload.name, payload.description, payload.color))
+    return 201, serializers.board(request, board)
+
+
+@api.get('/boards/{uuid}', response={200: schemas.BoardOut, **ERRORS}, tags=['Boards'],
+         summary='A board with its columns, cards, labels and members')
+def get_board(request, uuid: UUID, search: str = '', label: UUID = None, assignee: UUID = None,
+              due: DueOption = None):
+    board = get_or_404(request, Board, uuid)
+    filters = {'search': search, 'due': due or ''}
+    if label:
+        filters['label'] = select_related_objects(Label.objects.filter(board=board), [label], 'label')[0]
+    if assignee:
+        users = {user.uuid: user for user in get_board_users(board)}
+        if assignee not in users:
+            raise ValidationError({'assignee': 'Not a member of this board.'})
+        filters['assignee'] = users[assignee]
+    return serializers.board(request, board, **filters)
+
+
+@api.patch('/boards/{uuid}', response={200: schemas.BoardOut, **ERRORS}, tags=['Boards'], summary='Edit a board')
+def update_board(request, uuid: UUID, payload: schemas.BoardPatch):
+    board = get_or_404(request, Board, uuid)
+    services.update_board(request.actor, board, payload.dict(exclude_unset=True))
+    return serializers.board(request, board)
+
+
+@api.get('/boards/{uuid}/archived', response={200: schemas.ArchivedOut, **ERRORS}, tags=['Boards'],
+         summary='Archived columns and cards')
+def list_archived(request, uuid: UUID):
+    board = get_or_404(request, Board, uuid)
+    cards = with_counts(Card.objects.filter(column__board=board).exclude(archived_at=None)).select_related(
+        'column__board')
+    return {
+        'columns': [serializers.column(item) for item in board.columns.exclude(archived_at=None)],
+        'cards': [serializers.card_summary(request, card) for card in cards],
+    }
+
+
+# Columns
+
+@api.post('/boards/{uuid}/columns', response={201: schemas.ColumnOut, **ERRORS}, tags=['Columns'],
+          summary='Add a column at the end')
+def create_column(request, uuid: UUID, payload: schemas.ColumnIn):
+    board = get_or_404(request, Board, uuid)
+    column = create_once(request, Column, lambda: services.create_column(request.actor, board, payload.name))
+    return 201, serializers.column(column)
+
+
+@api.patch('/columns/{uuid}', response={200: schemas.ColumnOut, **ERRORS}, tags=['Columns'],
+           summary='Rename a column')
+def update_column(request, uuid: UUID, payload: schemas.ColumnIn):
+    return serializers.column(services.rename_column(request.actor, get_or_404(request, Column, uuid), payload.name))
+
+
+@api.post('/columns/{uuid}/move', response={200: schemas.ColumnOut, **ERRORS}, tags=['Columns'],
+          summary='Move a column')
+def move_column(request, uuid: UUID, payload: schemas.ColumnMoveIn):
+    column = services.move_column(request.actor, get_or_404(request, Column, uuid), position=payload.position)
+    return serializers.column(column)
+
+
+@api.post('/columns/{uuid}/archive', response={200: schemas.ColumnOut, **ERRORS}, tags=['Columns'],
+          summary='Archive a column and hide its cards')
+def archive_column(request, uuid: UUID):
+    return serializers.column(services.archive(request.actor, get_or_404(request, Column, uuid)))
+
+
+@api.post('/columns/{uuid}/restore', response={200: schemas.ColumnOut, **ERRORS}, tags=['Columns'],
+          summary='Restore an archived column')
+def restore_column(request, uuid: UUID):
+    return serializers.column(services.restore(request.actor, get_or_404(request, Column, uuid)))
+
+
+@api.delete('/columns/{uuid}', response={204: None, **ERRORS}, tags=['Columns'],
+            summary='Permanently delete an archived column and its cards')
+def delete_column(request, uuid: UUID):
+    services.delete_archived(request.actor, get_or_404(request, Column, uuid))
+    return 204, None
+
+
+# Labels
+
+@api.post('/boards/{uuid}/labels', response={201: schemas.LabelOut, **ERRORS}, tags=['Labels'],
+          summary='Add a label to a board')
+def create_label(request, uuid: UUID, payload: schemas.LabelIn):
+    board = get_or_404(request, Board, uuid)
+    label = create_once(request, Label, lambda: services.save_label(
+        request.actor, board, None, payload.name, payload.color))
+    return 201, serializers.label(label)
+
+
+@api.patch('/labels/{uuid}', response={200: schemas.LabelOut, **ERRORS}, tags=['Labels'], summary='Edit a label')
+def update_label(request, uuid: UUID, payload: schemas.LabelPatch):
+    label = get_or_404(request, Label, uuid)
+    values = {'name': label.name, 'color': label.color, **payload.dict(exclude_unset=True)}
+    return serializers.label(services.save_label(request.actor, label.board, label, **values))
+
+
+@api.delete('/labels/{uuid}', response={204: None, **ERRORS}, tags=['Labels'],
+            summary='Permanently delete a label')
+def delete_label(request, uuid: UUID):
+    services.delete_label(request.actor, get_or_404(request, Label, uuid))
+    return 204, None
+
+
+# Cards
+
+@api.get('/cards', response={200: schemas.CardListOut, **ERRORS}, tags=['Cards'],
+         summary='Search cards in all your boards')
+def search_cards(request, search: str = '', due: DueOption = None, offset: int = Query(0, ge=0)):
+    return list_cards(request, filter_cards(Card.objects.all(), search=search, due=due or ''), offset)
+
+
+@api.post('/columns/{uuid}/cards', response={201: schemas.CardOut, **ERRORS}, tags=['Cards'],
+          summary='Create a card in a column')
+def create_card(request, uuid: UUID, payload: schemas.CardIn):
+    column = get_or_404(request, Column, uuid)
+    card = create_once(request, Card, lambda: services.create_card(
+        request.actor, column, **get_card_values(column.board, payload)))
+    return 201, serializers.card(request, card)
+
+
+@api.get('/cards/{uuid}', response={200: schemas.CardOut, **ERRORS}, tags=['Cards'],
+         summary='A card with its checklists and comments')
+def get_card(request, uuid: UUID):
+    return serializers.card(request, get_or_404(request, Card, uuid))
+
+
+@api.patch('/cards/{uuid}', response={200: schemas.CardOut, **ERRORS}, tags=['Cards'], summary='Edit a card')
+def update_card(request, uuid: UUID, payload: schemas.CardPatch):
+    card = get_or_404(request, Card, uuid)
+    values = get_card_values(card.scope_board, payload)
+    version = values.pop('version')
+    return serializers.card(request, services.update_card(request.actor, card, values, version))
+
+
+@api.post('/cards/{uuid}/move', response={200: schemas.CardOut, **ERRORS}, tags=['Cards'],
+          summary='Move a card to a column or position of the same board')
+def move_card(request, uuid: UUID, payload: schemas.CardMoveIn):
+    card = get_or_404(request, Card, uuid)
+    column = get_or_404(request, Column, payload.column)
+    return serializers.card(request, services.move_card(request.actor, card, column, position=payload.position))
+
+
+@api.post('/cards/{uuid}/archive', response={200: schemas.CardOut, **ERRORS}, tags=['Cards'],
+          summary='Archive a card')
+def archive_card(request, uuid: UUID):
+    return serializers.card(request, services.archive(request.actor, get_or_404(request, Card, uuid)))
+
+
+@api.post('/cards/{uuid}/restore', response={200: schemas.CardOut, **ERRORS}, tags=['Cards'],
+          summary='Restore an archived card')
+def restore_card(request, uuid: UUID):
+    return serializers.card(request, services.restore(request.actor, get_or_404(request, Card, uuid)))
+
+
+@api.delete('/cards/{uuid}', response={204: None, **ERRORS}, tags=['Cards'],
+            summary='Permanently delete an archived card')
+def delete_card(request, uuid: UUID):
+    services.delete_archived(request.actor, get_or_404(request, Card, uuid))
+    return 204, None
+
+
+# Checklists
+
+@api.post('/cards/{uuid}/checklists', response={201: schemas.ChecklistOut, **ERRORS}, tags=['Checklists'],
+          summary='Add a checklist to a card')
+def create_checklist(request, uuid: UUID, payload: schemas.ChecklistIn):
+    card = get_or_404(request, Card, uuid)
+
+    def create():
+        checklist = services.create_checklist(request.actor, card, payload.title)
+        for text in payload.items:
+            services.create_checklist_item(request.actor, checklist, text)
+        return checklist
+
+    return 201, serializers.checklist(create_once(request, Checklist, create))
+
+
+@api.patch('/checklists/{uuid}', response={200: schemas.ChecklistOut, **ERRORS}, tags=['Checklists'],
+           summary='Rename a checklist')
+def update_checklist(request, uuid: UUID, payload: schemas.ChecklistPatch):
+    checklist = get_or_404(request, Checklist, uuid)
+    return serializers.checklist(services.rename_checklist(request.actor, checklist, payload.title))
+
+
+@api.delete('/checklists/{uuid}', response={204: None, **ERRORS}, tags=['Checklists'],
+            summary='Permanently delete a checklist')
+def delete_checklist(request, uuid: UUID):
+    services.delete_checklist(request.actor, get_or_404(request, Checklist, uuid))
+    return 204, None
+
+
+@api.post('/checklists/{uuid}/items', response={201: schemas.ChecklistItemOut, **ERRORS}, tags=['Checklists'],
+          summary='Add an item to a checklist')
+def create_checklist_item(request, uuid: UUID, payload: schemas.ChecklistItemIn):
+    checklist = get_or_404(request, Checklist, uuid)
+    item = create_once(request, ChecklistItem, lambda: services.create_checklist_item(
+        request.actor, checklist, payload.text, payload.completed))
+    return 201, serializers.checklist_item(item)
+
+
+@api.patch('/checklist-items/{uuid}', response={200: schemas.ChecklistItemOut, **ERRORS}, tags=['Checklists'],
+           summary='Edit, complete or reopen a checklist item')
+def update_checklist_item(request, uuid: UUID, payload: schemas.ChecklistItemPatch):
+    item = get_or_404(request, ChecklistItem, uuid)
+    return serializers.checklist_item(
+        services.update_checklist_item(request.actor, item, payload.dict(exclude_unset=True)))
+
+
+@api.delete('/checklist-items/{uuid}', response={204: None, **ERRORS}, tags=['Checklists'],
+            summary='Permanently delete a checklist item')
+def delete_checklist_item(request, uuid: UUID):
+    services.delete_checklist_item(request.actor, get_or_404(request, ChecklistItem, uuid))
+    return 204, None
+
+
+# Comments
+
+@api.post('/cards/{uuid}/comments', response={201: schemas.CommentOut, **ERRORS}, tags=['Comments'],
+          summary='Comment on a card')
+def create_comment(request, uuid: UUID, payload: schemas.CommentIn):
+    card = get_or_404(request, Card, uuid)
+    comment = create_once(request, Comment, lambda: services.create_comment(request.actor, card, payload.text))
+    return 201, serializers.comment(comment)
+
+
+@api.patch('/comments/{uuid}', response={200: schemas.CommentOut, **ERRORS}, tags=['Comments'],
+           summary='Edit your comment')
+def update_comment(request, uuid: UUID, payload: schemas.CommentIn):
+    comment = get_or_404(request, Comment, uuid)
+    return serializers.comment(services.update_comment(request.actor, comment, payload.text))
+
+
+@api.delete('/comments/{uuid}', response={204: None, **ERRORS}, tags=['Comments'],
+            summary='Permanently delete your comment')
+def delete_comment(request, uuid: UUID):
+    services.delete_comment(request.actor, get_or_404(request, Comment, uuid))
+    return 204, None

@@ -1,0 +1,123 @@
+"""Plain representations of the objects. They are written field by field so that an internal field, such as the
+numeric id, is never exposed by accident."""
+
+from django.urls import reverse
+from django.utils import translation
+
+from activity.sentences import describe
+from boards.models import Card
+from boards.queries import get_columns, with_counts
+from core.permissions import ROLE_ORDER
+from tenancy.models import RoleAssignment
+from tenancy.services import get_members
+
+
+def member(user):
+    return {'uuid': user.uuid, 'name': str(user), 'kind': user.kind}
+
+
+def organization(target):
+    return {'uuid': target.uuid, 'name': target.name}
+
+
+def me(assistant):
+    return {
+        **member(assistant.user), 'description': assistant.description,
+        'organization': organization(assistant.organization),
+    }
+
+
+def label(target):
+    return {'uuid': target.uuid, 'name': target.name, 'color': target.color}
+
+
+def column(target):
+    return {
+        'uuid': target.uuid, 'name': target.name, 'position': target.position,
+        'archived': target.archived_at is not None,
+    }
+
+
+def card_summary(request, target):
+    """Expects a card loaded with with_counts()."""
+    return {
+        'uuid': target.uuid, 'title': target.title, 'board_uuid': target.column.board.uuid,
+        'column_uuid': target.column.uuid, 'position': target.position, 'start_date': target.start_date,
+        'due_date': target.due_date, 'completed': target.completed, 'archived': target.archived_at is not None,
+        'labels': [label(item) for item in target.labels.all()],
+        'assignees': [member(user) for user in target.assignees.all()], 'version': target.version,
+        'checklist_items_total': target.items_total, 'checklist_items_completed': target.items_completed,
+        'comments_total': target.comments_total,
+        'url': request.build_absolute_uri(reverse('card_detail', args=[target.uuid])),
+    }
+
+
+def checklist_item(target):
+    return {'uuid': target.uuid, 'text': target.text, 'completed': target.completed}
+
+
+def checklist(target):
+    return {'uuid': target.uuid, 'title': target.title, 'items': [checklist_item(item) for item in target.items.all()]}
+
+
+def comment(target):
+    return {
+        'uuid': target.uuid, 'author': member(target.author) if target.author else None,
+        'author_name': target.author_name, 'text': target.text, 'created': target.created,
+        'edited_at': target.edited_at,
+    }
+
+
+def card(request, target):
+    loaded = with_counts(Card.objects.filter(uuid=target.uuid).select_related('column__board')).get()
+    return {
+        **card_summary(request, loaded), 'description': loaded.description,
+        'checklists': [checklist(item) for item in loaded.checklists.prefetch_related('items')],
+        'comments': [comment(item) for item in loaded.comments.select_related('author')],
+    }
+
+
+def get_role(user, board):
+    roles = RoleAssignment.objects.filter(user=user, board=board) | RoleAssignment.objects.filter(
+        user=user, organization=board.organization)
+    return max((assignment.role for assignment in roles), key=ROLE_ORDER.index)
+
+
+def board_summary(request, target):
+    return {
+        'uuid': target.uuid, 'name': target.name, 'description': target.description, 'color': target.color,
+        'organization': organization(target.organization), 'role': get_role(request.user, target),
+        'url': request.build_absolute_uri(reverse('board_detail', args=[target.uuid])),
+    }
+
+
+def board(request, target, **filters):
+    columns = []
+    for item in get_columns(target, **filters):
+        cards = []
+        for item_card in item.active_cards:
+            item_card.column = item
+            cards.append(card_summary(request, item_card))
+        columns.append({**column(item), 'cards': cards})
+    return {
+        **board_summary(request, target), 'columns': columns, 'labels': [label(item) for item in target.labels.all()],
+        'members': [
+            {**member(item['user']), 'role': 'owner' if item.get('is_owner') else item['role']}
+            for item in get_members(target)
+        ],
+    }
+
+
+def change(entry):
+    if entry.object_type == 'card':
+        card_uuid = entry.object_uuid
+    else:
+        card_uuid = entry.parent_uuid if entry.parent_type == 'card' else None
+    with translation.override('en'):
+        summary = f'{entry.user_name} {describe(entry)}'
+    return {
+        'uuid': entry.uuid, 'created': entry.created, 'author_name': entry.user_name,
+        'author_is_assistant': entry.user_is_assistant, 'action': entry.action, 'object_type': entry.object_type,
+        'object_uuid': entry.object_uuid, 'object_name': entry.object_name, 'card_uuid': card_uuid,
+        'board_uuid': entry.board_uuid, 'board_name': entry.board_name, 'summary': summary, 'changes': entry.changes,
+    }
