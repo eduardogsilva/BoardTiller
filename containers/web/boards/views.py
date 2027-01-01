@@ -26,7 +26,7 @@ from boards.display import VIEW_ICONS, display, parse_start
 from boards.finding import save_opened
 from boards.forms import (
     BackgroundForm, BoardFilterForm, BoardForm, CardForm, ColumnForm, CommentForm, DisplayForm, DuplicateBoardForm,
-    FunctionsForm, LabelForm, NewCardForm, NewColumnForm, PLANNING_FIELDS,
+    FunctionsForm, LabelForm, DecisionForm, NewCardForm, NewColumnForm, PLANNING_FIELDS,
 )
 from boards.models import (
     Attachment, Board, BoardBackground, BoardPreference, Card, Checklist, ChecklistItem, Column, Comment, Label,
@@ -133,7 +133,7 @@ def get_filters(board, values, users):
     values = form.cleaned_data
     return form, {
         'search': values['q'], 'label': values['label'], 'assignee': values['assignee'], 'due': values['due'],
-        'epic': values.get('epic')}
+        'epic': values.get('epic'), 'is_waiting': bool(values['decision'])}
 
 
 @login_required
@@ -674,6 +674,24 @@ def card_add(request, board_uuid):
     return render(request, 'generic_form.html', {
         'form': form, 'page_title': _('New card'), 'closes_dialog': True, 'focus_first': True,
         'submit_label': _('Add card'), 'cancel_url': reverse('board_detail', args=[board.uuid]),
+    })
+
+
+@login_required
+def card_decision(request, card_uuid):
+    """Requests a decision with a question, or answers the one that is pending."""
+    card = Card.objects.get_editable_or_404(request.user, uuid=card_uuid)
+    if 'answer' in request.POST:
+        run(request, services.answer_decision, card, request.POST['answer'].strip(), success=_('Decision recorded.'))
+        return redirect('card_detail', card.uuid)
+    form = DecisionForm(request.POST or None, instance=card)
+    if form.is_valid():
+        run(request, services.update_card, get_card(request, card.uuid), form.cleaned_data,
+            success=_('Decision requested.') if form.cleaned_data['decision_request'] else _('Request withdrawn.'))
+        return redirect('card_detail', card.uuid)
+    return render(request, 'generic_form.html', {
+        'form': form, 'page_title': _('Request decision'), 'focus_first': True, 'submit_label': _('Save'),
+        'cancel_url': reverse('card_detail', args=[card.uuid]),
     })
 
 

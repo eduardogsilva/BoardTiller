@@ -54,7 +54,7 @@ def card_summary(request, target):
         'entered_column_at': target.entered_column_at, 'type': target.type, 'points': target.points,
         'epic_uuid': target.epic.uuid if target.epic else None,
         'sprint_uuid': target.sprint.uuid if target.sprint else None, 'labels': [label(item) for item in target.labels.all()],
-        'assignees': [member(user) for user in target.assignees.all()], 'version': target.version,
+        'assignees': [member(user) for user in target.assignees.all()], 'decision_request': target.decision_request, 'version': target.version,
         'checklist_items_total': target.items_total, 'checklist_items_completed': target.items_completed,
         'comments_total': target.comments_total, 'attachments_total': target.attachments_total,
         'url': request.build_absolute_uri(reverse('card_detail', args=[target.uuid])),
@@ -172,7 +172,7 @@ def board(request, target, **filters):
             cards.append(card_summary(request, item_card))
         columns.append({**column(item), 'cards': cards})
     return {
-        **board_summary(request, target), 'columns': columns, 'labels': [label(item) for item in target.labels.all()],
+        **board_summary(request, target), 'assistant_instructions': target.assistant_instructions, 'columns': columns, 'labels': [label(item) for item in target.labels.all()],
         'epics': [epic(item) for item in target.epics.all()],
         'sprints': [sprint(item) for item in target.sprints.exclude(status=Sprint.Status.COMPLETED)],
         'members': [

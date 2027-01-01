@@ -34,6 +34,10 @@ def get_my_cards(user):
     return get_open_cards(user).filter(assignees=user, completed=False)
 
 
+def get_pending_decisions(user):
+    return get_open_cards(user).exclude(decision_request='')
+
+
 def group_by_due_date(cards):
     today = timezone.localdate()
     groups = [

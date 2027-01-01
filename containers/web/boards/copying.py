@@ -159,7 +159,7 @@ def duplicate_board(actor, board, organization=None, include_cards=False, **valu
     values = {'name': get_copy_name(board.name, 100), 'description': board.description, **values}
     new = services.create_board(
         actor, organization, source=board, glass=board.glass, mode=board.mode,
-        shows_column_age=board.shows_column_age, **values)
+        shows_column_age=board.shows_column_age, assistant_instructions=board.assistant_instructions, **values)
     background = BoardBackground.objects.filter(board=board).first()
     if background:
         BoardBackground.objects.create(

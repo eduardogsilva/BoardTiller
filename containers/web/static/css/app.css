@@ -3158,3 +3158,40 @@ button.avatar:focus-visible,
         inset: 0 0 0 auto;
     }
 }
+
+.decision {
+    padding: .75rem;
+    background: var(--tblr-warning-lt);
+    border-radius: var(--tblr-border-radius);
+}
+
+.decision-mark {
+    font-weight: 600;
+}
+
+.decision-mark .ti,
+.decision > div > .ti {
+    color: var(--tblr-warning);
+}
+
+.work-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 2rem;
+}
+
+.work-totals dt {
+    color: var(--tblr-secondary);
+    font-weight: 400;
+}
+
+.work-totals dd {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.work-card > summary {
+    min-height: 1.75rem;
+    cursor: pointer;
+}

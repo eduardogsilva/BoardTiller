@@ -11,6 +11,7 @@ from tenancy.access import TenantModel, TenantQuerySet
 class Kind(models.TextChoices):
     ASSIGNED = 'assigned', _('Assigned to me')
     MENTION = 'mention', _('Mentions')
+    DECISION = 'decision', _('Decision requests')
     COMMENT = 'comment', _('Comments on my cards')
     DUE = 'due', _('Due dates of my cards')
     CHANGE = 'change', _('Other changes to my cards')

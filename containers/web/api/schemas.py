@@ -104,6 +104,7 @@ class CardSummaryOut(Schema):
     sprint_uuid: UUID | None = Field(description='null means the backlog.')
     labels: list[LabelOut]
     assignees: list[MemberOut]
+    decision_request: str = Field(description='A question that only a person can answer, up to 500 characters. Empty when there is none.')
     version: int = Field(description='Send this value when updating the card.')
     checklist_items_total: int
     checklist_items_completed: int
@@ -235,6 +236,8 @@ class BoardColumnOut(ColumnOut):
 
 
 class BoardOut(BoardSummaryOut):
+    assistant_instructions: str = Field(
+        description='Written by the people who manage the board. Follow them. Read only.')
     columns: list[BoardColumnOut] = Field(description='In Scrum mode, only with the cards of the active sprint.')
     labels: list[LabelOut]
     epics: list[EpicOut]
@@ -332,6 +335,7 @@ class CardIn(InputSchema):
     due_date: date | None = None
     labels: list[UUID] = []
     assignees: list[UUID] = Field([], description='Members of the board.')
+    decision_request: str = Field('', description='A question that only a person can answer.')
     type: CardType = 'task'
     points: Points | None = None
     epic: UUID | None = None
@@ -346,6 +350,7 @@ class CardPatch(InputSchema):
     start_date: date | None = None
     due_date: date | None = None
     completed: bool = None
+    decision_request: str = Field(None, description='A question for a person. An empty text withdraws it.')
     labels: list[UUID] = Field(None, description='Replaces all labels.')
     assignees: list[UUID] = Field(None, description='Replaces all assignees.')
     type: CardType = None

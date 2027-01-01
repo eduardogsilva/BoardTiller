@@ -24,10 +24,15 @@ def search(request):
 def my_cards(request):
     cards = finding.get_my_cards(request.user)
     auto_refresh = AutoRefresh(request, AutoRefresh.UPDATED, querysets=[
-        cards, Board.objects.accessible_by(request.user)])
-    found = finding.with_details(cards).order_by('due_date', 'created')
+        cards, finding.get_pending_decisions(request.user), Board.objects.accessible_by(request.user)])
+    decisions = list(finding.with_details(finding.get_pending_decisions(request.user)).order_by('updated'))
+    found = finding.with_details(cards).exclude(
+        uuid__in=[card.uuid for card in decisions]).order_by('due_date', 'created')
+    groups = finding.group_by_due_date(found)
+    if decisions:
+        groups.insert(0, {'name': _('Waiting for a decision'), 'cards': decisions})
     return auto_refresh.render('boards/my_cards.html', 'boards/includes/my_cards_block.html', {
-        'page_title': _('My cards'), 'groups': finding.group_by_due_date(found)})
+        'page_title': _('My cards'), 'groups': groups})
 
 
 @require_POST

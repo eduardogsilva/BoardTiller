@@ -30,6 +30,9 @@ class Board(TenantModel):
     name = models.CharField(_('name'), max_length=100)
     description = models.TextField(
         _('description'), max_length=2000, validators=[MaxLengthValidator(2000)], blank=True)
+    # Every assistant that reads the board receives them.
+    assistant_instructions = models.TextField(
+        _('instructions for AI assistants'), max_length=5000, validators=[MaxLengthValidator(5000)], blank=True)
     color = models.CharField(_('color'), max_length=10, choices=COLOR_CHOICES, default=DEFAULT_COLOR)
     # How translucent the columns and cards are, from 0 to 100.
     glass = models.PositiveSmallIntegerField(_('glass effect'), default=50, validators=[MaxValueValidator(100)])
@@ -300,6 +303,8 @@ class Card(BoardItem):
     title = models.CharField(_('title'), max_length=250)
     description = models.TextField(
         _('description'), max_length=50000, validators=[MaxLengthValidator(50000)], blank=True)
+    # A question that only a person can answer. Empty when there is none pending.
+    decision_request = models.CharField(_('decision request'), max_length=500, blank=True)
     start_date = models.DateField(_('start date'), null=True, blank=True)
     due_date = models.DateField(_('due date'), null=True, blank=True)
     completed = models.BooleanField(_('completed'), default=False)

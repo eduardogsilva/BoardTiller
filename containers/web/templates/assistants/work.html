@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n core_tags %}
+
+{% block breadcrumb %}<a href="{% url 'assistant_detail' assistant.uuid %}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ assistant }}</a>{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <div class="nav nav-pills flex-wrap">{% for value, label in periods %}<a href="?days={{ value }}" class="nav-link{% if value == period %} active{% endif %}"{% if value == period %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</div>
+  {% if boards %}<form method="post" class="ms-md-auto">{% csrf_token %}<input type="hidden" name="seen_at" value="{{ opened_at }}"><button type="submit" class="btn btn-primary"><i class="ti ti-checks me-2" aria-hidden="true"></i>{% translate "Mark as reviewed" %}</button></form>{% endif %}
+</div>
+<p class="text-secondary">{% blocktranslate with date=since|date:"SHORT_DATETIME_FORMAT" %}Changes since {{ date }}.{% endblocktranslate %}</p>
+{% if totals %}<dl class="work-totals">{% for name, total in totals %}<div><dt>{{ name }}</dt><dd>{{ total }}</dd></div>{% endfor %}</dl>{% endif %}
+{% for board in boards %}
+<section class="card mb-3">
+  <div class="card-header"><h2 class="card-title">{% if board.url %}<a href="{{ board.url }}">{{ board.name }}</a>{% else %}{{ board.name }}{% endif %}</h2></div>
+  <div class="list-group list-group-flush">
+    {% for card in board.cards %}
+    <details class="list-group-item work-card">
+      <summary><span class="text-break">{{ card.name|default:_("Columns, labels and other items") }}</span> <span class="badge badge-pill">{{ card.entries|length }}</span></summary>
+      {% if card.url %}<a href="{{ card.url }}" class="btn btn-sm mt-2" data-dialog>{% translate "Open card" %}</a>{% endif %}
+      <ul class="activity-list">{% for entry in card.entries %}{% include "activity/includes/entry.html" %}{% endfor %}</ul>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+{% empty %}
+<div class="card">{% include "includes/empty.html" with icon="ti-checks" title=_("No changes in this period") %}</div>
+{% endfor %}
+{% if hidden %}<p class="text-secondary">{% blocktranslate count total=hidden %}{{ total }} older change is not displayed.{% plural %}{{ total }} older changes are not displayed.{% endblocktranslate %}</p>{% endif %}
+{% endblock %}

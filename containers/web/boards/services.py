@@ -22,9 +22,9 @@ from core.permissions import (
 from tenancy.access import require_actor_permission, require_permission, user_can
 from tenancy.services import get_board_users, remove_lost_assignees
 
-BOARD_FIELDS = ['name', 'description', 'color']
+BOARD_FIELDS = ['name', 'description', 'color', 'assistant_instructions']
 SCRUM_FIELDS = ['type', 'points', 'epic', 'sprint']
-CARD_FIELDS = ['title', 'description', 'start_date', 'due_date', 'completed', 'labels', 'assignees']
+CARD_FIELDS = ['title', 'description', 'decision_request', 'start_date', 'due_date', 'completed', 'labels', 'assignees']
 
 
 def lock_board(board):
@@ -493,6 +493,19 @@ def create_comment(actor, card, text):
         author_is_assistant=actor.is_assistant, text=text,
     )
     return save_new(actor, comment, COMMENTS_MANAGE, ['text'])
+
+
+@transaction.atomic
+def answer_decision(actor, card, text):
+    """Keeps the question and the answer in a comment, and ends the request."""
+    begin(actor, CARDS_MANAGE, card)
+    if not card.decision_request:
+        raise ValidationError(_('This request was already answered.'))
+    if not text:
+        raise ValidationError(_('Enter the answer.'))
+    comment = create_comment(actor, card, f'> {card.decision_request}\n\n{text}')
+    update_card(actor, card, {'decision_request': ''})
+    return comment
 
 
 def can_delete_comment(user, comment):

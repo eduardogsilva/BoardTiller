@@ -40,7 +40,7 @@ def search_cards(cards, search):
     return cards
 
 
-def filter_cards(cards, search='', label=None, assignee=None, due='', epic=None):
+def filter_cards(cards, search='', label=None, assignee=None, due='', epic=None, is_waiting=False):
     if search:
         cards = search_cards(cards, search)
     if label:
@@ -49,6 +49,8 @@ def filter_cards(cards, search='', label=None, assignee=None, due='', epic=None)
         cards = cards.filter(assignees=assignee)
     if epic:
         cards = cards.filter(epic=epic)
+    if is_waiting:
+        cards = cards.exclude(decision_request='')
     today = timezone.localdate()
     if due == DueFilter.OVERDUE:
         cards = cards.filter(due_date__lt=today, completed=False)

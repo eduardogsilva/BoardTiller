@@ -25,6 +25,8 @@ def describe_notification(notification):
         return _('%(name)s assigned you to "%(card)s".') % values
     if notification.kind == Kind.MENTION:
         return _('%(name)s mentioned you on "%(card)s".') % values
+    if notification.kind == Kind.DECISION:
+        return _('%(name)s requested a decision on "%(card)s".') % values
     sentence = f'{name} {describe(entry)}.'
     others = notification.total - 1
     if others:
@@ -34,10 +36,11 @@ def describe_notification(notification):
 
 
 def get_excerpt(notification):
-    """The beginning of the comment, for comments and mentions."""
+    """The beginning of the comment, for comments and mentions, or the question of a decision request."""
     entry = notification.entry
-    if entry is None or entry.object_type != 'comment':
+    field = 'decision_request' if notification.kind == Kind.DECISION else 'text'
+    if entry is None or field == 'text' and entry.object_type != 'comment':
         return ''
-    text = next((change.get('after', '') for change in entry.changes if change['field'] == 'text'), '')
+    text = next((change.get('after', '') for change in entry.changes if change['field'] == field), '')
     text = ' '.join(text.split())
     return text if len(text) <= 200 else f'{text[:197]}...'

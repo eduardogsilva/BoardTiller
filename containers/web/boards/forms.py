@@ -35,8 +35,11 @@ class BoardForm(HelperMixin, forms.ModelForm):
 
     class Meta:
         model = Board
-        fields = ['name', 'organization', 'color', 'description']
-        widgets = {'description': forms.Textarea(attrs={'rows': 3}), 'color': ColorInput()}
+        fields = ['name', 'organization', 'color', 'description', 'assistant_instructions']
+        widgets = {
+            'description': forms.Textarea(attrs={'rows': 3}), 'color': ColorInput(),
+            'assistant_instructions': forms.Textarea(attrs={'rows': 4})}
+        help_texts = {'assistant_instructions': _('Sent to every assistant that reads this board. Supports Markdown.')}
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
@@ -53,11 +56,12 @@ class BoardForm(HelperMixin, forms.ModelForm):
             self.initial['color'] = suggestions.get(selected, DEFAULT_COLOR)
             self.fields['organization'].widget.attrs['data-suggested-colors'] = json.dumps(suggestions)
             boards = [(str(board.uuid), board.name) for board in Board.objects.accessible_by(user)]
+            del self.fields['assistant_instructions']
             self.fields['source'].choices = [*BOARD_TEMPLATES, *([(_('Your boards'), boards)] if boards else [])]
         else:
             del self.fields['source']
         self.helper.layout = Layout(*[
-            name for name in ('name', 'source', 'organization', 'color', 'description') if name in self.fields])
+            name for name in ('name', 'source', 'organization', 'color', 'description', 'assistant_instructions') if name in self.fields])
 
 
 class DuplicateBoardForm(HelperMixin, forms.ModelForm):
@@ -247,6 +251,9 @@ class BoardFilterForm(forms.Form):
     assignee = forms.ModelChoiceField(
         label=_('Assignee'), queryset=None, to_field_name='uuid', required=False, empty_label=_('All assignees'))
     due = forms.ChoiceField(label=_('Due date'), required=False, choices=[('', _('Any due date'))] + DueFilter.CHOICES)
+    decision = forms.ChoiceField(
+        label=_('Decision'), required=False,
+        choices=[('', _('All cards')), ('pending', _('Waiting for a decision'))])
 
     def __init__(self, *args, board, users, **kwargs):
         super().__init__(*args, **kwargs)
@@ -317,6 +324,15 @@ class TableColumnForm(HelperMixin, forms.ModelForm):
         values['options'] = values.get('options', '').splitlines()
         values['decimal_places'] = values.get('decimal_places') or 0
         return values
+
+
+class DecisionForm(HelperMixin, forms.ModelForm):
+    class Meta:
+        model = Card
+        fields = ['decision_request']
+        labels = {'decision_request': _('Question')}
+        help_texts = {'decision_request': _('The people who follow this card are notified. Leave it empty to withdraw.')}
+        widgets = {'decision_request': forms.Textarea(attrs={'rows': 3})}
 
 
 class NewCardForm(HelperMixin, forms.ModelForm):

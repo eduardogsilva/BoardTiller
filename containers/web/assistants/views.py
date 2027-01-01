@@ -1,7 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
@@ -9,6 +12,7 @@ from django.views.decorators.cache import never_cache
 from assistants.forms import ApiKeyForm, AssistantForm
 from assistants.models import ApiKey, Assistant
 from assistants.services import create_api_key, delete_assistant, revoke_api_key, save_assistant
+from assistants.work import get_period, summarize
 from core.actor import Actor
 from mcp.services import get_connections
 from tenancy.models import Organization
@@ -45,6 +49,29 @@ def assistant_detail(request, assistant_uuid):
         'page_title': str(assistant), 'assistant': assistant, 'api_keys': assistant.api_keys.all(),
         'connections': get_connections(assistant),
         'groups': groups.values(),
+    })
+
+
+@login_required
+def assistant_work(request, assistant_uuid):
+    """What the assistant did since the last review or in a period."""
+    assistant = Assistant.objects.get_accessible_or_404(request.user, uuid=assistant_uuid)
+    if request.method == 'POST':
+        # The moment when the page was opened: later changes stay for the next review.
+        seen_at = parse_datetime(request.POST.get('seen_at', ''))
+        if seen_at is None or timezone.is_naive(seen_at):
+            raise Http404
+        Assistant.objects.filter(uuid=assistant.uuid).update(reviewed_at=min(seen_at, timezone.now()))
+        messages.success(request, _('Work marked as reviewed.'))
+        return redirect('assistant_work', assistant.uuid)
+    opened_at = timezone.now()
+    period, since = get_period(assistant, request.GET.get('days'))
+    return render(request, 'assistants/work.html', {
+        'page_title': _('Work summary'), 'assistant': assistant, 'period': period, 'since': since,
+        'opened_at': opened_at.isoformat(), 'periods': [
+            *([('review', _('Since the last review'))] if assistant.reviewed_at else []),
+            ('1', _('Last 24 hours')), ('7', _('Last 7 days')), ('30', _('Last 30 days'))],
+        **summarize(request.user, assistant, since),
     })
 
 

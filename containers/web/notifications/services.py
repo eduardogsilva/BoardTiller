@@ -46,6 +46,15 @@ def get_followers(card):
     return set(card.assignees.all()) | creator
 
 
+def get_deciders(card, authors):
+    """The people who follow the card or, without any, the administrators of the board."""
+    from tenancy.services import get_members
+    people = {user for user in get_followers(card) if not user.is_assistant} - authors
+    return people or {
+        member['user'] for member in get_members(card.scope_board)
+        if member.get('is_owner') or member['role'] == 'admin'} - authors
+
+
 def is_reachable(user, board):
     return (not user.is_assistant and user.is_active and user_can(user, BOARDS_VIEW, board)
             and not MutedBoard.objects.filter(user=user, board=board).exists())
@@ -89,6 +98,8 @@ def notify(entry, target, details, starter=None):
         kinds = dict.fromkeys(kinds, Kind.COMMENT) if entry.action == 'created' else {}
         kinds.update(dict.fromkeys(details['mentioned'], Kind.MENTION))
     kinds.update(dict.fromkeys(details.get('added_assignees', ()), Kind.ASSIGNED))
+    if any(change['field'] == 'decision_request' and change.get('after') for change in entry.changes):
+        kinds.update(dict.fromkeys(get_deciders(card, {entry.user, starter}), Kind.DECISION))
     # Nobody is notified of what they did, nor of the automations they started.
     for author in (entry.user, starter):
         kinds.pop(author, None)

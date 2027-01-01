@@ -19,6 +19,8 @@ class Assistant(TenantModel):
     description = models.CharField(_('description'), max_length=200, blank=True)
     # The last time it reached the request limit of the API.
     limited_at = models.DateTimeField(null=True, editable=False)
+    # When its work was last reviewed. The next review starts there.
+    reviewed_at = models.DateTimeField(null=True, editable=False)
 
     view_permission = ASSISTANTS_MANAGE
     manage_permission = ASSISTANTS_MANAGE
