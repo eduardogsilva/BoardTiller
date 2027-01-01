@@ -84,16 +84,16 @@ Requirements:
 2. Choose the database and download its Compose file. Both are saved as `docker-compose.yml`. Data cannot be moved from
    one database to the other later.
 
-   **SQLite**, for personal use and small teams. It needs no database server and uses less memory:
-
-   ```bash
-   wget -O docker-compose.yml https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose-sqlite.yml
-   ```
-
-   **PostgreSQL**, for larger teams, with many people and AI assistants making changes at the same time:
+   **PostgreSQL** (recommended), for teams of any size:
 
    ```bash
    wget -O docker-compose.yml https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose-postgresql.yml
+   ```
+
+   **SQLite**, if you prefer a minimal installation, without a database server:
+
+   ```bash
+   wget -O docker-compose.yml https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose-sqlite.yml
    ```
 
 3. Download the settings:
@@ -218,16 +218,16 @@ application and the installed version. Updates are never installed automatically
    mv docker-compose.yml docker-compose.yml.old
    ```
 
-   With SQLite:
-
-   ```bash
-   wget -O docker-compose.yml https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose-sqlite.yml
-   ```
-
    With PostgreSQL:
 
    ```bash
    wget -O docker-compose.yml https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose-postgresql.yml
+   ```
+
+   With SQLite:
+
+   ```bash
+   wget -O docker-compose.yml https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose-sqlite.yml
    ```
 
    If you had changed the old file, make the same changes in the new one.
