@@ -1,14 +1,12 @@
 """Notice of a new version. The worker asks the update server, and the pages only read the stored answer."""
 
-import json
 import logging
 import re
 from datetime import timedelta
 from decimal import Decimal
-from http.client import HTTPException
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 
+import requests
 from django.conf import settings
 from django.utils import timezone
 
@@ -29,11 +27,11 @@ def get_server_url(name):
 
 def request_latest_version():
     """The newest version, or an empty text if the installed one is up to date."""
-    # The server refuses the default identification of Python.
-    request = Request(
-        get_server_url('check_updates'), headers={'User-Agent': f'{settings.APP_NAME}/{settings.VERSION}'})
-    with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-        answer = json.load(response)
+    response = requests.get(
+        get_server_url('check_updates'), timeout=TIMEOUT_SECONDS,
+        headers={'User-Agent': f'{settings.APP_NAME}/{settings.VERSION}'})
+    response.raise_for_status()
+    answer = response.json()
     if not answer['update_available']:
         return ''
     version = str(answer['current_version'])
@@ -50,7 +48,7 @@ def check_updates():
     try:
         check.latest_version = request_latest_version()
         check.next_check = now + CHECK_INTERVAL
-    except (OSError, HTTPException, ValueError, KeyError, TypeError) as error:
+    except (requests.RequestException, ValueError, KeyError, TypeError) as error:
         logger.warning('The update check failed: %s', error)
         check.latest_version = ''
         check.next_check = now + RETRY_INTERVAL
