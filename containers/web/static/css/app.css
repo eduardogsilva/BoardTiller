@@ -2705,12 +2705,16 @@ button.avatar:focus-visible,
     gap: .5rem;
 }
 
+/* It covers the field, so both have the same size. */
 .board-column-ghost {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: .5rem;
-    height: 9rem;
+    margin: 0;
     border: 2px dashed color-mix(in srgb, currentcolor 45%, transparent);
     border-radius: inherit;
     background: color-mix(in srgb, var(--column-bg) 60%, transparent);
@@ -2722,7 +2726,6 @@ button.avatar:focus-visible,
 
 .board-page .board-column-new:not(:focus-within):has(input[name="name"]:placeholder-shown) {
     position: relative;
-    padding: 0;
     border-color: transparent;
     background: none;
     box-shadow: none;
@@ -2734,8 +2737,6 @@ button.avatar:focus-visible,
 }
 
 .board-column-new:not(:focus-within):has(input[name="name"]:placeholder-shown) .board-column-fields {
-    position: absolute;
-    inset: 0;
     opacity: 0;
     pointer-events: none;
 }
