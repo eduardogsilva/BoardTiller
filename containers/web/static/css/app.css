@@ -727,7 +727,7 @@ img.board-backdrop {
     margin-left: -.375rem;
 }
 
-.board-members .avatar {
+.board-members .avatar:not(:hover, :focus-visible) {
     box-shadow: 0 0 0 2px rgba(0, 0, 0, .25);
 }
 
@@ -2537,7 +2537,8 @@ button.avatar:focus-visible,
     z-index: 2;
 }
 
-/* The name opens over the avatar, towards the left, so nothing moves below the mouse. */
+/* The name opens towards the left and pushes the avatars before it. They only move visually, so the size of the card
+   does not change, and the one below the mouse stays in place. */
 .avatar-name {
     position: absolute;
     top: 0;
@@ -2563,15 +2564,30 @@ button.avatar:focus-visible,
     border-radius: .35rem;
 }
 
+.board-members .avatar-name {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);
+}
+
 .board-bar-details .avatar-name {
     right: auto;
     left: 0;
     clip-path: inset(0 calc(100% - var(--tblr-avatar-size)) 0 0 round 999px);
 }
 
+/* On phones, the members are in the menu, where the name opens to the other side, over the next ones. */
+:not(.board-bar-details) > :is(.board-members, .avatar-list) > .avatar-expands:has(~ .avatar-expands:focus-visible) {
+    transform: translateX(calc(-1 * var(--avatar-push, 0px)));
+}
+
 @media (hover: hover) {
+    :not(.board-bar-details) > :is(.board-members, .avatar-list) > .avatar-expands:has(~ .avatar-expands:hover) {
+        transform: translateX(calc(-1 * var(--avatar-push, 0px)));
+        transition-delay: .1s;
+    }
+
     .avatar-expands:hover {
         z-index: 3;
+        box-shadow: none;
     }
 
     .avatar-expands:hover .avatar-name {
@@ -2582,6 +2598,7 @@ button.avatar:focus-visible,
 
 .avatar-expands:focus-visible {
     z-index: 3;
+    box-shadow: none;
 }
 
 .avatar-expands:focus-visible .avatar-name {
@@ -2590,6 +2607,10 @@ button.avatar:focus-visible,
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .avatar-expands {
+        transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+    }
+
     .avatar-name {
         transition: clip-path .35s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
     }

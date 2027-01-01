@@ -1256,6 +1256,18 @@
 
     // Card of a person, next to the name or avatar that opened it. On phones, the styles place it at the bottom.
 
+    /* How far the name of an avatar pushes the ones before it. The styles do the rest. */
+    function measureAvatar(event) {
+        var avatar = event.target.closest('.avatar-expands');
+        if (avatar) {
+            var push = avatar.querySelector('.avatar-name').offsetWidth - avatar.offsetWidth;
+            document.documentElement.style.setProperty('--avatar-push', push + 'px');
+        }
+    }
+
+    document.addEventListener('pointerover', measureAvatar);
+    document.addEventListener('focusin', measureAvatar);
+
     function finishPersonClosing() {
         if (closingPerson) {
             window.clearTimeout(closingPerson.timer);
