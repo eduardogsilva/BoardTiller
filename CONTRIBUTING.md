@@ -19,6 +19,8 @@ I have read and agree to the BoardTiller Contributor License Agreement, version 
 - Date: YYYY-MM-DD
 ```
 
+See [cla_signatures/eduardogsilva.md](cla_signatures/eduardogsilva.md) for an example.
+
 The file name must match the account that opens the pull request. Do not add your email or other personal data:
 the file is public.
 
