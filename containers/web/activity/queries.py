@@ -4,11 +4,11 @@ from django.urls import reverse
 from activity.models import ActivityEntry
 from assistants.models import Assistant
 from boards.models import Board, Card
-from core.permissions import ASSISTANTS_MANAGE, MEMBERS_MANAGE
+from core.permissions import ASSISTANTS_MANAGE, MEMBERS_MANAGE, ORGANIZATIONS_TRANSFER
 from tenancy.access import user_can
 from tenancy.models import Organization
 
-RESTRICTED_PERMISSIONS = [MEMBERS_MANAGE, ASSISTANTS_MANAGE]
+RESTRICTED_PERMISSIONS = [MEMBERS_MANAGE, ASSISTANTS_MANAGE, ORGANIZATIONS_TRANSFER]
 
 
 def get_visible_entries(user, target, condition):

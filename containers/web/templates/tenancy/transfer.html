@@ -1,0 +1,30 @@
+{% extends base_template %}
+{% load i18n crispy_forms_tags %}
+
+{% block content %}
+<div class="row justify-content-center"><div class="{% if is_dialog %}col-12{% else %}col-12 col-lg-6{% endif %}">
+<h2 class="h3 text-break">{{ organization.name }}</h2>
+{% if transfer %}
+<p>{% blocktranslate with name=transfer.recipient username=transfer.recipient.username %}Waiting for {{ name }} (@{{ username }}) to accept the transfer.{% endblocktranslate %}</p>
+<p class="text-secondary">{% translate "The request is valid for 7 days." %}</p>
+<form method="post" action="{% url 'transfer_cancel' organization.uuid %}">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger">{% translate "Cancel transfer" %}</button>
+</form>
+{% else %}
+<p>{% translate "The new owner must accept the transfer. When that happens:" %}</p>
+<ul>
+  <li>{% translate "All boards, attachments and history move to the account of the new owner." %}</li>
+  <li>{% translate "You and your AI assistants lose access." %}</li>
+  <li>{% translate "Other people keep their roles." %}</li>
+</ul>
+<form method="post" action="{% url 'organization_transfer' organization.uuid %}" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {{ form.username|as_crispy_field }}
+  <button type="submit" class="btn btn-primary">{% translate "Request transfer" %}</button>
+  <a href="{% url 'organization_detail' organization.uuid %}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>
+</form>
+{% endif %}
+</div></div>
+{% endblock %}

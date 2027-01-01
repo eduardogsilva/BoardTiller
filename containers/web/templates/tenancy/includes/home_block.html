@@ -1,4 +1,13 @@
 {% load i18n %}
+{% for transfer in transfers %}
+<div class="card mb-3">
+  <div class="card-body d-flex flex-wrap align-items-center gap-3">
+    <i class="ti ti-transfer fs-1 text-secondary" aria-hidden="true"></i>
+    <p class="flex-fill text-break mb-0">{% blocktranslate with name=transfer.organization.tenant.owner place=transfer.organization %}{{ name }} wants to transfer the organization "{{ place }}" to you.{% endblocktranslate %}</p>
+    <a href="{% url 'transfer_answer' transfer.uuid %}" class="btn btn-primary" data-dialog>{% translate "Review transfer" %}</a>
+  </div>
+</div>
+{% endfor %}
 {% for group in own_groups %}{% include "tenancy/includes/home_group.html" %}{% endfor %}
 {% if shared_groups %}
   <p class="shared-heading"><i class="ti ti-users me-2" aria-hidden="true"></i>{% translate "Shared with me" %}</p>

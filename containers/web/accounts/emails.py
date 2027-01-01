@@ -126,6 +126,18 @@ def send_invitation(invitation, invited_user, url):
         ], _('Accept invitation'), url)
 
 
+def send_transfer(transfer, sender, url):
+    with use_language_of(transfer.recipient):
+        values = {'name': sender, 'username': sender.username, 'place': transfer.organization}
+        send('transfer', transfer.recipient, transfer.recipient.email, _(
+            '%(name)s wants to transfer "%(place)s" to you') % values, [
+            _('%(name)s (@%(username)s) wants to transfer the organization "%(place)s" to your account. Accept the '
+              'transfer to become its owner.') % values,
+            _('The request is valid for 7 days.'),
+            _('If you do not know this person, ignore this message.'),
+        ], _('Review transfer'), url)
+
+
 def send_sign_in_code(user, code):
     with use_language_of(user):
         send('sign-in code', user, user.email, _('Your sign-in code'), [

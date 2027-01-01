@@ -107,6 +107,28 @@ def create_attachment(actor, card, file, name=''):
         raise
 
 
+def move_to_account(attachments, tenant):
+    """Moves files to the folder of another account. The previous ones are removed after the changes are saved."""
+    previous, created = [], []
+    try:
+        for attachment in attachments:
+            paths = [attachment.file_path, attachment.thumbnail_path]
+            attachment.path = f'{tenant.uuid}/{attachment.path.partition("/")[2]}'
+            for source, target in zip(paths, [attachment.file_path, attachment.thumbnail_path]):
+                if not source.exists():
+                    continue
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.hardlink_to(source)
+                created.append(target)
+                previous.append(source)
+            Attachment.objects.filter(uuid=attachment.uuid).update(path=attachment.path)
+    except BaseException:
+        remove_files(created)
+        raise
+    transaction.on_commit(partial(remove_files, previous))
+    return created
+
+
 @transaction.atomic
 def delete_attachment(actor, attachment):
     begin(actor, CARDS_MANAGE, attachment)

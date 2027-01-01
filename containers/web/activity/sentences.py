@@ -22,6 +22,7 @@ OBJECT_TYPES = {
     'checklist': gettext_lazy('checklist'),
     'checklistitem': gettext_lazy('checklist item'),
     'comment': gettext_lazy('comment'),
+    'attachment': gettext_lazy('attachment'),
     'table': gettext_lazy('table'),
     'tablecolumn': gettext_lazy('table column'),
     'tablerow': gettext_lazy('table row'),
@@ -64,6 +65,10 @@ ACTIONS = {
     'resent': gettext_lazy('Resent'),
     'canceled': gettext_lazy('Canceled'),
     'accepted': gettext_lazy('Accepted'),
+    'transfer_requested': gettext_lazy('Requested transfer'),
+    'transfer_canceled': gettext_lazy('Canceled transfer'),
+    'transfer_declined': gettext_lazy('Declined transfer'),
+    'transferred': gettext_lazy('Transferred'),
     'signed_up': gettext_lazy('Signed up'),
     'signed_in': gettext_lazy('Signed in'),
     'signed_out': gettext_lazy('Signed out'),
@@ -105,7 +110,7 @@ def get_values(entry):
     return {
         'name': entry.object_name, 'object': NAMED_OBJECTS.get(entry.object_type, entry.object_type),
         'parent': entry.parent_name, 'column': get_change(entry, 'column', 'after'),
-        'role': _(role) if role else '', 'place': entry.board_name or (
+        'role': _(role) if role else '', 'owner': get_change(entry, 'owner', 'after'), 'place': entry.board_name or (
             entry.organization.name if entry.organization else ''),
         'fields': ', '.join(get_field_name(change) for change in entry.changes),
         'background': translate_background(get_change(entry, 'background', 'after')),
@@ -140,6 +145,12 @@ def describe(entry, values=None):
             'password_reset': _('reset the password'),
             'email_verified': _('verified the email address'),
         }.get(entry.action, _('updated the account'))
+    if entry.object_type == 'organization' and entry.action.startswith('transfer'):
+        return {
+            'transfer_requested': _('requested the transfer of the organization "%(name)s" to %(owner)s'),
+            'transfer_canceled': _('canceled the transfer of the organization "%(name)s"'),
+            'transfer_declined': _('declined the transfer of the organization "%(name)s"'),
+        }.get(entry.action, _('accepted the transfer of the organization "%(name)s"')) % values
     if entry.object_type == 'roleassignment':
         return {
             'shared': _('gave %(name)s the %(role)s role in "%(place)s"'),

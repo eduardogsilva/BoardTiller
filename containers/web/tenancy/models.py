@@ -7,10 +7,13 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from core.models import BaseModel
-from core.permissions import MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, ORGANIZATIONS_VIEW, RoleChoices
+from core.permissions import (
+    MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, ORGANIZATIONS_TRANSFER, ORGANIZATIONS_VIEW, RoleChoices,
+)
 from tenancy.access import TenantModel, user_can
 
 INVITATION_HOURS = 24
+TRANSFER_DAYS = 7
 
 
 class Tenant(BaseModel):
@@ -80,6 +83,25 @@ class RoleAssignment(TenantModel):
     @property
     def scope_organization(self):
         return self.scope.scope_organization
+
+
+class OwnershipTransfer(TenantModel):
+    """A request to move an organization to the account of another person, deleted when it is answered."""
+
+    organization = models.OneToOneField(Organization, on_delete=models.CASCADE, related_name='transfer')
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='received_transfers')
+    sent_at = models.DateTimeField(default=timezone.now)
+
+    view_permission = ORGANIZATIONS_TRANSFER
+    manage_permission = ORGANIZATIONS_TRANSFER
+
+    class Meta:
+        verbose_name = _('ownership transfer')
+        ordering = ['created']
+
+    def __str__(self):
+        return str(self.recipient)
 
 
 class Invitation(TenantModel):

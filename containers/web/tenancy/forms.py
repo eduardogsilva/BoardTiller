@@ -48,6 +48,12 @@ class ShareForm(HelperMixin, forms.Form):
         return username
 
 
+class TransferForm(ShareForm):
+    """Finds the new owner of an organization by username."""
+
+    role = None
+
+
 class ShareAssistantForm(HelperMixin, forms.Form):
     """Gives a role to an assistant that does not have one in the organization or board."""
 

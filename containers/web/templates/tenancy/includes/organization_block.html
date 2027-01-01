@@ -3,6 +3,7 @@
 <div class="d-flex flex-wrap gap-2 mb-3">
   {% if can_share %}<a href="{% url 'members' 'organization' organization.uuid %}" class="btn btn-primary" data-dialog><i class="ti ti-user-plus me-2" aria-hidden="true"></i>{% translate "Share" %}</a>{% endif %}
   {% if can_manage %}<a href="{% url 'organization_manage' organization.uuid %}" class="btn"><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit" %}</a>{% endif %}
+  {% if can_transfer %}<a href="{% url 'organization_transfer' organization.uuid %}" class="btn" data-dialog><i class="ti ti-transfer me-2" aria-hidden="true"></i>{% translate "Transfer" %}</a>{% endif %}
   {% if can_view_activity %}<a href="{% url 'history' 'organization' organization.uuid %}" class="btn"><i class="ti ti-history me-2" aria-hidden="true"></i>{% translate "History" %}</a>{% endif %}
 </div>
 {% endif %}

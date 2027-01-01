@@ -20,13 +20,15 @@ from core.actor import Actor
 from core.forms import add_validation_errors
 from core.http import redirect_page
 from core.permissions import (
-    ACTIVITY_VIEW, ASSISTANTS_MANAGE, BOARDS_CREATE, MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, RoleChoices,
+    ACTIVITY_VIEW, ASSISTANTS_MANAGE, BOARDS_CREATE, MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, ORGANIZATIONS_TRANSFER,
+    RoleChoices,
 )
 from core.refresh import AutoRefresh
 from tenancy import invitations as invitation_services
+from tenancy import transfers
 from tenancy.access import require_permission, user_can
-from tenancy.forms import InvitationForm, OrganizationForm, ShareAssistantForm, ShareForm
-from tenancy.models import Invitation, Organization, RoleAssignment
+from tenancy.forms import InvitationForm, OrganizationForm, ShareAssistantForm, ShareForm, TransferForm
+from tenancy.models import Invitation, Organization, OwnershipTransfer, RoleAssignment
 from tenancy.services import delete_organization, get_members, grant_role, revoke_role, save_organization
 
 SCOPES = {'organization': Organization, 'board': Board}
@@ -38,6 +40,7 @@ def home(request):
     boards = Board.objects.accessible_by(request.user).select_related('organization__tenant__owner', 'background')
     auto_refresh = AutoRefresh(request, AutoRefresh.UPDATED, querysets=[
         organizations, boards, RoleAssignment.objects.filter(user=request.user),
+        transfers.get_received_transfers(request.user),
     ])
     creatable = set(Organization.objects.allowing(request.user, BOARDS_CREATE).values_list('uuid', flat=True))
     groups = {
@@ -52,7 +55,7 @@ def home(request):
         })
         group['boards'].append(board)
     return auto_refresh.render('tenancy/home.html', 'tenancy/includes/home_block.html', {
-        'page_title': _('Boards'),
+        'page_title': _('Boards'), 'transfers': transfers.get_received_transfers(request.user),
         'own_groups': [group for group in groups.values() if group['is_own']],
         'shared_groups': [group for group in groups.values() if not group['is_own']],
     })
@@ -73,6 +76,7 @@ def organization_detail(request, organization_uuid):
         'assistants': [member for member in found if member['user'].is_assistant],
         'can_manage': user_can(request.user, ORGANIZATIONS_MANAGE, organization),
         'can_share': user_can(request.user, MEMBERS_MANAGE, organization),
+        'can_transfer': user_can(request.user, ORGANIZATIONS_TRANSFER, organization),
         'can_create': user_can(request.user, BOARDS_CREATE, organization),
         'can_manage_assistants': user_can(request.user, ASSISTANTS_MANAGE, organization),
         'can_view_activity': user_can(request.user, ACTIVITY_VIEW, organization),
@@ -133,6 +137,60 @@ def organization_delete(request, organization_uuid):
         'object_type': _('Organization'), 'object_name': organization.name, 'consequences': consequences,
         'cancel_url': reverse('organization_manage', args=[organization.uuid]),
     })
+
+
+@login_required
+def organization_transfer(request, organization_uuid):
+    """Asks another person to become the owner, or shows the request that was not answered yet."""
+    organization = Organization.objects.get_accessible_or_404(request.user, uuid=organization_uuid)
+    require_permission(request.user, ORGANIZATIONS_TRANSFER, organization)
+    form = TransferForm(request.POST or None)
+    if form.is_valid():
+        try:
+            transfers.request_transfer(
+                request, Actor.from_request(request), organization, form.cleaned_data['user'])
+        except ValidationError as error:
+            add_validation_errors(form, error)
+        else:
+            messages.success(request, _('Transfer requested.'))
+            return redirect('organization_transfer', organization.uuid)
+    return render(request, 'tenancy/transfer.html', {
+        'form': form, 'organization': organization, 'page_title': _('Transfer organization'),
+        'transfer': transfers.get_valid_transfers().filter(organization=organization).first()})
+
+
+@require_POST
+@login_required
+def transfer_cancel(request, organization_uuid):
+    transfer = get_object_or_404(
+        OwnershipTransfer.objects.accessible_by(request.user), organization__uuid=organization_uuid)
+    transfers.cancel_transfer(Actor.from_request(request), transfer)
+    messages.success(request, _('Transfer canceled.'))
+    return redirect_page(request, 'organization_detail', organization_uuid)
+
+
+@login_required
+def transfer_answer(request, transfer_uuid):
+    """The page of the person who receives the organization."""
+    transfer = get_object_or_404(transfers.get_received_transfers(request.user), uuid=transfer_uuid)
+    organization = transfer.organization
+    answer = request.POST.get('answer')
+    if answer in ('accept', 'decline'):
+        actor = Actor.from_request(request)
+        if answer == 'decline':
+            transfers.decline_transfer(actor, transfer)
+            messages.success(request, _('Transfer declined.'))
+            return redirect_page(request, 'home')
+        try:
+            transfers.accept_transfer(actor, transfer)
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+            return redirect_page(request, 'transfer_answer', transfer.uuid)
+        messages.success(request, _('You are now the owner of this organization.'))
+        return redirect_page(request, 'organization_detail', organization.uuid)
+    return render(request, 'tenancy/transfer_answer.html', {
+        'transfer': transfer, 'organization': organization, 'page_title': _('Organization transfer'),
+        'boards': organization.boards.count(), 'people': transfers.count_people(organization)})
 
 
 def get_scope(request, scope_type, scope_uuid):

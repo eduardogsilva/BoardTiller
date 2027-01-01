@@ -1,0 +1,26 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block content %}
+<div class="row justify-content-center"><div class="{% if is_dialog %}col-12{% else %}col-12 col-lg-6{% endif %}">
+<h2 class="h3 text-break">{{ organization.name }}</h2>
+<p>{% blocktranslate with name=organization.tenant.owner username=organization.tenant.owner.username %}{{ name }} (@{{ username }}) wants to transfer this organization to you.{% endblocktranslate %}</p>
+<ul>
+  <li>{% blocktranslate count counter=boards %}You will own {{ counter }} board, with its attachments and history.{% plural %}You will own {{ counter }} boards, with their attachments and history.{% endblocktranslate %}</li>
+  {% if people %}<li>{% blocktranslate count counter=people %}{{ counter }} other person will keep access.{% plural %}{{ counter }} other people will keep access.{% endblocktranslate %}</li>{% endif %}
+  <li>{% translate "The current owner and their AI assistants will lose access." %}</li>
+</ul>
+<div class="d-flex flex-wrap gap-2">
+  <form method="post" action="{% url 'transfer_answer' transfer.uuid %}">
+    {% csrf_token %}
+    <input type="hidden" name="answer" value="accept">
+    <button type="submit" class="btn btn-primary">{% translate "Accept transfer" %}</button>
+  </form>
+  <form method="post" action="{% url 'transfer_answer' transfer.uuid %}">
+    {% csrf_token %}
+    <input type="hidden" name="answer" value="decline">
+    <button type="submit" class="btn btn-ghost-danger">{% translate "Decline" %}</button>
+  </form>
+</div>
+</div></div>
+{% endblock %}

@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 ORGANIZATIONS_VIEW = 'organizations.view'
 ORGANIZATIONS_MANAGE = 'organizations.manage'
+ORGANIZATIONS_TRANSFER = 'organizations.transfer'
 MEMBERS_MANAGE = 'members.manage'
 ASSISTANTS_MANAGE = 'assistants.manage'
 ACTIVITY_VIEW = 'activity.view'
@@ -35,7 +36,7 @@ ADMIN_PERMISSIONS = EDITOR_PERMISSIONS | {
     AUTOMATIONS_MANAGE,
 }
 # Never granted by a role. An API key opens every place shared with its assistant, even those an Admin cannot see.
-OWNER_PERMISSIONS = ADMIN_PERMISSIONS | {ASSISTANTS_MANAGE}
+OWNER_PERMISSIONS = ADMIN_PERMISSIONS | {ASSISTANTS_MANAGE, ORGANIZATIONS_TRANSFER}
 ROLE_PERMISSIONS = {
     RoleChoices.READ_ONLY: READ_ONLY_PERMISSIONS,
     RoleChoices.EDITOR: EDITOR_PERMISSIONS,
@@ -46,7 +47,8 @@ ROLE_ORDER = [RoleChoices.READ_ONLY, RoleChoices.EDITOR, RoleChoices.ADMIN]
 
 # Never granted to assistants, whatever their role.
 ASSISTANT_DENIED_PERMISSIONS = frozenset({
-    ORGANIZATIONS_MANAGE, MEMBERS_MANAGE, ASSISTANTS_MANAGE, ACTIVITY_VIEW, AUTOMATIONS_MANAGE,
+    ORGANIZATIONS_MANAGE, ORGANIZATIONS_TRANSFER, MEMBERS_MANAGE, ASSISTANTS_MANAGE, ACTIVITY_VIEW,
+    AUTOMATIONS_MANAGE,
 })
 # An automation changes only what is inside its board.
 AUTOMATION_PERMISSIONS = frozenset({COLUMNS_MANAGE, LABELS_MANAGE, CARDS_MANAGE, COMMENTS_MANAGE})
