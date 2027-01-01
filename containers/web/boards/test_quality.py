@@ -62,6 +62,23 @@ class UndoTests(QualityTestCase):
         self.assertEqual([card.title for card in services.active_cards(self.todo)], ['Write the texts', 'Second'])
         self.assertEqual([column.name for column in get_columns(self.board)], ['To do', 'Done'])
 
+    def test_archiving_and_undoing_return_to_the_page_of_origin(self):
+        board = reverse('board_detail', args=[self.board.uuid])
+        search = f'{reverse("search")}?q=texts'
+        pages = [
+            (f'http://testserver{search}', search), ('https://example.com/search/', board), ('', board),
+            (f'http://testserver{reverse("card_detail", args=[self.card.uuid])}', board)]
+        archive = reverse('item_archive', args=['card', self.card.uuid])
+        for page, expected in pages:
+            with self.subTest(page=page):
+                response = self.client.post(archive, headers={'referer': page})
+                self.assertRedirects(response, expected, fetch_redirect_response=False)
+                address = list(get_messages(response.wsgi_request))[-1].extra_tags
+                response = self.client.post(address, headers={'referer': page})
+                self.assertRedirects(response, expected, fetch_redirect_response=False)
+                self.assertIsNone(self.get_card().archived_at)
+
+
 
 class CardFieldTests(QualityTestCase):
     def save(self, group, **values):
@@ -141,3 +158,12 @@ class DecisionTests(QualityTestCase):
         with self.assertRaises(ConflictError):
             services.answer_decision(self.actor, self.get_card(), 'Red', 'Which color?')
         self.assertEqual(Comment.objects.filter(card=self.card).count(), 2)
+
+    def test_an_answer_is_refused_when_the_question_changed(self):
+        services.update_card(self.actor, self.get_card(), {'decision_request': 'Cancel the booking?'})
+        total = Comment.objects.count()
+        response = self.post('card_decision', self.card, {'answer': 'Yes, approve', 'question': 'Approve the cost?'})
+        for text in ('Approve the cost?', 'Cancel the booking?', 'Yes, approve'):
+            self.assertContains(response, text, status_code=409)
+        self.assertEqual(Comment.objects.count(), total)
+        self.assertEqual(self.get_card().decision_request, 'Cancel the booking?')
