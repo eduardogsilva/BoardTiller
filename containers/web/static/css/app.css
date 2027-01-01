@@ -589,6 +589,9 @@ img.board-backdrop {
     --glass-light: rgba(255, 255, 255, .85);
     --glass-shine: rgba(255, 255, 255, .35);
     --glass-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .18);
+    --glass-secondary: #333b47;
+    --glass-halo: rgba(255, 255, 255, .8);
+    --glass-badge: rgba(255, 255, 255, .8);
 }
 
 [data-bs-theme="dark"] .board-glass {
@@ -597,6 +600,9 @@ img.board-backdrop {
     --glass-light: rgba(255, 255, 255, .28);
     --glass-shine: rgba(255, 255, 255, .1);
     --glass-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .4);
+    --glass-secondary: #dde2e8;
+    --glass-halo: rgba(0, 0, 0, .7);
+    --glass-badge: rgba(18, 20, 26, .75);
 }
 
 .board-glass .board-column {
@@ -618,6 +624,22 @@ img.board-backdrop {
     -webkit-backdrop-filter: blur(8px) saturate(1.8);
     backdrop-filter: blur(8px) saturate(1.8);
     pointer-events: none;
+}
+
+/* Small texts are stronger over a photo, and those outside the cards have a halo of the color of the theme. */
+.board-glass .board-column {
+    --tblr-secondary: var(--glass-secondary);
+}
+
+.board-glass .board-column-title,
+.board-glass .board-column-header .btn-ghost-secondary {
+    color: var(--tblr-body-color);
+    text-shadow: 0 0 .25rem var(--glass-halo), 0 0 .5rem var(--glass-halo), 0 0 .75rem var(--glass-halo);
+}
+
+.board-glass .board-column-header > .badge:not(.bg-red-lt) {
+    color: var(--glass-secondary);
+    background: var(--glass-badge) !important;
 }
 
 .board-page .board-glass .card-tile {
@@ -986,9 +1008,33 @@ img.board-backdrop {
     font-weight: 600;
 }
 
-.due-soon {
-    color: var(--tblr-warning-text-emphasis, #92400e);
-    font-weight: 600;
+/* Their own opaque background keeps these dates legible over any photo. */
+.due.due-overdue,
+.due.due-soon {
+    padding: .0625rem .4375rem;
+    border-radius: var(--tblr-border-radius-pill);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.due.due-overdue {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.due.due-soon {
+    color: #78350f;
+    background: #fef3c7;
+}
+
+[data-bs-theme="dark"] .due.due-overdue {
+    color: #fecaca;
+    background: #7f1d1d;
+}
+
+[data-bs-theme="dark"] .due.due-soon {
+    color: #fde68a;
+    background: #5f370e;
 }
 
 /* Activity of the board: a panel on the right, over the page and below the menu, which stays visible */

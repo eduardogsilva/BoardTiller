@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 17:01-0300\n"
+"POT-Creation-Date: 2027-01-01 17:05-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -1052,7 +1052,7 @@ msgstr "Nome"
 msgid "Displayed on cards, comments and history."
 msgstr "Exibido em cartões, comentários e histórico."
 
-#: assistants/forms.py:13 boards/finding.py:38
+#: assistants/forms.py:13 boards/finding.py:40
 #: templates/boards/includes/board_bar.html:14
 #: templates/boards/includes/card_block.html:70
 #: templates/boards/includes/card_block.html:79
@@ -1493,9 +1493,11 @@ msgstr "os responsáveis pelo cartão"
 msgid "everyone on the board"
 msgstr "todos do quadro"
 
-#: automations/describe.py:20 boards/finding.py:99 boards/forms.py:244
+#: automations/describe.py:20 boards/finding.py:101 boards/forms.py:244
 #: templates/boards/includes/card_facts.html:46
+#: templates/boards/includes/card_row.html:11
 #: templates/boards/includes/card_tile.html:10
+#: templates/boards/includes/list_view.html:18
 msgid "Overdue"
 msgstr "Atrasado"
 
@@ -2152,32 +2154,32 @@ msgstr "Sem épico"
 msgid "No label"
 msgstr "Sem etiqueta"
 
-#: boards/finding.py:43
+#: boards/finding.py:45
 #, python-format
 msgid "Comment by %(name)s"
 msgstr "Comentário de %(name)s"
 
-#: boards/finding.py:48 boards/table_views.py:57
+#: boards/finding.py:50 boards/table_views.py:57
 #: templates/boards/includes/table_block.html:4
 #: templates/boards/includes/table_block.html:36
 msgid "Table"
 msgstr "Tabela"
 
-#: boards/finding.py:99 templates/boards/includes/period_bar.html:4
+#: boards/finding.py:101 templates/boards/includes/period_bar.html:4
 #: templates/boards/includes/timeline_bar.html:21
 #: templates/boards/includes/timeline_view.html:9
 msgid "Today"
 msgstr "Hoje"
 
-#: boards/finding.py:100 boards/forms.py:244
+#: boards/finding.py:102 boards/forms.py:244
 msgid "Next 7 days"
 msgstr "Próximos 7 dias"
 
-#: boards/finding.py:100
+#: boards/finding.py:102
 msgid "Later"
 msgstr "Mais tarde"
 
-#: boards/finding.py:101 boards/forms.py:244
+#: boards/finding.py:103 boards/forms.py:244
 msgid "No due date"
 msgstr "Sem prazo"
 

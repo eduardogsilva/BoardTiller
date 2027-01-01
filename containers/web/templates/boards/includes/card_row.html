@@ -8,5 +8,5 @@
     {% if card.decision_request %}<span class="d-block mt-1"><i class="ti ti-help-hexagon text-warning me-1" aria-hidden="true"></i>{{ card.decision_request }}</span>{% endif %}
     {% if card.labels.all %}<span class="d-flex flex-wrap gap-1 mt-1">{% for label in card.labels.all %}<span class="badge label-badge color-solid color-{{ label.color }}">{{ label.name }}</span>{% endfor %}</span>{% endif %}
   </span>
-  {% if card.due_date %}<span class="due due-{{ card.due_status }}">{{ card.due_date|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}
+  {% if card.due_date %}<span class="due due-{{ card.due_status }}">{% if card.due_status == 'overdue' %}<i class="ti ti-calendar-exclamation me-1" aria-hidden="true"></i><span class="visually-hidden">{% translate "Overdue" %}</span>{% endif %}{{ card.due_date|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}
 </div>
