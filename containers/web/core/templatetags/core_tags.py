@@ -1,4 +1,5 @@
 from django import template
+from django.urls import reverse
 from django.utils.dateparse import parse_date
 from django.utils.formats import date_format
 from django.utils.text import capfirst
@@ -78,5 +79,18 @@ def field_label(label):
 
 
 @register.inclusion_tag('includes/avatar.html')
-def avatar(user, size='sm'):
-    return {'person': user, 'size': size}
+def avatar(user, size='sm', expands=False, opens=False, board=None):
+    """The initials of a person. They can expand to the name with the mouse, and open the card of the person."""
+    return {
+        'person': user, 'size': size, 'expands': expands, 'person_url': get_person_url(user, board) if opens else ''}
+
+
+@register.inclusion_tag('includes/person_name.html')
+def person_name(user, board=None):
+    """The name of a person, which opens the card of the person."""
+    return {'person': user, 'person_url': get_person_url(user, board)}
+
+
+def get_person_url(user, board_uuid):
+    url = reverse('person_card', args=[user.uuid])
+    return f'{url}?board={board_uuid}' if board_uuid else url

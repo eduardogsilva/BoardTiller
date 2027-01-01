@@ -165,6 +165,7 @@
             return false;
         }
         return document.visibilityState === 'visible' && !isOffline && !isDragging && !block.isRefreshing
+            && !(person && block.contains(person.button))
             && !block.querySelector('.dropdown-menu.show, .htmx-request')
             && !(active && block.contains(active) && active.matches('input, textarea, select'))
             && !Array.from(block.querySelectorAll('input, textarea, select')).some(isEdited);
@@ -475,6 +476,7 @@
 
     function openDialog(url) {
         var dialog = document.getElementById('dialog');
+        closePerson(false);
         setExpanded(false);
         window.htmx.ajax('GET', url, {target: '#dialog-content', swap: 'innerHTML'}).then(function () {
             if (document.getElementById('dialog-content').childElementCount) {
@@ -488,6 +490,8 @@
     var NOTICES_KEY = 'boardtiller-browser-notifications';
     var NOTICES_SOUND_KEY = 'boardtiller-notification-sound';
     var NOTICES_CURSOR_KEY = 'boardtiller-notification-cursor';
+    var person = null;
+    var personRequest = 0;
     var audio = null;
     var unread = 0;
 
@@ -1247,6 +1251,80 @@
             });
         });
     }
+
+    // Card of a person, next to the name or avatar that opened it. On phones, the styles place it at the bottom.
+
+    function closePerson(returnsFocus) {
+        if (!person) {
+            return;
+        }
+        var button = person.button;
+        person.popover.dispose();
+        person = null;
+        if (returnsFocus && button.isConnected) {
+            button.focus();
+        }
+    }
+
+    function openPerson(button) {
+        var isOpen = person && person.button === button;
+        closePerson(false);
+        if (isOpen) {
+            return;
+        }
+        personRequest += 1;
+        var request = personRequest;
+        fetch(button.dataset.person, {headers: {'HX-Request': 'true'}}).then(function (response) {
+            if (response.status === 404) {
+                throw new Error('gone');
+            }
+            if (!response.ok || response.status === 204) {
+                throw new Error('error');
+            }
+            return response.text();
+        }, function () {
+            throw new Error('error');
+        }).then(function (html) {
+            if (request !== personRequest || !button.isConnected) {
+                return;
+            }
+            var content = document.createElement('div');
+            content.innerHTML = html;
+            // Inside a dialog, which keeps the focus to itself, the card belongs to the dialog.
+            var popover = new bootstrap.Popover(button, {
+                container: button.closest('.modal') || document.body, content: content, customClass: 'person-popover',
+                html: true, placement: 'bottom', trigger: 'manual',
+            });
+            person = {button: button, popover: popover, content: content};
+            popover.show();
+            window.htmx.process(content);
+            content.querySelector('[data-person-close]').focus({preventScroll: true});
+        }).catch(function (error) {
+            showToast(text(error.message) || text('error'), true);
+        });
+    }
+
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-person]');
+        if (button) {
+            event.preventDefault();
+            event.stopPropagation();
+            openPerson(button);
+        } else if (person && event.target.closest('[data-person-close]')) {
+            closePerson(true);
+        } else if (person && (!person.content.contains(event.target) || event.target.closest('a'))) {
+            // The link still works, because the card closes after the click.
+            window.setTimeout(closePerson, 0, false);
+        }
+    }, true);
+
+    document.addEventListener('keydown', function (event) {
+        if (person && event.key === 'Escape') {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            closePerson(true);
+        }
+    }, true);
 
     function start() {
         setupContent();

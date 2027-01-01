@@ -10,7 +10,7 @@
   </div>
   {% endif %}
   <div class="board-members d-none d-md-flex ms-auto">
-    {% for member in members|slice:":5" %}{% avatar member.user %}{% endfor %}
+    {% for member in members|slice:":5" %}{% avatar member.user expands=True opens=True board=board.uuid %}{% endfor %}
     {% if members|length > 5 %}<span class="avatar avatar-sm rounded-circle">+{{ members|length|add:"-5" }}</span>{% endif %}
   </div>
   <div class="dropdown ms-auto ms-md-0">
@@ -40,7 +40,7 @@
       <div class="d-md-none board-bar-details">
         <a href="{% url 'organization_detail' board.organization.uuid %}">{{ board.organization }}</a>
         {% if board.description %}<p class="mb-0">{{ board.description|linebreaksbr }}</p>{% endif %}
-        <div class="board-members">{% for member in members %}{% avatar member.user %}{% endfor %}</div>
+        <div class="board-members">{% for member in members %}{% avatar member.user expands=True opens=True board=board.uuid %}{% endfor %}</div>
       </div>
       {% if can_manage %}<a class="dropdown-item" href="{% url 'board_manage' board.uuid %}"><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit board" %}</a>{% endif %}
       {% if can_manage %}<a class="dropdown-item" href="{% url 'board_background' board.uuid %}" data-dialog><i class="ti ti-palette me-2" aria-hidden="true"></i>{% translate "Appearance" %}</a>{% endif %}

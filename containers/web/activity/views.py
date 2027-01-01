@@ -10,6 +10,7 @@ from activity.models import ActivityEntry
 from activity.queries import add_links, get_visible_entries
 from assistants.models import Assistant
 from boards.models import Board, Card
+from core.http import parse_uuid
 from core.pagination import paginate
 from core.permissions import ACTIVITY_VIEW
 from tenancy.access import require_permission
@@ -66,7 +67,11 @@ def history(request, object_type, object_uuid):
     fields = {
         change['field']: change['label'] for changes in entries.values_list('changes', flat=True) for change in changes
     }
+    people = dict(entries.exclude(user=None).order_by('created').values_list('user__uuid', 'user_name'))
     field = request.GET.get('field', '')
+    person = request.GET.get('person', '')
+    if person:
+        entries = entries.filter(user__uuid=parse_uuid(person))
     if field:
         entries = entries.filter(changes__contains=[{'field': field}])
     urls = {'board': 'board_detail', 'card': 'card_detail', 'organization': 'organization_detail',
@@ -76,6 +81,7 @@ def history(request, object_type, object_uuid):
     return render(request, 'activity/history.html', {
         'page_title': _('History of %(name)s') % {'name': target}, 'page': page,
         'fields': sorted(fields.items(), key=lambda item: item[1]), 'selected_field': field,
+        'people': sorted(people.items(), key=lambda item: item[1].lower()), 'selected_person': person,
         # In a dialog, only the card has a previous step. The others open over their own page.
         'back_url': '' if request.is_dialog and object_type != 'card' else reverse(
             urls[object_type], args=[target.uuid]),

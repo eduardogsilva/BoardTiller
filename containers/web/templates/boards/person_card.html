@@ -1,0 +1,29 @@
+{% load i18n core_tags %}
+<div class="person-card">
+  <div class="d-flex align-items-center gap-2">
+    {% avatar person 'md' %}
+    <div class="flex-fill text-break">
+      <strong>{{ person }}</strong>{% if person.is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}
+      <div class="text-secondary small">{% if assistant %}{% blocktranslate with name=assistant.tenant.owner %}Assistant of {{ name }}{% endblocktranslate %}{% else %}@{{ person.username }}{% endif %}</div>
+    </div>
+    <button type="button" class="btn-close" data-person-close aria-label="{% translate 'Close' %}"></button>
+  </div>
+  {% if board %}
+  <dl class="person-card-details">
+    <div><dt>{% translate "Role" %}</dt><dd>{% if member %}{{ member.role_label }}{% else %}{% translate "No longer has access" %}{% endif %}</dd></div>
+    {% if member %}<div><dt>{% if board.is_scrum %}{% translate "Open cards in the sprint" %}{% else %}{% translate "Open cards" %}{% endif %}</dt><dd>{{ cards.open }}{% if cards.overdue %} <span class="due due-overdue">{% blocktranslate count total=cards.overdue %}{{ total }} overdue{% plural %}{{ total }} overdue{% endblocktranslate %}</span>{% endif %}</dd></div>{% endif %}
+    <div><dt>{% translate "Last activity" %}</dt><dd>{% if last_entry %}<time datetime="{{ last_entry.created|date:'c' }}" title="{{ last_entry.created|date:'SHORT_DATETIME_FORMAT' }}">{% if is_recent %}{% translate "Just now" %}{% else %}{% blocktranslate with time=last_entry.created|timesince %}{{ time }} ago{% endblocktranslate %}{% endif %}</time>{% else %}{% translate "No activity yet" %}{% endif %}</dd></div>
+  </dl>
+  <div class="person-card-actions">
+    {% if member %}<a href="{% url 'board_detail' board.uuid %}?assignee={{ person.uuid }}" class="btn">{% translate "View cards" %}</a>{% endif %}
+    {% if last_entry %}<a href="{% url 'history' 'board' board.uuid %}?person={{ person.uuid }}" class="btn" data-dialog>{% translate "View activity" %}</a>{% endif %}
+  </div>
+  {% else %}
+  <h3 class="person-card-heading">{% translate "Boards in common" %}</h3>
+  <ul class="list-unstyled mb-0">
+    {% for item, item_member in boards %}<li class="d-flex gap-2"><a href="{% url 'board_detail' item.uuid %}" class="text-break">{{ item.name }}</a><span class="ms-auto text-secondary">{{ item_member.role_label }}</span></li>{% endfor %}
+    {% if boards_hidden %}<li class="text-secondary">{% blocktranslate count total=boards_hidden %}And {{ total }} more{% plural %}And {{ total }} more{% endblocktranslate %}</li>{% endif %}
+  </ul>
+  {% endif %}
+  {% if can_manage_assistant %}<a href="{% url 'assistant_detail' assistant.uuid %}" class="d-inline-block mt-2">{% translate "Manage assistant" %}</a>{% endif %}
+</div>

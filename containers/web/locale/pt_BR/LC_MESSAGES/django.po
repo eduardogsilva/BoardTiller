@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 10:31-0300\n"
+"POT-Creation-Date: 2027-01-01 10:48-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -272,7 +272,7 @@ msgstr "Automático"
 msgid "Default"
 msgstr "Padrão"
 
-#: accounts/models.py:24
+#: accounts/models.py:24 templates/activity/history.html:9
 msgid "Person"
 msgstr "Pessoa"
 
@@ -1021,11 +1021,11 @@ msgstr "excluiu %(object)s \"%(name)s\""
 msgid "Unknown user"
 msgstr "Usuário desconhecido"
 
-#: activity/views.py:44 templates/base.html:19
+#: activity/views.py:45 templates/base.html:19
 msgid "Activity"
 msgstr "Atividade"
 
-#: activity/views.py:77
+#: activity/views.py:82
 #, python-format
 msgid "History of %(name)s"
 msgstr "Histórico de %(name)s"
@@ -1083,7 +1083,7 @@ msgstr "data de validade"
 
 #: assistants/views.py:26 templates/assistants/detail.html:4
 #: templates/base.html:20 templates/base.html:38
-#: templates/tenancy/includes/organization_block.html:32
+#: templates/tenancy/includes/organization_block.html:31
 #: templates/tenancy/members.html:28
 msgid "AI assistants"
 msgstr "Assistentes de IA"
@@ -1722,7 +1722,7 @@ msgstr "Ordem"
 msgid "All labels"
 msgstr "Todas as etiquetas"
 
-#: automations/forms.py:182
+#: automations/forms.py:182 templates/activity/history.html:11
 msgid "Everyone"
 msgstr "Todos"
 
@@ -3344,7 +3344,7 @@ msgstr "Endereço desconhecido"
 msgid "This session"
 msgstr "Esta sessão"
 
-#: templates/accounts/preferences.html:40
+#: templates/accounts/preferences.html:40 templates/boards/person_card.html:15
 msgid "Last activity"
 msgstr "Última atividade"
 
@@ -3444,16 +3444,17 @@ msgstr "Entre para pedir outra mensagem."
 msgid "Back"
 msgstr "Voltar"
 
-#: templates/activity/history.html:8
+#: templates/activity/history.html:16
 msgid "Field"
 msgstr "Campo"
 
-#: templates/activity/history.html:10
+#: templates/activity/history.html:18
 msgid "All changes"
 msgstr "Todas as alterações"
 
-#: templates/activity/history.html:20 templates/activity/log.html:30
+#: templates/activity/history.html:29 templates/activity/log.html:30
 #: templates/boards/includes/board_block.html:31
+#: templates/boards/person_card.html:15
 msgid "No activity yet"
 msgstr "Nenhuma atividade ainda"
 
@@ -4102,7 +4103,8 @@ msgstr "Sair do quadro"
 msgid "Showing only the cards that match the filters."
 msgstr "Exibindo somente os cartões que atendem aos filtros."
 
-#: templates/boards/includes/board_block.html:24 templates/dialog.html:4
+#: templates/boards/includes/board_block.html:24
+#: templates/boards/person_card.html:9 templates/dialog.html:4
 #: templates/includes/shared_body.html:18
 #: templates/includes/shared_body.html:31 templates/includes/toasts.html:7
 msgid "Close"
@@ -4474,6 +4476,67 @@ msgstr "Nenhuma etiqueta ainda"
 #: templates/boards/labels.html:27
 msgid "Labels group cards by subject, priority or type."
 msgstr "As etiquetas agrupam cartões por assunto, prioridade ou tipo."
+
+#: templates/boards/person_card.html:7
+#, python-format
+msgid "Assistant of %(name)s"
+msgstr "Assistente de %(name)s"
+
+#: templates/boards/person_card.html:13 tenancy/forms.py:22 tenancy/forms.py:35
+#: tenancy/forms.py:62
+msgid "Role"
+msgstr "Papel"
+
+#: templates/boards/person_card.html:13
+msgid "No longer has access"
+msgstr "Não tem mais acesso"
+
+#: templates/boards/person_card.html:14
+msgid "Open cards in the sprint"
+msgstr "Cartões abertos na sprint"
+
+#: templates/boards/person_card.html:14
+msgid "Open cards"
+msgstr "Cartões abertos"
+
+#: templates/boards/person_card.html:14
+#, python-format
+msgid "%(total)s overdue"
+msgid_plural "%(total)s overdue"
+msgstr[0] "%(total)s atrasado"
+msgstr[1] "%(total)s atrasados"
+
+#: templates/boards/person_card.html:15
+msgid "Just now"
+msgstr "Agora mesmo"
+
+#: templates/boards/person_card.html:15
+#, python-format
+msgid "%(time)s ago"
+msgstr "há %(time)s"
+
+#: templates/boards/person_card.html:18
+msgid "View cards"
+msgstr "Ver cartões"
+
+#: templates/boards/person_card.html:19
+msgid "View activity"
+msgstr "Ver atividade"
+
+#: templates/boards/person_card.html:22
+msgid "Boards in common"
+msgstr "Quadros em comum"
+
+#: templates/boards/person_card.html:25
+#, python-format
+msgid "And %(total)s more"
+msgid_plural "And %(total)s more"
+msgstr[0] "E mais %(total)s"
+msgstr[1] "E mais %(total)s"
+
+#: templates/boards/person_card.html:28
+msgid "Manage assistant"
+msgstr "Gerenciar assistente"
 
 #: templates/boards/table_manage.html:9
 #, python-format
@@ -4947,15 +5010,15 @@ msgstr "Transferir"
 msgid "People"
 msgstr "Pessoas"
 
-#: templates/tenancy/includes/organization_block.html:24 tenancy/views.py:399
+#: templates/tenancy/includes/organization_block.html:23 tenancy/views.py:399
 msgid "Leave"
 msgstr "Sair"
 
-#: templates/tenancy/includes/organization_block.html:33
+#: templates/tenancy/includes/organization_block.html:32
 msgid "Manage"
 msgstr "Gerenciar"
 
-#: templates/tenancy/includes/organization_block.html:43
+#: templates/tenancy/includes/organization_block.html:42
 msgid "No assistant has access to all boards of this organization."
 msgstr "Nenhum assistente tem acesso a todos os quadros desta organização."
 
@@ -5070,10 +5133,6 @@ msgstr "Aceitar transferência"
 #: templates/tenancy/transfer_answer.html:22
 msgid "Decline"
 msgstr "Recusar"
-
-#: tenancy/forms.py:22 tenancy/forms.py:35 tenancy/forms.py:62
-msgid "Role"
-msgstr "Papel"
 
 #: tenancy/forms.py:46
 msgid "User not found."

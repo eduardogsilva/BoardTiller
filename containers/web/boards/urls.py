@@ -1,11 +1,12 @@
 from django.urls import path
 
-from boards import table_views, views
+from boards import people, table_views, views
 
 urlpatterns = [
     path('boards/manage/', views.board_manage, name='board_create'),
     path('boards/manage/<uuid:board_uuid>/', views.board_manage, name='board_manage'),
     path('boards/delete/<uuid:board_uuid>/', views.board_delete, name='board_delete'),
+    path('people/<uuid:user_uuid>/', people.person_card, name='person_card'),
     path('boards/<uuid:board_uuid>/', views.board_detail, name='board_detail'),
     path('boards/<uuid:board_uuid>/background/', views.board_background, name='board_background'),
     path('backgrounds/<str:style>/<int:seed>.svg', views.background_image, name='background_image'),

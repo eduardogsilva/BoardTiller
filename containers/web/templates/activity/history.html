@@ -3,13 +3,22 @@
 
 {% block content %}
 {% if is_dialog and back_url %}<a href="{{ back_url }}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Back" %}</a>{% endif %}
-{% if fields %}
-<form method="get" class="mb-3">
+{% if fields or people %}
+<form method="get" class="row g-2 mb-3">
+  {% if people %}<div class="col-12 col-sm">
+  <label class="form-label" for="history-person">{% translate "Person" %}</label>
+  <select name="person" id="history-person" class="form-select" data-submit-on-change>
+    <option value="">{% translate "Everyone" %}</option>
+    {% for value, label in people %}<option value="{{ value }}"{% if value|stringformat:"s" == selected_person %} selected{% endif %}>{{ label|author_name }}</option>{% endfor %}
+  </select>
+  </div>{% endif %}
+  {% if fields %}<div class="col-12 col-sm">
   <label class="form-label" for="history-field">{% translate "Field" %}</label>
   <select name="field" id="history-field" class="form-select" data-submit-on-change>
     <option value="">{% translate "All changes" %}</option>
     {% for value, label in fields %}<option value="{{ value }}"{% if value == selected_field %} selected{% endif %}>{{ label|field_label }}</option>{% endfor %}
   </select>
+  </div>{% endif %}
 </form>
 {% endif %}
 <div class="card">

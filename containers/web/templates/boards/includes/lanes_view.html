@@ -6,7 +6,7 @@
   </form>
   {% for lane in lanes %}
   <section class="board-lane{% if lane.is_selected %} is-selected{% endif %}" aria-label="{{ lane.name }}">
-    <h2 class="board-lane-title">{% if lane.user %}{% avatar lane.user 'xs' %}{% elif lane.color %}<span class="color-dot color-solid color-{{ lane.color }}"></span>{% endif %}<span>{{ lane.name }}</span><span class="badge bg-secondary-lt">{{ lane.total }}</span></h2>
+    <h2 class="board-lane-title">{% if lane.user %}{% avatar lane.user 'xs' opens=True board=board.uuid %}{% elif lane.color %}<span class="color-dot color-solid color-{{ lane.color }}"></span>{% endif %}{% if lane.user %}{% person_name lane.user board.uuid %}{% else %}<span>{{ lane.name }}</span>{% endif %}<span class="badge bg-secondary-lt">{{ lane.total }}</span></h2>
     <div class="board-lane-columns">
       {% for column, cards in lane.columns %}
       <section class="board-column" aria-label="{{ column.name }}">

@@ -18,8 +18,7 @@
       <div class="list-group list-group-flush">
         {% for member in people %}
           <div class="list-group-item d-flex align-items-center gap-2">
-            {% avatar member.user %}
-            <span class="text-break">{{ member.user }}</span>
+            {% if boards %}{% avatar member.user opens=True %}{% person_name member.user %}{% else %}{% avatar member.user %}<span class="text-break">{{ member.user }}</span>{% endif %}
             <span class="ms-auto text-secondary">{{ member.role_label }}</span>
             {% if member.user == user and not member.is_owner %}<a href="{% url 'leave' 'organization' organization.uuid %}" class="btn btn-sm btn-ghost-danger">{% translate "Leave" %}</a>{% endif %}
           </div>

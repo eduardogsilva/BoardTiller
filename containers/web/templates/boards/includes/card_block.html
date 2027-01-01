@@ -33,7 +33,7 @@
   </div>
   <dl class="card-facts">
     {% if card.completed %}<div><dt>{% translate "Status" %}</dt><dd><span class="badge bg-green-lt">{% translate "Completed" %}</span></dd></div>{% endif %}
-    {% if card.assignees.all %}<div><dt>{% translate "Assignees" %}</dt><dd class="d-flex flex-wrap gap-2">{% for person in card.assignees.all %}<span class="d-inline-flex align-items-center gap-1">{% avatar person 'xs' %}{{ person }}{% if person.is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}</span>{% endfor %}</dd></div>{% endif %}
+    {% if card.assignees.all %}<div><dt>{% translate "Assignees" %}</dt><dd class="d-flex flex-wrap gap-2">{% for person in card.assignees.all %}<span class="d-inline-flex align-items-center gap-1">{% avatar person 'xs' opens=True board=board.uuid %}{% person_name person board.uuid %}{% if person.is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}</span>{% endfor %}</dd></div>{% endif %}
     {% if card.labels.all %}<div><dt>{% translate "Labels" %}</dt><dd class="d-flex flex-wrap gap-1">{% for label in card.labels.all %}<span class="badge label-badge color-solid color-{{ label.color }}">{{ label.name }}</span>{% endfor %}</dd></div>{% endif %}
     {% if board.is_scrum %}
     <div><dt>{% translate "Type" %}</dt><dd>{% include "scrum/includes/type_icon.html" %}{{ card.get_type_display }}</dd></div>
@@ -149,10 +149,10 @@
     <ul class="list-unstyled mb-0">
       {% for entry in comments %}{% with comment=entry.comment %}
       <li class="comment" id="comment-{{ comment.uuid }}">
-        {% if comment.author %}{% avatar comment.author %}{% else %}<span class="avatar avatar-sm rounded-circle"><i class="ti ti-user" aria-hidden="true"></i></span>{% endif %}
+        {% if comment.author %}{% avatar comment.author opens=True board=board.uuid %}{% else %}<span class="avatar avatar-sm rounded-circle"><i class="ti ti-user" aria-hidden="true"></i></span>{% endif %}
         <div class="flex-fill comment-body">
           <div class="d-flex flex-wrap align-items-center gap-1">
-            <strong>{% if comment.author %}{{ comment.author }}{% else %}{{ comment.author_name|author_name }}{% endif %}</strong>{% if comment.author_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}
+            <strong>{% if comment.author %}{% person_name comment.author board.uuid %}{% else %}{{ comment.author_name|author_name }}{% endif %}</strong>{% if comment.author_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}
             <span class="text-secondary small">{{ comment.created|date:"SHORT_DATETIME_FORMAT" }}{% if comment.edited_at %} ({% translate "edited" %}){% endif %}</span>
             {% if can_comment %}<span class="ms-auto">
               {% if comment.author == user %}<a href="{% url 'comment_manage' comment.uuid %}" class="btn btn-icon btn-ghost-secondary" aria-label="{% translate 'Edit comment' %}"><i class="ti ti-pencil" aria-hidden="true"></i></a>{% endif %}

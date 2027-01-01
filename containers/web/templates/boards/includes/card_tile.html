@@ -13,7 +13,7 @@
     {% if table %}<span><i class="ti ti-table" aria-hidden="true"></i><span class="visually-hidden">{% translate "Table rows" %}</span> {{ table.rows }}</span>{% endif %}
     {% if card.attachments_total %}<span><i class="ti ti-paperclip" aria-hidden="true"></i><span class="visually-hidden">{% translate "Attachments" %}</span> {{ card.attachments_total }}</span>{% endif %}
     {% if card.comments_total %}<span><i class="ti ti-message" aria-hidden="true"></i><span class="visually-hidden">{% translate "Comments" %}</span> {{ card.comments_total }}</span>{% endif %}
-    <span class="avatar-list avatar-list-stacked ms-auto">{% for person in card.assignees.all %}{% avatar person 'xs' %}{% endfor %}</span>
+    <span class="avatar-list avatar-list-stacked ms-auto">{% for person in card.assignees.all %}{% avatar person 'xs' expands=True %}{% endfor %}</span>
   </span>
   {% endif %}
   {% if table.summaries %}<span class="card-tile-summaries">{% for item in table.summaries|slice:":4" %}<span><span class="text-secondary">{{ item.name }}</span> <strong>{{ item.text }}</strong></span>{% endfor %}</span>{% endif %}

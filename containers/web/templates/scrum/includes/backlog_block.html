@@ -26,7 +26,7 @@
       <a href="{% url 'card_detail' card.uuid %}" data-dialog class="backlog-title{% if card.completed %} text-secondary text-decoration-line-through{% endif %}" draggable="false">{% include "scrum/includes/type_icon.html" %}{{ card.title }}</a>
       {% if card.epic %}<span class="card-tile-epic"><span class="color-dot color-solid color-{{ card.epic.color }}"></span>{{ card.epic.name }}</span>{% endif %}
       {% if section.sprint %}<span class="badge bg-secondary-lt">{{ card.column.name }}</span>{% endif %}
-      {% if card.assignees.all %}<span class="avatar-list avatar-list-stacked">{% for person in card.assignees.all %}{% avatar person 'xs' %}{% endfor %}</span>{% endif %}
+      {% if card.assignees.all %}<span class="avatar-list avatar-list-stacked">{% for person in card.assignees.all %}{% avatar person 'xs' expands=True opens=True board=board.uuid %}{% endfor %}</span>{% endif %}
       {% if card.points %}{% include "scrum/includes/points.html" with points=card.points %}{% endif %}
       {% if can_edit_cards %}<a href="{% url 'card_plan' card.uuid %}" data-dialog class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=card.title %}Move {{ name }}{% endblocktranslate %}" title="{% translate 'Move' %}"><i class="ti ti-arrows-move" aria-hidden="true"></i></a>{% endif %}
     </div>

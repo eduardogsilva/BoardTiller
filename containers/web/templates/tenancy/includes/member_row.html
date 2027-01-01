@@ -1,7 +1,7 @@
 {% load i18n core_tags %}<li class="member-row">
-  {% if member.user.is_assistant %}{% include "assistants/includes/robot.html" with person=member.user %}{% else %}{% avatar member.user %}{% endif %}
+  {% if member.user.is_assistant %}{% include "assistants/includes/robot.html" with person=member.user %}{% elif scope_type == 'board' %}{% avatar member.user opens=True board=scope.uuid %}{% else %}{% avatar member.user %}{% endif %}
   <div class="flex-fill text-break">
-    {% if member.user.is_assistant and can_manage_assistants %}<a href="{% url 'assistant_detail' member.user.assistant.uuid %}">{{ member.user }}</a>{% else %}{{ member.user }}{% endif %}{% if not member.user.is_assistant %} <span class="text-secondary">@{{ member.user.username }}</span>{% endif %}
+    {% if scope_type == 'board' %}{% person_name member.user scope.uuid %}{% elif member.user.is_assistant and can_manage_assistants %}<a href="{% url 'assistant_detail' member.user.assistant.uuid %}">{{ member.user }}</a>{% else %}{{ member.user }}{% endif %}{% if not member.user.is_assistant %} <span class="text-secondary">@{{ member.user.username }}</span>{% endif %}
     {% if member.user.is_assistant %}<div class="text-secondary small">{{ member.user.assistant.api_status }}</div>{% endif %}
     {% if member.is_inherited %}<div class="text-secondary small">{% blocktranslate with role=member.role_label %}{{ role }}, from organization{% endblocktranslate %}</div>{% endif %}
   </div>
