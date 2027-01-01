@@ -19,6 +19,8 @@ VIEW_ICONS = [
 ]
 FILTER_NAMES = ['q', 'label', 'assignee', 'due', 'epic']
 TIMELINE_WEEKS = 8
+# In pixels, the same as in the style sheet.
+TIMELINE_MIN_WIDTH = 960
 SORTS = {
     'title': (_('Title'), lambda card: card.title.lower()),
     'column': (_('Column'), lambda card: (card.column.position, card.position)),
@@ -121,7 +123,9 @@ def display_timeline(query, cards):
         right = min((dates[-1] - start).days, days - 1)
         rows.append({
             'card': card, 'start': dates[0], 'end': dates[-1], 'left': to_percentage(left, days),
-            'width': to_percentage(right - left + 1, days)})
+            'width': to_percentage(right - left + 1, days), 'bar_end': to_percentage(right + 1, days),
+            'space_before': to_percentage(days - left, days),
+            'title_place': get_title_place(card.title, left, right + 1, days)})
     rows.sort(key=lambda row: (row['start'], row['end']))
     return {
         'timeline_rows': rows, 'timeline_weeks': [start + timedelta(weeks=week) for week in range(TIMELINE_WEEKS)],
@@ -132,6 +136,15 @@ def display_timeline(query, cards):
         'next_query': change_query(query, start=start + timedelta(weeks=TIMELINE_WEEKS // 2)),
         'today_query': change_query(query, start=default),
     }
+
+
+def get_title_place(title, left, bar_end, days):
+    """The title is inside the bar when it fits, and otherwise on the side with more space."""
+    day_width = TIMELINE_MIN_WIDTH / days
+    title_width = len(title) * 8 + 20
+    if (bar_end - left) * day_width >= title_width or (bar_end - left) * 2 >= days:
+        return 'inside'
+    return 'after' if days - bar_end >= left else 'before'
 
 
 def to_percentage(part, total):

@@ -2040,13 +2040,12 @@ main:has(.card-view) {
     white-space: nowrap;
 }
 
-.month-card.due-overdue,
-.timeline-bar.due-overdue {
+.month-card.due-overdue {
     background: var(--tblr-danger-lt);
 }
 
 .month-card.is-completed,
-.timeline-bar.is-completed {
+.timeline-item.is-completed {
     color: var(--tblr-secondary);
     text-decoration: line-through;
 }
@@ -2153,16 +2152,48 @@ main:has(.card-view) {
     overflow: hidden;
 }
 
-.timeline-bar {
+/* Only the bar and the title open the card, not the empty part of the row. */
+.timeline-item {
     position: absolute;
-    top: .25rem;
-    max-width: 100%;
-    padding: .4375rem .625rem;
-    background: var(--tblr-primary-lt);
+    inset: 0;
     border-radius: var(--tblr-border-radius);
     color: var(--tblr-body-color);
     font-size: .8125rem;
+    pointer-events: none;
+}
+
+.timeline-bar,
+.timeline-title {
+    position: absolute;
+    top: .25rem;
+    height: 2.25rem;
+    line-height: 2.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
+    pointer-events: auto;
+}
+
+/* The width is the real duration. The colors are opaque to hide the line of the current day. */
+.timeline-bar {
+    --timeline-color: var(--tblr-primary);
+    background: color-mix(in srgb, var(--timeline-color) 30%, var(--tblr-bg-surface));
+    border-radius: var(--tblr-border-radius);
+    box-shadow: inset 0 0 0 1px var(--timeline-color);
+    text-indent: .625rem;
+}
+
+.due-overdue > .timeline-bar {
+    --timeline-color: var(--tblr-danger);
+}
+
+.is-completed > .timeline-bar {
+    --timeline-color: var(--tblr-secondary);
+}
+
+.timeline-title {
+    padding: 0 .5rem;
+    background: var(--tblr-bg-surface);
 }
 
 /* Scrum mode */

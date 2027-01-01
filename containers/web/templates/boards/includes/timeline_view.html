@@ -7,7 +7,11 @@
       <div class="timeline-head">{% for week in timeline_weeks %}<span>{{ week|date:"SHORT_DATE_FORMAT" }}</span>{% endfor %}</div>
       {% if today_offset != None %}<div class="timeline-today" style="left: {{ today_offset }}%" title="{% translate 'Today' %}"></div>{% endif %}
       {% for row in timeline_rows %}
-      <div class="timeline-row"><a href="{% url 'card_detail' row.card.uuid %}" data-dialog class="timeline-bar due-{{ row.card.due_status }}{% if row.card.completed %} is-completed{% endif %}" style="left: {{ row.left }}%; min-width: {{ row.width }}%" title="{{ row.card.title }}: {{ row.start|date:'SHORT_DATE_FORMAT' }} - {{ row.end|date:'SHORT_DATE_FORMAT' }}">{{ row.card.title }}</a></div>
+      <div class="timeline-row"><a href="{% url 'card_detail' row.card.uuid %}" data-dialog class="timeline-item due-{{ row.card.due_status }}{% if row.card.completed %} is-completed{% endif %}" title="{{ row.card.title }}: {{ row.start|date:'SHORT_DATE_FORMAT' }} - {{ row.end|date:'SHORT_DATE_FORMAT' }}">
+        <span class="timeline-bar" style="left: {{ row.left }}%; width: {{ row.width }}%">{% if row.title_place == 'inside' %}{{ row.card.title }}{% endif %}</span>
+        {% if row.title_place == 'after' %}<span class="timeline-title" style="left: {{ row.bar_end }}%; max-width: calc(100% - {{ row.bar_end }}%)">{{ row.card.title }}</span>
+        {% elif row.title_place == 'before' %}<span class="timeline-title" style="right: {{ row.space_before }}%; max-width: {{ row.left }}%">{{ row.card.title }}</span>{% endif %}
+      </a></div>
       {% endfor %}
     </div>
   </div>
