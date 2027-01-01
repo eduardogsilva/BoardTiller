@@ -94,17 +94,41 @@ TEMPLATES = [
     },
 ]
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.environ.get('POSTGRES_DB', 'boardtiller'),
-        'USER': os.environ.get('POSTGRES_USER', 'boardtiller'),
-        'PASSWORD': os.environ.get('POSTGRES_PASSWORD', ''),
-        'HOST': os.environ.get('POSTGRES_HOST', 'db'),
-        'PORT': os.environ.get('POSTGRES_PORT', '5432'),
-        'CONN_MAX_AGE': 0 if DEV_MODE else 60,
-    },
-}
+# Set only in the compose files, like DEV_MODE.
+DATABASE_ENGINE = os.environ.get('DATABASE_ENGINE') or 'postgresql'
+SQLITE_PATH = Path(os.environ.get('SQLITE_PATH') or '/database/boardtiller.sqlite3')
+if DATABASE_ENGINE == 'postgresql':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('POSTGRES_DB', 'boardtiller'),
+            'USER': os.environ.get('POSTGRES_USER', 'boardtiller'),
+            'PASSWORD': os.environ.get('POSTGRES_PASSWORD', ''),
+            'HOST': os.environ.get('POSTGRES_HOST', 'db'),
+            'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+            'CONN_MAX_AGE': 0 if DEV_MODE else 60,
+        },
+    }
+elif DATABASE_ENGINE == 'sqlite':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': SQLITE_PATH,
+            'CONN_MAX_AGE': 0 if DEV_MODE else 60,
+            'OPTIONS': {
+                # Seconds that a change waits for the previous one.
+                'timeout': 20,
+                # Transactions that change data run one at a time. The services depend on it, see core/database.py.
+                'transaction_mode': 'IMMEDIATE',
+                # Pages can be read during a change.
+                'init_command': 'PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;',
+            },
+        },
+    }
+    # SQLite has no constraint that treats empty values as equal. The services check these rules in the transaction.
+    SILENCED_SYSTEM_CHECKS = ['models.W047']
+else:
+    raise ImproperlyConfigured('DATABASE_ENGINE must be postgresql or sqlite.')
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'accounts.User'

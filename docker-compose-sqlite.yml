@@ -1,0 +1,59 @@
+# Production with SQLite, using the published image. To run the code of this folder, use docker-compose-dev.yml.
+name: boardtiller
+
+services:
+  web:
+    image: eduardosilva/boardtiller:latest
+    restart: unless-stopped
+    ports:
+      # Only for the reverse proxy on this server. Do not expose it to the internet.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - attachments:/attachments
+      - secrets:/app_secrets
+      - database:/database
+    environment: &environment
+      DEV_MODE: "false"
+      DATABASE_ENGINE: sqlite
+      # Optional. Without it, the web container creates one and keeps it in the secrets volume.
+      SECRET_KEY: ${SECRET_KEY:-}
+      SITE_HOST: ${SITE_HOST:?Set SITE_HOST in .env}
+      TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-1}
+      AUTO_REFRESH_SECONDS: ${AUTO_REFRESH_SECONDS:-30}
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-3}
+      UNSPLASH_ACCESS_KEY: ${UNSPLASH_ACCESS_KEY:-}
+      SIGN_UP_MODE: ${SIGN_UP_MODE:-invite_only}
+      SIGN_IN_ATTEMPTS_PER_MINUTE: ${SIGN_IN_ATTEMPTS_PER_MINUTE:-5}
+      SIGN_IN_ATTEMPTS_PER_HOUR: ${SIGN_IN_ATTEMPTS_PER_HOUR:-20}
+      API_REQUESTS_PER_MINUTE: ${API_REQUESTS_PER_MINUTE:-120}
+      API_CHANGES_PER_MINUTE: ${API_CHANGES_PER_MINUTE:-30}
+      API_INVALID_KEYS_PER_MINUTE: ${API_INVALID_KEYS_PER_MINUTE:-20}
+      ATTACHMENT_MAX_MB: ${ATTACHMENT_MAX_MB:-25}
+      ATTACHMENTS_ACCOUNT_GB: ${ATTACHMENTS_ACCOUNT_GB:-2}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      EMAIL_SECURITY: ${EMAIL_SECURITY:-starttls}
+      EMAIL_CERTIFICATE_SHA256: ${EMAIL_CERTIFICATE_SHA256:-}
+      EMAIL_2FA_ENABLED: ${EMAIL_2FA_ENABLED:-false}
+      NOTIFICATION_EMAIL_HOURS: ${NOTIFICATION_EMAIL_HOURS:-6}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
+      TZ: ${TZ:-America/Sao_Paulo}
+
+  # Periodic tasks: due dates, automations, sprint charts and email summaries.
+  worker:
+    image: eduardosilva/boardtiller:latest
+    command: worker
+    restart: unless-stopped
+    depends_on:
+      - web
+    volumes:
+      - secrets:/app_secrets:ro
+      - database:/database
+    environment: *environment
+
+volumes:
+  attachments:
+  database:
+  secrets:

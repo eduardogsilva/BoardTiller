@@ -73,7 +73,7 @@ def history(request, object_type, object_uuid):
     if person:
         entries = entries.filter(user__uuid=parse_uuid(person))
     if field:
-        entries = entries.filter(changes__contains=[{'field': field}])
+        entries = entries.filter(changes__changes_field=field)
     urls = {'board': 'board_detail', 'card': 'card_detail', 'organization': 'organization_detail',
             'assistant': 'assistant_detail'}
     page = paginate(request, entries)

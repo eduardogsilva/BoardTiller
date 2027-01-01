@@ -70,7 +70,8 @@ from pathlib import Path
 if len(sys.argv) > 1:
     from django.conf import settings
     from django.core.management import execute_from_command_line
-    settings.DATABASES['default']['TEST'] = {'NAME': f'test_{sys.argv[1]}'}
+    if settings.DATABASE_ENGINE == 'postgresql':
+        settings.DATABASES['default']['TEST'] = {'NAME': f'test_{sys.argv[1]}'}
     execute_from_command_line(['manage.py', 'test', sys.argv[1], '--noinput'])
     sys.exit()
 
@@ -142,8 +143,9 @@ def run_python(command, log_name, **options):
 
 
 def compose(arguments, log_name='stack', **options):
-    return run(['docker', 'compose', '-p', PROJECT, '--env-file', WORK_DIR / 'stack.env', '-f', 'docker-compose.yml',
-                '-f', WORK_DIR / 'override.yml', *arguments], log_name, **options)
+    command = ['docker', 'compose', '-p', PROJECT, '--env-file', WORK_DIR / 'stack.env',
+               '-f', 'docker-compose-postgresql.yml', '-f', WORK_DIR / 'override.yml']
+    return run([*command, *arguments], log_name, **options)
 
 
 def resolve():
@@ -210,17 +212,16 @@ def start_database():
     run_in_image(['manage.py', 'wait_for_database'], 'stack')
 
 
-def run_tests(report):
-    run_in_image(['manage.py', 'check'], 'tests')
-    run_in_image(['manage.py', 'makemigrations', '--check', '--dry-run'], 'tests')
-    output_dir = WORK_DIR / 'tests'
-    output_dir.mkdir()
+def run_suites(engine):
+    output_dir = WORK_DIR / 'tests' / engine
+    output_dir.mkdir(parents=True)
     (output_dir / 'run.py').write_text(TEST_SCRIPT)
     # Coverage is installed only in this container, which is removed at the end.
     command = ('pip install --quiet --root-user-action ignore --disable-pip-version-check coverage '
                '&& exec python /check/run.py')
     environment = {
         'DJANGO_SETTINGS_MODULE': 'boardtiller.settings', 'PYTHONPATH': '/app', 'COVERAGE_FILE': '/tmp/coverage.data',
+        'DATABASE_ENGINE': engine, 'SQLITE_PATH': '/tmp/boardtiller.sqlite3',
         'PYTHONWARNINGS': 'always::DeprecationWarning', 'OUTPUT_OWNER': f'{os.getuid()}:{os.getgid()}'}
     variables = [argument for name, value in environment.items() for argument in ('-e', f'{name}={value}')]
     result = compose(['run', '--rm', '--no-deps', '--user', 'root', '-v', f'{output_dir}:/check', *variables,
@@ -230,6 +231,14 @@ def run_tests(report):
         failures = re.findall(r'^(?:FAIL|ERROR): .+$', result.stdout, re.MULTILINE)
         detail = '\n'.join(failures or (result.stdout + result.stderr).strip().splitlines()[-15:])
         raise StepFailed(f'{total} tests, see {LOG_DIR / "tests.log"}\n{detail}')
+    return output_dir, result, total
+
+
+def run_tests(report):
+    run_in_image(['manage.py', 'check'], 'tests')
+    run_in_image(['manage.py', 'makemigrations', '--check', '--dry-run'], 'tests')
+    report.add('sqlite', 'ok', f'{run_suites("sqlite")[2]} tests')
+    output_dir, result, total = run_suites('postgresql')
     coverage = (output_dir / 'coverage.txt').read_text().strip()
     report.add('tests', 'ok', f'{total} tests, {coverage}% of the code, see {output_dir / "coverage/index.html"}')
     warnings = set(re.findall(

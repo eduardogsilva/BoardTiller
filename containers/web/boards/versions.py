@@ -14,8 +14,7 @@ MAX_COMPARED_WORDS = 2000
 
 def get_versions(user, card):
     """The entries that changed the description, starting with the newest. Each one has its text."""
-    entries = get_visible_entries(user, card, Q(object_uuid=card.uuid)).filter(
-        changes__contains=[{'field': 'description'}])
+    entries = get_visible_entries(user, card, Q(object_uuid=card.uuid)).filter(changes__changes_field='description')
     versions = list(entries)
     for version in versions:
         version.text = get_change(version, 'description', 'after')

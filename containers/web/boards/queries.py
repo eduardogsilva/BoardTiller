@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Count, Exists, F, Func, OuterRef, Prefetch, Q, Subquery, TextField, Value
+from django.db.models import Count, Exists, F, Func, OuterRef, Prefetch, Q, Subquery, TextField
 from django.db.models.functions import Cast, Coalesce
 from django.utils import timezone
 
@@ -16,6 +16,17 @@ def count_subquery(queryset):
     return Coalesce(Subquery(queryset.order_by().values('card_reference').annotate(total=Count('pk')).values('total')), 0)
 
 
+class CellTexts(Func):
+    """The values of a row as a JSON list, without the names of the columns."""
+
+    def as_postgresql(self, compiler, connection):
+        return self.as_sql(compiler, connection, template="jsonb_path_query_array(%(expressions)s, '$.*')")
+
+    def as_sqlite(self, compiler, connection):
+        return self.as_sql(
+            compiler, connection, template='(SELECT json_group_array(value) FROM json_each(%(expressions)s))')
+
+
 def with_counts(cards):
     items = ChecklistItem.objects.filter(checklist__card=OuterRef('pk')).annotate(card_reference=OuterRef('pk'))
     comments = Comment.objects.filter(card=OuterRef('pk')).annotate(card_reference=OuterRef('pk'))
@@ -28,11 +39,11 @@ def with_counts(cards):
 
 def search_cards(cards, search):
     """The cards with all the words, in any order and in any of their texts. Accents make no difference."""
-    cells = Func(F('values'), Value('$.*'), function='jsonb_path_query_array')
     related = [
         (Comment.objects.filter(card=OuterRef('pk')), 'text'),
         (ChecklistItem.objects.filter(checklist__card=OuterRef('pk')), 'text'),
-        (TableRow.objects.filter(table__card=OuterRef('pk')).annotate(cells=Cast(cells, TextField())), 'cells'),
+        (TableRow.objects.filter(table__card=OuterRef('pk')).annotate(
+            cells=Cast(CellTexts(F('values')), TextField())), 'cells'),
     ]
     for word in search.split()[:MAX_SEARCH_WORDS]:
         found = Q(title__unaccent__icontains=word) | Q(description__unaccent__icontains=word)

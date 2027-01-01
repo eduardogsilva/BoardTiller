@@ -75,19 +75,39 @@ Requirements:
 - A [reverse proxy](#reverse-proxy) with HTTPS.
 - A mail server (SMTP), because every account needs a verified email address.
 
-1. Create a directory and download the Compose file and the settings:
+1. Create a directory:
 
    ```bash
    mkdir boardtiller && cd boardtiller
-   wget https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose.yml
+   ```
+
+2. Choose the database and download its Compose file. Both are saved as `docker-compose.yml`. Data cannot be moved from
+   one database to the other later.
+
+   **SQLite**, for personal use and small teams. It needs no database server and uses less memory:
+
+   ```bash
+   wget -O docker-compose.yml https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose-sqlite.yml
+   ```
+
+   **PostgreSQL**, for larger teams, with many people and AI assistants making changes at the same time:
+
+   ```bash
+   wget -O docker-compose.yml https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose-postgresql.yml
+   ```
+
+3. Download the settings:
+
+   ```bash
    wget -O .env https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/.env.example
    chmod 600 .env
    ```
 
-2. Edit `.env` and fill in the first two sections:
+4. Edit `.env` and fill in the first two sections:
 
    - `SITE_HOST`: exactly the address typed in the browser, without `https://`.
-   - `POSTGRES_PASSWORD`: the containers do not start with the example value. To generate a password:
+   - `POSTGRES_PASSWORD`: only for PostgreSQL. The containers do not start with the example value. To generate a
+     password:
 
      ```bash
      openssl rand -hex 32
@@ -95,13 +115,13 @@ Requirements:
 
    - `EMAIL_*` and `DEFAULT_FROM_EMAIL`: the [mail server](#email).
 
-3. Start the containers:
+5. Start the containers:
 
    ```bash
    docker compose up -d
    ```
 
-4. Open `https://boards.example.com`, create the first account and open the link sent to your email address.
+6. Open `https://boards.example.com`, create the first account and open the link sent to your email address.
 
 > [!WARNING]
 > Until the first account exists, anyone who opens the address can create it. Do this step right after starting the
@@ -192,11 +212,22 @@ BoardTiller checks for new versions every hour and displays a notice in the menu
 application and the installed version. Updates are never installed automatically.
 
 1. [Back up](#backup) your data.
-2. Download the Compose file again, because new versions may change it:
+2. Download the Compose file again, because new versions may change it. Keep the database you already use:
 
    ```bash
    mv docker-compose.yml docker-compose.yml.old
-   wget https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose.yml
+   ```
+
+   With SQLite:
+
+   ```bash
+   wget -O docker-compose.yml https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose-sqlite.yml
+   ```
+
+   With PostgreSQL:
+
+   ```bash
+   wget -O docker-compose.yml https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose-postgresql.yml
    ```
 
    If you had changed the old file, make the same changes in the new one.
@@ -219,14 +250,28 @@ application and the installed version. Updates are never installed automatically
 
 ## Backup
 
-Run these commands in the installation directory. The application can stay in use:
+Run these commands in the installation directory. The application can stay in use.
 
-```bash
-mkdir -p -m 700 backup
-docker compose exec -T db pg_dump -Fc -U boardtiller boardtiller > backup/database-$(date +%F).dump
-docker compose exec -T web tar czf - -C /attachments . > backup/attachments-$(date +%F).tar.gz
-cp .env docker-compose.yml backup/
-```
+1. Copy the database. With SQLite:
+
+   ```bash
+   mkdir -p -m 700 backup
+   docker compose exec -T web python manage.py backup_sqlite > backup/database-$(date +%F).sqlite3
+   ```
+
+   With PostgreSQL:
+
+   ```bash
+   mkdir -p -m 700 backup
+   docker compose exec -T db pg_dump -Fc -U boardtiller boardtiller > backup/database-$(date +%F).dump
+   ```
+
+2. Copy the attachments and the settings:
+
+   ```bash
+   docker compose exec -T web tar czf - -C /attachments . > backup/attachments-$(date +%F).tar.gz
+   cp .env docker-compose.yml backup/
+   ```
 
 > [!IMPORTANT]
 > The backup contains passwords and the data of every account. Store it somewhere safe, and keep a copy off the server.
@@ -236,16 +281,23 @@ cp .env docker-compose.yml backup/
 
 ### Restore
 
-On a new server, install BoardTiller with the `.env` of the backup and start it once. Then, with the dates of your
-files:
+On a new server, copy the backup to the `backup` directory of the installation, use its `.env` and `docker-compose.yml`,
+and start BoardTiller once. Then, with the dates of your files:
 
-1. Stop the application. The database continues to run:
+1. Stop the application:
 
    ```bash
    docker compose stop web worker
    ```
 
-2. Replace the database:
+2. Replace the database. With SQLite:
+
+   ```bash
+   docker compose run --rm -T --no-deps --entrypoint sh web -c \
+     'rm -f /database/boardtiller.sqlite3* && cat > /database/boardtiller.sqlite3' < backup/database-2027-01-31.sqlite3
+   ```
+
+   With PostgreSQL:
 
    ```bash
    docker compose exec -T db dropdb -U boardtiller boardtiller
@@ -260,7 +312,7 @@ files:
      'find /attachments -mindepth 1 -delete && tar xzf - -C /attachments' < backup/attachments-2027-01-31.tar.gz
    ```
 
-4. Start the application:
+4. Start the application. Everyone has to sign in again:
 
    ```bash
    docker compose up -d

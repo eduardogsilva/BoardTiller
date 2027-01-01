@@ -12,7 +12,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system boardtiller \
     && useradd --system --gid boardtiller --home /app boardtiller \
-    && install --directory --owner boardtiller --group boardtiller /attachments /app_secrets
+    && install --directory --owner boardtiller --group boardtiller /attachments /app_secrets /database
 
 COPY requirements.txt .
 RUN pip install -r requirements.txt

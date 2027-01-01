@@ -1,4 +1,4 @@
-# Production, with the published image. To run the code of this folder, use docker-compose-dev.yml.
+# Production with PostgreSQL, using the published image. To run the code of this folder, use docker-compose-dev.yml.
 name: boardtiller
 
 services:
@@ -15,6 +15,7 @@ services:
       - secrets:/app_secrets
     environment: &environment
       DEV_MODE: "false"
+      DATABASE_ENGINE: postgresql
       # Optional. Without it, the web container creates one and keeps it in the secrets volume.
       SECRET_KEY: ${SECRET_KEY:-}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}

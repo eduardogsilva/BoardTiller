@@ -8,6 +8,7 @@ from django.db import close_old_connections, connection
 
 from automations.engine import run_due, run_scheduled
 from boards.scrum import save_sprint_days
+from core.database import try_process_lock
 from core.updates import check_updates
 from notifications.emails import send_summaries
 from notifications.services import notify_due_cards
@@ -37,24 +38,18 @@ class Command(BaseCommand):
 
     def run_tasks(self):
         """A failure in one task does not stop the others. The lock avoids two processes doing the same work."""
+        close_old_connections()
         try:
-            close_old_connections()
-            with connection.cursor() as cursor:
-                cursor.execute('SELECT pg_try_advisory_lock(%s)', [LOCK_NUMBER])
-                if not cursor.fetchone()[0]:
-                    return
+            with try_process_lock(LOCK_NUMBER) as is_locked:
+                if is_locked:
+                    for task in TASKS:
+                        self.run_task(task)
         except Exception:
             logger.exception('The database is not available.')
             connection.close()
-            return
-        for task in TASKS:
-            try:
-                task()
-            except Exception:
-                logger.exception('The task %s failed.', task.__name__)
+
+    def run_task(self, task):
         try:
-            with connection.cursor() as cursor:
-                cursor.execute('SELECT pg_advisory_unlock(%s)', [LOCK_NUMBER])
+            task()
         except Exception:
-            # Closing the connection also releases the lock.
-            connection.close()
+            logger.exception('The task %s failed.', task.__name__)

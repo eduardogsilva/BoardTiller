@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth.tokens import default_token_generator
 from django.core import signing
-from django.db import connection, transaction
+from django.db import transaction
 from django.db.models import Exists, F, OuterRef
 from django.urls import reverse
 from django.utils import timezone
@@ -13,6 +13,7 @@ from accounts.models import User
 from accounts.sessions import end_other_sessions
 from activity.services import record_account, set_fields
 from boards.models import Board
+from core.database import lock_transaction
 
 VERIFICATION_SALT = 'accounts.email-verification'
 UNVERIFIED_ACCOUNT_DAYS = 7
@@ -27,8 +28,7 @@ def is_sign_up_open():
 
 def lock_first_account():
     """Two people signing up at the same time cannot both create the first account. Call it in a transaction."""
-    with connection.cursor() as cursor:
-        cursor.execute('SELECT pg_advisory_xact_lock(%s)', [FIRST_ACCOUNT_LOCK])
+    lock_transaction(FIRST_ACCOUNT_LOCK)
 
 
 def needs_verification(user):
