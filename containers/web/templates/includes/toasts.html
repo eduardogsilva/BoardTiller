@@ -4,7 +4,7 @@
       <div class="toast-body d-flex align-items-start gap-2">
         <i class="ti {% if message.level_tag == 'error' %}ti-alert-circle text-danger{% else %}ti-circle-check text-success{% endif %} fs-2" aria-hidden="true"></i>
         <span class="me-auto">{{ message }}</span>
-        {% toast_action message as action %}{% if action.label %}<a href="{{ action.url }}" class="btn btn-sm" data-dialog>{{ action.label }}</a>{% elif action %}<form method="post" action="{{ action.url }}">{% csrf_token %}<button type="submit" class="btn btn-sm">{% translate "Undo" %}</button></form>{% endif %}
+        {% toast_action message as action %}{% if action.label %}<a href="{{ action.url }}" class="btn btn-sm flex-shrink-0 text-nowrap" data-dialog>{{ action.label }}</a>{% elif action %}<form method="post" action="{{ action.url }}">{% csrf_token %}<button type="submit" class="btn btn-sm flex-shrink-0 text-nowrap">{% translate "Undo" %}</button></form>{% endif %}
         <button type="button" class="btn-close" data-toast-close aria-label="{% translate 'Close' %}"></button>
       </div>
     </div>

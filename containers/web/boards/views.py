@@ -12,6 +12,7 @@ from django.http import FileResponse, Http404, HttpResponse, JsonResponse, Query
 from django.shortcuts import redirect, render
 from django.urls import Resolver404, resolve, reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
@@ -35,7 +36,7 @@ from boards.models import (
 from boards.queries import MAX_SEARCH, filter_cards, get_columns, with_counts
 from boards.table_display import display_table, select_filter, select_option
 from boards.versions import compare, get_versions
-from core.actor import Actor
+from core.actor import ORIGIN_AUTOMATIC, Actor
 from core.colors import COLOR_CHOICES
 from core.exceptions import ConflictError
 from core.forms import add_validation_errors
@@ -613,10 +614,26 @@ def get_next(target, siblings):
     return following[0] if following else None
 
 
+def run_undo(request, card, success, service, *args, action='', **kwargs):
+    """Runs the undo of a change. What automations changed in the card since then is kept, and the message says so."""
+    if not run(request, service, card, *args, **kwargs):
+        return
+    try:
+        since = parse_datetime(request.GET.get('since', ''))
+    except ValueError:
+        since = None
+    if since and ActivityEntry.objects.filter(
+            object_uuid=card.uuid, origin=ORIGIN_AUTOMATIC, created__gte=since).exists():
+        success = f'{success} {_("Changes made by automations were kept.")}'
+        action = action or f'{_("View history")}|{reverse("history", args=["card", card.uuid])}'
+    messages.success(request, success, extra_tags=action)
+
+
 def get_undo_move(card):
     """The address that moves the card back to where it is now."""
     following = get_next(card, services.active_cards(card.column))
-    values = {'column': card.column.uuid, **({'before': following} if following else {})}
+    values = {
+        'column': card.column.uuid, 'since': timezone.now().isoformat(), **({'before': following} if following else {})}
     return f'{reverse("card_move", args=[card.uuid])}?{urlencode(values)}'
 
 
@@ -634,10 +651,11 @@ def card_move(request, card_uuid):
         previous = card.column
         undo = get_undo_move(card)
         before = parse_uuid(values.get('before')) if values.get('before') else None
-        success = ''
         if is_undo:
-            success, undo = _('Move undone.'), ''
-        elif column != previous:
+            run_undo(request, card, _('Move undone.'), services.move_card, column, before=before)
+            return redirect_to_board(request, board)
+        success = ''
+        if column != previous:
             success = _('Card moved to %(column)s.') % {'column': column.name}
         elif placement:
             success = _('Card moved.')
@@ -660,7 +678,7 @@ def card_reschedule(request, card_uuid):
     board = card.scope_board
     if 'undo' in request.GET:
         values = {name: parse_start(request.GET, name, None) for name in ('start_date', 'due_date')}
-        run(request, services.update_card, card, values, success=_('Dates restored.'))
+        run_undo(request, card, _('Dates restored.'), services.update_card, values)
         return redirect_to_board(request, board)
     due_date = parse_start(request.POST, 'due_date', None)
     if due_date and card.due_date:
@@ -672,7 +690,8 @@ def card_reschedule(request, card_uuid):
             raise Http404
     if days:
         former = urlencode({
-            'undo': 1, **{name: getattr(card, name) or '' for name in ('start_date', 'due_date')}})
+            'undo': 1, 'since': timezone.now().isoformat(),
+            **{name: getattr(card, name) or '' for name in ('start_date', 'due_date')}})
         run(request, services.reschedule_card, card, request.POST.get('part', ''), days,
             success=_('Dates changed.'), action=f'{reverse("card_reschedule", args=[card.uuid])}?{former}')
     return redirect_to_board(request, board)
@@ -761,7 +780,8 @@ def item_archive(request, object_type, object_uuid):
     target = get_archivable(request, object_type, object_uuid)
     success = _('Card archived.') if object_type == 'card' else _('Column archived.')
     siblings = services.active_cards(target.column) if object_type == 'card' else services.active_columns(target.board)
-    undo = urlencode({'undo': 1, 'before': get_next(target, siblings) or ''})
+    undo = urlencode({
+        'undo': 1, 'since': timezone.now().isoformat(), 'before': get_next(target, siblings) or ''})
     run(request, services.archive, target, success=success,
         action=f'{reverse("item_restore", args=[object_type, object_uuid])}?{undo}')
     if object_type == 'card':
@@ -775,8 +795,9 @@ def item_restore(request, object_type, object_uuid):
     target = get_archivable(request, object_type, object_uuid)
     before = parse_uuid(request.GET['before']) if request.GET.get('before') else None
     is_card = object_type == 'card'
-    run(request, services.restore, target, before=before, success=_('Card restored.') if is_card else _(
-        'Column restored.'), action=f'{_("Open card")}|{reverse("card_detail", args=[object_uuid])}' if is_card else '')
+    action = f'{_("Open card")}|{reverse("card_detail", args=[object_uuid])}' if is_card else ''
+    success = _('Card restored.') if is_card else _('Column restored.')
+    run_undo(request, target, success, services.restore, before=before, action=action)
     if 'undo' in request.GET:
         return redirect(get_origin(request, target.scope_board))
     return redirect('board_archive', target.scope_board.uuid)
