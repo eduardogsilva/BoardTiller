@@ -290,9 +290,7 @@ fieldset legend {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: .25rem;
-    min-height: 7rem;
-    padding: 1rem;
+    min-height: 9rem;
     overflow: hidden;
     border: 1px solid transparent;
     border-radius: var(--tblr-border-radius-lg);
@@ -329,49 +327,49 @@ fieldset legend {
     font-size: .875rem;
 }
 
+.board-tile-heading {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    padding: 1rem;
+}
+
+/* The image stays below the text, without covering the link of the whole tile. */
 .board-tile-image {
-    min-height: 8rem;
+    isolation: isolate;
     border: 0;
     color: #fff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, .7);
 }
 
 .board-tile-image > img {
     position: absolute;
     inset: 0;
+    z-index: -1;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-/* The link covers the text too. */
-.board-tile-image > a {
-    z-index: 2;
+/* Only the area of the text is darkened, which keeps it readable over any image. */
+.board-tile-image > .board-tile-heading {
+    padding-bottom: 2rem;
+    background: linear-gradient(rgba(0, 0, 0, .7), rgba(0, 0, 0, .5) calc(100% - 2rem), transparent);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
 }
 
-/* Keeps the text readable over any image. */
-.board-tile-image::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(rgba(0, 0, 0, .6), rgba(0, 0, 0, .35) 60%, rgba(0, 0, 0, .55));
-}
-
-.board-tile-image > .board-tile-text,
-.board-tile-image > .board-tile-credit {
+.board-tile-credit {
     position: relative;
-    z-index: 1;
-}
-
-.board-tile-image > .board-tile-credit {
-    z-index: 3;
-    width: fit-content;
+    z-index: 2;
     margin-top: auto;
+    padding: .375rem 1rem;
+    background: rgba(0, 0, 0, .6);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     font-size: .75rem;
 }
 
 .board-tile-credit a {
+    padding: .375rem 0;
     color: inherit;
     text-decoration: underline;
 }

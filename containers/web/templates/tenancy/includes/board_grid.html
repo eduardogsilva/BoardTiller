@@ -4,8 +4,10 @@
     {% with background=board.background %}
     <div class="board-tile color-solid color-{{ background.color|default:board.color }}{% if background.image_url %} board-tile-image{% endif %}">
       {% if background.image_url %}<img src="{{ background.preview_url }}" alt="" loading="lazy">{% endif %}
-      <a href="{% url 'board_detail' board.uuid %}" class="board-tile-name stretched-link">{{ board.name }}</a>
-      {% if board.description %}<span class="board-tile-text">{{ board.description|truncatechars:90 }}</span>{% endif %}
+      <div class="board-tile-heading">
+        <a href="{% url 'board_detail' board.uuid %}" class="board-tile-name stretched-link">{{ board.name }}</a>
+        {% if board.description %}<span class="board-tile-text">{{ board.description|truncatechars:90 }}</span>{% endif %}
+      </div>
       {% if background.photographer_name %}<small class="board-tile-credit">{% include "boards/includes/photo_credit.html" with name=background.photographer_name url=background.photographer_url %}</small>{% endif %}
     </div>
     {% endwith %}
