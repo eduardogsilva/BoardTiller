@@ -453,8 +453,9 @@ def card_versions(request, card_uuid, version_uuid=None):
         others = [item for item in versions if item != version]
         selected = request.GET.get('compare', '')
         other = next((item for item in others if str(item.uuid) == selected), None)
-        if other is None and position + 1 < len(versions):
-            other = versions[position + 1]
+        if other is None and others:
+            # The previous version. The oldest one has none, so it is compared with the next.
+            other = versions[position + 1] if position + 1 < len(versions) else versions[position - 1]
         older, newer = sorted([other, version], key=versions.index, reverse=True) if other else (None, version)
         context.update({
             'others': others, 'other': other, 'older': older, 'newer': newer,
@@ -579,8 +580,8 @@ def label_manage(request, board_uuid, label_uuid=None):
             messages.success(request, _('Label saved.'))
             return redirect('label_list', board.uuid)
     return render(request, 'boards/labels.html', {
-        'board': board, 'labels': board.labels.annotate(cards_total=Count('cards')).order_by('name', 'created'), 'form': form, 'label': label,
-        'page_title': _('Labels'), 'back_url': reverse('board_detail', args=[board.uuid]),
+        'board': board, 'labels': board.labels.annotate(cards_total=Count('cards')).order_by('name', 'created'),
+        'form': form, 'label': label, 'page_title': _('Labels'), 'back_url': reverse('board_detail', args=[board.uuid]),
     })
 
 
