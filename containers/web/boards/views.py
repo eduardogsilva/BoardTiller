@@ -25,7 +25,7 @@ from boards import attachments, backgrounds, scrum, services, unsplash
 from boards.display import VIEW_ICONS, display, parse_start
 from boards.forms import (
     BackgroundForm, BoardFilterForm, BoardForm, CardForm, ColumnForm, CommentForm, DisplayForm, FunctionsForm,
-    LabelForm,
+    LabelForm, NewColumnForm,
 )
 from boards.models import (
     Attachment, Board, BoardBackground, BoardPreference, Card, Checklist, ChecklistItem, Column, Comment, Label,
@@ -306,12 +306,20 @@ def background_image(request, style, seed):
 
 # Columns
 
-@require_POST
 @login_required
 def column_create(request, board_uuid):
+    """The form at the end of the board, or a dialog in the views without columns."""
     board = get_board(request, board_uuid)
-    run(request, services.create_column, board, request.POST.get('name', '').strip())
-    return redirect_to_board(request, board)
+    if request.method == 'POST' and not request.is_dialog:
+        run(request, services.create_column, board, request.POST.get('name', '').strip())
+        return redirect_to_board(request, board)
+    require_permission(request.user, COLUMNS_MANAGE, board)
+    form = NewColumnForm(request.POST or None)
+    if form.is_valid() and run(request, services.create_column, board, form.cleaned_data['name']):
+        return redirect_page(request, 'board_detail', board.uuid)
+    return render(request, 'generic_form.html', {
+        'form': form, 'page_title': _('New column'), 'closes_dialog': True,
+        'cancel_url': reverse('board_detail', args=[board.uuid])})
 
 
 def get_column(request, column_uuid):

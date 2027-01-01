@@ -2698,6 +2698,62 @@ button.avatar:focus-visible,
     }
 }
 
+/* New column. Only an outline of where it will be, until the field has the focus or a text. */
+
+.board-column-fields {
+    display: flex;
+    gap: .5rem;
+}
+
+.board-column-ghost {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    height: 9rem;
+    border: 2px dashed color-mix(in srgb, currentcolor 45%, transparent);
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--column-bg) 60%, transparent);
+    font-weight: 700;
+    cursor: pointer;
+    opacity: .7;
+    transition: opacity .25s ease;
+}
+
+.board-page .board-column-new:not(:focus-within):has(input[name="name"]:placeholder-shown) {
+    position: relative;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.board-column-new:not(:focus-within):has(input[name="name"]:placeholder-shown)::before {
+    display: none;
+}
+
+.board-column-new:not(:focus-within):has(input[name="name"]:placeholder-shown) .board-column-fields {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.board-column-new:is(:focus-within, :has(input[name="name"]:not(:placeholder-shown))) .board-column-ghost {
+    display: none;
+}
+
+@media (hover: hover) {
+    .board-column-ghost {
+        opacity: 0;
+    }
+
+    .board-column-ghost:hover {
+        opacity: 1;
+    }
+}
+
 /* Forms and confirmations inside a dialog */
 
 .dialog-footer {

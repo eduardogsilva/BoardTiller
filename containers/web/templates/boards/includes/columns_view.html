@@ -45,10 +45,10 @@
     {% if not can_edit_columns %}<div class="card flex-fill">{% include "includes/empty.html" with icon="ti-columns-3" title=_("No columns yet") text=_("Cards appear here after an editor adds the first column.") %}</div>{% endif %}
   {% endfor %}
   {% if can_edit_columns %}
-  <form method="post" action="{% url 'column_create' board.uuid %}" class="board-column board-column-new" id="add-column">
+  <form method="post" action="{% url 'column_create' board.uuid %}" class="board-column{% if columns %} board-column-new{% endif %}" id="add-column">
     {% csrf_token %}
-    <label class="form-label" for="new-column">{% if columns %}{% translate "New column" %}{% else %}{% translate "Add the first column, such as To do" %}{% endif %}</label>
-    <div class="d-flex gap-2">
+    {% if columns %}<label class="board-column-ghost" for="new-column"><i class="ti ti-plus" aria-hidden="true"></i>{% translate "New column" %}</label>{% else %}<label class="form-label" for="new-column">{% translate "Add the first column, such as To do" %}</label>{% endif %}
+    <div class="board-column-fields">
       <input type="text" name="name" id="new-column" class="form-control" maxlength="100" required placeholder="{% translate 'Column name' %}" autocomplete="off">
       <button type="submit" class="btn btn-icon" aria-label="{% translate 'Add column' %}"><i class="ti ti-plus" aria-hidden="true"></i></button>
     </div>

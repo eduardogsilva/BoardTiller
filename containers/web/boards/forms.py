@@ -50,6 +50,12 @@ class BoardForm(HelperMixin, forms.ModelForm):
         )
 
 
+class NewColumnForm(HelperMixin, forms.ModelForm):
+    class Meta:
+        model = Column
+        fields = ['name']
+
+
 class ColumnForm(forms.ModelForm):
     """The short form in the menu of each column."""
 

@@ -960,6 +960,12 @@
             if (toggle) {
                 bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
             }
+            var newColumn = document.getElementById('new-column');
+            if (link.matches('[data-add-column]') && newColumn) {
+                newColumn.focus({preventScroll: true});
+                newColumn.closest('form').scrollIntoView({block: 'nearest', inline: 'end', behavior: 'smooth'});
+                return;
+            }
             openDialog(link.href);
             return;
         }
@@ -1061,6 +1067,11 @@
             event.preventDefault();
             event.stopImmediatePropagation();
             setEditing(event.target.closest('[data-inline-edit]'), false);
+            return;
+        }
+        if (event.key === 'Escape' && event.target.id === 'new-column') {
+            event.target.value = '';
+            event.target.blur();
             return;
         }
         // Escape closes an open dialog or menu first.

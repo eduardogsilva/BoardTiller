@@ -42,6 +42,7 @@
         {% if board.description %}<p class="mb-0">{{ board.description|linebreaksbr }}</p>{% endif %}
         <div class="board-members">{% for member in members %}{% avatar member.user expands=True opens=True board=board.uuid %}{% endfor %}</div>
       </div>
+      {% if can_edit_columns %}<a class="dropdown-item" href="{% url 'column_create' board.uuid %}" data-dialog data-add-column><i class="ti ti-column-insert-right me-2" aria-hidden="true"></i>{% translate "New column" %}</a>{% endif %}
       {% if can_manage %}<a class="dropdown-item" href="{% url 'board_manage' board.uuid %}" data-dialog><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit board" %}</a>{% endif %}
       {% if can_manage %}<a class="dropdown-item" href="{% url 'board_background' board.uuid %}" data-dialog><i class="ti ti-palette me-2" aria-hidden="true"></i>{% translate "Appearance" %}</a>{% endif %}
       {% if board.is_scrum %}

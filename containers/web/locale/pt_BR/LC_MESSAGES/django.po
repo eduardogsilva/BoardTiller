@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 10:59-0300\n"
+"POT-Creation-Date: 2027-01-01 11:01-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -422,7 +422,7 @@ msgstr[0] "%(count)d quadro será excluído."
 msgstr[1] "%(count)d quadros serão excluídos."
 
 #: activity/forms.py:10 templates/boards/background.html:32
-#: templates/boards/includes/board_bar.html:69
+#: templates/boards/includes/board_bar.html:70
 msgid "Search"
 msgstr "Buscar"
 
@@ -1367,7 +1367,7 @@ msgstr "Reabrir todos os itens de checklist"
 msgid "Remove a checklist"
 msgstr "Remover uma checklist"
 
-#: automations/catalog.py:65 boards/views.py:753
+#: automations/catalog.py:65 boards/views.py:761
 msgid "Comment"
 msgstr "Comentário"
 
@@ -1432,7 +1432,7 @@ msgstr "os responsáveis pelo cartão"
 msgid "everyone on the board"
 msgstr "todos do quadro"
 
-#: automations/describe.py:20 boards/forms.py:198
+#: automations/describe.py:20 boards/forms.py:204
 #: templates/boards/includes/card_block.html:45
 #: templates/boards/includes/card_tile.html:9
 msgid "Overdue"
@@ -1554,23 +1554,23 @@ msgstr[1] "%(count)d dias depois do prazo"
 
 #: automations/describe.py:97 automations/forms.py:68 automations/forms.py:153
 #: automations/forms.py:177 boards/display.py:29 boards/table_views.py:109
-#: boards/views.py:549 templates/boards/card_move.html:10
+#: boards/views.py:557 templates/boards/card_move.html:10
 msgid "Column"
 msgstr "Coluna"
 
 #: automations/describe.py:97 automations/forms.py:69 automations/forms.py:154
-#: automations/forms.py:181 boards/forms.py:204 boards/models.py:67
-#: boards/views.py:588
+#: automations/forms.py:181 boards/forms.py:210 boards/models.py:67
+#: boards/views.py:596
 msgid "Label"
 msgstr "Etiqueta"
 
 #: automations/describe.py:97 automations/forms.py:155 boards/display.py:30
-#: boards/forms.py:206 boards/models.py:66
+#: boards/forms.py:212 boards/models.py:66
 msgid "Assignee"
 msgstr "Responsável"
 
 #: automations/describe.py:98 automations/forms.py:156 automations/models.py:18
-#: boards/display.py:31 boards/forms.py:207
+#: boards/display.py:31 boards/forms.py:213
 #: templates/boards/includes/card_block.html:45
 #: templates/boards/includes/card_tile.html:9
 msgid "Due date"
@@ -1718,7 +1718,7 @@ msgstr "Início"
 msgid "Order"
 msgstr "Ordem"
 
-#: automations/forms.py:181 boards/forms.py:204
+#: automations/forms.py:181 boards/forms.py:210
 msgid "All labels"
 msgstr "Todas as etiquetas"
 
@@ -1859,7 +1859,7 @@ msgstr "Reabrir os cartões que saem de \"%(column)s\""
 
 #: automations/views.py:42 templates/automations/form.html:5
 #: templates/automations/runs.html:5
-#: templates/boards/includes/board_bar.html:53
+#: templates/boards/includes/board_bar.html:54
 msgid "Automations"
 msgstr "Automações"
 
@@ -1935,22 +1935,22 @@ msgstr "Sem etiqueta"
 msgid "Organization"
 msgstr "Organização"
 
-#: boards/forms.py:69
+#: boards/forms.py:75
 msgid "Backlog column"
 msgstr "Coluna do backlog"
 
-#: boards/forms.py:69 boards/forms.py:171 boards/forms.py:256
+#: boards/forms.py:75 boards/forms.py:177 boards/forms.py:262
 #: boards/models.py:65
 msgid "None"
 msgstr "Nenhum"
 
-#: boards/forms.py:70
+#: boards/forms.py:76
 msgid ""
 "Its cards move to the backlog. The other cards start in the first sprint."
 msgstr ""
 "Os cartões dela vão para o backlog. Os outros começam na primeira sprint."
 
-#: boards/forms.py:76
+#: boards/forms.py:82
 msgid ""
 "Scrum adds a backlog, sprints, epics and points. No data is lost when the "
 "mode changes."
@@ -1958,49 +1958,49 @@ msgstr ""
 "O Scrum adiciona backlog, sprints, épicos e pontos. Nenhum dado é perdido ao "
 "trocar de modo."
 
-#: boards/forms.py:77
+#: boards/forms.py:83
 msgid "Displays for how many days each card has been in its column."
 msgstr "Mostra há quantos dias cada cartão está na coluna."
 
-#: boards/forms.py:122 boards/views.py:271
+#: boards/forms.py:128 boards/views.py:271
 msgid "Select a background."
 msgstr "Selecione um fundo."
 
-#: boards/forms.py:128 boards/views.py:575
-#: templates/boards/includes/board_bar.html:51
+#: boards/forms.py:134 boards/views.py:583
+#: templates/boards/includes/board_bar.html:52
 #: templates/boards/includes/card_block.html:37
 msgid "Labels"
 msgstr "Etiquetas"
 
-#: boards/forms.py:130 templates/boards/includes/card_block.html:36
+#: boards/forms.py:136 templates/boards/includes/card_block.html:36
 msgid "Assignees"
 msgstr "Responsáveis"
 
-#: boards/forms.py:140 boards/forms.py:191
+#: boards/forms.py:146 boards/forms.py:197
 msgid "Supports Markdown."
 msgstr "Aceita Markdown."
 
-#: boards/forms.py:165 templates/boards/includes/card_block.html:40
+#: boards/forms.py:171 templates/boards/includes/card_block.html:40
 msgid "Points"
 msgstr "Pontos"
 
-#: boards/forms.py:165
+#: boards/forms.py:171
 msgid "Not estimated"
 msgstr "Não estimado"
 
-#: boards/forms.py:171 boards/forms.py:213 boards/models.py:68
+#: boards/forms.py:177 boards/forms.py:219 boards/models.py:68
 #: boards/scrum_views.py:136 templates/boards/includes/card_block.html:41
 msgid "Epic"
 msgstr "Épico"
 
-#: boards/forms.py:171 boards/scrum_views.py:205
+#: boards/forms.py:177 boards/scrum_views.py:205
 #: templates/boards/includes/card_block.html:42
 #: templates/scrum/card_plan.html:10
 msgid "Sprint"
 msgstr "Sprint"
 
-#: boards/forms.py:171 boards/scrum_views.py:60
-#: templates/boards/includes/board_bar.html:48
+#: boards/forms.py:177 boards/scrum_views.py:60
+#: templates/boards/includes/board_bar.html:49
 #: templates/boards/includes/card_block.html:42
 #: templates/scrum/card_plan.html:11 templates/scrum/epics.html:5
 #: templates/scrum/includes/backlog_block.html:13
@@ -2009,35 +2009,35 @@ msgstr "Sprint"
 msgid "Backlog"
 msgstr "Backlog"
 
-#: boards/forms.py:198
+#: boards/forms.py:204
 msgid "Next 7 days"
 msgstr "Próximos 7 dias"
 
-#: boards/forms.py:198
+#: boards/forms.py:204
 msgid "No due date"
 msgstr "Sem prazo"
 
-#: boards/forms.py:202 templates/boards/includes/board_bar.html:64
+#: boards/forms.py:208 templates/boards/includes/board_bar.html:65
 msgid "Search cards"
 msgstr "Buscar cartões"
 
-#: boards/forms.py:206
+#: boards/forms.py:212
 msgid "All assignees"
 msgstr "Todos os responsáveis"
 
-#: boards/forms.py:207
+#: boards/forms.py:213
 msgid "Any due date"
 msgstr "Qualquer prazo"
 
-#: boards/forms.py:214
+#: boards/forms.py:220
 msgid "All epics"
 msgstr "Todos os épicos"
 
-#: boards/forms.py:221 boards/models.py:72
+#: boards/forms.py:227 boards/models.py:72
 msgid "Title column"
 msgstr "Coluna de título"
 
-#: boards/forms.py:222
+#: boards/forms.py:228
 msgid ""
 "Identifies each row. It stays fixed while the table scrolls and is not part "
 "of the summaries."
@@ -2045,34 +2045,34 @@ msgstr ""
 "Identifica cada linha. Fica fixa durante a rolagem da tabela e não entra nos "
 "resumos."
 
-#: boards/forms.py:227
+#: boards/forms.py:233
 msgid "Show row summary"
 msgstr "Mostrar resumo da linha"
 
-#: boards/forms.py:229
+#: boards/forms.py:235
 msgid ""
 "Adds a column with the sum of the numbers and the count of the checkboxes."
 msgstr ""
 "Adiciona uma coluna com a soma dos números e a contagem das caixas de "
 "seleção."
 
-#: boards/forms.py:240
+#: boards/forms.py:246
 msgid "Options"
 msgstr "Opções"
 
-#: boards/forms.py:241
+#: boards/forms.py:247
 msgid "One option per line."
 msgstr "Uma opção por linha."
 
-#: boards/forms.py:246
+#: boards/forms.py:252
 msgid "Include in the row summary"
 msgstr "Incluir no resumo da linha"
 
-#: boards/forms.py:248
+#: boards/forms.py:254
 msgid "Currency or unit, such as $ or kg."
 msgstr "Moeda ou unidade, como R$ ou kg."
 
-#: boards/forms.py:249
+#: boards/forms.py:255
 msgid "Displayed at the end of the table."
 msgstr "Exibido no fim da tabela."
 
@@ -2367,7 +2367,7 @@ msgstr "Adicione primeiro uma coluna ao quadro."
 msgid "As a ..., I want ..., so that ..."
 msgstr "Como ..., quero ..., para que ..."
 
-#: boards/scrum_views.py:97 boards/views.py:474
+#: boards/scrum_views.py:97 boards/views.py:482
 msgid "Move card"
 msgstr "Mover cartão"
 
@@ -2426,7 +2426,7 @@ msgid_plural "%(count)d cards will return to the backlog."
 msgstr[0] "%(count)d cartão voltará para o backlog."
 msgstr[1] "%(count)d cartões voltarão para o backlog."
 
-#: boards/scrum_views.py:228 templates/boards/includes/board_bar.html:49
+#: boards/scrum_views.py:228 templates/boards/includes/board_bar.html:50
 #: templates/scrum/includes/backlog_block.html:5
 #: templates/scrum/includes/sprint_bar.html:6
 msgid "Sprint report"
@@ -2556,7 +2556,7 @@ msgstr "Editar coluna"
 msgid "Add column"
 msgstr "Adicionar coluna"
 
-#: boards/table_views.py:105 boards/views.py:536
+#: boards/table_views.py:105 boards/views.py:544
 msgid "Column deleted."
 msgstr "Coluna excluída."
 
@@ -2746,7 +2746,7 @@ msgstr "Quadro salvo."
 msgid "Functions"
 msgstr "Funções"
 
-#: boards/views.py:205 templates/boards/includes/board_bar.html:45
+#: boards/views.py:205 templates/boards/includes/board_bar.html:46
 msgid "Edit board"
 msgstr "Editar quadro"
 
@@ -2780,128 +2780,133 @@ msgstr "Fundo atualizado."
 msgid "Appearance updated."
 msgstr "Aparência atualizada."
 
-#: boards/views.py:277 templates/boards/includes/board_bar.html:46
+#: boards/views.py:277 templates/boards/includes/board_bar.html:47
 msgid "Appearance"
 msgstr "Aparência"
 
-#: boards/views.py:419
+#: boards/views.py:321 templates/boards/includes/board_bar.html:45
+#: templates/boards/includes/columns_view.html:50
+msgid "New column"
+msgstr "Nova coluna"
+
+#: boards/views.py:427
 msgid "Card saved."
 msgstr "Cartão salvo."
 
-#: boards/views.py:422
+#: boards/views.py:430
 msgid "Edit card"
 msgstr "Editar cartão"
 
-#: boards/views.py:437
+#: boards/views.py:445
 msgid "Version restored."
 msgstr "Versão restaurada."
 
-#: boards/views.py:440
+#: boards/views.py:448
 msgid "Description versions"
 msgstr "Versões da descrição"
 
-#: boards/views.py:469
+#: boards/views.py:477
 msgid "Card moved."
 msgstr "Cartão movido."
 
-#: boards/views.py:499 templates/boards/includes/board_bar.html:52
+#: boards/views.py:507 templates/boards/includes/board_bar.html:53
 msgid "Archived items"
 msgstr "Itens arquivados"
 
-#: boards/views.py:513
+#: boards/views.py:521
 msgid "Card archived."
 msgstr "Cartão arquivado."
 
-#: boards/views.py:513
+#: boards/views.py:521
 msgid "Column archived."
 msgstr "Coluna arquivada."
 
-#: boards/views.py:524
+#: boards/views.py:532
 msgid "Card restored."
 msgstr "Cartão restaurado."
 
-#: boards/views.py:525
+#: boards/views.py:533
 msgid "Column restored."
 msgstr "Coluna restaurada."
 
-#: boards/views.py:535
+#: boards/views.py:543
 msgid "Card deleted."
 msgstr "Cartão excluído."
 
-#: boards/views.py:542 tenancy/views.py:130
+#: boards/views.py:550 tenancy/views.py:130
 #, python-format
 msgid "%(count)d card will be deleted."
 msgid_plural "%(count)d cards will be deleted."
 msgstr[0] "%(count)d cartão será excluído."
 msgstr[1] "%(count)d cartões serão excluídos."
 
-#: boards/views.py:546
+#: boards/views.py:554
 #, python-format
 msgid "%(count)d comment will be deleted."
 msgid_plural "%(count)d comments will be deleted."
 msgstr[0] "%(count)d comentário será excluído."
 msgstr[1] "%(count)d comentários serão excluídos."
 
-#: boards/views.py:549 templates/boards/card.html:6
+#: boards/views.py:557 templates/boards/card.html:6
 #: templates/boards/includes/timeline_view.html:8
 msgid "Card"
 msgstr "Cartão"
 
-#: boards/views.py:571
+#: boards/views.py:579
 msgid "Label saved."
 msgstr "Etiqueta salva."
 
-#: boards/views.py:584
+#: boards/views.py:592
 msgid "Label deleted."
 msgstr "Etiqueta excluída."
 
-#: boards/views.py:590
+#: boards/views.py:598
 #, python-format
 msgid "It will be removed from %(count)d card."
 msgid_plural "It will be removed from %(count)d cards."
 msgstr[0] "Será removida de %(count)d cartão."
 msgstr[1] "Será removida de %(count)d cartões."
 
-#: boards/views.py:618
+#: boards/views.py:626
 msgid "Checklist deleted."
 msgstr "Checklist excluído."
 
-#: boards/views.py:622
+#: boards/views.py:630
 msgid "Checklist"
 msgstr "Checklist"
 
-#: boards/views.py:625
+#: boards/views.py:633
 #, python-format
 msgid "%(count)d item will be deleted."
 msgid_plural "%(count)d items will be deleted."
 msgstr[0] "%(count)d item será excluído."
 msgstr[1] "%(count)d itens serão excluídos."
 
-#: boards/views.py:662
+#: boards/views.py:670
 msgid "Checklist item"
 msgstr "Item de checklist"
 
-#: boards/views.py:680
+#: boards/views.py:688
 msgid "Select a file."
 msgstr "Selecione um arquivo."
 
-#: boards/views.py:715
+#: boards/views.py:723
 msgid "Attachment deleted."
 msgstr "Anexo excluído."
 
-#: boards/views.py:718
+#: boards/views.py:726
 msgid "Attachment"
 msgstr "Anexo"
 
-#: boards/views.py:737
+#: boards/views.py:745
 msgid "Comment saved."
 msgstr "Comentário salvo."
 
-#: boards/views.py:741 templates/boards/includes/card_block.html:158
+#: boards/views.py:749 templates/boards/includes/card_block.html:158
 msgid "Edit comment"
 msgstr "Editar comentário"
 
-#: boards/views.py:750
+#: boards/views.py:758
 msgid "Comment deleted."
 msgstr "Comentário excluído."
 
@@ -3475,7 +3480,7 @@ msgstr "Pessoa, assistente ou item"
 msgid "Filter"
 msgstr "Filtrar"
 
-#: templates/activity/log.html:18 templates/boards/includes/board_bar.html:70
+#: templates/activity/log.html:18 templates/boards/includes/board_bar.html:71
 msgid "Clear"
 msgstr "Limpar"
 
@@ -4086,19 +4091,19 @@ msgstr "Executar automação"
 msgid "Board menu"
 msgstr "Menu do quadro"
 
-#: templates/boards/includes/board_bar.html:56
+#: templates/boards/includes/board_bar.html:57
 msgid "Unmute notifications"
 msgstr "Reativar notificações"
 
-#: templates/boards/includes/board_bar.html:56
+#: templates/boards/includes/board_bar.html:57
 msgid "Mute notifications"
 msgstr "Silenciar notificações"
 
-#: templates/boards/includes/board_bar.html:58
+#: templates/boards/includes/board_bar.html:59
 msgid "Leave board"
 msgstr "Sair do quadro"
 
-#: templates/boards/includes/board_bar.html:73
+#: templates/boards/includes/board_bar.html:74
 msgid "Showing only the cards that match the filters."
 msgstr "Exibindo somente os cartões que atendem aos filtros."
 
@@ -4336,10 +4341,6 @@ msgstr "Nenhuma coluna ainda"
 msgid "Cards appear here after an editor adds the first column."
 msgstr ""
 "Os cartões aparecem aqui depois que um editor adiciona a primeira coluna."
-
-#: templates/boards/includes/columns_view.html:50
-msgid "New column"
-msgstr "Nova coluna"
 
 #: templates/boards/includes/columns_view.html:50
 msgid "Add the first column, such as To do"
