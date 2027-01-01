@@ -20,6 +20,7 @@ from boards import backgrounds, services, unsplash
 from boards.forms import BackgroundForm, BoardFilterForm, BoardForm, CardForm, CommentForm, LabelForm
 from boards.models import Board, BoardBackground, Card, Checklist, ChecklistItem, Column, Comment, Label
 from boards.queries import get_columns, with_counts
+from boards.table_display import display_table, select_sort
 from core.actor import Actor
 from core.colors import COLOR_CHOICES
 from core.exceptions import ConflictError
@@ -300,6 +301,8 @@ def card_detail(request, card_uuid):
     is_active = card.archived_at is None and card.column.archived_at is None
     return auto_refresh.render('boards/card.html', 'boards/includes/card_block.html', {
         'page_title': card.title, 'card': with_counts(Card.objects.filter(uuid=card.uuid)).get(), 'board': board,
+        'table_display': display_table(
+            card.table, select_sort(request, card), 'all' in request.GET) if hasattr(card, 'table') else None,
         'checklists': card.checklists.prefetch_related('items'), 'comments': comments, 'is_active': is_active,
         'can_edit': is_active and user_can(request.user, CARDS_MANAGE, card),
         'can_comment': is_active and user_can(request.user, COMMENTS_MANAGE, card),

@@ -3,6 +3,7 @@
 
     var THEME_KEY = 'boardtiller-theme';
     var EXPANDED_KEY = 'boardtiller-expanded-cards';
+    var TABLES_KEY = 'boardtiller-show-tables';
     var EXPANDED_LIMIT = 200;
     var CONNECTION_CHECK_SECONDS = 5;
     var REFRESH_TIMEOUT_MS = 15000;
@@ -244,6 +245,7 @@
         celebrateCompletedCards();
         syncActivityPanel();
         syncFilters();
+        syncTables();
     }
 
     function refresh(block) {
@@ -408,6 +410,52 @@
         }
     }
 
+    function showsTables() {
+        try {
+            return localStorage.getItem(TABLES_KEY) === 'true';
+        } catch (error) {
+            return document.body.classList.contains('show-tables');
+        }
+    }
+
+    function syncTables() {
+        var isShown = showsTables();
+        document.body.classList.toggle('show-tables', isShown);
+        document.querySelectorAll('[data-table-layout]').forEach(function (button) {
+            button.setAttribute('aria-pressed', String(isShown));
+        });
+    }
+
+    function toggleTables() {
+        var isShown = !document.body.classList.contains('show-tables');
+        document.body.classList.toggle('show-tables', isShown);
+        try {
+            localStorage.setItem(TABLES_KEY, String(isShown));
+        } catch (error) {
+            // Without storage, the choice applies until the page is closed.
+        }
+        syncTables();
+    }
+
+    // Displays only the fields and the summaries of the selected type of column.
+    function syncColumnType() {
+        var type = document.querySelector('[data-type-select]');
+        if (!type) {
+            return;
+        }
+        type.form.querySelectorAll('[data-types]').forEach(function (element) {
+            element.hidden = element.dataset.types.split(' ').indexOf(type.value) === -1;
+        });
+        var summary = type.form.elements.summary;
+        var allowed = JSON.parse(summary.dataset.summaries)[type.value] || [];
+        Array.from(summary.options).forEach(function (option) {
+            option.hidden = option.disabled = option.value !== '' && allowed.indexOf(option.value) === -1;
+        });
+        if (summary.selectedOptions[0].disabled) {
+            summary.value = '';
+        }
+    }
+
     function openDialog(url) {
         var dialog = document.getElementById('dialog');
         setExpanded(false);
@@ -511,6 +559,8 @@
         setupInstallButton();
         syncActivityPanel();
         syncFilters();
+        syncTables();
+        syncColumnType();
         celebrateCompletedCards();
         applyTheme();
     }
@@ -563,6 +613,13 @@
         if (expand) {
             toggleExpanded(expand);
         }
+        if (event.target.closest('[data-table-layout]')) {
+            toggleTables();
+        }
+        var row = event.target.closest('[data-row]');
+        if (row && !event.target.closest('a') && !String(window.getSelection())) {
+            row.querySelector('a').click();
+        }
         if (event.target.closest('#install-button')) {
             install();
         }
@@ -595,6 +652,8 @@
             if (!color.dataset.selected) {
                 color.value = JSON.parse(event.target.dataset.suggestedColors)[event.target.value];
             }
+        } else if (event.target.matches('[data-type-select]')) {
+            syncColumnType();
         } else if (event.target.matches('[name=color]')) {
             event.target.dataset.selected = 'true';
         } else if (event.target.matches('[data-submit-on-change]')) {

@@ -1,0 +1,25 @@
+{% extends base_template %}
+{% load i18n crispy_forms_tags %}
+
+{% block content %}
+<ul class="list-unstyled mb-3">
+  {% for column in columns %}
+  <li class="member-row">
+    <span class="flex-fill text-break"><strong>{{ column.name }}</strong><br><span class="text-secondary">{{ column.get_type_display }}{% if column.summary %} | {{ column.get_summary_display }}{% endif %}</span></span>
+    {% if not forloop.first %}<form method="post" action="{% url 'table_column_move' column.uuid %}">{% csrf_token %}<input type="hidden" name="position" value="{{ forloop.counter0|add:-1 }}"><button type="submit" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=column.name %}Move {{ name }} up{% endblocktranslate %}"><i class="ti ti-arrow-up" aria-hidden="true"></i></button></form>{% endif %}
+    {% if not forloop.last %}<form method="post" action="{% url 'table_column_move' column.uuid %}">{% csrf_token %}<input type="hidden" name="position" value="{{ forloop.counter }}"><button type="submit" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=column.name %}Move {{ name }} down{% endblocktranslate %}"><i class="ti ti-arrow-down" aria-hidden="true"></i></button></form>{% endif %}
+    <a href="{% url 'table_column_manage' table.uuid column.uuid %}" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=column.name %}Edit {{ name }}{% endblocktranslate %}"><i class="ti ti-pencil" aria-hidden="true"></i></a>
+  </li>
+  {% endfor %}
+</ul>
+<a href="{% url 'table_column_create' table.uuid %}" class="btn mb-4"><i class="ti ti-plus me-2" aria-hidden="true"></i>{% translate "Add column" %}</a>
+<form method="post" action="{% url 'table_manage' table.uuid %}" novalidate>
+  {% csrf_token %}
+  {% crispy form %}
+  <div class="d-flex flex-wrap gap-2">
+    <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{% translate "Save" %}</button>
+    <a href="{{ back_url }}" class="btn btn-ghost-secondary">{% translate "Back to the card" %}</a>
+    <a href="{% url 'table_delete' table.uuid %}" class="btn btn-ghost-danger ms-auto"><i class="ti ti-trash me-2" aria-hidden="true"></i>{% translate "Delete table" %}</a>
+  </div>
+</form>
+{% endblock %}

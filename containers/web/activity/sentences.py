@@ -18,6 +18,9 @@ OBJECT_TYPES = {
     'checklist': gettext_lazy('checklist'),
     'checklistitem': gettext_lazy('checklist item'),
     'comment': gettext_lazy('comment'),
+    'table': gettext_lazy('table'),
+    'tablecolumn': gettext_lazy('table column'),
+    'tablerow': gettext_lazy('table row'),
     'user': gettext_lazy('account'),
 }
 # With the article, which in some languages depends on the noun.
@@ -31,6 +34,8 @@ NAMED_OBJECTS = {
     'label': gettext_lazy('the label'),
     'checklist': gettext_lazy('the checklist'),
 }
+# Their sentences mention the card that contains them.
+CARD_PARTS = {'comment', 'checklistitem', 'table', 'tablecolumn', 'tablerow'}
 PHOTO_PREFIX = 'Photo by '
 ACTIONS = {
     'created': gettext_lazy('Created'),
@@ -71,6 +76,8 @@ def translate_background(value):
 
 def get_field_name(change):
     """Labels are stored capitalized, and the names of the fields are translated in lowercase."""
+    if change['field'].startswith('cell:'):
+        return change['label']
     return _(change['label'][:1].lower() + change['label'][1:])
 
 
@@ -90,7 +97,7 @@ def describe_html(entry, opens_dialog=False):
     """The same sentence as HTML, with links to what it mentions. The links come from add_links()."""
     values = {key: conditional_escape(value) for key, value in get_values(entry).items()}
     if entry.card_url:
-        key = 'parent' if entry.object_type in ('comment', 'checklistitem') else 'name'
+        key = 'parent' if entry.object_type in CARD_PARTS else 'name'
         template = '<a href="{}" data-dialog>{}</a>' if opens_dialog else '<a href="{}">{}</a>'
         values[key] = format_html(template, entry.card_url, values[key])
     # These are whole pages, which must not open inside the dialog of the history.
@@ -143,6 +150,22 @@ def describe(entry, values=None):
             'created': _('added "%(name)s" to a checklist on "%(parent)s"'),
             'updated': _('updated "%(name)s" on "%(parent)s"'),
         }.get(entry.action, _('removed "%(name)s" from a checklist on "%(parent)s"')) % values
+    if entry.object_type == 'table':
+        return {
+            'created': _('added a table to "%(parent)s"'),
+            'updated': _('updated the table of "%(parent)s" (%(fields)s)'),
+        }.get(entry.action, _('deleted the table of "%(parent)s"')) % values
+    if entry.object_type == 'tablecolumn':
+        return {
+            'created': _('added the column "%(name)s" to the table of "%(parent)s"'),
+            'updated': _('updated the column "%(name)s" in the table of "%(parent)s" (%(fields)s)'),
+            'reordered': _('moved the column "%(name)s" in the table of "%(parent)s"'),
+        }.get(entry.action, _('deleted the column "%(name)s" from the table of "%(parent)s"')) % values
+    if entry.object_type == 'tablerow':
+        return {
+            'created': _('added the row "%(name)s" to the table of "%(parent)s"'),
+            'updated': _('updated the row "%(name)s" in the table of "%(parent)s" (%(fields)s)'),
+        }.get(entry.action, _('deleted the row "%(name)s" from the table of "%(parent)s"')) % values
     if entry.object_type == 'card':
         if entry.action == 'created' and values['column']:
             return _('created the card "%(name)s" in %(column)s') % values

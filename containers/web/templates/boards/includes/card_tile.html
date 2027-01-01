@@ -1,13 +1,16 @@
 {% load i18n core_tags %}<a href="{% url 'card_detail' card.uuid %}" class="card-tile{% if card.completed %} card-tile-completed{% endif %}" id="card-{{ card.uuid }}" data-uuid="{{ card.uuid }}" data-move-url="{% url 'card_move' card.uuid %}" data-dialog draggable="false">
+  {% table_tile card as table %}
   {% if card.labels.all %}<span class="card-tile-labels">{% for label in card.labels.all %}<span class="badge label-badge color-solid color-{{ label.color }}">{{ label.name }}</span>{% endfor %}</span>{% endif %}
   <span class="card-tile-title">{% if card.completed %}<i class="ti ti-circle-check-filled text-success me-1" aria-hidden="true"></i><span class="visually-hidden">{% translate "Completed" %}</span>{% endif %}{{ card.title }}</span>
-  {% if card.due_date or card.description or card.items_total or card.comments_total or card.assignees.all %}
+  {% if table or card.due_date or card.description or card.items_total or card.comments_total or card.assignees.all %}
   <span class="card-tile-meta">
     {% if card.due_date %}<span class="due due-{{ card.due_status }}"><i class="ti ti-calendar" aria-hidden="true"></i><span class="visually-hidden">{% if card.due_status == 'overdue' %}{% translate "Overdue" %}{% else %}{% translate "Due date" %}{% endif %}</span> {{ card.due_date|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}
     {% if card.description %}<span title="{% translate 'Has a description' %}"><i class="ti ti-align-left" aria-hidden="true"></i><span class="visually-hidden">{% translate "Has a description" %}</span></span>{% endif %}
     {% if card.items_total %}<span><i class="ti ti-checkbox" aria-hidden="true"></i><span class="visually-hidden">{% translate "Checklist items" %}</span> {{ card.items_completed }}/{{ card.items_total }}</span>{% endif %}
+    {% if table %}<span><i class="ti ti-table" aria-hidden="true"></i><span class="visually-hidden">{% translate "Table rows" %}</span> {{ table.rows }}</span>{% endif %}
     {% if card.comments_total %}<span><i class="ti ti-message" aria-hidden="true"></i><span class="visually-hidden">{% translate "Comments" %}</span> {{ card.comments_total }}</span>{% endif %}
     <span class="avatar-list avatar-list-stacked ms-auto">{% for person in card.assignees.all %}{% avatar person 'xs' %}{% endfor %}</span>
   </span>
   {% endif %}
+  {% if table.summaries %}<span class="card-tile-summaries">{% for item in table.summaries|slice:":4" %}<span><span class="text-secondary">{{ item.name }}</span> <strong>{{ item.text }}</strong></span>{% endfor %}</span>{% endif %}
 </a>

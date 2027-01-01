@@ -1,0 +1,21 @@
+{% extends base_template %}
+{% load i18n crispy_forms_tags %}
+
+{% block content %}
+<form method="post" action="{{ request.get_full_path }}" novalidate>
+  {% csrf_token %}
+  {% if conflict %}
+    <div class="alert alert-warning" role="alert">
+      <h3 class="alert-title">{{ conflict.message }}</h3>
+      <p class="mb-0">{% translate "Save again to replace those changes with yours, or cancel to keep them." %}</p>
+    </div>
+  {% endif %}
+  {% crispy form %}
+  <div class="d-flex flex-wrap gap-2">
+    <button type="submit" class="btn {% if conflict %}btn-warning{% else %}btn-primary{% endif %}"><i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{% if conflict %}{% translate "Replace and save" %}{% else %}{% translate "Save" %}{% endif %}</button>
+    {% if not row %}<button type="submit" name="add_another" value="true" class="btn">{% translate "Save and add another" %}</button>{% endif %}
+    <a href="{{ cancel_url }}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>
+    {% if row %}<a href="{% url 'table_row_delete' row.uuid %}" class="btn btn-ghost-danger ms-auto"><i class="ti ti-trash me-2" aria-hidden="true"></i>{% translate "Delete" %}</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

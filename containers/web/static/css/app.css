@@ -1338,6 +1338,252 @@ main:has(.card-view) {
     }
 }
 
+/* Tables of cards. On narrow screens, each row is a block, unless the person selects the table. */
+.data-table-scroll {
+    max-height: 70vh;
+    overflow: auto;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+}
+
+.data-table table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.data-table th,
+.data-table td {
+    max-width: 20rem;
+    padding: .625rem .75rem;
+    border-bottom: 1px solid var(--tblr-border-color);
+    overflow-wrap: break-word;
+    text-align: start;
+    vertical-align: top;
+    background: var(--tblr-bg-surface);
+}
+
+.data-table td.cell-text {
+    min-width: 10rem;
+}
+
+.data-table .cell-number,
+.data-table .cell-summary {
+    text-align: end;
+    white-space: nowrap;
+}
+
+.data-table .cell-checkbox {
+    text-align: center;
+}
+
+.data-table .cell-date {
+    white-space: nowrap;
+}
+
+.data-table .cell-link {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.data-table .cell-summary {
+    font-weight: 600;
+}
+
+.data-table th > a {
+    color: inherit;
+}
+
+.data-table [data-row] {
+    cursor: pointer;
+}
+
+.data-table [data-row]:hover > * {
+    background: color-mix(in srgb, var(--tblr-primary) 6%, var(--tblr-bg-surface));
+}
+
+.data-table thead th {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    font-size: .8125rem;
+    white-space: nowrap;
+    color: var(--tblr-secondary);
+    background: var(--tblr-bg-surface-secondary);
+}
+
+.data-table tfoot > tr > * {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    border-top: 1px solid var(--tblr-border-color);
+    border-bottom: 0;
+    font-weight: 600;
+    background: var(--tblr-bg-surface-secondary);
+}
+
+.data-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.data-table tr > :first-child {
+    position: sticky;
+    z-index: 1;
+    left: 0;
+    min-width: 8rem;
+    white-space: normal;
+    text-align: start;
+}
+
+.data-table thead tr > :first-child,
+.data-table tfoot tr > :first-child {
+    z-index: 3;
+}
+
+.data-table tfoot .cell-checkbox {
+    white-space: nowrap;
+}
+
+.summary-type {
+    display: block;
+    font-size: .75rem;
+    font-weight: 400;
+    color: var(--tblr-secondary);
+}
+
+.cell-input {
+    field-sizing: content;
+    min-height: 2.5rem;
+}
+
+@media (min-width: 768px) {
+    .data-table-layout,
+    .data-table-sort {
+        display: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .data-table-title > span {
+        display: block;
+    }
+
+    .data-table-title > .ti {
+        display: none;
+    }
+
+    .data-table-scroll {
+        max-height: 65vh;
+    }
+
+    .data-table tr > :first-child {
+        max-width: 45vw;
+    }
+
+    body:not(.show-tables) .data-table-scroll {
+        max-height: none;
+        overflow: visible;
+        border: 0;
+    }
+
+    body:not(.show-tables) .data-table thead {
+        display: none;
+    }
+
+    body:not(.show-tables) .data-table table,
+    body:not(.show-tables) .data-table tbody {
+        display: block;
+    }
+
+    body:not(.show-tables) .data-table tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .25rem 1rem;
+        margin-bottom: .5rem;
+        padding: .75rem;
+        border: 1px solid var(--tblr-border-color);
+        border-radius: var(--tblr-border-radius);
+        background: var(--tblr-bg-surface);
+    }
+
+    body:not(.show-tables) .data-table tr > * {
+        position: static;
+        max-width: 100%;
+        padding: 0;
+        border: 0;
+        text-align: start;
+        background: none;
+    }
+
+    body:not(.show-tables) .data-table tr > :first-child {
+        flex: 1 0 100%;
+    }
+
+    body:not(.show-tables) .data-table td.cell-text {
+        min-width: 0;
+    }
+
+    body:not(.show-tables) .data-table td:empty {
+        display: none;
+    }
+
+    body:not(.show-tables) .data-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: .75rem;
+        font-weight: 400;
+        color: var(--tblr-secondary);
+    }
+
+    body:not(.show-tables) .data-table tfoot {
+        position: sticky;
+        z-index: 2;
+        bottom: 0;
+        display: block;
+    }
+
+    body:not(.show-tables) .data-table tfoot > tr {
+        flex-wrap: nowrap;
+        margin: 0;
+        overflow-x: auto;
+        white-space: nowrap;
+        background: var(--tblr-bg-surface-secondary);
+        box-shadow: 0 -.25rem .75rem rgba(0, 0, 0, .12);
+    }
+
+    body:not(.show-tables) .data-table tfoot tr > :first-child {
+        display: none;
+    }
+
+    body:not(.show-tables) .data-table tfoot tr > * {
+        flex: none;
+        max-width: 75vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    body:not(.show-tables) .data-table .summary-type {
+        display: inline;
+    }
+}
+
+.card-tile > .card-tile-summaries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .125rem .75rem;
+    margin-top: .375rem;
+    font-size: .8125rem;
+}
+
+.card-tile-summaries > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Comfortable touch targets, and text large enough to keep iOS from zooming in */
 @media (pointer: coarse), (max-width: 767.98px) {
     .btn,
@@ -1359,7 +1605,17 @@ main:has(.card-view) {
     .form-check {
         min-height: 44px;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: .5rem;
+    }
+
+    .form-check > .form-text {
+        flex: 1 0 100%;
+        margin-top: 0;
+    }
+
+    .form-check > .form-check-label {
+        flex: 1 1 0;
     }
 }

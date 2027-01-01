@@ -1,14 +1,17 @@
 import json
+from decimal import Decimal
 
 from crispy_forms.layout import Column as LayoutColumn
-from crispy_forms.layout import Field, Layout, Row
+from crispy_forms.layout import Div, Field, Layout, Row
 from django import forms
 from django.contrib.auth import get_user_model
+from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 
 from boards.backgrounds import MAX_SEED
-from boards.models import Board, BoardBackground, Card, Comment, Label
+from boards.models import Board, BoardBackground, Card, Comment, Label, Table, TableColumn
 from boards.services import suggest_color
+from boards.table_display import parse_local_number
 from core.colors import COLOR_CHOICES, DEFAULT_COLOR
 from core.forms import DateInput, HelperMixin
 from core.permissions import BOARDS_CREATE
@@ -128,3 +131,120 @@ class BoardFilterForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields['label'].queryset = Label.objects.filter(board=board)
         self.fields['assignee'].queryset = get_user_model().objects.filter(uuid__in=[user.uuid for user in users])
+
+
+class TableForm(HelperMixin, forms.ModelForm):
+    title_column = forms.ModelChoiceField(
+        label=_('Title column'), queryset=None, to_field_name='uuid', empty_label=None,
+        help_text=_('Identifies each row. It stays fixed while the table scrolls and is not part of the summaries.'))
+
+    class Meta:
+        model = Table
+        fields = ['title_column', 'show_row_summary']
+        labels = {'show_row_summary': _('Show row summary')}
+        help_texts = {
+            'show_row_summary': _('Adds a column with the sum of the numbers and the count of the checkboxes.')}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['title_column'].queryset = self.instance.columns.all()
+        if self.instance.title_column:
+            self.initial['title_column'] = self.instance.title_column.uuid
+
+
+class TableColumnForm(HelperMixin, forms.ModelForm):
+    options = forms.CharField(
+        label=_('Options'), required=False, widget=forms.Textarea(attrs={'rows': 4}),
+        help_text=_('One option per line.'))
+
+    class Meta:
+        model = TableColumn
+        fields = ['name', 'type', 'options', 'decimal_places', 'symbol', 'summary', 'in_row_summary']
+        labels = {'in_row_summary': _('Include in the row summary')}
+        help_texts = {
+            'symbol': _('Currency or unit, such as $ or kg.'),
+            'summary': _('Displayed at the end of the table.'),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial['options'] = '\n'.join(self.instance.options)
+        self.fields['decimal_places'].required = False
+        self.fields['summary'].choices = [('', _('None')), *TableColumn.SUMMARY_CHOICES]
+        # The script of the page displays only what applies to the selected type.
+        self.fields['type'].widget.attrs['data-type-select'] = 'true'
+        self.fields['summary'].widget.attrs['data-summaries'] = json.dumps(TableColumn.SUMMARIES)
+        self.helper.layout = Layout(
+            Row(LayoutColumn('name', css_class='col-sm-7'), LayoutColumn('type', css_class='col-sm-5')),
+            Div('options', data_types='option'),
+            Div(Row(LayoutColumn('decimal_places', css_class='col-6'), LayoutColumn('symbol', css_class='col-6')),
+                data_types='number'),
+            Div('summary', data_types='number date option checkbox'),
+            Div('in_row_summary', data_types='number checkbox'),
+        )
+
+    def clean(self):
+        values = super().clean()
+        values['options'] = values.get('options', '').splitlines()
+        values['decimal_places'] = values.get('decimal_places') or 0
+        return values
+
+
+class TableRowForm(HelperMixin, forms.Form):
+    """One field for each column. The values are checked by the service, as in the API."""
+
+    version = forms.IntegerField(widget=forms.HiddenInput, required=False)
+
+    def __init__(self, *args, columns, row=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.columns = columns
+        values = row.values if row else {}
+        self.initial['version'] = row.version if row else None
+        for column in columns:
+            name = self.get_field_name(column)
+            self.fields[name] = self.build_field(column)
+            value = values.get(column.key)
+            if value and column.type == TableColumn.NUMBER:
+                value = number_format(Decimal(value), column.decimal_places)
+            self.initial[name] = value
+        self.helper.layout = Layout(*self.fields)
+
+    @staticmethod
+    def get_field_name(column):
+        return f'cell-{column.key}'
+
+    def build_field(self, column):
+        options = {'label': column.name, 'required': False}
+        if column.type == TableColumn.CHECKBOX:
+            return forms.BooleanField(**options)
+        if column.type == TableColumn.DATE:
+            return forms.DateField(widget=DateInput(), **options)
+        if column.type == TableColumn.OPTION:
+            return forms.ChoiceField(choices=[('', ''), *((option, option) for option in column.options)], **options)
+        if column.type == TableColumn.NUMBER:
+            if column.symbol:
+                options['label'] = f'{column.name} ({column.symbol})'
+            return forms.CharField(widget=forms.TextInput(
+                attrs={'inputmode': 'decimal', 'autocomplete': 'off'}), **options)
+        if column.type == TableColumn.LINK:
+            return forms.CharField(widget=forms.URLInput(), **options)
+        return forms.CharField(widget=forms.Textarea(attrs={'rows': 1, 'class': 'cell-input'}), **options)
+
+    def get_values(self):
+        values = {}
+        for column in self.columns:
+            value = self.cleaned_data[self.get_field_name(column)]
+            if column.type == TableColumn.NUMBER:
+                value = parse_local_number(value)
+            elif column.type == TableColumn.DATE and value:
+                value = value.isoformat()
+            values[column.name] = value
+        return values
+
+    def add_service_errors(self, error):
+        if not hasattr(error, 'error_dict'):
+            self.add_error(None, error)
+            return
+        names = {column.name: self.get_field_name(column) for column in self.columns}
+        for name, errors in error.error_dict.items():
+            self.add_error(names.get(name), errors)

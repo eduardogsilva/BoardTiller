@@ -38,6 +38,7 @@
     <div class="markdown">{{ card.description|markdown }}</div>
   </section>
   {% endif %}
+  {% if table_display %}{% include "boards/includes/table_block.html" %}{% endif %}
   {% for checklist in checklists %}
   <section class="mb-4" id="checklist-{{ checklist.uuid }}">
     <div class="d-flex align-items-center gap-2" data-inline-edit>
@@ -84,6 +85,9 @@
     {% endif %}
   </section>
   {% endfor %}
+  {% if can_edit and not table_display %}
+  <form method="post" action="{% url 'table_create' card.uuid %}" class="d-inline-block me-2 mb-2">{% csrf_token %}<button type="submit" class="btn"><i class="ti ti-table me-2" aria-hidden="true"></i>{% translate "Add table" %}</button></form>
+  {% endif %}
   {% if can_edit %}
   <details class="mb-4" id="new-checklist">
     <summary class="btn"><i class="ti ti-checkbox me-2" aria-hidden="true"></i>{% translate "Add checklist" %}</summary>

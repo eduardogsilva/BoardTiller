@@ -17,6 +17,8 @@ def display_value(target, name):
         return 'Yes' if value else 'No'
     if value is None:
         return ''
+    if isinstance(value, list):
+        return ', '.join(value)
     return value.isoformat() if hasattr(value, 'isoformat') else str(value)
 
 

@@ -5,13 +5,15 @@ from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
 from activity.sentences import OBJECT_TYPES, describe_html, translate_background
+from boards.table_display import display_tile
 from boards.unsplash import get_website_url
 from core.markdown import render_markdown
 
 register = template.Library()
 
 DATE_FIELDS = {'start_date', 'due_date', 'expires_at'}
-TRANSLATED_FIELDS = {'completed', 'color', 'role'}
+TRANSLATED_FIELDS = {
+    'completed', 'color', 'role', 'type', 'summary', 'show_row_summary', 'in_row_summary'}
 
 
 @register.filter
@@ -33,11 +35,25 @@ def object_type(entry):
 def change_value(change, key):
     """A value stored in the activity log, in the language and date format of the reader."""
     value = change.get(key, '')
+    if change['field'].startswith('cell:'):
+        return format_cell(change, value)
     if change['field'] in DATE_FIELDS and value:
         return date_format(parse_date(value), 'SHORT_DATE_FORMAT')
     if change['field'] == 'background':
         return translate_background(value)
     return _(value) if value and change['field'] in TRANSLATED_FIELDS else value
+
+
+def format_cell(change, value):
+    """The value of a table cell, whose type is stored with the change."""
+    if change['type'] == 'date' and value:
+        return date_format(parse_date(value), 'SHORT_DATE_FORMAT')
+    return _(value) if value and change['type'] == 'checkbox' else value
+
+
+@register.simple_tag
+def table_tile(card):
+    return display_tile(card.table) if hasattr(card, 'table') else None
 
 
 @register.simple_tag

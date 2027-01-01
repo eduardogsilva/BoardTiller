@@ -18,7 +18,7 @@ def with_counts(cards):
     return cards.annotate(
         items_total=count_subquery(items), items_completed=count_subquery(items.filter(completed=True)),
         comments_total=count_subquery(comments),
-    ).prefetch_related('labels', 'assignees')
+    ).select_related('table').prefetch_related('labels', 'assignees', 'table__columns')
 
 
 def filter_cards(cards, search='', label=None, assignee=None, due=''):

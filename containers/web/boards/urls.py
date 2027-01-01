@@ -1,6 +1,6 @@
 from django.urls import path
 
-from boards import views
+from boards import table_views, views
 
 urlpatterns = [
     path('boards/manage/', views.board_manage, name='board_create'),
@@ -32,6 +32,18 @@ urlpatterns = [
     path('checklist-items/<uuid:item_uuid>/rename/', views.item_rename, name='checklist_item_rename'),
     path('checklist-items/<uuid:item_uuid>/complete/', views.item_complete, name='checklist_item_complete'),
     path('checklist-items/delete/<uuid:item_uuid>/', views.item_remove, name='checklist_item_delete'),
+    path('cards/<uuid:card_uuid>/table/', table_views.table_create, name='table_create'),
+    path('tables/<uuid:table_uuid>/', table_views.table_manage, name='table_manage'),
+    path('tables/delete/<uuid:table_uuid>/', table_views.table_delete, name='table_delete'),
+    path('tables/<uuid:table_uuid>/columns/manage/', table_views.table_column_manage, name='table_column_create'),
+    path('tables/<uuid:table_uuid>/columns/manage/<uuid:column_uuid>/', table_views.table_column_manage,
+         name='table_column_manage'),
+    path('tables/<uuid:table_uuid>/rows/manage/', table_views.table_row_manage, name='table_row_create'),
+    path('tables/<uuid:table_uuid>/rows/manage/<uuid:row_uuid>/', table_views.table_row_manage,
+         name='table_row_manage'),
+    path('table-columns/<uuid:column_uuid>/move/', table_views.table_column_move, name='table_column_move'),
+    path('table-columns/delete/<uuid:column_uuid>/', table_views.table_column_delete, name='table_column_delete'),
+    path('table-rows/delete/<uuid:row_uuid>/', table_views.table_row_delete, name='table_row_delete'),
     path('comments/manage/<uuid:comment_uuid>/', views.comment_manage, name='comment_manage'),
     path('comments/delete/<uuid:comment_uuid>/', views.comment_delete, name='comment_delete'),
 ]

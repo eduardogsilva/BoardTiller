@@ -2,8 +2,9 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxLengthValidator
+from django.core.validators import MaxLengthValidator, MaxValueValidator
 from django.db import models
+from django.db.models.functions import Lower
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -223,6 +224,110 @@ class ChecklistItem(BoardItem):
 
     def __str__(self):
         return self.text
+
+
+class Table(BoardItem):
+    """The table of a card. Its rows are described by typed columns."""
+
+    card = models.OneToOneField(Card, on_delete=models.CASCADE, related_name='table')
+    title_column = models.ForeignKey(
+        'TableColumn', on_delete=models.SET_NULL, null=True, blank=True, related_name='+', verbose_name=_('title column'))
+    show_row_summary = models.BooleanField(_('row summary'), default=False)
+    # Calculated after each change, so that boards display the summaries without loading the rows.
+    totals = models.JSONField(default=dict, editable=False)
+
+    manage_permission = CARDS_MANAGE
+    organization_path = 'card__column__board__organization'
+    board_path = 'card__column__board'
+    activity_parent_field = 'card'
+
+    class Meta:
+        verbose_name = _('table')
+
+    def __str__(self):
+        return self.card.title
+
+
+class TableColumn(BoardItem):
+    TEXT = 'text'
+    NUMBER = 'number'
+    DATE = 'date'
+    OPTION = 'option'
+    CHECKBOX = 'checkbox'
+    LINK = 'link'
+    TYPE_CHOICES = [
+        (TEXT, _('Text')), (NUMBER, _('Number')), (DATE, _('Date')), (OPTION, _('Option')),
+        (CHECKBOX, _('Checkbox')), (LINK, _('Link')),
+    ]
+    SUM = 'sum'
+    AVERAGE = 'average'
+    LOWEST = 'lowest'
+    HIGHEST = 'highest'
+    COUNT = 'count'
+    EARLIEST = 'earliest'
+    LATEST = 'latest'
+    SUMMARY_CHOICES = [
+        (SUM, _('Sum')), (AVERAGE, _('Average')), (LOWEST, _('Lowest')), (HIGHEST, _('Highest')),
+        (COUNT, _('Count')), (EARLIEST, _('Earliest')), (LATEST, _('Latest')),
+    ]
+    SUMMARIES = {
+        NUMBER: [SUM, AVERAGE, LOWEST, HIGHEST], DATE: [EARLIEST, LATEST], OPTION: [COUNT], CHECKBOX: [COUNT],
+    }
+
+    table = models.ForeignKey(Table, on_delete=models.CASCADE, related_name='columns')
+    name = models.CharField(_('name'), max_length=100)
+    type = models.CharField(_('type'), max_length=10, choices=TYPE_CHOICES, default=TEXT)
+    options = models.JSONField(_('options'), default=list, blank=True)
+    decimal_places = models.PositiveSmallIntegerField(
+        _('decimal places'), default=0, validators=[MaxValueValidator(6)])
+    symbol = models.CharField(_('symbol'), max_length=10, blank=True)
+    summary = models.CharField(_('column summary'), max_length=10, choices=SUMMARY_CHOICES, blank=True)
+    in_row_summary = models.BooleanField(_('included in the row summary'), default=True)
+    position = models.PositiveIntegerField(default=0)
+
+    manage_permission = CARDS_MANAGE
+    organization_path = 'table__card__column__board__organization'
+    board_path = 'table__card__column__board'
+    activity_parent_field = 'table__card'
+
+    class Meta:
+        verbose_name = _('table column')
+        ordering = ['position', 'created']
+        constraints = [
+            models.UniqueConstraint(
+                'table', Lower('name'), name='unique_table_column_name',
+                violation_error_message=_('A column with this name already exists.'),
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def key(self):
+        """The name of the column in the values of the rows."""
+        return str(self.uuid)
+
+
+class TableRow(BoardItem):
+    table = models.ForeignKey(Table, on_delete=models.CASCADE, related_name='rows')
+    # By the uuid of the column. Empty cells are absent, and numbers are text, to keep their exact value.
+    values = models.JSONField(default=dict, blank=True)
+    position = models.PositiveIntegerField(default=0)
+    version = models.PositiveIntegerField(default=1)
+
+    manage_permission = CARDS_MANAGE
+    organization_path = 'table__card__column__board__organization'
+    board_path = 'table__card__column__board'
+    activity_parent_field = 'table__card'
+
+    class Meta:
+        verbose_name = _('table row')
+        ordering = ['position', 'created']
+
+    def __str__(self):
+        column = self.table.title_column
+        return str(self.values.get(column.key, '') if column else '') or 'Untitled row'
 
 
 class Comment(BoardItem):
