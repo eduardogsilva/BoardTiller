@@ -662,6 +662,15 @@ img.board-backdrop {
     margin-left: -.5rem;
 }
 
+@media (min-width: 992px) {
+    .board-bar .btn-icon.board-bar-view {
+        gap: .4rem;
+        width: auto;
+        padding: 0 .625rem;
+        font-size: .875rem;
+    }
+}
+
 .board-bar-organization {
     max-width: 12rem;
     overflow: hidden;
@@ -1948,6 +1957,10 @@ main:has(.card-view) {
     margin-bottom: 1rem;
 }
 
+.board-period h2 {
+    flex: 1;
+}
+
 .board-list-sort {
     display: flex;
     align-items: center;
@@ -1990,12 +2003,13 @@ main:has(.card-view) {
 }
 
 @media (max-width: 767.98px) {
+    /* The close button stays beside the title, above the other buttons. */
     .board-period h2 {
-        flex: 1 0 100%;
+        flex: 1 0 calc(100% - 3.25rem);
     }
 
-    .board-period .ms-auto {
-        margin-left: 0 !important;
+    .board-period > :not(h2, .board-period-close) {
+        order: 1;
     }
 
     .board-list thead,
@@ -2117,83 +2131,175 @@ main:has(.card-view) {
 }
 
 .timeline {
+    --name-width: 0rem;
     position: relative;
-    min-width: 60rem;
+    min-width: calc(60rem + var(--name-width));
     padding-bottom: .5rem;
 }
 
 .timeline-head {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    margin-bottom: .5rem;
+    display: flex;
     border-bottom: 1px solid var(--tblr-border-color);
     color: var(--tblr-secondary);
     font-size: .8125rem;
+    line-height: 1.8;
 }
 
-.timeline-head span {
+.timeline-weeks {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(8, 1fr);
+}
+
+.timeline-weeks > span {
     padding: .25rem .5rem;
     border-left: 1px solid var(--tblr-border-color);
 }
 
 .timeline-today {
     position: absolute;
+    inset: 0 0 .5rem var(--name-width);
+    pointer-events: none;
+}
+
+.timeline-today > span {
+    position: absolute;
     top: 0;
     bottom: 0;
     width: 2px;
     background: var(--tblr-primary);
     opacity: .5;
-    pointer-events: none;
-}
-
-.timeline-row {
-    position: relative;
-    height: 2.75rem;
-    overflow: hidden;
 }
 
 /* Only the bar and the title open the card, not the empty part of the row. */
 .timeline-item {
-    position: absolute;
-    inset: 0;
+    position: relative;
+    display: block;
+    height: 2.75rem;
     border-radius: var(--tblr-border-radius);
     color: var(--tblr-body-color);
     font-size: .8125rem;
     pointer-events: none;
 }
 
+.timeline-track {
+    position: absolute;
+    inset: 0 0 0 var(--name-width);
+}
+
 .timeline-bar,
 .timeline-title {
     position: absolute;
     top: .25rem;
+    left: var(--bar-start);
     height: 2.25rem;
-    line-height: 2.25rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     pointer-events: auto;
 }
 
 /* The width is the real duration. The colors are opaque to hide the line of the current day. */
 .timeline-bar {
     --timeline-color: var(--tblr-primary);
+    width: var(--bar-width);
     background: color-mix(in srgb, var(--timeline-color) 30%, var(--tblr-bg-surface));
     border-radius: var(--tblr-border-radius);
     box-shadow: inset 0 0 0 1px var(--timeline-color);
-    text-indent: .625rem;
 }
 
-.due-overdue > .timeline-bar {
+.due-overdue .timeline-bar {
     --timeline-color: var(--tblr-danger);
 }
 
-.is-completed > .timeline-bar {
+.is-completed .timeline-bar {
     --timeline-color: var(--tblr-secondary);
 }
 
+.timeline-title,
+.timeline-name {
+    overflow: hidden;
+    line-height: 2.25rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The script moves the title to the side of the bar when it does not fit inside it. */
 .timeline-title {
+    max-width: var(--bar-width);
+    padding: 0 .625rem;
+}
+
+.timeline-title.is-after,
+.timeline-title.is-before {
     padding: 0 .5rem;
     background: var(--tblr-bg-surface);
+}
+
+.timeline-title.is-after {
+    left: var(--bar-end);
+    max-width: calc(100% - var(--bar-end));
+}
+
+.timeline-title.is-before {
+    right: calc(100% - var(--bar-start));
+    left: auto;
+    max-width: var(--bar-start);
+}
+
+/* The titles remain visible while the dates are scrolled. */
+.timeline-name {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    display: block;
+    width: fit-content;
+    max-width: calc(100vw - 4rem);
+    background: var(--tblr-bg-surface);
+    pointer-events: auto;
+}
+
+@media (min-width: 768px) {
+    .timeline-with-column {
+        --name-width: clamp(12rem, 22vw, 20rem);
+    }
+
+    .timeline-name {
+        flex-shrink: 0;
+        width: var(--name-width);
+        max-width: none;
+        padding-right: .75rem;
+    }
+
+    .timeline-item > .timeline-name {
+        padding-top: .25rem;
+        height: 2.75rem;
+    }
+
+    .timeline-head > .timeline-name {
+        padding-top: .25rem;
+        line-height: inherit;
+    }
+}
+
+/* On phones, a column would take most of the screen, so each title is above its bar. */
+@media (max-width: 767.98px) {
+    .timeline-head > .timeline-name {
+        display: none;
+    }
+
+    .timeline-with-column .timeline-item {
+        height: auto;
+        margin-bottom: .5rem;
+    }
+
+    .timeline-with-column .timeline-track {
+        position: relative;
+        display: block;
+        height: 1rem;
+    }
+
+    .timeline-with-column .timeline-bar {
+        top: 0;
+        height: 1rem;
+    }
 }
 
 /* Scrum mode */

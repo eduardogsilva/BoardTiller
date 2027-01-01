@@ -3,15 +3,14 @@
   {% include "boards/includes/period_bar.html" %}
   {% if timeline_rows %}
   <div class="timeline-scroll" tabindex="0" role="region" aria-label="{% translate 'Timeline' %}">
-    <div class="timeline">
-      <div class="timeline-head">{% for week in timeline_weeks %}<span>{{ week|date:"SHORT_DATE_FORMAT" }}</span>{% endfor %}</div>
-      {% if today_offset != None %}<div class="timeline-today" style="left: {{ today_offset }}%" title="{% translate 'Today' %}"></div>{% endif %}
+    <div class="timeline{% if preference.timeline_titles == 'column' %} timeline-with-column{% endif %}">
+      <div class="timeline-head">{% if preference.timeline_titles == 'column' %}<span class="timeline-name">{% translate "Card" %}</span>{% endif %}<div class="timeline-weeks">{% for week in timeline_weeks %}<span>{{ week|date:"SHORT_DATE_FORMAT" }}</span>{% endfor %}</div></div>
+      {% if today_offset != None %}<div class="timeline-today"><span style="left: {{ today_offset }}%" title="{% translate 'Today' %}"></span></div>{% endif %}
       {% for row in timeline_rows %}
-      <div class="timeline-row"><a href="{% url 'card_detail' row.card.uuid %}" data-dialog class="timeline-item due-{{ row.card.due_status }}{% if row.card.completed %} is-completed{% endif %}" title="{{ row.card.title }}: {{ row.start|date:'SHORT_DATE_FORMAT' }} - {{ row.end|date:'SHORT_DATE_FORMAT' }}">
-        <span class="timeline-bar" style="left: {{ row.left }}%; width: {{ row.width }}%">{% if row.title_place == 'inside' %}{{ row.card.title }}{% endif %}</span>
-        {% if row.title_place == 'after' %}<span class="timeline-title" style="left: {{ row.bar_end }}%; max-width: calc(100% - {{ row.bar_end }}%)">{{ row.card.title }}</span>
-        {% elif row.title_place == 'before' %}<span class="timeline-title" style="right: {{ row.space_before }}%; max-width: {{ row.left }}%">{{ row.card.title }}</span>{% endif %}
-      </a></div>
+      <a href="{% url 'card_detail' row.card.uuid %}" data-dialog class="timeline-item due-{{ row.card.due_status }}{% if row.card.completed %} is-completed{% endif %}" style="--bar-start: {{ row.left }}%; --bar-width: {{ row.width }}%; --bar-end: {{ row.bar_end }}%" title="{{ row.card.title }}: {{ row.start|date:'SHORT_DATE_FORMAT' }} - {{ row.end|date:'SHORT_DATE_FORMAT' }}">
+        {% if preference.timeline_titles == 'column' %}<span class="timeline-name">{{ row.card.title }}</span><span class="timeline-track"><span class="timeline-bar"></span></span>
+        {% else %}<span class="timeline-track"><span class="timeline-bar"></span><span class="timeline-title" data-side="{{ row.title_side }}">{{ row.card.title }}</span></span>{% endif %}
+      </a>
       {% endfor %}
     </div>
   </div>

@@ -890,6 +890,21 @@
     }
 
     // Runs after every page or block change.
+    /* Each title of the timeline is inside its bar when it fits, and otherwise beside it. */
+    function placeTimelineTitles() {
+        var titles = Array.from(document.querySelectorAll('.timeline-title'));
+        titles.forEach(function (title) {
+            title.classList.remove('is-after', 'is-before');
+        });
+        var outside = titles.filter(function (title) {
+            var track = title.parentElement;
+            return title.scrollWidth > title.clientWidth && title.clientWidth < track.clientWidth / 2;
+        });
+        outside.forEach(function (title) {
+            title.classList.add('is-' + title.dataset.side);
+        });
+    }
+
     function setupContent() {
         setupToasts();
         setupSorting();
@@ -901,6 +916,7 @@
         syncBell();
         syncBrowserBox();
         celebrateCompletedCards();
+        placeTimelineTitles();
         applyTheme();
     }
 
@@ -1177,12 +1193,14 @@
         installPrompt = event;
         setupInstallButton();
     });
+    window.addEventListener('resize', placeTimelineTitles);
     window.addEventListener('storage', syncBrowserBox);
     window.addEventListener('appinstalled', setupInstallButton);
     darkQuery.addEventListener('change', applyTheme);
 
     function start() {
         setupContent();
+        document.fonts.ready.then(placeTimelineTitles);
         setupServiceWorker();
         setupNotifications();
         window.setInterval(refreshDue, 1000);

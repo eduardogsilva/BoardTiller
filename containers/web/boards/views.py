@@ -155,7 +155,9 @@ def board_display(request, board_uuid):
     """The view and the grouping selected by this person."""
     board = get_board(request, board_uuid)
     preference = get_preference(request.user, board)
-    form = DisplayForm({'view': preference.view, 'group': preference.group, **request.POST.dict()}, instance=preference)
+    form = DisplayForm({
+        'view': preference.view, 'group': preference.group, 'timeline_titles': preference.timeline_titles,
+        **request.POST.dict()}, instance=preference)
     if form.is_valid():
         form.save()
     return redirect_to_board(request, board)

@@ -13,14 +13,16 @@ from boards.models import BoardPreference, Label
 
 View = BoardPreference.View
 Group = BoardPreference.Group
+TITLE_ICONS = [
+    (BoardPreference.TimelineTitles.BARS, BoardPreference.TimelineTitles.BARS.label, 'ti-timeline'),
+    (BoardPreference.TimelineTitles.COLUMN, BoardPreference.TimelineTitles.COLUMN.label, 'ti-layout-sidebar'),
+]
 VIEW_ICONS = [
     (View.BOARD, View.BOARD.label, 'ti-layout-kanban'), (View.LIST, View.LIST.label, 'ti-list'),
     (View.CALENDAR, View.CALENDAR.label, 'ti-calendar'), (View.TIMELINE, View.TIMELINE.label, 'ti-timeline'),
 ]
 FILTER_NAMES = ['q', 'label', 'assignee', 'due', 'epic']
 TIMELINE_WEEKS = 8
-# In pixels, the same as in the style sheet.
-TIMELINE_MIN_WIDTH = 960
 SORTS = {
     'title': (_('Title'), lambda card: card.title.lower()),
     'column': (_('Column'), lambda card: (card.column.position, card.position)),
@@ -124,10 +126,11 @@ def display_timeline(query, cards):
         rows.append({
             'card': card, 'start': dates[0], 'end': dates[-1], 'left': to_percentage(left, days),
             'width': to_percentage(right - left + 1, days), 'bar_end': to_percentage(right + 1, days),
-            'space_before': to_percentage(days - left, days),
-            'title_place': get_title_place(card.title, left, right + 1, days)})
+            # Where the title is displayed when it does not fit inside the bar: on the side with more space.
+            'title_side': 'after' if days - right - 1 >= left else 'before'})
     rows.sort(key=lambda row: (row['start'], row['end']))
     return {
+        'title_options': TITLE_ICONS,
         'timeline_rows': rows, 'timeline_weeks': [start + timedelta(weeks=week) for week in range(TIMELINE_WEEKS)],
         'today_offset': to_percentage((today - start).days, days) if start <= today <= end else None,
         'period_name': f'{date_format(start, "SHORT_DATE_FORMAT")} - {date_format(end, "SHORT_DATE_FORMAT")}',
@@ -136,15 +139,6 @@ def display_timeline(query, cards):
         'next_query': change_query(query, start=start + timedelta(weeks=TIMELINE_WEEKS // 2)),
         'today_query': change_query(query, start=default),
     }
-
-
-def get_title_place(title, left, bar_end, days):
-    """The title is inside the bar when it fits, and otherwise on the side with more space."""
-    day_width = TIMELINE_MIN_WIDTH / days
-    title_width = len(title) * 8 + 20
-    if (bar_end - left) * day_width >= title_width or (bar_end - left) * 2 >= days:
-        return 'inside'
-    return 'after' if days - bar_end >= left else 'before'
 
 
 def to_percentage(part, total):

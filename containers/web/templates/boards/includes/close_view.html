@@ -1,0 +1,1 @@
+{% load i18n %}<form method="post" action="{% url 'board_display' board.uuid %}" class="board-period-close">{% csrf_token %}<button type="submit" name="view" value="board" class="btn btn-icon" aria-label="{% translate 'Back to board' %}" title="{% translate 'Back to board' %}"><i class="ti ti-x" aria-hidden="true"></i></button></form>

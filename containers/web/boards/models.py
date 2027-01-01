@@ -67,10 +67,15 @@ class BoardPreference(BaseModel):
         LABEL = 'label', _('Label')
         EPIC = 'epic', _('Epic')
 
+    class TimelineTitles(models.TextChoices):
+        BARS = 'bars', _('Titles on bars')
+        COLUMN = 'column', _('Title column')
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='board_preferences')
     board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name='preferences')
     view = models.CharField(max_length=10, choices=View, default=View.BOARD)
     group = models.CharField(max_length=10, choices=Group, blank=True)
+    timeline_titles = models.CharField(max_length=10, choices=TimelineTitles, default=TimelineTitles.BARS)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['user', 'board'], name='unique_board_preference')]

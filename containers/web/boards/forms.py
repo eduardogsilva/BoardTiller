@@ -61,7 +61,7 @@ class ColumnForm(forms.ModelForm):
 class DisplayForm(forms.ModelForm):
     class Meta:
         model = BoardPreference
-        fields = ['view', 'group']
+        fields = ['view', 'group', 'timeline_titles']
 
 
 class FunctionsForm(HelperMixin, forms.ModelForm):

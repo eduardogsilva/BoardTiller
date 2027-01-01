@@ -1,5 +1,6 @@
 {% load i18n core_tags %}
 <div class="board-panel" id="board-list">
+  <div class="board-period"><h2 class="h3 mb-0">{% translate "List" %}</h2>{% include "boards/includes/close_view.html" %}</div>
   <form method="get" class="board-list-sort" hx-disinherit="*">
     {% for name, value in kept_filters %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
     <label class="form-label mb-0" for="list-sort">{% translate "Sort by" %}</label>
