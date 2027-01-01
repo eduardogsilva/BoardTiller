@@ -15,3 +15,7 @@ COLOR_CHOICES = [
     ('cyan', _('Cyan')),
 ]
 DEFAULT_COLOR = 'teal'
+# Each color is easy to tell apart from the previous ones.
+SUGGESTION_ORDER = [
+    'teal', 'orange', 'purple', 'green', 'pink', 'blue', 'yellow', 'red', 'cyan', 'indigo', 'lime', 'azure',
+]

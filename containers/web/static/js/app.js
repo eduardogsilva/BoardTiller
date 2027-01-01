@@ -543,6 +543,14 @@
     document.addEventListener('change', function (event) {
         if (event.target.id === 'theme-select') {
             saveTheme(event.target.value);
+        } else if (event.target.matches('[data-suggested-colors]')) {
+            // A color selected by the person is kept.
+            var color = event.target.form.elements.color;
+            if (!color.dataset.selected) {
+                color.value = JSON.parse(event.target.dataset.suggestedColors)[event.target.value];
+            }
+        } else if (event.target.matches('[name=color]')) {
+            event.target.dataset.selected = 'true';
         } else if (event.target.matches('[data-submit-on-change]')) {
             event.target.form.requestSubmit();
         }

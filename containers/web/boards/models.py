@@ -81,6 +81,10 @@ class BoardBackground(TenantModel):
         return '' if self.style == self.SOLID else reverse('background_image', args=[self.style, self.seed])
 
     @property
+    def preview_url(self):
+        return self.get_photo_url(self.PHOTO_WIDTHS[0]) if self.style == self.PHOTO else self.image_url
+
+    @property
     def image_sizes(self):
         """The same photo in several widths, for the browser to choose from."""
         if self.style != self.PHOTO:

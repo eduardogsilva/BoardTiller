@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 18:32-0300\n"
+"POT-Creation-Date: 2026-12-31 21:19-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -269,12 +269,12 @@ msgid "Dark"
 msgstr "Escuro"
 
 #: accounts/models.py:33 assistants/models.py:50 boards/models.py:23
-#: boards/models.py:105 boards/models.py:123 tenancy/models.py:26
+#: boards/models.py:109 boards/models.py:127 tenancy/models.py:26
 msgid "name"
 msgstr "nome"
 
 #: accounts/models.py:35 boards/models.py:26 boards/models.py:57
-#: boards/models.py:124
+#: boards/models.py:128
 msgid "color"
 msgstr "cor"
 
@@ -465,27 +465,27 @@ msgstr "chave de API"
 msgid "board"
 msgstr "quadro"
 
-#: activity/sentences.py:15 boards/models.py:114 boards/models.py:145
+#: activity/sentences.py:15 boards/models.py:118 boards/models.py:149
 msgid "column"
 msgstr "coluna"
 
-#: activity/sentences.py:16 boards/models.py:165
+#: activity/sentences.py:16 boards/models.py:169
 msgid "card"
 msgstr "cartão"
 
-#: activity/sentences.py:17 boards/models.py:131
+#: activity/sentences.py:17 boards/models.py:135
 msgid "label"
 msgstr "etiqueta"
 
-#: activity/sentences.py:18 boards/models.py:198
+#: activity/sentences.py:18 boards/models.py:202
 msgid "checklist"
 msgstr "checklist"
 
-#: activity/sentences.py:19 boards/models.py:217
+#: activity/sentences.py:19 boards/models.py:221
 msgid "checklist item"
 msgstr "item de checklist"
 
-#: activity/sentences.py:20 boards/models.py:239
+#: activity/sentences.py:20 boards/models.py:243
 msgid "comment"
 msgstr "comentário"
 
@@ -846,7 +846,7 @@ msgstr "Opcional. A chave é válida até o fim desta data."
 msgid "Select today or a later date."
 msgstr "Selecione a data de hoje ou uma data futura."
 
-#: assistants/models.py:19 boards/models.py:25 boards/models.py:148
+#: assistants/models.py:19 boards/models.py:25 boards/models.py:152
 msgid "description"
 msgstr "descrição"
 
@@ -945,67 +945,67 @@ msgstr "Revogar"
 msgid "%(name)s loses API access through this key."
 msgstr "%(name)s perde o acesso à API por esta chave."
 
-#: boards/forms.py:18 tenancy/views.py:133 tenancy/views.py:340
+#: boards/forms.py:21 tenancy/views.py:133 tenancy/views.py:340
 msgid "Organization"
 msgstr "Organização"
 
-#: boards/forms.py:53 boards/views.py:209
+#: boards/forms.py:61 boards/views.py:209
 msgid "Select a background."
 msgstr "Selecione um fundo."
 
-#: boards/forms.py:59 boards/views.py:462
+#: boards/forms.py:67 boards/views.py:462
 #: templates/boards/includes/board_bar.html:28
 #: templates/boards/includes/card_block.html:28
 msgid "Labels"
 msgstr "Etiquetas"
 
-#: boards/forms.py:61 templates/boards/includes/card_block.html:27
+#: boards/forms.py:69 templates/boards/includes/card_block.html:27
 msgid "Assignees"
 msgstr "Responsáveis"
 
-#: boards/forms.py:71 boards/forms.py:101
+#: boards/forms.py:79 boards/forms.py:109
 msgid "Supports Markdown."
 msgstr "Aceita Markdown."
 
-#: boards/forms.py:108 templates/boards/includes/card_block.html:30
+#: boards/forms.py:116 templates/boards/includes/card_block.html:30
 #: templates/boards/includes/card_tile.html:6
 msgid "Overdue"
 msgstr "Atrasado"
 
-#: boards/forms.py:108
+#: boards/forms.py:116
 msgid "Next 7 days"
 msgstr "Próximos 7 dias"
 
-#: boards/forms.py:108
+#: boards/forms.py:116
 msgid "No due date"
 msgstr "Sem prazo"
 
-#: boards/forms.py:112 templates/boards/includes/board_bar.html:36
+#: boards/forms.py:120 templates/boards/includes/board_bar.html:36
 msgid "Search cards"
 msgstr "Buscar cartões"
 
-#: boards/forms.py:114 boards/views.py:475
+#: boards/forms.py:122 boards/views.py:475
 msgid "Label"
 msgstr "Etiqueta"
 
-#: boards/forms.py:114
+#: boards/forms.py:122
 msgid "All labels"
 msgstr "Todas as etiquetas"
 
-#: boards/forms.py:116
+#: boards/forms.py:124
 msgid "Assignee"
 msgstr "Responsável"
 
-#: boards/forms.py:116
+#: boards/forms.py:124
 msgid "All assignees"
 msgstr "Todos os responsáveis"
 
-#: boards/forms.py:117 templates/boards/includes/card_block.html:30
+#: boards/forms.py:125 templates/boards/includes/card_block.html:30
 #: templates/boards/includes/card_tile.html:6
 msgid "Due date"
 msgstr "Prazo"
 
-#: boards/forms.py:117
+#: boards/forms.py:125
 msgid "Any due date"
 msgstr "Qualquer prazo"
 
@@ -1045,88 +1045,88 @@ msgstr "estilo"
 msgid "background"
 msgstr "fundo"
 
-#: boards/models.py:136
+#: boards/models.py:140
 msgid "A label with this name already exists."
 msgstr "Já existe uma etiqueta com este nome."
 
-#: boards/models.py:146 boards/models.py:189
+#: boards/models.py:150 boards/models.py:193
 msgid "title"
 msgstr "título"
 
-#: boards/models.py:149
+#: boards/models.py:153
 msgid "start date"
 msgstr "data de início"
 
-#: boards/models.py:150
+#: boards/models.py:154
 msgid "due date"
 msgstr "prazo"
 
-#: boards/models.py:151 boards/models.py:208
+#: boards/models.py:155 boards/models.py:212
 msgid "completed"
 msgstr "concluído"
 
-#: boards/models.py:152
+#: boards/models.py:156
 msgid "labels"
 msgstr "etiquetas"
 
-#: boards/models.py:154
+#: boards/models.py:158
 msgid "assignees"
 msgstr "responsáveis"
 
-#: boards/models.py:173
+#: boards/models.py:177
 msgid "The due date must not be before the start date."
 msgstr "O prazo não pode ser anterior à data de início."
 
-#: boards/models.py:207 boards/models.py:230
+#: boards/models.py:211 boards/models.py:234
 msgid "text"
 msgstr "texto"
 
-#: boards/services.py:89
+#: boards/services.py:99
 msgid "Select an organization of the same account."
 msgstr "Selecione uma organização da mesma conta."
 
-#: boards/services.py:188
+#: boards/services.py:198
 msgid "Archived items cannot be changed. Restore the item first."
 msgstr "Itens arquivados não podem ser alterados. Restaure o item primeiro."
 
-#: boards/services.py:190 boards/services.py:300
+#: boards/services.py:200 boards/services.py:310
 msgid "This card is in an archived column. Restore the column first."
 msgstr "Este cartão está em uma coluna arquivada. Restaure a coluna primeiro."
 
-#: boards/services.py:199
+#: boards/services.py:209
 msgid "The reference item is not in this location."
 msgstr "O item de referência não está neste local."
 
-#: boards/services.py:205
+#: boards/services.py:215
 msgid "Select labels of this board."
 msgstr "Selecione etiquetas deste quadro."
 
-#: boards/services.py:207
+#: boards/services.py:217
 msgid "Select people or assistants with access to this board."
 msgstr "Selecione pessoas ou assistentes com acesso a este quadro."
 
-#: boards/services.py:238
+#: boards/services.py:248
 #, python-format
 msgid "%(name)s changed this card while you were editing it."
 msgstr "%(name)s alterou este cartão enquanto você o editava."
 
-#: boards/services.py:238
+#: boards/services.py:248
 msgid "Someone"
 msgstr "Alguém"
 
-#: boards/services.py:263
+#: boards/services.py:273
 msgid "Select a column of the same board."
 msgstr "Selecione uma coluna do mesmo quadro."
 
-#: boards/services.py:315
+#: boards/services.py:325
 msgid "Archive the item before deleting it."
 msgstr "Arquive o item antes de excluí-lo."
 
-#: boards/services.py:422
+#: boards/services.py:432
 msgid "Only the author can edit a comment."
 msgstr "Somente o autor pode editar um comentário."
 
-#: boards/services.py:432
+#: boards/services.py:442
 msgid "Only the author or an Admin can delete a comment."
 msgstr "Somente o autor ou um Admin pode excluir um comentário."
 
@@ -1157,7 +1157,7 @@ msgstr "Quadro salvo."
 msgid "Edit board"
 msgstr "Editar quadro"
 
-#: boards/views.py:143 templates/tenancy/includes/board_grid.html:10
+#: boards/views.py:143 templates/tenancy/includes/board_grid.html:14
 msgid "New board"
 msgstr "Novo quadro"
 
@@ -2425,7 +2425,7 @@ msgstr "Continue de onde parou ou comece um novo quadro."
 msgid "New organization"
 msgstr "Nova organização"
 
-#: templates/tenancy/includes/board_grid.html:13
+#: templates/tenancy/includes/board_grid.html:17
 msgid "No boards yet."
 msgstr "Nenhum quadro ainda."
 

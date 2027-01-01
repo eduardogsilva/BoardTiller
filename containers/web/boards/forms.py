@@ -1,3 +1,5 @@
+import json
+
 from crispy_forms.layout import Column as LayoutColumn
 from crispy_forms.layout import Field, Layout, Row
 from django import forms
@@ -6,7 +8,8 @@ from django.utils.translation import gettext_lazy as _
 
 from boards.backgrounds import MAX_SEED
 from boards.models import Board, BoardBackground, Card, Comment, Label
-from core.colors import COLOR_CHOICES
+from boards.services import suggest_color
+from core.colors import COLOR_CHOICES, DEFAULT_COLOR
 from core.forms import DateInput, HelperMixin
 from core.permissions import BOARDS_CREATE
 from tenancy.models import Organization
@@ -30,7 +33,12 @@ class BoardForm(HelperMixin, forms.ModelForm):
             organizations = organizations.filter(tenant=self.instance.tenant) | Organization.objects.filter(
                 uuid=self.instance.organization.uuid)
             self.initial['organization'] = self.instance.organization.uuid
-        self.fields['organization'].queryset = organizations.distinct()
+        self.fields['organization'].queryset = organizations = organizations.distinct()
+        if not self.instance.pk:
+            suggestions = {str(organization.uuid): suggest_color(organization) for organization in organizations}
+            selected = str(self.initial.get('organization') or next(iter(suggestions), ''))
+            self.initial['color'] = suggestions.get(selected, DEFAULT_COLOR)
+            self.fields['organization'].widget.attrs['data-suggested-colors'] = json.dumps(suggestions)
         self.helper.layout = Layout(
             'name', Row(LayoutColumn('organization', css_class='col-md-6'), LayoutColumn('color', css_class='col-md-6')),
             'description',

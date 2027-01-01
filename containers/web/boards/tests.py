@@ -11,7 +11,9 @@ from boards.unsplash import UnsplashError
 from core.actor import Actor
 from core.exceptions import ConflictError
 from core.markdown import render_markdown
+from core.colors import SUGGESTION_ORDER
 from core.testing import BoardTestCase
+from tenancy.models import Organization
 
 
 class CardTests(BoardTestCase):
@@ -132,6 +134,20 @@ class ActivityTests(BoardTestCase):
 class PageTests(BoardTestCase):
     def setUp(self):
         self.client.force_login(self.ana)
+
+    def test_new_boards_suggest_a_color_not_used_in_the_organization(self):
+        work = Organization.objects.create(tenant=self.ana.tenant, name='Work')
+        actor = Actor(self.ana)
+        for index, color in enumerate(SUGGESTION_ORDER):
+            self.assertEqual(services.create_board(actor, work, f'Board {index}').color, color)
+        services.create_board(actor, work, 'Selected', color='teal')
+        self.assertEqual(services.suggest_color(work), 'orange')
+        form = self.client.get(reverse('board_create'), {'organization': self.organization.uuid}).context['form']
+        self.assertEqual(form.initial['color'], services.suggest_color(self.organization))
+
+    def test_home_page_displays_the_background_of_each_board(self):
+        services.set_background(Actor(self.ana), self.board, 'waves', seed=7)
+        self.assertContains(self.client.get(reverse('home')), reverse('background_image', args=['waves', 7]))
 
     def test_board_refresh_answers_only_when_something_changed(self):
         url = reverse('board_detail', args=[self.board.uuid])

@@ -1,6 +1,8 @@
 """Every action on boards. The interface and the API call these functions, which check the permission, validate
 the values and record the activity."""
 
+from collections import Counter
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F, Max
@@ -11,6 +13,7 @@ from django.utils.translation import gettext_lazy as _
 from activity.models import ActivityEntry
 from activity.services import build_change, describe_fields, display_value, record, set_fields
 from boards.models import Board, BoardBackground, Card, Checklist, ChecklistItem, Column, Comment, Label
+from core.colors import SUGGESTION_ORDER
 from core.exceptions import ConflictError
 from core.permissions import (
     BOARDS_CREATE, BOARDS_MANAGE, CARDS_MANAGE, COLUMNS_MANAGE, COMMENTS_MANAGE, LABELS_MANAGE,
@@ -70,12 +73,19 @@ def place(target, siblings, position):
 
 # Boards
 
+def suggest_color(organization):
+    """A color no board of the organization uses yet, or one of the least used."""
+    used = Counter(organization.boards.order_by().values_list('color', flat=True))
+    return min(SUGGESTION_ORDER, key=lambda color: used[color])
+
+
 @transaction.atomic
 def create_board(actor, organization, name, description='', color=None):
     require_permission(actor.user, BOARDS_CREATE, organization)
-    board = Board(tenant=organization.tenant, organization=organization, name=name, description=description)
-    if color:
-        board.color = color
+    board = Board(
+        tenant=organization.tenant, organization=organization, name=name, description=description,
+        color=color or suggest_color(organization),
+    )
     return save_new(actor, board, BOARDS_CREATE, BOARD_FIELDS)
 
 

@@ -35,7 +35,7 @@ SCOPES = {'organization': Organization, 'board': Board}
 @login_required
 def home(request):
     organizations = Organization.objects.accessible_by(request.user).select_related('tenant__owner')
-    boards = Board.objects.accessible_by(request.user).select_related('organization__tenant__owner')
+    boards = Board.objects.accessible_by(request.user).select_related('organization__tenant__owner', 'background')
     auto_refresh = AutoRefresh(request, AutoRefresh.UPDATED, querysets=[
         organizations, boards, RoleAssignment.objects.filter(user=request.user),
     ])
@@ -61,7 +61,7 @@ def home(request):
 @login_required
 def organization_detail(request, organization_uuid):
     organization = Organization.objects.get_accessible_or_404(request.user, uuid=organization_uuid)
-    boards = Board.objects.accessible_by(request.user).filter(organization=organization)
+    boards = Board.objects.accessible_by(request.user).filter(organization=organization).select_related('background')
     found = get_members(organization)
     auto_refresh = AutoRefresh(request, AutoRefresh.UPDATED, querysets=[
         Organization.objects.accessible_by(request.user).filter(uuid=organization.uuid), boards,

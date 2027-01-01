@@ -164,7 +164,7 @@ class BoardIn(Schema):
     organization: UUID
     name: str
     description: str = ''
-    color: Color = 'teal'
+    color: Color = Field(None, description='The default is a color no board of the organization uses yet.')
 
 
 class BoardPatch(Schema):
