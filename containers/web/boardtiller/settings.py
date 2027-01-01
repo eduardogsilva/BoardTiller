@@ -189,4 +189,7 @@ EMAIL_VERIFICATION_TIMEOUT = 24 * 60 * 60
 PASSWORD_RESET_TIMEOUT = 60 * 60
 
 APP_NAME = 'BoardTiller'
+# Changes with each release. The update check compares it with the newest one.
+VERSION = '0.0011'
+REPOSITORY_URL = 'https://github.com/eduardogsilva/BoardTiller'
 APP_DESCRIPTION = _('Boards for people and AI assistants')

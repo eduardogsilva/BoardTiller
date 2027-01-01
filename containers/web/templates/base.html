@@ -14,6 +14,7 @@
         <span class="d-none d-sm-inline">{{ app_name }}</span>
       </a>
       {% if user.is_authenticated %}
+      {% new_version as available_version %}
       <nav class="navbar-nav me-auto" aria-label="{% translate 'Main menu' %}">
         <a class="nav-link d-none d-sm-flex{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="{% url 'home' %}">{% translate "Boards" %}</a>
         <a class="nav-link text-nowrap{% if request.resolver_match.url_name == 'my_cards' %} active{% endif %}" href="{% url 'my_cards' %}">{% translate "My cards" %}</a>
@@ -21,6 +22,7 @@
         <a class="nav-link d-none d-sm-flex{% if request.resolver_match.url_name == 'assistant_list' or request.resolver_match.url_name == 'assistant_detail' %} active{% endif %}" href="{% url 'assistant_list' %}" aria-label="{% translate 'AI assistants' %}"><span class="d-lg-none">{% translate "Assistants" %}</span><span class="d-none d-lg-inline">{% translate "AI assistants" %}</span></a>
       </nav>
       <a href="{% url 'search' %}" class="btn btn-ghost-secondary btn-icon" id="search-link" data-dialog aria-label="{% translate 'Search' %}" aria-keyshortcuts="/" title="{% translate 'Search' %} (/)"><i class="ti ti-search" aria-hidden="true"></i></a>
+      {% if available_version %}<a href="{% url 'updates' %}" class="btn btn-sm btn-danger d-none d-lg-inline-flex me-2" data-dialog>{% translate "Update available" %}</a>{% endif %}
       {% block navbar_actions %}{% endblock %}
       <a href="{% url 'notification_list' %}" class="btn btn-ghost-secondary btn-icon notification-bell" data-dialog aria-label="{% translate 'Notifications' %}" title="{% translate 'Notifications' %}"><i class="ti ti-bell" aria-hidden="true"></i><span class="badge bg-red text-red-fg notification-count" data-notification-count hidden></span></a>
       <div class="dropdown d-none d-md-block">
@@ -33,10 +35,11 @@
       </div>
       <div class="dropdown">
         <button type="button" class="btn btn-ghost-secondary btn-icon rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Account menu' %}">
-          {% avatar user 'sm' %}
+          {% avatar user 'sm' %}{% if available_version %}<span class="update-dot d-lg-none"><span class="visually-hidden">{% translate "Update available" %}</span></span>{% endif %}
         </button>
         <div class="dropdown-menu dropdown-menu-end">
           <div class="dropdown-header">{{ user }}<br><span class="text-secondary">@{{ user.username }}</span></div>
+          {% if available_version %}<a class="dropdown-item text-danger d-lg-none" href="{% url 'updates' %}" data-dialog><i class="ti ti-arrow-up-circle me-2" aria-hidden="true"></i>{% translate "Update available" %}</a>{% endif %}
           <a class="dropdown-item d-sm-none" href="{% url 'activity_log' %}"><i class="ti ti-history me-2" aria-hidden="true"></i>{% translate "Activity" %}</a>
           <a class="dropdown-item d-sm-none" href="{% url 'assistant_list' %}"><i class="ti ti-robot me-2" aria-hidden="true"></i>{% translate "AI assistants" %}</a>
           <a class="dropdown-item" href="{% url 'preferences' %}"><i class="ti ti-user-cog me-2" aria-hidden="true"></i>{% translate "Account" %}</a>
@@ -56,6 +59,8 @@
             {% csrf_token %}
             <button type="submit" class="dropdown-item"><i class="ti ti-logout me-2" aria-hidden="true"></i>{% translate "Sign out" %}</button>
           </form>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-header">{% installed_version as app_version %}{% blocktranslate with version=app_version %}Version {{ version }}{% endblocktranslate %}</div>
         </div>
       </div>
       {% endif %}

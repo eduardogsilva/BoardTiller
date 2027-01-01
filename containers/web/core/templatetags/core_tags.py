@@ -1,4 +1,5 @@
 from django import template
+from django.conf import settings
 from django.urls import reverse
 from django.utils.dateparse import parse_date
 from django.utils.formats import date_format
@@ -9,12 +10,23 @@ from activity.sentences import OBJECT_TYPES, describe_html, translate_author, tr
 from boards.table_display import display_tile
 from boards.unsplash import get_website_url
 from core.markdown import render_markdown
+from core.updates import get_new_version
 
 register = template.Library()
 
 DATE_FIELDS = {'start_date', 'due_date', 'expires_at'}
 TRANSLATED_FIELDS = {
     'completed', 'color', 'role', 'type', 'summary', 'show_row_summary', 'in_row_summary'}
+
+
+@register.simple_tag
+def installed_version():
+    return settings.VERSION
+
+
+@register.simple_tag
+def new_version():
+    return get_new_version()
 
 
 @register.simple_tag

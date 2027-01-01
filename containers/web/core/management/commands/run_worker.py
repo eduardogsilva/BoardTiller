@@ -8,6 +8,7 @@ from django.db import close_old_connections, connection
 
 from automations.engine import run_due, run_scheduled
 from boards.scrum import save_sprint_days
+from core.updates import check_updates
 from notifications.emails import send_summaries
 from notifications.services import notify_due_cards
 
@@ -16,11 +17,11 @@ logger = logging.getLogger(__name__)
 INTERVAL_SECONDS = 60
 # Any fixed number, used only for this purpose in the database.
 LOCK_NUMBER = 7236401
-TASKS = [notify_due_cards, run_due, run_scheduled, save_sprint_days, send_summaries]
+TASKS = [notify_due_cards, run_due, run_scheduled, save_sprint_days, send_summaries, check_updates]
 
 
 class Command(BaseCommand):
-    help = 'Run the periodic tasks: due dates, scheduled automations, sprint charts and email summaries.'
+    help = 'Run the periodic tasks: due dates, scheduled automations, sprint charts, email summaries and update check.'
 
     def add_arguments(self, parser):
         parser.add_argument('--once', action='store_true', help='Run each task once and exit.')

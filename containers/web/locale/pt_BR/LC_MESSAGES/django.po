@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 17:52-0300\n"
+"POT-Creation-Date: 2027-01-01 18:37-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -378,7 +378,7 @@ msgstr "Senha alterada. Entre com a nova senha."
 msgid "Preferences saved."
 msgstr "Preferências salvas."
 
-#: accounts/views.py:225 accounts/views.py:313 templates/base.html:42
+#: accounts/views.py:225 accounts/views.py:313 templates/base.html:45
 msgid "Account"
 msgstr "Conta"
 
@@ -425,7 +425,7 @@ msgid_plural "%(count)d boards will be deleted."
 msgstr[0] "%(count)d quadro será excluído."
 msgstr[1] "%(count)d quadros serão excluídos."
 
-#: activity/forms.py:10 boards/finding_views.py:16 templates/base.html:23
+#: activity/forms.py:10 boards/finding_views.py:16 templates/base.html:24
 #: templates/boards/background.html:34
 #: templates/boards/includes/board_bar.html:83 templates/boards/search.html:7
 msgid "Search"
@@ -1035,7 +1035,7 @@ msgstr "excluiu %(object)s \"%(name)s\""
 msgid "Unknown user"
 msgstr "Usuário desconhecido"
 
-#: activity/views.py:45 templates/base.html:20 templates/base.html:40
+#: activity/views.py:45 templates/base.html:21 templates/base.html:43
 msgid "Activity"
 msgstr "Atividade"
 
@@ -1098,7 +1098,7 @@ msgid "expiration date"
 msgstr "data de validade"
 
 #: assistants/views.py:30 templates/assistants/detail.html:4
-#: templates/base.html:21 templates/base.html:41
+#: templates/base.html:22 templates/base.html:44
 #: templates/tenancy/includes/organization_block.html:31
 #: templates/tenancy/members.html:28
 msgid "AI assistants"
@@ -2187,7 +2187,7 @@ msgstr "Sem prazo"
 msgid "Waiting for a decision"
 msgstr "Aguardando decisão"
 
-#: boards/finding_views.py:34 templates/base.html:19
+#: boards/finding_views.py:34 templates/base.html:20
 msgid "My cards"
 msgstr "Meus cartões"
 
@@ -3431,7 +3431,7 @@ msgstr "Editar comentário"
 msgid "Comment deleted."
 msgstr "Comentário excluído."
 
-#: boardtiller/settings.py:192 templates/base_head.html:3
+#: boardtiller/settings.py:195 templates/base_head.html:3
 msgid "Boards for people and AI assistants"
 msgstr "Quadros para pessoas e assistentes de IA"
 
@@ -3495,9 +3495,13 @@ msgstr "Editor"
 msgid "Admin"
 msgstr "Admin"
 
-#: core/views.py:65
+#: core/views.py:68
 msgid "Offline"
 msgstr "Sem conexão"
+
+#: core/views.py:81
+msgid "Updates"
+msgstr "Atualizações"
 
 #: mcp/views.py:175
 msgid "Connection refused"
@@ -3633,7 +3637,7 @@ msgid_plural "%(count)d more changes."
 msgstr[0] "Mais %(count)d alteração."
 msgstr[1] "Mais %(count)d alterações."
 
-#: notifications/views.py:43 templates/base.html:25
+#: notifications/views.py:43 templates/base.html:27
 msgid "Notifications"
 msgstr "Notificações"
 
@@ -3641,7 +3645,7 @@ msgstr "Notificações"
 msgid "Notification settings saved."
 msgstr "Configurações de notificação salvas."
 
-#: notifications/views.py:91 templates/base.html:43
+#: notifications/views.py:91 templates/base.html:46
 #: templates/notifications/list.html:16
 msgid "Notification settings"
 msgstr "Configurações de notificação"
@@ -3819,7 +3823,7 @@ msgid "Cookies"
 msgstr "Cookies"
 
 #: templates/accounts/includes/login_challenge.html:59
-#: templates/core/offline.html:10
+#: templates/core/offline.html:10 templates/core/updates.html:11
 msgid "Try again"
 msgstr "Tentar novamente"
 
@@ -3969,7 +3973,7 @@ msgid "Sign in to request another message."
 msgstr "Entre para pedir outra mensagem."
 
 #: templates/activity/history.html:5 templates/automations/preview.html:16
-#: templates/base.html:70
+#: templates/base.html:75
 msgid "Back"
 msgstr "Voltar"
 
@@ -4479,44 +4483,53 @@ msgstr "Nenhuma execução ainda"
 msgid "Skip to content"
 msgstr "Ir para o conteúdo"
 
-#: templates/base.html:17
+#: templates/base.html:18
 msgid "Main menu"
 msgstr "Menu principal"
 
-#: templates/base.html:18 templates/boards/includes/board_bar.html:3
+#: templates/base.html:19 templates/boards/includes/board_bar.html:3
 #: templates/boards/search.html:11
 #: templates/tenancy/includes/organization_block.html:12
 #: templates/tenancy/organization.html:4 tenancy/views.py:61
 msgid "Boards"
 msgstr "Quadros"
 
-#: templates/base.html:21
+#: templates/base.html:22
 msgid "Assistants"
 msgstr "Assistentes"
 
-#: templates/base.html:27 templates/base.html:48 templates/base_minimal.html:15
+#: templates/base.html:25 templates/base.html:38 templates/base.html:42
+msgid "Update available"
+msgstr "Atualização disponível"
+
+#: templates/base.html:29 templates/base.html:51 templates/base_minimal.html:15
 msgid "Theme"
 msgstr "Tema"
 
-#: templates/base.html:31 templates/base.html:51 templates/base_minimal.html:23
+#: templates/base.html:33 templates/base.html:54 templates/base_minimal.html:23
 msgid "Language"
 msgstr "Idioma"
 
-#: templates/base.html:35
+#: templates/base.html:37
 msgid "Account menu"
 msgstr "Menu da conta"
 
-#: templates/base.html:44 tenancy/views.py:286
+#: templates/base.html:47 tenancy/views.py:286
 msgid "Invite someone"
 msgstr "Convidar alguém"
 
-#: templates/base.html:45
+#: templates/base.html:48
 msgid "Install app"
 msgstr "Instalar aplicativo"
 
-#: templates/base.html:57
+#: templates/base.html:60
 msgid "Sign out"
 msgstr "Sair"
+
+#: templates/base.html:63
+#, python-format
+msgid "Version %(version)s"
+msgstr "Versão %(version)s"
 
 #: templates/base_minimal.html:16
 msgid "Automatic theme"
@@ -5373,6 +5386,41 @@ msgstr "Você está sem conexão"
 #: templates/core/offline.html:9
 msgid "This page reloads when the connection returns."
 msgstr "Esta página é recarregada quando a conexão voltar."
+
+#: templates/core/updates.html:5
+#, python-format
+msgid "Installed version: %(version)s"
+msgstr "Versão instalada: %(version)s"
+
+#: templates/core/updates.html:5
+#, python-format
+msgid "New version: %(new_version)s"
+msgstr "Nova versão: %(new_version)s"
+
+#: templates/core/updates.html:8
+msgid "Loading release notes..."
+msgstr "Carregando as novidades..."
+
+#: templates/core/updates.html:10
+msgid "Could not load the release notes."
+msgstr "Não foi possível carregar as novidades."
+
+#: templates/core/updates.html:17
+msgctxt "release"
+msgid "Version"
+msgstr "Versão"
+
+#: templates/core/updates.html:18
+msgid "Security update"
+msgstr "Atualização de segurança"
+
+#: templates/core/updates.html:27
+msgid "Update instructions"
+msgstr "Instruções de atualização"
+
+#: templates/core/updates.html:30
+msgid "BoardTiller is up to date."
+msgstr "O BoardTiller está atualizado."
 
 #: templates/generic_delete_confirmation.html:4
 msgid "Confirm"

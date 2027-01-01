@@ -3,6 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
 from django.contrib.staticfiles import finders
 from django.contrib.staticfiles.storage import staticfiles_storage
 from django.http import HttpResponse, JsonResponse
@@ -13,6 +14,8 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
+
+from core.updates import get_new_version, get_server_url
 
 # Files the offline page needs. The others are cached the first time they are used.
 OFFLINE_FILES = [
@@ -69,6 +72,16 @@ def offline(request):
 def ping(request):
     """A light address that tells whether the server is reachable."""
     return HttpResponse(status=204)
+
+
+@login_required
+def updates(request):
+    """The browser loads the release notes from the update server, so this page does not wait for it."""
+    return render(request, 'core/updates.html', {
+        'page_title': _('Updates'), 'version': settings.VERSION, 'new_version': get_new_version(),
+        'notes_url': get_server_url('application_changelog'),
+        'instructions_url': f'{settings.REPOSITORY_URL}#updating',
+    })
 
 
 @require_POST

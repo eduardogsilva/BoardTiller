@@ -1798,6 +1798,45 @@ main:has(.card-view) {
     }
 }
 
+/* Updates */
+.update-dot {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--tblr-bg-surface);
+    border-radius: 50%;
+    background: var(--tblr-danger);
+}
+
+.release {
+    border-top: 1px solid var(--tblr-border-color);
+}
+
+.release summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.release summary::-webkit-details-marker {
+    display: none;
+}
+
+.release[open] .ti-chevron-down {
+    transform: rotate(180deg);
+}
+
+.release-text {
+    padding-bottom: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
 /* Notifications */
 .notification-bell {
     position: relative;

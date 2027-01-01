@@ -1462,12 +1462,80 @@
         syncBrowserBox();
         celebrateCompletedCards();
         syncTimeline();
+        loadReleaseNotes();
         applyTheme();
+    }
+
+    // Release notes of the versions after the installed one. They come from another server, so they are only text.
+
+    function createRelease(block, release, index) {
+        var entry = block.querySelector('template').content.firstElementChild.cloneNode(true);
+        entry.open = index === 0;
+        entry.querySelector('[data-version]').textContent = release.version;
+        entry.querySelector('[data-security]').hidden = !release.security_update;
+        var time = entry.querySelector('time');
+        time.dateTime = release.release_date;
+        time.textContent = new Intl.DateTimeFormat(document.documentElement.lang, {dateStyle: 'medium'})
+            .format(new Date(release.release_date));
+        var notes = entry.querySelector('.release-text');
+        release.release_notes.split(/\r?\n/).forEach(function (line) {
+            if (!line.trim()) {
+                return;
+            }
+            var isItem = line.startsWith('- ');
+            var parent = notes;
+            if (isItem) {
+                if (!notes.lastElementChild || notes.lastElementChild.tagName !== 'UL') {
+                    notes.append(document.createElement('ul'));
+                }
+                parent = notes.lastElementChild;
+            }
+            var element = document.createElement(isItem ? 'li' : 'p');
+            element.textContent = isItem ? line.slice(2) : line;
+            parent.append(element);
+        });
+        return entry;
+    }
+
+    function loadReleaseNotes(isRetry) {
+        var block = document.querySelector('[data-release-notes]');
+        if (!block || (block.dataset.requested && isRetry !== true)) {
+            return;
+        }
+        block.dataset.requested = 'true';
+        var loading = block.querySelector('[data-loading]');
+        var error = block.querySelector('[data-error]');
+        loading.hidden = false;
+        error.hidden = true;
+        fetch(block.dataset.releaseNotes, {signal: AbortSignal.timeout(12000)}).then(function (response) {
+            if (!response.ok) {
+                throw new Error('The update server answered with status ' + response.status);
+            }
+            return response.json();
+        }).then(function (answer) {
+            var releases = answer.updates.sort(function (first, second) {
+                return new Date(second.release_date) - new Date(first.release_date);
+            });
+            if (!releases.length) {
+                throw new Error('The update server sent no release notes.');
+            }
+            block.querySelector('[data-releases]').replaceChildren(...releases.map(function (release, index) {
+                return createRelease(block, release, index);
+            }));
+        }).catch(function () {
+            error.hidden = false;
+        }).finally(function () {
+            loading.hidden = true;
+        });
     }
 
     // Events. They are attached to the document once, so they keep working when the content is replaced.
 
     document.addEventListener('click', function (event) {
+        if (event.target.closest('[data-release-notes] [data-retry]')) {
+            loadReleaseNotes(true);
+            return;
+        }
         if (viewer) {
             handleViewerClick(event);
             return;

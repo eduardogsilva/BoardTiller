@@ -111,6 +111,26 @@ Each AI assistant can send 120 requests per minute, of which 30 can be changes. 
 `API_REQUESTS_PER_MINUTE` and `API_CHANGES_PER_MINUTE`. `API_INVALID_KEYS_PER_MINUTE` limits the requests with an invalid
 key from each IP address, 20 by default. The page of the assistant displays when it last reached a limit.
 
+## Updating
+
+BoardTiller checks for new versions every hour and displays a notice in the menu. The check sends only the name of the
+application and the installed version. Updates are never installed automatically.
+
+1. Back up the database:
+
+   ```bash
+   docker compose exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > boardtiller.dump
+   ```
+
+2. Download the new version and restart the containers:
+
+   ```bash
+   git pull
+   docker compose up -d --build
+   ```
+
+The database is updated when the containers start.
+
 ## Administration
 
 Reset a forgotten password without email:
