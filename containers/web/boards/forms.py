@@ -359,9 +359,15 @@ class TableImportForm(HelperMixin, forms.Form):
     file = forms.FileField(
         label=_('CSV file'), required=False, widget=forms.FileInput(attrs={'accept': '.csv,.tsv,.txt,text/csv'}))
     has_header = forms.BooleanField(
-        label=_('The first row has the column names'), required=False, initial=True,
-        help_text=_('Otherwise, the cells follow the order of the columns of the table.'))
+        label=_('The first row has the column names'), required=False, initial=True)
     creates_columns = forms.BooleanField(label=_('Create missing columns'), required=False, initial=True)
+
+    def __init__(self, *args, column_names, has_hidden, **kwargs):
+        super().__init__(*args, **kwargs)
+        help_text = _('Otherwise, the cells follow this order: %(names)s.') % {'names': ', '.join(column_names)}
+        if has_hidden:
+            help_text = f'{help_text} {_("Hidden columns are not filled in.")}'
+        self.fields['has_header'].help_text = help_text
 
 
 class TableRowForm(HelperMixin, forms.Form):

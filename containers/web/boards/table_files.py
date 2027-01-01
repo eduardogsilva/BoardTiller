@@ -15,6 +15,7 @@ from django.utils.translation import gettext as _
 from boards import tables
 from boards.cell_matching import parse_local_number
 from boards.models import TableColumn
+from boards.table_display import get_visible_columns
 
 MAX_FILE_SIZE = 2 * 1024 * 1024
 MAX_ERRORS = 10
@@ -134,10 +135,16 @@ def import_rows(actor, table, text, has_header=True, creates_columns=False):
     tables.begin_table(actor, table, table)
     lines = read_lines(text)
     columns = tables.get_columns(table)
-    header = lines.pop(0) if has_header else [column.name for column in columns]
+    # Without names, only the columns that the person sees in the card receive the cells.
+    visible = get_visible_columns(table)
+    header = lines.pop(0) if has_header else [column.name for column in visible]
     if not lines:
         raise ValidationError(_('There are no rows below the column names.'))
     if max(map(len, lines)) > len(header):
+        if not has_header and len(visible) < len(columns):
+            raise ValidationError(_(
+                'Some rows have more cells than there are visible columns. To fill in hidden columns, include the column '
+                'names in the first row.'))
         raise ValidationError(_('Some rows have more cells than there are columns.'))
     if len({name.casefold() for name in header}) != len(header) or not all(header):
         raise ValidationError(_('Each column needs its own name in the first row.'))

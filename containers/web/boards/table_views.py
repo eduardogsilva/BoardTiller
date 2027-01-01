@@ -13,7 +13,7 @@ from boards import tables
 from boards.copying import get_copy_name, get_table_columns
 from boards.forms import TableColumnForm, TableForm, TableImportForm, TableRowForm
 from boards.models import Table, TableColumn, TableRow
-from boards.table_display import is_hidden_by_filter
+from boards.table_display import get_visible_columns, is_hidden_by_filter
 from boards.table_files import export_rows, import_rows, read_file
 from boards.views import get_card, run
 from core.actor import Actor
@@ -102,7 +102,10 @@ def table_column_duplicate(request, column_uuid):
 @login_required
 def table_import(request, table_uuid):
     table = Table.objects.get_editable_or_404(request.user, uuid=table_uuid)
-    form = TableImportForm(request.POST or None, request.FILES or None)
+    visible = get_visible_columns(table)
+    form = TableImportForm(
+        request.POST or None, request.FILES or None, column_names=[column.name for column in visible],
+        has_hidden=len(visible) < table.columns.count())
     if form.is_valid():
         values = form.cleaned_data
         try:
