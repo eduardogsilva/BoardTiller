@@ -2,6 +2,8 @@
     'use strict';
 
     var THEME_KEY = 'boardtiller-theme';
+    var EXPANDED_KEY = 'boardtiller-expanded-cards';
+    var EXPANDED_LIMIT = 200;
     var CONNECTION_CHECK_SECONDS = 5;
     var REFRESH_TIMEOUT_MS = 15000;
     var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -367,8 +369,48 @@
 
     // Dialog
 
+    function getExpandedCards() {
+        try {
+            return JSON.parse(localStorage.getItem(EXPANDED_KEY)) || [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function setExpanded(isExpanded) {
+        document.querySelector('#dialog .modal-dialog').classList.toggle('modal-fullscreen', isExpanded);
+        var button = document.querySelector('#dialog [data-expand]');
+        if (button) {
+            button.setAttribute('aria-pressed', String(isExpanded));
+        }
+    }
+
+    function toggleExpanded(button) {
+        var card = button.dataset.expand;
+        var isExpanded = button.getAttribute('aria-pressed') !== 'true';
+        var cards = getExpandedCards().filter(function (other) {
+            return other !== card;
+        });
+        try {
+            localStorage.setItem(EXPANDED_KEY, JSON.stringify(
+                (isExpanded ? cards.concat(card) : cards).slice(-EXPANDED_LIMIT)));
+        } catch (error) {
+            // Without storage, the choice applies until the dialog is closed.
+        }
+        setExpanded(isExpanded);
+    }
+
+    function syncExpanded() {
+        // The other pages opened from a card, such as its form, keep the size of the card.
+        var button = document.querySelector('#dialog [data-expand]');
+        if (button) {
+            setExpanded(getExpandedCards().indexOf(button.dataset.expand) !== -1);
+        }
+    }
+
     function openDialog(url) {
         var dialog = document.getElementById('dialog');
+        setExpanded(false);
         window.htmx.ajax('GET', url, {target: '#dialog-content', swap: 'innerHTML'}).then(function () {
             if (document.getElementById('dialog-content').childElementCount) {
                 bootstrap.Modal.getOrCreateInstance(dialog).show();
@@ -517,6 +559,10 @@
             document.documentElement.dataset.themeChoiceSaved = themeOption.dataset.themeOption;
             applyTheme();
         }
+        var expand = event.target.closest('[data-expand]');
+        if (expand) {
+            toggleExpanded(expand);
+        }
         if (event.target.closest('#install-button')) {
             install();
         }
@@ -614,6 +660,7 @@
     document.addEventListener('htmx:afterSwap', function (event) {
         if (event.detail.target.id === 'dialog-content') {
             var body = document.querySelector('#dialog-content .modal-body');
+            syncExpanded();
             if (event.detail.requestConfig.verb === 'get' && body) {
                 body.scrollTop = 0;
             }

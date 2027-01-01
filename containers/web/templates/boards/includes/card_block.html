@@ -1,5 +1,6 @@
 {% load i18n core_tags %}
 <div class="card-view" data-card-title="{{ card.title }}">
+  <div class="card-view-head">
   {% if not is_active %}
     <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="status">
       <span><i class="ti ti-archive me-2" aria-hidden="true"></i>{% if card.archived_at %}{% translate "This card is archived." %}{% else %}{% translate "This card is in an archived column." %}{% endif %}</span>
@@ -22,6 +23,7 @@
     </form>
   </div>
   {% endif %}
+  </div>
   <dl class="card-facts">
     {% if card.completed %}<div><dt>{% translate "Status" %}</dt><dd><span class="badge bg-green-lt">{% translate "Completed" %}</span></dd></div>{% endif %}
     {% if card.assignees.all %}<div><dt>{% translate "Assignees" %}</dt><dd class="d-flex flex-wrap gap-2">{% for person in card.assignees.all %}<span class="d-inline-flex align-items-center gap-1">{% avatar person 'xs' %}{{ person }}{% if person.is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}</span>{% endfor %}</dd></div>{% endif %}
@@ -29,6 +31,7 @@
     {% if card.start_date %}<div><dt>{% translate "Start date" %}</dt><dd>{{ card.start_date|date:"SHORT_DATE_FORMAT" }}</dd></div>{% endif %}
     {% if card.due_date %}<div><dt>{% translate "Due date" %}</dt><dd><span class="due due-{{ card.due_status }}">{{ card.due_date|date:"SHORT_DATE_FORMAT" }}{% if card.due_status == 'overdue' %} ({% translate "Overdue" %}){% endif %}</span></dd></div>{% endif %}
   </dl>
+  <div class="card-view-main">
   {% if card.description %}
   <section class="mb-4">
     <h3>{% translate "Description" %}</h3>
@@ -91,7 +94,8 @@
     </form>
   </details>
   {% endif %}
-  <section>
+  </div>
+  <section class="card-view-comments">
     <div class="d-flex align-items-center gap-2 mb-2">
       <h3 class="mb-0">{% translate "Comments" %}</h3>
       <a href="{% url 'history' 'card' card.uuid %}" class="btn btn-ghost-secondary ms-auto"><i class="ti ti-history me-2" aria-hidden="true"></i>{% translate "History" %}</a>

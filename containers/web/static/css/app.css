@@ -344,7 +344,7 @@ fieldset legend {
 }
 
 /* The link covers the text too. */
-.board-tile-image > a::after {
+.board-tile-image > a {
     z-index: 2;
 }
 
@@ -357,12 +357,10 @@ fieldset legend {
     background: linear-gradient(rgba(0, 0, 0, .6), rgba(0, 0, 0, .35) 60%, rgba(0, 0, 0, .55));
 }
 
-.board-tile-image > :not(img) {
-    z-index: 1;
-}
-
-.board-tile-image > :not(img, a) {
+.board-tile-image > .board-tile-text,
+.board-tile-image > .board-tile-credit {
     position: relative;
+    z-index: 1;
 }
 
 .board-tile-image > .board-tile-credit {
@@ -979,6 +977,55 @@ img.board-backdrop {
 }
 
 /* Card */
+/* With enough width, in an expanded dialog or in the page of the card, the details and comments are on the right. */
+.modal-body:has(> [data-refresh-url] .card-view, > .card-view),
+main:has(.card-view) {
+    container: card / inline-size;
+}
+
+@container card (min-width: 60rem) {
+    .card-view {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 24rem;
+        grid-template-rows: auto auto 1fr;
+        column-gap: 2.5rem;
+    }
+
+    .card-view-head {
+        grid-column: 1 / -1;
+    }
+
+    .card-view-main {
+        grid-column: 1;
+        grid-row: 2 / span 2;
+    }
+
+    .card-view .card-facts {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .card-view-comments {
+        grid-column: 2;
+        grid-row: 3;
+    }
+}
+
+.expand-button {
+    margin: -.5rem 0 -.5rem auto;
+}
+
+.modal-fullscreen .expand-button > .ti-arrows-diagonal,
+.modal-dialog:not(.modal-fullscreen) .expand-button > .ti-arrows-diagonal-minimize-2 {
+    display: none;
+}
+
+.modal-fullscreen textarea[name="description"] {
+    min-height: 55vh;
+}
+
 .card-view-title {
     font-size: 1.5rem;
     line-height: 1.25;

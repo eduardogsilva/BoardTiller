@@ -5,4 +5,6 @@
 
 {% block page_title %}{% translate "Card" %}{% endblock %}
 
+{% block dialog_actions %}<button type="button" class="btn btn-icon btn-ghost-secondary expand-button d-none d-md-inline-flex" data-expand="{{ card.uuid }}" aria-pressed="false" aria-label="{% translate 'Expand' %}" title="{% translate 'Expand' %}"><i class="ti ti-arrows-diagonal" aria-hidden="true"></i><i class="ti ti-arrows-diagonal-minimize-2" aria-hidden="true"></i></button>{% endblock %}
+
 {% block content %}{{ auto_refresh_block }}{% endblock %}
