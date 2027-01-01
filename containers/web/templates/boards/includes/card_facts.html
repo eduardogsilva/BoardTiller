@@ -1,0 +1,78 @@
+{% load i18n core_tags %}{# Details of a card. Who can edit changes each one here. #}
+<dl class="card-facts">
+  {% if card.completed %}<div><dt>{% translate "Status" %}</dt><dd><span class="badge bg-green-lt">{% translate "Completed" %}</span></dd></div>{% endif %}
+  {% if can_edit or card.assignees.all %}
+  <div>
+    <dt>{% translate "Assignees" %}</dt>
+    <dd>
+      {% for person in card.assignees.all %}<span class="d-inline-flex align-items-center gap-1">{% avatar person 'xs' opens=True board=board.uuid %}{% person_name person board.uuid %}{% if person.is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}</span>{% endfor %}
+      {% if can_edit %}
+      <div class="dropdown">
+        <button type="button" class="btn btn-icon fact-button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="{% translate 'Edit assignees' %}" title="{% translate 'Edit assignees' %}"><i class="ti ti-user-plus" aria-hidden="true"></i></button>
+        <form method="post" action="{% url 'card_field' card.uuid 'assignees' %}" class="dropdown-menu fact-menu" data-submit-on-close>
+          {% csrf_token %}
+          {% for option in card_form.assignees %}<label class="form-check"><input type="checkbox" class="form-check-input" name="assignees" value="{{ option.data.value }}"{% if option.data.selected %} checked{% endif %}><span class="form-check-label">{{ option.choice_label }}</span></label>{% endfor %}
+          <button type="submit" class="btn btn-primary w-100">{% translate "Save" %}</button>
+        </form>
+      </div>
+      {% endif %}
+    </dd>
+  </div>
+  {% endif %}
+  {% if can_edit or card.labels.all %}
+  <div>
+    <dt>{% translate "Labels" %}</dt>
+    <dd>
+      {% for label in card.labels.all %}<span class="badge label-badge color-solid color-{{ label.color }}">{{ label.name }}</span>{% endfor %}
+      {% if can_edit %}
+      <div class="dropdown">
+        <button type="button" class="btn btn-icon fact-button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="{% translate 'Edit labels' %}" title="{% translate 'Edit labels' %}"><i class="ti ti-tag" aria-hidden="true"></i></button>
+        <form method="post" action="{% url 'card_field' card.uuid 'labels' %}" class="dropdown-menu fact-menu" data-submit-on-close>
+          {% csrf_token %}
+          {% for option in card_form.labels %}<label class="form-check"><input type="checkbox" class="form-check-input" name="labels" value="{{ option.data.value }}"{% if option.data.selected %} checked{% endif %}><span class="form-check-label badge label-badge color-solid color-{{ option.data.value.instance.color }}">{{ option.choice_label }}</span></label>{% empty %}<p class="text-secondary mb-2">{% translate "No labels in this board." %}</p>{% endfor %}
+          {% if card_form.labels|length %}<button type="submit" class="btn btn-primary w-100">{% translate "Save" %}</button>{% endif %}
+          {% if can_edit_labels %}<a href="{% url 'label_list' board.uuid %}" class="btn btn-ghost-secondary w-100 mt-1">{% translate "Manage labels" %}</a>{% endif %}
+        </form>
+      </div>
+      {% endif %}
+    </dd>
+  </div>
+  {% endif %}
+  {% if can_edit or card.start_date or card.due_date %}
+  <div>
+    <dt>{% translate "Dates" %}</dt>
+    <dd>
+      {% if card.start_date %}<span>{% translate "Start" %}: {{ card.start_date|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}
+      {% if card.due_date %}<span>{% translate "Due" %}: <span class="due due-{{ card.due_status }}">{{ card.due_date|date:"SHORT_DATE_FORMAT" }}{% if card.due_status == 'overdue' %} ({% translate "Overdue" %}){% endif %}</span></span>{% endif %}
+      {% if can_edit %}
+      <div class="dropdown">
+        <button type="button" class="btn btn-icon fact-button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="{% translate 'Edit dates' %}" title="{% translate 'Edit dates' %}"><i class="ti ti-calendar-event" aria-hidden="true"></i></button>
+        <form method="post" action="{% url 'card_field' card.uuid 'dates' %}" class="dropdown-menu fact-menu" data-submit-on-close>
+          {% csrf_token %}
+          <label class="form-label" for="card-start">{% translate "Start date" %}</label>
+          <input type="date" name="start_date" id="card-start" class="form-control mb-2" value="{{ card.start_date|date:'Y-m-d' }}">
+          <label class="form-label" for="card-due">{% translate "Due date" %}</label>
+          <input type="date" name="due_date" id="card-due" class="form-control mb-2" value="{{ card.due_date|date:'Y-m-d' }}">
+          <button type="submit" class="btn btn-primary w-100">{% translate "Save" %}</button>
+        </form>
+      </div>
+      {% endif %}
+    </dd>
+  </div>
+  {% endif %}
+  {% if board.is_scrum %}
+  {% if can_edit %}
+  <div class="w-100">
+    <form method="post" action="{% url 'card_field' card.uuid 'planning' %}" class="card-planning">
+      {% csrf_token %}
+      {% for name, field in card_form.planning_fields %}<label><span class="text-secondary">{{ field.label }}</span><select name="{{ name }}" class="form-select" data-submit-on-change>{% for option in field %}{% if option.data.value|stringformat:"s" or not field.field.required %}<option value="{{ option.data.value|default_if_none:'' }}"{% if option.data.selected %} selected{% endif %}>{{ option.choice_label }}</option>{% endif %}{% endfor %}</select></label>{% endfor %}
+    </form>
+  </div>
+  {% else %}
+  <div><dt>{% translate "Type" %}</dt><dd>{% include "scrum/includes/type_icon.html" %}{{ card.get_type_display }}</dd></div>
+  {% if card.points %}<div><dt>{% translate "Points" %}</dt><dd>{{ card.points }}</dd></div>{% endif %}
+  {% if card.epic %}<div><dt>{% translate "Epic" %}</dt><dd><span class="color-dot color-solid color-{{ card.epic.color }}"></span>{{ card.epic.name }}</dd></div>{% endif %}
+  <div><dt>{% translate "Sprint" %}</dt><dd>{% if card.sprint %}{{ card.sprint.name }}{% else %}{% translate "Backlog" %}{% endif %}</dd></div>
+  {% endif %}
+  {% endif %}
+</dl>

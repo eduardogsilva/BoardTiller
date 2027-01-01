@@ -38,6 +38,7 @@
     <button type="button" class="btn btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Board menu' %}"><i class="ti ti-dots" aria-hidden="true"></i></button>
     <div class="dropdown-menu dropdown-menu-end">
       <div class="d-md-none board-bar-details">
+        <strong class="d-block">{{ board.name }}</strong>
         <a href="{% url 'organization_detail' board.organization.uuid %}">{{ board.organization }}</a>
         {% if board.description %}<p class="mb-0">{{ board.description|linebreaksbr }}</p>{% endif %}
         <div class="board-members">{% for member in members %}{% avatar member.user expands=True opens=True board=board.uuid %}{% endfor %}</div>

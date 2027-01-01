@@ -216,13 +216,19 @@
     // Texts edited in place.
 
     function setEditing(container, isEditing) {
-        var field = container.querySelector('.inline-edit-form input[type="text"]');
+        var field = container.querySelector('.inline-edit-form input[type="text"], .inline-edit-form textarea');
         container.classList.toggle('is-editing', isEditing);
         if (isEditing) {
             field.focus();
-            field.select();
+            if (field.tagName === 'INPUT') {
+                field.select();
+            }
         } else {
             field.value = field.defaultValue;
+            var preview = container.querySelector('[data-preview][aria-pressed="true"]');
+            if (preview) {
+                togglePreview(preview);
+            }
             container.querySelector('[data-edit]').focus();
         }
     }
@@ -384,6 +390,22 @@
             document.getElementById('dialog-content').append(notice);
         }
         notice.querySelector('button').focus();
+    }
+
+    function togglePreview(button) {
+        var isShown = button.getAttribute('aria-pressed') !== 'true';
+        var field = button.form.querySelector('textarea');
+        var preview = button.form.querySelector('.markdown');
+        button.setAttribute('aria-pressed', String(isShown));
+        button.classList.toggle('active', isShown);
+        field.hidden = isShown;
+        preview.hidden = !isShown;
+        if (isShown) {
+            preview.style.minHeight = field.offsetHeight + 'px';
+            window.htmx.ajax('POST', button.dataset.preview, {
+                source: preview, target: preview, swap: 'innerHTML', values: {text: field.value},
+            });
+        }
     }
 
     function applyRefresh(block, response, html) {
@@ -949,10 +971,10 @@
         var list = document.createElement('div');
         list.id = 'mention-list';
         list.className = 'list-group mention-list';
-        names.forEach(function (name) {
+        names.forEach(function (name, index) {
             var option = document.createElement('button');
             option.type = 'button';
-            option.className = 'list-group-item list-group-item-action';
+            option.className = 'list-group-item list-group-item-action' + (index ? '' : ' active');
             option.dataset.mention = name;
             option.textContent = name;
             list.append(option);
@@ -1158,6 +1180,10 @@
         if (edit) {
             setEditing(edit.closest('[data-inline-edit]'), edit.matches('[data-edit]'));
         }
+        var preview = event.target.closest('[data-preview]');
+        if (preview) {
+            togglePreview(preview);
+        }
         var themeOption = event.target.closest('[data-theme-option]');
         if (themeOption) {
             document.documentElement.dataset.themeChoiceSaved = themeOption.dataset.themeOption;
@@ -1222,6 +1248,19 @@
             var step = event.key === 'ArrowDown' ? 1 : -1;
             var current = options.indexOf(document.activeElement);
             options[(current + step + options.length + (current < 0 && step < 0 ? 1 : 0)) % options.length].focus();
+            return;
+        }
+        if (mentions && (event.key === 'Enter' || event.key === 'Tab') && event.target.matches('[data-mentions]')
+                && !event.ctrlKey && !event.metaKey && !event.isComposing) {
+            event.preventDefault();
+            insertMention(mentions.firstElementChild.dataset.mention);
+            return;
+        }
+        // Ctrl+Enter, or Command+Enter, sends the form of the field.
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && event.target.form
+                && event.target.form.method === 'post') {
+            event.preventDefault();
+            event.target.form.requestSubmit();
             return;
         }
         // Escape cancels an edited text without closing the dialog.
@@ -1405,6 +1444,14 @@
         revertMove(event);
         var status = event.detail.xhr.status;
         showToast(text(status === 403 ? 'forbidden' : status === 404 ? 'gone' : 'error'), true);
+    });
+
+    // The menus with several options of a card are saved when they close.
+    document.addEventListener('hidden.bs.dropdown', function (event) {
+        var form = event.target.parentElement.querySelector('form[data-submit-on-close]');
+        if (form && Array.from(form.elements).some(isEdited)) {
+            form.requestSubmit();
+        }
     });
 
     document.addEventListener('hide.bs.modal', function (event) {

@@ -1,5 +1,5 @@
 from random import randint
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from django.conf import settings
 from django.contrib import messages
@@ -25,7 +25,7 @@ from boards import attachments, backgrounds, scrum, services, unsplash
 from boards.display import VIEW_ICONS, display, parse_start
 from boards.forms import (
     BackgroundForm, BoardFilterForm, BoardForm, CardForm, ColumnForm, CommentForm, DisplayForm, FunctionsForm,
-    LabelForm, NewColumnForm,
+    LabelForm, NewColumnForm, PLANNING_FIELDS,
 )
 from boards.models import (
     Attachment, Board, BoardBackground, BoardPreference, Card, Checklist, ChecklistItem, Column, Comment, Label,
@@ -38,6 +38,7 @@ from core.colors import COLOR_CHOICES
 from core.exceptions import ConflictError
 from core.forms import add_validation_errors
 from core.http import parse_uuid, redirect_page
+from core.markdown import render_markdown
 from core.permissions import (
     BOARDS_CREATE, BOARDS_MANAGE, CARDS_MANAGE, COLUMNS_MANAGE, COMMENTS_MANAGE, LABELS_MANAGE, MEMBERS_MANAGE,
 )
@@ -54,17 +55,26 @@ RECENT_ACTIVITY_SIZE = 30
 ART_OPTIONS_PER_STYLE = 3
 PHOTO_PAGES = 50
 ARCHIVABLE = {'card': Card, 'column': Column}
+MAX_PREVIEW = Card._meta.get_field('description').max_length
+# The fields changed together in the page of a card.
+CARD_FIELDS = {
+    'title': ['title'], 'description': ['description'], 'dates': ['start_date', 'due_date'], 'labels': ['labels'],
+    'assignees': ['assignees'], 'planning': PLANNING_FIELDS,
+}
 
 
-def run(request, service, *args, success='', **kwargs):
-    """Runs a change sent by a button or a short form, and shows validation errors as a message."""
+def run(request, service, *args, success='', undo='', **kwargs):
+    """Runs a change sent by a button or a short form, and shows validation errors as a message.
+
+    The message has an Undo button when undo has the address that reverts the change.
+    """
     try:
         service(Actor.from_request(request), *args, **kwargs)
     except ValidationError as error:
         messages.error(request, ' '.join(error.messages))
         return False
     if success:
-        messages.success(request, success)
+        messages.success(request, success, extra_tags=undo)
     return True
 
 
@@ -388,6 +398,8 @@ def card_detail(request, card_uuid):
         'checklists': card.checklists.prefetch_related('items'), 'comments': comments, 'is_active': is_active,
         'can_edit': is_active and user_can(request.user, CARDS_MANAGE, card),
         'can_comment': is_active and user_can(request.user, COMMENTS_MANAGE, card),
+        'card_form': CardForm(instance=card, board=board), 'description_limit': MAX_PREVIEW,
+        'can_edit_labels': user_can(request.user, LABELS_MANAGE, board),
         'mention_names': sorted({str(user) for user in get_board_users(board)} - {str(request.user)}),
         'can_restore': user_can(request.user, CARDS_MANAGE, card),
     })
@@ -432,6 +444,44 @@ def card_manage(request, card_uuid):
     }, status=409 if conflict else 200)
 
 
+@require_POST
+@login_required
+def card_field(request, card_uuid, group):
+    """Changes one group of fields in the page of the card."""
+    card = Card.objects.get_editable_or_404(request.user, uuid=card_uuid)
+    if group not in CARD_FIELDS:
+        raise Http404
+    names = CARD_FIELDS[group]
+    board = card.scope_board
+    form = CardForm(request.POST, instance=card, board=board, only=[*names, 'version'])
+    if not form.is_valid():
+        messages.error(request, ' '.join(message for errors in form.errors.values() for message in errors))
+        return redirect('card_detail', card.uuid)
+    values = dict(form.cleaned_data)
+    version = values.pop('version')
+    try:
+        # Only a text may hide the work of another person. The other fields show the current value before the change.
+        services.update_card(
+            Actor.from_request(request), get_card(request, card.uuid), values,
+            version if group == 'description' else None)
+    except ConflictError as error:
+        current = CardForm(instance=get_card(request, card.uuid), board=board)
+        current.initial['description'] = values['description']
+        current.initial['version'] = error.current.version
+        return render(request, 'boards/card_form.html', {
+            'form': current, 'card': card, 'page_title': _('Edit card'), 'conflict': error,
+            'cancel_url': reverse('card_detail', args=[card.uuid])}, status=409)
+    except ValidationError as error:
+        messages.error(request, ' '.join(error.messages))
+    return redirect('card_detail', card.uuid)
+
+
+@require_POST
+@login_required
+def markdown_preview(request):
+    return HttpResponse(render_markdown(request.POST.get('text', '')[:MAX_PREVIEW]))
+
+
 @login_required
 def card_versions(request, card_uuid, version_uuid=None):
     """Lists the saved descriptions, compares one of them with another, and restores it."""
@@ -465,17 +515,37 @@ def card_versions(request, card_uuid, version_uuid=None):
     return render(request, 'boards/card_versions.html', context)
 
 
+def get_undo_move(card):
+    """The address that moves the card back to where it is now."""
+    cards = [item.uuid for item in services.active_cards(card.column)]
+    following = cards[cards.index(card.uuid) + 1:][:1] if card.uuid in cards else []
+    values = {'column': card.column.uuid, **({'before': following[0]} if following else {})}
+    return f'{reverse("card_move", args=[card.uuid])}?{urlencode(values)}'
+
+
 @login_required
 def card_move(request, card_uuid):
     """Moves a card after dragging it, or from the form that also works on phones and with the keyboard."""
     card = Card.objects.get_editable_or_404(request.user, uuid=card_uuid)
     board = card.scope_board
     if request.method == 'POST':
-        column = Column.objects.get_accessible_or_404(request.user, uuid=parse_uuid(request.POST.get('column')))
-        placement = request.POST.get('placement')
+        is_undo = 'column' in request.GET
+        values = request.GET if is_undo else request.POST
+        column = Column.objects.get_accessible_or_404(request.user, uuid=parse_uuid(values.get('column')))
+        placement = values.get('placement')
         position = 0 if placement == 'top' else None
-        moved = run(request, services.move_card, card, column, position=position, before=get_before(request),
-                    success=_('Card moved.') if placement else '')
+        previous = card.column
+        undo = get_undo_move(card)
+        before = parse_uuid(values.get('before')) if values.get('before') else None
+        success = ''
+        if is_undo:
+            success, undo = _('Move undone.'), ''
+        elif column != previous:
+            success = _('Card moved to %(column)s.') % {'column': column.name}
+        elif placement:
+            success = _('Card moved.')
+        moved = run(
+            request, services.move_card, card, column, position=position, before=before, success=success, undo=undo)
         if not placement:
             return redirect_to_board(request, board)
         return redirect('card_detail', card.uuid) if moved else redirect('card_move', card.uuid)
@@ -520,7 +590,8 @@ def board_archive(request, board_uuid):
 def item_archive(request, object_type, object_uuid):
     target = get_archivable(request, object_type, object_uuid)
     success = _('Card archived.') if object_type == 'card' else _('Column archived.')
-    run(request, services.archive, target, success=success)
+    run(request, services.archive, target, success=success,
+        undo=f'{reverse("item_restore", args=[object_type, object_uuid])}?board')
     if object_type == 'card':
         return redirect_page(request, 'board_detail', target.scope_board.uuid)
     return redirect_to_board(request, target.scope_board)
@@ -532,7 +603,8 @@ def item_restore(request, object_type, object_uuid):
     target = get_archivable(request, object_type, object_uuid)
     run(request, services.restore, target, success=_('Card restored.') if object_type == 'card' else _(
         'Column restored.'))
-    return redirect('board_archive', target.scope_board.uuid)
+    # From the Undo button, the page is the board.
+    return redirect('board_detail' if 'board' in request.GET else 'board_archive', target.scope_board.uuid)
 
 
 @login_required

@@ -21,6 +21,9 @@ from tenancy.models import Organization
 from tenancy.services import get_board_users
 
 
+PLANNING_FIELDS = ('type', 'points', 'epic', 'sprint')
+
+
 class BoardForm(HelperMixin, forms.ModelForm):
     organization = forms.ModelChoiceField(
         label=_('Organization'), queryset=None, to_field_name='uuid', empty_label=None)
@@ -145,7 +148,8 @@ class CardForm(HelperMixin, forms.ModelForm):
         }
         help_texts = {'description': _('Supports Markdown.')}
 
-    def __init__(self, *args, board, **kwargs):
+    def __init__(self, *args, board, only=None, **kwargs):
+        """With only, the form has just these fields, to change them in the page of the card."""
         super().__init__(*args, **kwargs)
         self.fields['labels'].queryset = Label.objects.filter(board=board)
         users = get_board_users(board)
@@ -162,6 +166,11 @@ class CardForm(HelperMixin, forms.ModelForm):
         if board.is_scrum:
             self.add_scrum_fields(board, fields)
         self.helper.layout = Layout(*fields, Row(*relations), 'version')
+        if only:
+            self.fields = {name: field for name, field in self.fields.items() if name in only}
+
+    def planning_fields(self):
+        return [(name, self[name]) for name in PLANNING_FIELDS]
 
     def add_scrum_fields(self, board, fields):
         for name in ('type', 'points'):
@@ -180,7 +189,7 @@ class CardForm(HelperMixin, forms.ModelForm):
             related = getattr(self.instance, name)
             self.initial[name] = related.uuid if related else None
         fields.append(Row(*(
-            LayoutColumn(name, css_class='col-6') for name in ('type', 'points', 'epic', 'sprint'))))
+            LayoutColumn(name, css_class='col-6') for name in PLANNING_FIELDS)))
 
 
 class LabelForm(HelperMixin, forms.ModelForm):

@@ -4,6 +4,7 @@
       <div class="toast-body d-flex align-items-start gap-2">
         <i class="ti {% if message.level_tag == 'error' %}ti-alert-circle text-danger{% else %}ti-circle-check text-success{% endif %} fs-2" aria-hidden="true"></i>
         <span class="me-auto">{{ message }}</span>
+        {% if message.extra_tags %}<form method="post" action="{{ message.extra_tags }}">{% csrf_token %}<button type="submit" class="btn btn-sm">{% translate "Undo" %}</button></form>{% endif %}
         <button type="button" class="btn-close" data-toast-close aria-label="{% translate 'Close' %}"></button>
       </div>
     </div>
