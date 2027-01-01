@@ -23,7 +23,8 @@ TABLE_TEMPLATES = [
 ]
 BACKGROUND_FIELDS = ['style', 'color', 'seed', 'photo_code', 'photo_url', 'photographer_name', 'photographer_url']
 TABLE_COLUMN_FIELDS = [
-    'name', 'type', 'options', 'decimal_places', 'symbol', 'summary', 'in_row_summary', 'position']
+    'name', 'type', 'options', 'decimal_places', 'symbol', 'summary', 'in_row_summary', 'is_hidden',
+    'position']
 
 
 def get_table_columns(template):
@@ -47,12 +48,18 @@ def get_table_columns(template):
 def get_board_columns(template):
     """The names and the card limits of the columns of a template."""
     return {
-        'basic': [(pgettext('column', 'To do'), None), (pgettext('column', 'Doing'), None), (pgettext('column', 'Done'), None)],
+        'basic': [
+            (pgettext('column', 'To do'), None), (pgettext('column', 'Doing'), None),
+            (pgettext('column', 'Done'), None),
+        ],
         'kanban': [
             (pgettext('column', 'Backlog'), None), (pgettext('column', 'Ready'), 5),
             (pgettext('column', 'In progress'), 3), (pgettext('column', 'Review'), 3), (pgettext('column', 'Done'), None),
         ],
-        'expenses': [(pgettext('column', 'Planned'), None), (pgettext('column', 'To pay'), None), (pgettext('column', 'Paid'), None)],
+        'expenses': [
+            (pgettext('column', 'Planned'), None), (pgettext('column', 'To pay'), None),
+            (pgettext('column', 'Paid'), None),
+        ],
     }.get(template, [])
 
 

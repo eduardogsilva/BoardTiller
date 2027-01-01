@@ -9,10 +9,12 @@ from django.utils.formats import date_format, get_format, number_format
 from django.utils.translation import gettext as _
 
 from boards.models import TableColumn
-from boards.tables import get_columns, get_summarized_columns, summarize_cells
+from boards.tables import get_columns, get_summarized_columns, summarize_cells, summarize_column
 
 ROWS_SHOWN = 200
-SORTS_KEPT = 50
+OPTIONS_KEPT = 50
+MAX_OPTION_LENGTH = 100
+FILTER_FROM_ROWS = 5
 
 
 def format_number(value, decimal_places, symbol=''):
@@ -100,23 +102,45 @@ def sort_rows(rows, columns, sort):
     return sorted(filled, key=get_sort_key(column), reverse=sort.startswith('-')) + empty
 
 
-def select_sort(request, card):
-    """The order chosen by the person for this table. It is kept while the session lasts."""
-    saved = request.session.get('table_sort', {})
+def select_option(request, card, name):
+    """The order or the filter chosen by the person for this table. It is kept while the session lasts."""
+    saved = request.session.get(f'table_{name}', {})
     key = str(card.uuid)
-    if 'sort' in request.GET and request.GET['sort'][:40] != saved.get(key, ''):
-        saved = {other: sort for other, sort in saved.items() if other != key}
-        saved[key] = request.GET['sort'][:40]
-        request.session['table_sort'] = dict(list(saved.items())[-SORTS_KEPT:])
-    return request.session.get('table_sort', {}).get(key, '')
+    if name in request.GET and request.GET[name][:MAX_OPTION_LENGTH] != saved.get(key, ''):
+        saved = {other: value for other, value in saved.items() if other != key}
+        saved[key] = request.GET[name][:MAX_OPTION_LENGTH]
+        request.session[f'table_{name}'] = dict(list(saved.items())[-OPTIONS_KEPT:])
+    return request.session.get(f'table_{name}', {}).get(key, '')
 
 
-def display_table(table, sort='', show_all=False):
-    columns = get_columns(table)
-    included = get_summarized_columns(table, columns)
-    rows = sort_rows(list(table.rows.all()), columns, sort)
-    shown = rows if show_all else rows[:ROWS_SHOWN]
+def simplify(text):
+    """Without accents and capital letters, to compare."""
+    return ''.join(
+        character for character in unicodedata.normalize('NFKD', text) if not unicodedata.combining(character)).casefold()
+
+
+def filter_rows(rows, columns, search):
+    """The rows with all the words, in any of their cells, as they are displayed."""
+    words = simplify(search).split()
+    return [row for row in rows if all(
+        word in simplify(' '.join(format_value(column, row.values.get(column.key)) for column in columns))
+        for word in words)]
+
+
+def display_table(table, sort='', show_all=False, search=''):
+    every_column = get_columns(table)
+    columns = [every_column[0], *(column for column in every_column[1:] if not column.is_hidden)]
+    included = get_summarized_columns(table, every_column)
+    rows = sort_rows(list(table.rows.all()), every_column, sort)
+    total = len(rows)
     summaries = table.totals.get('columns', {})
+    grand_total = table.totals.get('grand_total', {})
+    if search.strip():
+        # The summaries are those of the rows found.
+        rows = filter_rows(rows, columns, search)
+        summaries = {column.key: summarize_column(column, rows) for column in columns[1:]}
+        grand_total = summarize_cells(included, rows)
+    shown = rows if show_all else rows[:ROWS_SHOWN]
     return {
         'table': table, 'title_column': columns[0],
         'columns': [{
@@ -134,12 +158,14 @@ def display_table(table, sort='', show_all=False):
         } for row in shown],
         'has_row_summary': bool(included),
         'has_summaries': bool(included) or any(summaries.values()),
-        'grand_total': format_row_summary(included, table.totals.get('grand_total', {})) if included else '',
+        'grand_total': format_row_summary(included, grand_total) if included else '',
         'sort': sort, 'is_descending': sort.startswith('-'),
         'sort_options': [
             (f'{prefix}{column.key}', label % {'name': column.name}) for column in columns
             for prefix, label in (('', _('%(name)s, ascending')), ('-', _('%(name)s, descending')))],
-        'total': len(rows), 'hidden': len(rows) - len(shown),
+        'total': total, 'found': len(rows), 'hidden': len(rows) - len(shown), 'search': search.strip(),
+        'can_filter': total > FILTER_FROM_ROWS or bool(search.strip()),
+        'hidden_columns': len(every_column) - len(columns),
     }
 
 
@@ -150,5 +176,5 @@ def display_tile(table):
         'rows': table.totals.get('rows', 0),
         'summaries': [
             {'name': column.name, 'text': text} for column in table.columns.all()
-            if (text := format_column_summary(column, summaries.get(column.key)))],
+            if not column.is_hidden and (text := format_column_summary(column, summaries.get(column.key)))],
     }

@@ -15,6 +15,7 @@ from boards.models import (
 )
 from boards.services import suggest_color
 from boards.table_display import parse_local_number
+from boards.table_files import MAX_FILE_SIZE
 from core.colors import COLOR_CHOICES, DEFAULT_COLOR
 from core.forms import ColorInput, DateInput, HelperMixin
 from core.permissions import BOARDS_CREATE
@@ -283,14 +284,15 @@ class TableColumnForm(HelperMixin, forms.ModelForm):
 
     class Meta:
         model = TableColumn
-        fields = ['name', 'type', 'options', 'decimal_places', 'symbol', 'summary', 'in_row_summary']
-        labels = {'in_row_summary': _('Include in the row summary')}
+        fields = ['name', 'type', 'options', 'decimal_places', 'symbol', 'summary', 'in_row_summary', 'is_hidden']
+        labels = {'in_row_summary': _('Include in the row summary'), 'is_hidden': _('Hide in the card')}
         help_texts = {
             'symbol': _('Currency or unit, such as $ or kg.'),
             'summary': _('Displayed at the end of the table.'),
+            'is_hidden': _('The values are kept and still count in the row summary.'),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, can_hide=True, **kwargs):
         super().__init__(*args, **kwargs)
         self.initial['options'] = '\n'.join(self.instance.options)
         self.fields['decimal_places'].required = False
@@ -305,13 +307,29 @@ class TableColumnForm(HelperMixin, forms.ModelForm):
                 data_types='number'),
             Div('summary', data_types='number date option checkbox'),
             Div('in_row_summary', data_types='number checkbox'),
+            *(['is_hidden'] if can_hide else []),
         )
+        if not can_hide:
+            del self.fields['is_hidden']
 
     def clean(self):
         values = super().clean()
         values['options'] = values.get('options', '').splitlines()
         values['decimal_places'] = values.get('decimal_places') or 0
         return values
+
+
+class TableImportForm(HelperMixin, forms.Form):
+    text = forms.CharField(
+        label=_('Rows'), required=False, strip=False, max_length=MAX_FILE_SIZE,
+        widget=forms.Textarea(attrs={'rows': 8, 'class': 'font-monospace'}),
+        help_text=_('Copy the cells in the spreadsheet and paste them here.'))
+    file = forms.FileField(
+        label=_('CSV file'), required=False, widget=forms.FileInput(attrs={'accept': '.csv,.tsv,.txt,text/csv'}))
+    has_header = forms.BooleanField(
+        label=_('The first row has the column names'), required=False, initial=True,
+        help_text=_('Otherwise, the cells follow the order of the columns of the table.'))
+    creates_columns = forms.BooleanField(label=_('Create missing columns'), required=False, initial=True)
 
 
 class TableRowForm(HelperMixin, forms.Form):

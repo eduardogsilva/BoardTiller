@@ -32,7 +32,7 @@ from boards.models import (
     Attachment, Board, BoardBackground, BoardPreference, Card, Checklist, ChecklistItem, Column, Comment, Label,
 )
 from boards.queries import filter_cards, get_columns, with_counts
-from boards.table_display import display_table, select_sort
+from boards.table_display import display_table, select_option
 from boards.versions import compare, get_versions
 from core.actor import Actor
 from core.colors import COLOR_CHOICES
@@ -455,7 +455,8 @@ def card_detail(request, card_uuid):
         'has_versions': len(get_versions(request.user, card)) > 1,
         'table_templates': copying.TABLE_TEMPLATES,
         'table_display': display_table(
-            card.table, select_sort(request, card), 'all' in request.GET) if hasattr(card, 'table') else None,
+            card.table, select_option(request, card, 'sort'), 'all' in request.GET,
+            select_option(request, card, 'find')) if hasattr(card, 'table') else None,
         'card_buttons': board.automations.filter(type=Automation.Type.CARD_BUTTON, is_enabled=True),
         'attachments': card.attachments.all(), 'max_file_size': settings.ATTACHMENT_MAX_BYTES,
         'checklists': card.checklists.prefetch_related('items'), 'comments': comments, 'is_active': is_active,

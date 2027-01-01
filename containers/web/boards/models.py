@@ -479,6 +479,7 @@ class TableColumn(BoardItem):
     symbol = models.CharField(_('symbol'), max_length=10, blank=True)
     summary = models.CharField(_('column summary'), max_length=10, choices=SUMMARY_CHOICES, blank=True)
     in_row_summary = models.BooleanField(_('included in the row summary'), default=True)
+    is_hidden = models.BooleanField(_('hidden'), default=False)
     position = models.PositiveIntegerField(default=0)
 
     manage_permission = CARDS_MANAGE

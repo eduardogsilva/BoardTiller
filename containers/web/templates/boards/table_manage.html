@@ -5,7 +5,7 @@
 <ul class="list-unstyled mb-3">
   {% for column in columns %}
   <li class="member-row">
-    <span class="flex-fill text-break"><strong>{{ column.name }}</strong><br><span class="text-secondary">{{ column.get_type_display }}{% if column.summary %} | {{ column.get_summary_display }}{% endif %}</span></span>
+    <span class="flex-fill text-break"><strong>{{ column.name }}</strong><br><span class="text-secondary">{{ column.get_type_display }}{% if column.summary %} | {{ column.get_summary_display }}{% endif %}{% if column.is_hidden %} | {% translate "Hidden" %}{% endif %}</span></span>
     {% if not forloop.first %}<form method="post" action="{% url 'table_column_move' column.uuid %}">{% csrf_token %}<input type="hidden" name="position" value="{{ forloop.counter0|add:-1 }}"><button type="submit" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=column.name %}Move {{ name }} up{% endblocktranslate %}"><i class="ti ti-arrow-up" aria-hidden="true"></i></button></form>{% endif %}
     {% if not forloop.last %}<form method="post" action="{% url 'table_column_move' column.uuid %}">{% csrf_token %}<input type="hidden" name="position" value="{{ forloop.counter }}"><button type="submit" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=column.name %}Move {{ name }} down{% endblocktranslate %}"><i class="ti ti-arrow-down" aria-hidden="true"></i></button></form>{% endif %}
     <a href="{% url 'table_column_manage' table.uuid column.uuid %}" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=column.name %}Edit {{ name }}{% endblocktranslate %}"><i class="ti ti-pencil" aria-hidden="true"></i></a>

@@ -1,17 +1,19 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from boards import tables
-from boards.copying import get_table_columns
-from boards.forms import TableColumnForm, TableForm, TableRowForm
+from boards.copying import get_copy_name, get_table_columns
+from boards.forms import TableColumnForm, TableForm, TableImportForm, TableRowForm
 from boards.models import Table, TableColumn, TableRow
+from boards.table_files import export_rows, import_rows, read_file
 from boards.views import get_card, run
 from core.actor import Actor
 from core.exceptions import ConflictError
@@ -66,7 +68,8 @@ def table_column_manage(request, table_uuid, column_uuid=None):
     table = Table.objects.get_editable_or_404(request.user, uuid=table_uuid)
     column = (
         TableColumn.objects.get_editable_or_404(request.user, uuid=column_uuid, table=table) if column_uuid else None)
-    form = TableColumnForm(request.POST or None, instance=column)
+    form = TableColumnForm(
+        request.POST or None, instance=column, can_hide=column is None or column != table.title_column)
     if form.is_valid():
         actor = Actor.from_request(request)
         try:
@@ -83,8 +86,48 @@ def table_column_manage(request, table_uuid, column_uuid=None):
     return render(request, 'boards/table_column_form.html', {
         'form': form, 'page_title': _('Edit column') if column else _('Add column'),
         'cancel_url': reverse('table_manage', args=[table.uuid]),
-        'delete_url': reverse('table_column_delete', args=[column.uuid]) if column else '',
+        'delete_url': reverse('table_column_delete', args=[column.uuid]) if column else '', 'column': column,
     })
+
+
+@require_POST
+@login_required
+def table_column_duplicate(request, column_uuid):
+    column = TableColumn.objects.get_accessible_or_404(request.user, uuid=column_uuid)
+    run(request, tables.duplicate_column, column, get_copy_name(column.name, 100), success=_('Column duplicated.'))
+    return redirect('table_manage', column.table.uuid)
+
+
+@login_required
+def table_import(request, table_uuid):
+    table = Table.objects.get_editable_or_404(request.user, uuid=table_uuid)
+    form = TableImportForm(request.POST or None, request.FILES or None)
+    if form.is_valid():
+        values = form.cleaned_data
+        try:
+            file = values.pop('file')
+            text = values.pop('text')
+            total = import_rows(Actor.from_request(request), table, read_file(file) if file else text, **values)
+        except ValidationError as error:
+            for message in error.messages:
+                form.add_error(None, message)
+        else:
+            messages.success(request, ngettext(
+                '%(count)d row added.', '%(count)d rows added.', total) % {'count': total})
+            return redirect('card_detail', table.card.uuid)
+    return render(request, 'generic_form.html', {
+        'form': form, 'page_title': _('Import rows'), 'submit_label': _('Import'),
+        'cancel_url': reverse('card_detail', args=[table.card.uuid]),
+    })
+
+
+@login_required
+def table_export(request, table_uuid):
+    table = Table.objects.get_accessible_or_404(request.user, uuid=table_uuid)
+    response = HttpResponse(export_rows(table), content_type='text/csv; charset=utf-8')
+    name = slugify(table.card.title)[:80] or 'table'
+    response['Content-Disposition'] = f'attachment; filename="{name}.csv"'
+    return response
 
 
 @require_POST

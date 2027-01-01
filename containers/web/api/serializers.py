@@ -102,7 +102,7 @@ def table_column(target):
     return {
         'uuid': target.uuid, 'name': target.name, 'type': target.type, 'options': target.options,
         'decimal_places': target.decimal_places, 'symbol': target.symbol, 'summary': target.summary or None,
-        'in_row_summary': target.in_row_summary,
+        'in_row_summary': target.in_row_summary, 'is_hidden': target.is_hidden,
     }
 
 

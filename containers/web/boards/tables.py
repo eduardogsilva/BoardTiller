@@ -343,6 +343,25 @@ def create_column(actor, table, values):
 
 
 @transaction.atomic
+def duplicate_column(actor, column, name):
+    """Copies the column and its values, just after the original."""
+    table = column.table
+    begin_table(actor, column, table)
+    copied = add_column(actor, table, {
+        field: getattr(column, field) for field in (
+            'type', 'options', 'decimal_places', 'symbol', 'summary', 'in_row_summary')} | {'name': name})
+    for row in table.rows.all():
+        if column.key in row.values:
+            row.values[copied.key] = row.values[column.key]
+            row.version += 1
+            row.save()
+    siblings = list(table.columns.all())
+    place(copied, siblings, [sibling.pk for sibling in siblings].index(column.pk) + 1)
+    update_totals(table)
+    return copied
+
+
+@transaction.atomic
 def update_column(actor, column, values):
     begin_table(actor, column, column.table)
     values = clean_column_values(column, values)

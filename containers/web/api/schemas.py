@@ -142,6 +142,7 @@ class TableColumnOut(Schema):
     symbol: str
     summary: ColumnSummary | None
     in_row_summary: bool
+    is_hidden: bool
 
 
 class ColumnSummaryOut(Schema):
@@ -426,6 +427,7 @@ class TableColumnIn(InputSchema):
         '', description='Numbers: sum, average, lowest or highest. Dates: earliest or latest. '
                         'Options and checkboxes: count.')
     in_row_summary: bool = Field(True, description='For numbers and checkboxes.')
+    is_hidden: bool = Field(False, description='Hides the column in the card. Its values are kept.')
 
 
 class TableColumnPatch(InputSchema):
@@ -436,6 +438,7 @@ class TableColumnPatch(InputSchema):
     symbol: str = None
     summary: ColumnSummary | Literal[''] = None
     in_row_summary: bool = None
+    is_hidden: bool = None
     position: int = Field(None, ge=0, description='Counted from 0.')
 
 

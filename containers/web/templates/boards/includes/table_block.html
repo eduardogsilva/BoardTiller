@@ -4,8 +4,23 @@
     <h3 class="mb-0 me-auto data-table-title"><i class="ti ti-table me-2" aria-hidden="true"></i>{% translate "Table" %} <span class="text-secondary fw-normal small">{% blocktranslate count total=data.total %}{{ total }} row{% plural %}{{ total }} rows{% endblocktranslate %}</span></h3>
     {% if can_edit %}<a href="{% url 'table_row_create' table.uuid %}" class="btn btn-primary"><i class="ti ti-plus me-2" aria-hidden="true"></i>{% translate "Add row" %}</a>{% endif %}
     <button type="button" class="btn btn-icon data-table-layout" data-table-layout aria-pressed="false" aria-label="{% translate 'Show as table' %}" title="{% translate 'Show as table' %}"><i class="ti ti-table" aria-hidden="true"></i></button>
-    {% if can_edit %}<a href="{% url 'table_manage' table.uuid %}" class="btn btn-icon" aria-label="{% translate 'Table columns' %}" title="{% translate 'Table columns' %}"><i class="ti ti-settings" aria-hidden="true"></i></a>{% endif %}
+    <div class="dropdown">
+      <button type="button" class="btn btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Table menu' %}" title="{% translate 'Table menu' %}"><i class="ti ti-dots" aria-hidden="true"></i></button>
+      <div class="dropdown-menu dropdown-menu-end">
+        {% if can_edit %}
+        <a class="dropdown-item" href="{% url 'table_manage' table.uuid %}"><i class="ti ti-settings me-2" aria-hidden="true"></i>{% translate "Table columns" %}{% if data.hidden_columns %} ({% blocktranslate count total=data.hidden_columns %}{{ total }} hidden{% plural %}{{ total }} hidden{% endblocktranslate %}){% endif %}</a>
+        <a class="dropdown-item" href="{% url 'table_import' table.uuid %}"><i class="ti ti-table-import me-2" aria-hidden="true"></i>{% translate "Import rows" %}</a>
+        {% endif %}
+        <a class="dropdown-item" href="{% url 'table_export' table.uuid %}" hx-boost="false" download><i class="ti ti-table-export me-2" aria-hidden="true"></i>{% translate "Export as CSV" %}</a>
+      </div>
+    </div>
   </div>
+  {% if data.can_filter %}
+  <form method="get" action="{% url 'card_detail' card.uuid %}" class="d-flex align-items-center gap-2 mb-2" role="search">
+    <input type="search" name="find" class="form-control" value="{{ data.search }}" maxlength="100" placeholder="{% translate 'Filter rows' %}" aria-label="{% translate 'Filter rows' %}" autocomplete="off" data-submit-on-change>
+    {% if data.search %}<span class="text-secondary text-nowrap" role="status">{% blocktranslate with found=data.found total=data.total %}{{ found }} of {{ total }}{% endblocktranslate %}</span>{% endif %}
+  </form>
+  {% endif %}
   {% if data.rows %}
   {% if data.total > 1 %}
   <form method="get" action="{% url 'card_detail' card.uuid %}" class="data-table-sort mb-2">
@@ -47,7 +62,7 @@
   </div>
   {% if data.hidden %}<a href="{% url 'card_detail' card.uuid %}?all" class="btn mt-2">{% blocktranslate with total=data.total %}Show all {{ total }} rows{% endblocktranslate %}</a>{% endif %}
   {% else %}
-  <p class="text-secondary mb-0">{% translate "No rows yet." %}</p>
+  <p class="text-secondary mb-0">{% if data.search %}{% translate "No rows match the filter." %}{% else %}{% translate "No rows yet." %}{% endif %}</p>
   {% endif %}
 </section>
 {% endwith %}
