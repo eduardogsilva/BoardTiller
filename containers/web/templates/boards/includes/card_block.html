@@ -35,6 +35,12 @@
     {% if card.completed %}<div><dt>{% translate "Status" %}</dt><dd><span class="badge bg-green-lt">{% translate "Completed" %}</span></dd></div>{% endif %}
     {% if card.assignees.all %}<div><dt>{% translate "Assignees" %}</dt><dd class="d-flex flex-wrap gap-2">{% for person in card.assignees.all %}<span class="d-inline-flex align-items-center gap-1">{% avatar person 'xs' %}{{ person }}{% if person.is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}</span>{% endfor %}</dd></div>{% endif %}
     {% if card.labels.all %}<div><dt>{% translate "Labels" %}</dt><dd class="d-flex flex-wrap gap-1">{% for label in card.labels.all %}<span class="badge label-badge color-solid color-{{ label.color }}">{{ label.name }}</span>{% endfor %}</dd></div>{% endif %}
+    {% if board.is_scrum %}
+    <div><dt>{% translate "Type" %}</dt><dd>{% include "scrum/includes/type_icon.html" %}{{ card.get_type_display }}</dd></div>
+    {% if card.points %}<div><dt>{% translate "Points" %}</dt><dd>{{ card.points }}</dd></div>{% endif %}
+    {% if card.epic %}<div><dt>{% translate "Epic" %}</dt><dd class="d-flex align-items-center gap-2"><span class="color-dot color-solid color-{{ card.epic.color }}"></span>{{ card.epic.name }}</dd></div>{% endif %}
+    <div><dt>{% translate "Sprint" %}</dt><dd>{% if card.sprint %}{{ card.sprint.name }}{% else %}{% translate "Backlog" %}{% endif %}</dd></div>
+    {% endif %}
     {% if card.start_date %}<div><dt>{% translate "Start date" %}</dt><dd>{{ card.start_date|date:"SHORT_DATE_FORMAT" }}</dd></div>{% endif %}
     {% if card.due_date %}<div><dt>{% translate "Due date" %}</dt><dd><span class="due due-{{ card.due_status }}">{{ card.due_date|date:"SHORT_DATE_FORMAT" }}{% if card.due_status == 'overdue' %} ({% translate "Overdue" %}){% endif %}</span></dd></div>{% endif %}
   </dl>

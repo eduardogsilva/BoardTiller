@@ -1,0 +1,46 @@
+{% load i18n core_tags %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <a href="{% url 'board_detail' board.uuid %}" class="page-back me-auto"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ board.name }}</a>
+  <a href="{% url 'epic_list' board.uuid %}" class="btn" data-dialog><i class="ti ti-target me-2" aria-hidden="true"></i>{% translate "Epics" %}</a>
+  <a href="{% url 'sprint_report' board.uuid %}" class="btn"><i class="ti ti-chart-line me-2" aria-hidden="true"></i>{% translate "Sprint report" %}</a>
+  {% if can_edit_sprints %}<a href="{% url 'sprint_create' board.uuid %}" class="btn btn-primary" data-dialog><i class="ti ti-plus me-2" aria-hidden="true"></i>{% translate "New sprint" %}</a>{% endif %}
+</div>
+<div class="backlog" hx-target="#auto-refresh" hx-select="#auto-refresh" hx-swap="morph:outerHTML" hx-select-oob="#toasts" hx-push-url="false">
+{% for section in sections %}
+<section class="card mb-3" id="plan-{% if section.sprint %}{{ section.sprint.uuid }}{% else %}backlog{% endif %}">
+  <div class="card-header flex-wrap gap-2">
+    <div class="flex-fill">
+      <h2 class="card-title mb-0">{% if section.sprint %}{{ section.sprint.name }}{% else %}{% translate "Backlog" %}{% endif %}{% if section.sprint.status == 'active' %} <span class="badge bg-green-lt">{% translate "Active" %}</span>{% endif %}</h2>
+      <div class="text-secondary small">{% if section.sprint %}{{ section.sprint.start_date|date:"SHORT_DATE_FORMAT" }} - {{ section.sprint.end_date|date:"SHORT_DATE_FORMAT" }} | {% endif %}{% blocktranslate count total=section.cards|length %}{{ total }} card{% plural %}{{ total }} cards{% endblocktranslate %} | {% if section.completed %}{% blocktranslate with completed=section.completed total=section.points %}{{ completed }} of {{ total }} points completed{% endblocktranslate %}{% else %}{% blocktranslate count total=section.points %}{{ total }} point{% plural %}{{ total }} points{% endblocktranslate %}{% endif %}</div>
+      {% if section.sprint.goal %}<div class="mt-1">{{ section.sprint.goal }}</div>{% endif %}
+    </div>
+    {% if section.sprint and can_edit_sprints %}
+      <a href="{% url 'sprint_manage' board.uuid section.sprint.uuid %}" class="btn btn-icon btn-ghost-secondary" data-dialog aria-label="{% blocktranslate with name=section.sprint.name %}Edit {{ name }}{% endblocktranslate %}"><i class="ti ti-pencil" aria-hidden="true"></i></a>
+      {% if section.sprint.status == 'active' %}<a href="{% url 'sprint_complete' section.sprint.uuid %}" class="btn" data-dialog><i class="ti ti-flag-check me-2" aria-hidden="true"></i>{% translate "Complete sprint" %}</a>
+      {% else %}<form method="post" action="{% url 'sprint_start' section.sprint.uuid %}" hx-disinherit="*">{% csrf_token %}<button type="submit" class="btn"><i class="ti ti-player-play me-2" aria-hidden="true"></i>{% translate "Start sprint" %}</button></form>{% endif %}
+    {% endif %}
+  </div>
+  <div class="backlog-cards"{% if can_edit_cards %} data-sort-backlog="{{ section.sprint.uuid|default:'' }}"{% endif %}>
+    {% for card in section.cards %}
+    <div class="backlog-card" id="plan-card-{{ card.uuid }}" data-uuid="{{ card.uuid }}" data-move-url="{% url 'card_plan' card.uuid %}">
+      <a href="{% url 'card_detail' card.uuid %}" data-dialog class="backlog-title{% if card.completed %} text-secondary text-decoration-line-through{% endif %}" draggable="false">{% include "scrum/includes/type_icon.html" %}{{ card.title }}</a>
+      {% if card.epic %}<span class="card-tile-epic"><span class="color-dot color-solid color-{{ card.epic.color }}"></span>{{ card.epic.name }}</span>{% endif %}
+      {% if section.sprint %}<span class="badge bg-secondary-lt">{{ card.column.name }}</span>{% endif %}
+      {% if card.assignees.all %}<span class="avatar-list avatar-list-stacked">{% for person in card.assignees.all %}{% avatar person 'xs' %}{% endfor %}</span>{% endif %}
+      {% if card.points %}{% include "scrum/includes/points.html" with points=card.points %}{% endif %}
+      {% if can_edit_cards %}<a href="{% url 'card_plan' card.uuid %}" data-dialog class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=card.title %}Move {{ name }}{% endblocktranslate %}" title="{% translate 'Move' %}"><i class="ti ti-arrows-move" aria-hidden="true"></i></a>{% endif %}
+    </div>
+    {% empty %}<p class="backlog-empty">{% if section.sprint %}{% translate "No cards in this sprint yet." %}{% else %}{% translate "The backlog is empty." %}{% endif %}</p>
+    {% endfor %}
+  </div>
+  {% if not section.sprint and can_edit_cards %}
+  <form method="post" action="{% url 'backlog_card_create' board.uuid %}" class="card-footer backlog-add" id="add-backlog-card">
+    {% csrf_token %}
+    <select name="type" class="form-select" aria-label="{% translate 'Type' %}">{% for value, label in types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+    <input type="text" name="title" class="form-control" maxlength="250" required placeholder="{% translate 'Add a card' %}" aria-label="{% translate 'Add a card' %}" autocomplete="off">
+    <button type="submit" class="btn btn-icon" aria-label="{% translate 'Add card' %}"><i class="ti ti-plus" aria-hidden="true"></i></button>
+  </form>
+  {% endif %}
+</section>
+{% endfor %}
+</div>

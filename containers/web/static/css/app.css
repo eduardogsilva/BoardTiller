@@ -1802,7 +1802,7 @@ main:has(.card-view) {
 
 /* Automations */
 .automation-form {
-    max-width: 60rem;
+    max-width: 42rem;
 }
 
 .automation-fields {
@@ -1896,6 +1896,8 @@ main:has(.card-view) {
 }
 
 .color-dot {
+    flex: none;
+    display: inline-block;
     width: .75rem;
     height: .75rem;
     border-radius: 50%;
@@ -2163,4 +2165,170 @@ main:has(.card-view) {
     color: var(--tblr-body-color);
     font-size: .8125rem;
     white-space: nowrap;
+}
+
+/* Scrum mode */
+.sprint-bar {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .75rem;
+    padding: .5rem .75rem;
+    background: var(--tblr-bg-surface);
+    border-radius: var(--tblr-border-radius-lg);
+    box-shadow: var(--card-shadow);
+}
+
+.sprint-goal {
+    overflow-wrap: anywhere;
+}
+
+.points-badge {
+    background: var(--tblr-primary-lt);
+    color: var(--tblr-body-color);
+}
+
+.card-tile-epic,
+.card-tile > .card-tile-epic {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    color: var(--tblr-secondary);
+    font-size: .75rem;
+}
+
+.backlog-cards {
+    min-height: 3rem;
+}
+
+.backlog-empty {
+    margin: 0;
+    padding: .875rem 1.25rem;
+    color: var(--tblr-secondary);
+}
+
+.backlog-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .75rem;
+    padding: .375rem .5rem .375rem 1.25rem;
+    background: var(--tblr-bg-surface);
+    border-bottom: 1px solid var(--tblr-border-color);
+}
+
+.backlog-title {
+    flex: 1 1 14rem;
+    padding: .375rem 0;
+    color: var(--tblr-body-color);
+    overflow-wrap: anywhere;
+}
+
+.backlog-add {
+    display: flex;
+    gap: .5rem;
+}
+
+.backlog-add .form-select {
+    flex: 0 0 7.5rem;
+}
+
+/* Charts */
+.chart-scroll {
+    overflow-x: auto;
+}
+
+.chart {
+    display: block;
+    width: 100%;
+    min-width: 30rem;
+    max-width: 42rem;
+}
+
+.chart-grid {
+    stroke: var(--tblr-border-color);
+}
+
+.chart-text {
+    fill: var(--tblr-secondary);
+    font-size: 12px;
+}
+
+.chart-text.is-value {
+    fill: var(--tblr-body-color);
+}
+
+.chart-line,
+.chart-ideal {
+    fill: none;
+    stroke: var(--tblr-link-color);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.chart-ideal {
+    stroke: var(--tblr-secondary);
+    stroke-dasharray: 5 4;
+}
+
+.chart-dot {
+    fill: var(--tblr-link-color);
+    stroke: var(--tblr-bg-surface);
+    stroke-width: 2;
+}
+
+.chart-hover > rect:first-child {
+    fill: transparent;
+}
+
+.chart-hover .chart-dot {
+    opacity: 0;
+}
+
+.chart-hover:hover .chart-dot {
+    opacity: 1;
+}
+
+.chart-bar.is-planned,
+.chart-key-bar {
+    fill: var(--tblr-secondary);
+    background: var(--tblr-secondary);
+    opacity: .5;
+}
+
+.chart-bar.is-completed,
+.chart-key-bar.is-completed {
+    fill: var(--tblr-link-color);
+    background: var(--tblr-link-color);
+    opacity: 1;
+}
+
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin: 0 0 .75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.chart-legend li {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.chart-key-line {
+    width: 1.25rem;
+    border-top: 2px solid var(--tblr-link-color);
+}
+
+.chart-key-line.is-ideal {
+    border-top: 2px dashed var(--tblr-secondary);
+}
+
+.chart-key-bar {
+    width: .75rem;
+    height: .75rem;
+    border-radius: 2px;
 }

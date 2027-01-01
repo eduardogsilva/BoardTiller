@@ -319,7 +319,7 @@
             values.before = next.dataset.uuid;
         }
         var origin = {parent: event.from, next: event.originalNext};
-        var columns = event.item.closest('.board-columns, .board-lanes');
+        var columns = event.item.closest('.board-columns, .board-lanes, .backlog');
         columns.revertMove = function () {
             origin.parent.insertBefore(event.item, origin.next);
         };
@@ -355,6 +355,14 @@
     }
 
     function setupSorting() {
+        document.querySelectorAll('[data-sort-backlog]').forEach(function (element) {
+            createSorting(element, {
+                sortable: {group: 'backlog', draggable: '.backlog-card', filter: '.dropdown', preventOnFilter: false},
+                getValues: function (event) {
+                    return {sprint: event.to.dataset.sortBacklog};
+                },
+            });
+        });
         document.querySelectorAll('[data-sort-cards]').forEach(function (element) {
             createSorting(element, {
                 // In a board with groups, a card stays in its group: dragging changes only the column.

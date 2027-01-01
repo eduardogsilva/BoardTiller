@@ -1,0 +1,16 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" action="{% url 'sprint_complete' sprint.uuid %}">
+  {% csrf_token %}
+  <h2 class="h3">{{ sprint.name }}</h2>
+  <p>{% blocktranslate with completed=numbers.cards_completed total=numbers.cards %}{{ completed }} of {{ total }} cards completed{% endblocktranslate %}{% if numbers.points %} | {% blocktranslate with completed=numbers.points_completed total=numbers.points %}{{ completed }} of {{ total }} points completed{% endblocktranslate %}{% endif %}</p>
+  {% if pending %}
+  <label class="form-label" for="complete-target">{% translate "Move the unfinished cards to" %}</label>
+  <select name="target" id="complete-target" class="form-select mb-3"><option value="">{% translate "Backlog" %}</option>{% for target in targets %}<option value="{{ target.uuid }}"{% if forloop.first %} selected{% endif %}>{{ target.name }}</option>{% endfor %}</select>
+  {% endif %}
+  <button type="submit" class="btn btn-primary">{% translate "Complete sprint" %}</button>
+  <a href="{{ back_url }}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>
+</form>
+{% endblock %}

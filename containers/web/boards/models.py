@@ -12,7 +12,8 @@ from django.utils.translation import gettext_lazy as _
 from core.colors import COLOR_CHOICES, DEFAULT_COLOR
 from core.models import BaseModel
 from core.permissions import (
-    BOARDS_MANAGE, BOARDS_VIEW, CARDS_MANAGE, COLUMNS_MANAGE, COMMENTS_MANAGE, LABELS_MANAGE,
+    BOARDS_MANAGE, BOARDS_VIEW, CARDS_MANAGE, COLUMNS_MANAGE, COMMENTS_MANAGE, EPICS_MANAGE, LABELS_MANAGE,
+    SPRINTS_MANAGE,
 )
 from tenancy.access import TenantModel
 
@@ -20,6 +21,10 @@ DUE_SOON_DAYS = 2
 
 
 class Board(TenantModel):
+    class Mode(models.TextChoices):
+        KANBAN = 'kanban', _('Kanban')
+        SCRUM = 'scrum', _('Scrum')
+
     organization = models.ForeignKey(
         'tenancy.Organization', on_delete=models.CASCADE, related_name='boards', verbose_name=_('organization'))
     name = models.CharField(_('name'), max_length=100)
@@ -27,6 +32,7 @@ class Board(TenantModel):
         _('description'), max_length=2000, validators=[MaxLengthValidator(2000)], blank=True)
     color = models.CharField(_('color'), max_length=10, choices=COLOR_CHOICES, default=DEFAULT_COLOR)
     has_glass = models.BooleanField(_('glass effect'), default=False)
+    mode = models.CharField(_('mode'), max_length=10, choices=Mode, default=Mode.KANBAN)
     shows_column_age = models.BooleanField(_('time in column'), default=False)
 
     view_permission = BOARDS_VIEW
@@ -39,6 +45,11 @@ class Board(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+    @property
+    def is_scrum(self):
+        return self.mode == self.Mode.SCRUM
 
 
 class BoardPreference(BaseModel):
@@ -54,6 +65,7 @@ class BoardPreference(BaseModel):
         NONE = '', _('None')
         ASSIGNEE = 'assignee', _('Assignee')
         LABEL = 'label', _('Label')
+        EPIC = 'epic', _('Epic')
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='board_preferences')
     board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name='preferences')
@@ -176,7 +188,94 @@ class Label(BoardItem):
         return self.name
 
 
+class Epic(BoardItem):
+    """A goal that takes several cards. Only for boards in Scrum mode."""
+
+    board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name='epics')
+    name = models.CharField(_('name'), max_length=100)
+    color = models.CharField(_('color'), max_length=10, choices=COLOR_CHOICES, default=DEFAULT_COLOR)
+
+    manage_permission = EPICS_MANAGE
+    organization_path = 'board__organization'
+    board_path = 'board'
+
+    class Meta:
+        verbose_name = _('epic')
+        ordering = ['name', 'created']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['board', 'name'], name='unique_epic_name',
+                violation_error_message=_('An epic with this name already exists.')),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Sprint(BoardItem):
+    class Status(models.TextChoices):
+        PLANNED = 'planned', _('Planned')
+        ACTIVE = 'active', _('Active')
+        COMPLETED = 'completed', _('Completed')
+
+    board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name='sprints')
+    name = models.CharField(_('name'), max_length=100)
+    goal = models.TextField(_('goal'), max_length=1000, validators=[MaxLengthValidator(1000)], blank=True)
+    start_date = models.DateField(_('start date'))
+    end_date = models.DateField(_('end date'))
+    status = models.CharField(_('status'), max_length=10, choices=Status, default=Status.PLANNED, editable=False)
+    # Saved when the sprint starts and ends, because the cards may change later.
+    points_planned = models.PositiveIntegerField(default=0, editable=False)
+    points_completed = models.PositiveIntegerField(default=0, editable=False)
+    cards_planned = models.PositiveIntegerField(default=0, editable=False)
+    cards_completed = models.PositiveIntegerField(default=0, editable=False)
+    completed_at = models.DateTimeField(null=True, editable=False)
+
+    manage_permission = SPRINTS_MANAGE
+    organization_path = 'board__organization'
+    board_path = 'board'
+
+    class Meta:
+        verbose_name = _('sprint')
+        ordering = ['start_date', 'created']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['board'], condition=models.Q(status='active'), name='unique_active_sprint',
+                violation_error_message=_('Complete the active sprint first.')),
+        ]
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        if self.start_date and self.end_date and self.start_date > self.end_date:
+            raise ValidationError({'end_date': _('The end date must not be before the start date.')})
+
+
+class SprintDay(BaseModel):
+    """The work left at the end of each day of a sprint, for its chart."""
+
+    sprint = models.ForeignKey(Sprint, on_delete=models.CASCADE, related_name='days')
+    date = models.DateField()
+    points = models.PositiveIntegerField()
+    cards = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ['date']
+        constraints = [models.UniqueConstraint(fields=['sprint', 'date'], name='unique_sprint_day')]
+
+    def __str__(self):
+        return f'{self.sprint}: {self.date}'
+
+
 class Card(BoardItem):
+    class Type(models.TextChoices):
+        STORY = 'story', _('Story')
+        TASK = 'task', _('Task')
+        BUG = 'bug', _('Bug')
+
+    POINTS = [1, 2, 3, 5, 8, 13, 21]
+
     column = models.ForeignKey(Column, on_delete=models.CASCADE, related_name='cards', verbose_name=_('column'))
     title = models.CharField(_('title'), max_length=250)
     description = models.TextField(
@@ -192,6 +291,16 @@ class Card(BoardItem):
     version = models.PositiveIntegerField(default=1)
     archived_at = models.DateTimeField(null=True, editable=False)
     entered_column_at = models.DateTimeField(default=timezone.now, editable=False)
+    # Used only in Scrum mode, and kept when the board leaves it.
+    type = models.CharField(_('type'), max_length=10, choices=Type, default=Type.TASK)
+    points = models.PositiveSmallIntegerField(
+        _('points'), null=True, blank=True, choices=[(value, str(value)) for value in POINTS])
+    epic = models.ForeignKey(
+        Epic, on_delete=models.SET_NULL, null=True, blank=True, related_name='cards', verbose_name=_('epic'))
+    sprint = models.ForeignKey(
+        Sprint, on_delete=models.SET_NULL, null=True, blank=True, related_name='cards', verbose_name=_('sprint'))
+    # Order in the backlog and in the planned sprints.
+    rank = models.PositiveIntegerField(default=0, editable=False)
 
     manage_permission = CARDS_MANAGE
     organization_path = 'column__board__organization'

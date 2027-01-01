@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils import translation
 
 from activity.sentences import describe
-from boards.models import Card, TableColumn
+from boards.models import Card, Sprint, TableColumn
 from boards.queries import get_columns, with_counts
 from boards.tables import get_columns as get_table_columns
 from boards.tables import get_summarized_columns, summarize_cells
@@ -51,11 +51,26 @@ def card_summary(request, target):
         'uuid': target.uuid, 'title': target.title, 'board_uuid': target.column.board.uuid,
         'column_uuid': target.column.uuid, 'position': target.position, 'start_date': target.start_date,
         'due_date': target.due_date, 'completed': target.completed, 'archived': target.archived_at is not None,
-        'entered_column_at': target.entered_column_at, 'labels': [label(item) for item in target.labels.all()],
+        'entered_column_at': target.entered_column_at, 'type': target.type, 'points': target.points,
+        'epic_uuid': target.epic.uuid if target.epic else None,
+        'sprint_uuid': target.sprint.uuid if target.sprint else None, 'labels': [label(item) for item in target.labels.all()],
         'assignees': [member(user) for user in target.assignees.all()], 'version': target.version,
         'checklist_items_total': target.items_total, 'checklist_items_completed': target.items_completed,
         'comments_total': target.comments_total, 'attachments_total': target.attachments_total,
         'url': request.build_absolute_uri(reverse('card_detail', args=[target.uuid])),
+    }
+
+
+def epic(target):
+    return {'uuid': target.uuid, 'name': target.name, 'color': target.color}
+
+
+def sprint(target):
+    return {
+        'uuid': target.uuid, 'name': target.name, 'goal': target.goal, 'start_date': target.start_date,
+        'end_date': target.end_date, 'status': target.status, 'points_planned': target.points_planned,
+        'points_completed': target.points_completed, 'cards_planned': target.cards_planned,
+        'cards_completed': target.cards_completed,
     }
 
 
@@ -143,7 +158,7 @@ def background(target):
 def board_summary(request, target):
     return {
         'uuid': target.uuid, 'name': target.name, 'description': target.description, 'color': target.color,
-        'background': background(target), 'organization': organization(target.organization), 'role': get_role(request.user, target),
+        'mode': target.mode, 'background': background(target), 'organization': organization(target.organization), 'role': get_role(request.user, target),
         'url': request.build_absolute_uri(reverse('board_detail', args=[target.uuid])),
     }
 
@@ -158,6 +173,8 @@ def board(request, target, **filters):
         columns.append({**column(item), 'cards': cards})
     return {
         **board_summary(request, target), 'columns': columns, 'labels': [label(item) for item in target.labels.all()],
+        'epics': [epic(item) for item in target.epics.all()],
+        'sprints': [sprint(item) for item in target.sprints.exclude(status=Sprint.Status.COMPLETED)],
         'members': [
             {**member(item['user']), 'role': 'owner' if item.get('is_owner') else item['role']}
             for item in get_members(target)

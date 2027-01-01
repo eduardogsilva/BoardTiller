@@ -7,6 +7,7 @@ urlpatterns = [
     path('', include('assistants.urls')),
     path('', include('activity.urls')),
     path('', include('boards.urls')),
+    path('', include('boards.scrum_urls')),
     path('', include('api.urls')),
     path('', include('mcp.urls')),
     path('', include('notifications.urls')),

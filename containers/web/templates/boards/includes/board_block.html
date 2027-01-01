@@ -8,7 +8,9 @@
   {% endif %}
 {% endif %}
 {% include "boards/includes/board_bar.html" %}
-{% if preference.view == 'list' %}{% include "boards/includes/list_view.html" %}
+{% if board.is_scrum %}{% include "scrum/includes/sprint_bar.html" %}{% endif %}
+{% if board.is_scrum and not sprint %}
+{% elif preference.view == 'list' %}{% include "boards/includes/list_view.html" %}
 {% elif preference.view == 'calendar' %}{% include "boards/includes/calendar_view.html" %}
 {% elif preference.view == 'timeline' %}{% include "boards/includes/timeline_view.html" %}
 {% elif preference.group %}{% include "boards/includes/lanes_view.html" %}

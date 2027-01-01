@@ -18,7 +18,7 @@ from activity.models import ActivityEntry
 from activity.queries import add_links, get_visible_entries
 from activity.sentences import describe, translate_author
 from automations.models import Automation
-from boards import attachments, backgrounds, services, unsplash
+from boards import attachments, backgrounds, scrum, services, unsplash
 from boards.display import VIEW_ICONS, display
 from boards.forms import (
     BackgroundForm, BoardFilterForm, BoardForm, CardForm, ColumnForm, CommentForm, DisplayForm, FunctionsForm,
@@ -116,15 +116,25 @@ def board_detail(request, board_uuid):
     if form.is_valid():
         values = form.cleaned_data
         filters = {
-            'search': values['q'], 'label': values['label'], 'assignee': values['assignee'], 'due': values['due']}
+            'search': values['q'], 'label': values['label'], 'assignee': values['assignee'], 'due': values['due'],
+            'epic': values.get('epic')}
     entries = ActivityEntry.objects.filter(board_uuid=board.uuid).exclude(permission=MEMBERS_MANAGE)
     background = BoardBackground.objects.accessible_by(request.user).filter(board=board).first()
     preference = get_preference(request.user, board)
     columns = list(get_columns(board, **filters))
+    groups = BoardPreference.Group.choices
+    if board.is_scrum:
+        for column in columns:
+            column.points_total = sum(card.points or 0 for card in column.active_cards)
+    else:
+        groups = [choice for choice in groups if choice[0] != BoardPreference.Group.EPIC]
+        if preference.group == BoardPreference.Group.EPIC:
+            preference.group = BoardPreference.Group.NONE
     return auto_refresh.render('boards/board.html', 'boards/includes/board_block.html', {
         **display(request.GET, preference, columns),
         'page_title': board.name, 'board': board, 'background': background, 'columns': columns, 'members': members,
-        'preference': preference, 'views': VIEW_ICONS, 'groups': BoardPreference.Group.choices,
+        'preference': preference, 'views': VIEW_ICONS, 'groups': groups,
+        'sprint': services.get_active_sprint(board),
         'filter_form': form, 'is_filtered': any(filters.values()),
         'can_manage': user_can(request.user, BOARDS_MANAGE, board),
         'can_share': user_can(request.user, MEMBERS_MANAGE, board),
@@ -156,7 +166,7 @@ def board_functions(request, board_uuid):
     """The optional functions of a board."""
     board = Board.objects.get_editable_or_404(request.user, uuid=board_uuid)
     form = FunctionsForm(request.POST or None, instance=board)
-    if form.is_valid() and run(request, services.set_functions, get_board(request, board.uuid), form.cleaned_data,
+    if form.is_valid() and run(request, scrum.set_functions, get_board(request, board.uuid), form.cleaned_data,
                                success=_('Board saved.')):
         return redirect_page(request, 'board_detail', board.uuid)
     return render(request, 'boards/functions.html', {
@@ -376,8 +386,11 @@ def card_detail(request, card_uuid):
 def card_create(request, column_uuid):
     """The short form at the end of each column."""
     column = Column.objects.get_accessible_or_404(request.user, uuid=column_uuid)
-    run(request, services.create_card, column, request.POST.get('title', '').strip())
-    return redirect_to_board(request, column.board)
+    board = column.board
+    # In Scrum mode, the board displays only the active sprint.
+    run(request, services.create_card, column, request.POST.get('title', '').strip(),
+        sprint=services.get_active_sprint(board))
+    return redirect_to_board(request, board)
 
 
 @login_required

@@ -1,0 +1,36 @@
+{% extends base_template %}
+{% load i18n crispy_forms_tags %}
+
+{% block content %}
+{% if not is_dialog %}<a href="{{ back_url }}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Backlog" %}</a>{% endif %}
+{% if can_edit %}
+<form method="post" action="{% if epic %}{% url 'epic_manage' board.uuid epic.uuid %}{% else %}{% url 'epic_list' board.uuid %}{% endif %}" class="mb-4" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="row g-2 align-items-start">
+    <div class="col-12 col-sm">{{ form.name|as_crispy_field }}</div>
+    <div class="col-12 col-sm-4">{{ form.color|as_crispy_field }}</div>
+  </div>
+  <button type="submit" class="btn btn-primary">{% if epic %}{% translate "Save epic" %}{% else %}{% translate "Add epic" %}{% endif %}</button>
+  {% if epic %}<a href="{% url 'epic_list' board.uuid %}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>{% endif %}
+</form>
+{% endif %}
+{% if epics %}
+<ul class="list-unstyled mb-0">
+  {% for item in epics %}
+  <li class="member-row">
+    <span class="color-dot color-solid color-{{ item.color }}"></span>
+    <div class="flex-fill">
+      <div class="text-break">{{ item.name }}</div>
+      {% if item.cards_total %}<progress class="progress" value="{{ item.cards_completed }}" max="{{ item.cards_total }}" aria-label="{% translate 'Progress' %}"></progress>{% endif %}
+      <div class="text-secondary small">{% blocktranslate with completed=item.cards_completed total=item.cards_total %}{{ completed }} of {{ total }} cards completed{% endblocktranslate %}{% if item.points_total %} | {% blocktranslate with completed=item.points_completed total=item.points_total %}{{ completed }} of {{ total }} points completed{% endblocktranslate %}{% endif %}</div>
+    </div>
+    {% if can_edit %}
+    <a href="{% url 'epic_manage' board.uuid item.uuid %}" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=item.name %}Edit {{ name }}{% endblocktranslate %}"><i class="ti ti-pencil" aria-hidden="true"></i></a>
+    <a href="{% url 'epic_delete' item.uuid %}" class="btn btn-icon btn-ghost-danger" aria-label="{% blocktranslate with name=item.name %}Delete {{ name }}{% endblocktranslate %}"><i class="ti ti-trash" aria-hidden="true"></i></a>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}{% include "includes/empty.html" with title=_("No epics yet") text=_("An epic groups the cards of a larger goal and displays its progress.") %}{% endif %}
+{% endblock %}

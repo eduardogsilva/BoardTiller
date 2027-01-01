@@ -74,7 +74,7 @@ def start_rules(board, card, starter, events):
 
 
 def matches(trigger, events, board):
-    from boards.services import active_cards
+    from boards.services import displayed_cards
     name = trigger['type']
     if name not in events:
         return False
@@ -83,5 +83,5 @@ def matches(trigger, events, board):
         return False
     if name == 'column_over':
         column = board.columns.filter(uuid=expected).first()
-        return column is not None and active_cards(column).count() > trigger['number']
+        return column is not None and displayed_cards(column).count() > trigger['number']
     return True

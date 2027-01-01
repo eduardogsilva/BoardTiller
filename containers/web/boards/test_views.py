@@ -84,7 +84,7 @@ class ViewTests(BoardTestCase):
         moment = timezone.now() - timedelta(days=5)
         Card.objects.update(entered_column_at=moment)
         self.assertNotContains(self.client.get(self.url), '5 days')
-        self.client.post(reverse('board_functions', args=[self.board.uuid]), {'shows_column_age': 'on'})
+        self.client.post(reverse('board_functions', args=[self.board.uuid]), {'mode': 'kanban', 'shows_column_age': 'on'})
         self.assertContains(self.client.get(self.url), '5 days')
         card = Card.objects.get(uuid=self.card.uuid)
         services.move_card(self.actor, card, self.todo, position=0)

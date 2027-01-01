@@ -10,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 
 from boards.backgrounds import MAX_SEED
 from boards.models import (
-    Board, BoardBackground, BoardPreference, Card, Column, Comment, Label, Table, TableColumn,
+    Board, BoardBackground, BoardPreference, Card, Column, Comment, Epic, Label, Sprint, Table, TableColumn,
 )
 from boards.services import suggest_color
 from boards.table_display import parse_local_number
@@ -65,10 +65,45 @@ class DisplayForm(forms.ModelForm):
 
 
 class FunctionsForm(HelperMixin, forms.ModelForm):
+    backlog_column = forms.ModelChoiceField(
+        label=_('Backlog column'), queryset=None, to_field_name='uuid', required=False, empty_label=_('None'),
+        help_text=_('Its cards move to the backlog. The other cards start in the first sprint.'))
+
     class Meta:
         model = Board
-        fields = ['shows_column_age']
-        help_texts = {'shows_column_age': _('Displays for how many days each card has been in its column.')}
+        fields = ['mode', 'shows_column_age']
+        help_texts = {
+            'mode': _('Scrum adds a backlog, sprints, epics and points. No data is lost when the mode changes.'),
+            'shows_column_age': _('Displays for how many days each card has been in its column.')}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Only for the first time, because the cards keep their sprints when the mode changes.
+        if self.instance.is_scrum or self.instance.sprints.exists():
+            del self.fields['backlog_column']
+            self.helper.layout = Layout('mode', 'shows_column_age')
+            return
+        self.fields['mode'].widget.attrs['data-type-select'] = 'true'
+        self.fields['backlog_column'].queryset = Column.objects.filter(board=self.instance, archived_at=None)
+        self.helper.layout = Layout('mode', Div('backlog_column', data_types='scrum'), 'shows_column_age')
+
+
+class EpicForm(HelperMixin, forms.ModelForm):
+    class Meta:
+        model = Epic
+        fields = ['name', 'color']
+
+
+class SprintForm(HelperMixin, forms.ModelForm):
+    class Meta:
+        model = Sprint
+        fields = ['name', 'goal', 'start_date', 'end_date']
+        widgets = {'goal': forms.Textarea(attrs={'rows': 2}), 'start_date': DateInput(), 'end_date': DateInput()}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper.layout = Layout('name', 'goal', Row(
+            LayoutColumn('start_date', css_class='col-6'), LayoutColumn('end_date', css_class='col-6')))
 
 
 class BackgroundForm(forms.Form):
@@ -118,7 +153,28 @@ class CardForm(HelperMixin, forms.ModelForm):
         relations = [LayoutColumn('assignees', css_class='col-sm-6')]
         if self.fields['labels'].queryset.exists():
             relations.append(LayoutColumn('labels', css_class='col-sm-6'))
+        if board.is_scrum:
+            self.add_scrum_fields(board, fields)
         self.helper.layout = Layout(*fields, Row(*relations), 'version')
+
+    def add_scrum_fields(self, board, fields):
+        for name in ('type', 'points'):
+            self.fields[name] = Card._meta.get_field(name).formfield()
+            self.initial[name] = getattr(self.instance, name)
+        self.fields['points'] = forms.TypedChoiceField(
+            label=_('Points'), choices=[('', _('Not estimated')), *((value, value) for value in Card.POINTS)],
+            coerce=int, empty_value=None, required=False)
+        sprints = board.sprints.exclude(status=Sprint.Status.COMPLETED)
+        if self.instance.sprint:
+            sprints = sprints | board.sprints.filter(uuid=self.instance.sprint.uuid)
+        for name, label, queryset, empty in (
+                ('epic', _('Epic'), board.epics.all(), _('None')), ('sprint', _('Sprint'), sprints, _('Backlog'))):
+            self.fields[name] = forms.ModelChoiceField(
+                label=label, queryset=queryset, to_field_name='uuid', required=False, empty_label=empty)
+            related = getattr(self.instance, name)
+            self.initial[name] = related.uuid if related else None
+        fields.append(Row(*(
+            LayoutColumn(name, css_class='col-6') for name in ('type', 'points', 'epic', 'sprint'))))
 
 
 class LabelForm(HelperMixin, forms.ModelForm):
@@ -152,6 +208,10 @@ class BoardFilterForm(forms.Form):
 
     def __init__(self, *args, board, users, **kwargs):
         super().__init__(*args, **kwargs)
+        if board.is_scrum:
+            self.fields['epic'] = forms.ModelChoiceField(
+                label=_('Epic'), queryset=board.epics.all(), to_field_name='uuid', required=False,
+                empty_label=_('All epics'))
         self.fields['label'].queryset = Label.objects.filter(board=board)
         self.fields['assignee'].queryset = get_user_model().objects.filter(uuid__in=[user.uuid for user in users])
 

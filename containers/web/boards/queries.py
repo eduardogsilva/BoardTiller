@@ -5,7 +5,7 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from boards.forms import DueFilter
-from boards.models import Attachment, Card, ChecklistItem, Column, Comment
+from boards.models import Attachment, Card, ChecklistItem, Column, Comment, Sprint
 
 
 def count_subquery(queryset):
@@ -19,16 +19,18 @@ def with_counts(cards):
     return cards.annotate(
         items_total=count_subquery(items), items_completed=count_subquery(items.filter(completed=True)),
         comments_total=count_subquery(comments), attachments_total=count_subquery(attachments),
-    ).select_related('table').prefetch_related('labels', 'assignees', 'table__columns')
+    ).select_related('table', 'epic', 'sprint').prefetch_related('labels', 'assignees', 'table__columns')
 
 
-def filter_cards(cards, search='', label=None, assignee=None, due=''):
+def filter_cards(cards, search='', label=None, assignee=None, due='', epic=None):
     if search:
         cards = cards.filter(Q(title__icontains=search) | Q(description__icontains=search))
     if label:
         cards = cards.filter(labels=label)
     if assignee:
         cards = cards.filter(assignees=assignee)
+    if epic:
+        cards = cards.filter(epic=epic)
     today = timezone.localdate()
     if due == DueFilter.OVERDUE:
         cards = cards.filter(due_date__lt=today, completed=False)
@@ -40,8 +42,13 @@ def filter_cards(cards, search='', label=None, assignee=None, due=''):
 
 
 def get_columns(board, **filters):
-    """The active columns of a board with their active cards, ready to display."""
-    cards = with_counts(filter_cards(Card.objects.filter(archived_at=None), **filters))
+    """The active columns of a board with their active cards, ready to display. In Scrum mode, those of the sprint."""
+    cards = Card.objects.filter(archived_at=None)
+    total = Q(cards__archived_at=None)
+    if board.is_scrum:
+        cards = cards.filter(sprint__status=Sprint.Status.ACTIVE)
+        total &= Q(cards__sprint__status=Sprint.Status.ACTIVE)
+    cards = with_counts(filter_cards(cards, **filters))
     return Column.objects.filter(board=board, archived_at=None).annotate(
-        cards_total=Count('cards', filter=Q(cards__archived_at=None))).prefetch_related(
+        cards_total=Count('cards', filter=total)).prefetch_related(
         Prefetch('cards', queryset=cards, to_attr='active_cards'))

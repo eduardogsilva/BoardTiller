@@ -122,6 +122,19 @@ Idempotency-Key: trip-expenses-1
   a cell.
 - `GET /api/v1/cards/{uuid}/table` returns up to 200 rows. Use `offset` for the next ones.
 
+## Boards in Scrum mode
+
+The `mode` of a board is `kanban` or `scrum`. In `scrum` mode:
+
+- `GET /api/v1/boards/{uuid}` returns only the cards of the active sprint, with the epics and the sprints of the board.
+- `GET /api/v1/boards/{uuid}/backlog` returns the cards without a sprint, by priority. Add `sprint=SPRINT_UUID` for those of a
+  sprint.
+- A new card goes to the backlog, unless you send its `sprint`.
+- Cards have a `type` (`story`, `task` or `bug`), `points` (1, 2, 3, 5, 8, 13 or 21) and an `epic`.
+- `POST /api/v1/cards/{uuid}/plan` with `{"sprint": "SPRINT_UUID", "position": 0}` plans a card. `null` returns it to the
+  backlog.
+- Start or complete a sprint only when a member asks you to.
+
 ## Repeating a request
 
 Send a unique `Idempotency-Key` header when you create something. If the connection fails, repeat the same request with

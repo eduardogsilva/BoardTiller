@@ -249,7 +249,7 @@ class Execution:
     def create_card(self, values):
         services.create_card(
             self.actor, self.get_column(values['column']), self.fill(values['title'])[:250],
-            description=self.fill(values.get('text', '')))
+            description=self.fill(values.get('text', '')), sprint=services.get_active_sprint(self.board))
 
     def notify(self, values):
         notify_automation(
@@ -266,11 +266,11 @@ class Execution:
 
     def move_cards(self, values):
         target = self.get_column(values['target'])
-        for card in services.active_cards(self.get_column(values['column']))[:MAX_CARDS]:
+        for card in services.displayed_cards(self.get_column(values['column']))[:MAX_CARDS]:
             services.move_card(self.actor, card, target)
 
     def archive_cards(self, values):
-        for card in services.active_cards(self.get_column(values['column']))[:MAX_CARDS]:
+        for card in services.displayed_cards(self.get_column(values['column']))[:MAX_CARDS]:
             services.archive(self.actor, card)
 
     def email_report(self, cards, values):

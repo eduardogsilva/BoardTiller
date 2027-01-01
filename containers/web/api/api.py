@@ -21,10 +21,11 @@ from api import schemas, serializers
 from api.auth import ApiKeyAuth
 from api.limits import LimitError
 from api.models import IdempotentRequest
-from boards import attachments, services, tables
+from boards import attachments, scrum, services, tables
 from boards.forms import DueFilter
 from boards.models import (
-    Attachment, Board, Card, Checklist, ChecklistItem, Column, Comment, Label, Table, TableColumn, TableRow,
+    Attachment, Board, Card, Checklist, ChecklistItem, Column, Comment, Epic, Label, Sprint, Table, TableColumn,
+    TableRow,
 )
 from boards.queries import filter_cards, with_counts
 from boards.views import send_attachment
@@ -125,6 +126,9 @@ def get_card_values(board, payload):
         if not set(values['assignees']) <= set(users):
             raise ValidationError({'assignees': 'One or more items are not members of this board.'})
         values['assignees'] = [users[uuid] for uuid in set(values['assignees'])]
+    for name, model in (('epic', Epic), ('sprint', Sprint)):
+        if values.get(name):
+            values[name] = select_related_objects(model.objects.filter(board=board), [values[name]], name)[0]
     return values
 
 
@@ -230,11 +234,13 @@ def create_board(request, payload: schemas.BoardIn):
 @api.get('/boards/{uuid}', response={200: schemas.BoardOut, **ERRORS}, tags=['Boards'],
          summary='A board with its columns, cards, labels and members')
 def get_board(request, uuid: UUID, search: str = '', label: UUID = None, assignee: UUID = None,
-              due: DueOption = None):
+              due: DueOption = None, epic: UUID = None):
     board = get_or_404(request, Board, uuid)
     filters = {'search': search, 'due': due or ''}
     if label:
         filters['label'] = select_related_objects(Label.objects.filter(board=board), [label], 'label')[0]
+    if epic:
+        filters['epic'] = select_related_objects(board.epics.all(), [epic], 'epic')[0]
     if assignee:
         users = {user.uuid: user for user in get_board_users(board)}
         if assignee not in users:
@@ -303,6 +309,82 @@ def restore_column(request, uuid: UUID):
             summary='Permanently delete an archived column and its cards')
 def delete_column(request, uuid: UUID):
     services.delete_archived(request.actor, get_or_404(request, Column, uuid))
+    return 204, None
+
+
+# Scrum mode
+
+@api.get('/boards/{uuid}/backlog', response={200: schemas.BacklogOut, **ERRORS}, tags=['Scrum'],
+         summary='Cards of the backlog or of a sprint, by priority')
+def get_backlog(request, uuid: UUID, sprint: UUID = None, offset: int = Query(0, ge=0)):
+    board = get_or_404(request, Board, uuid)
+    found = select_related_objects(board.sprints.all(), [sprint], 'sprint')[0] if sprint else None
+    cards = scrum.get_plan_cards(board, found)
+    page = with_counts(cards).select_related('column__board')[offset:offset + CARDS_PAGE_SIZE]
+    return {'total': cards.count(), 'cards': [serializers.card_summary(request, card) for card in page]}
+
+
+@api.post('/cards/{uuid}/plan', response={200: schemas.CardOut, **ERRORS}, tags=['Scrum'],
+          summary='Move a card to a sprint or to the backlog, and set its priority')
+def plan_card(request, uuid: UUID, payload: schemas.CardPlanIn):
+    card = get_or_404(request, Card, uuid)
+    sprint = get_or_404(request, Sprint, payload.sprint) if payload.sprint else None
+    return serializers.card(request, scrum.plan_card(request.actor, card, sprint, position=payload.position))
+
+
+@api.post('/boards/{uuid}/epics', response={201: schemas.EpicOut, **ERRORS}, tags=['Scrum'], summary='Create an epic')
+def create_epic(request, uuid: UUID, payload: schemas.EpicIn):
+    board = get_or_404(request, Board, uuid)
+    epic = create_once(request, Epic, lambda: scrum.save_epic(
+        request.actor, board, None, payload.name, payload.color))
+    return 201, serializers.epic(epic)
+
+
+@api.patch('/epics/{uuid}', response={200: schemas.EpicOut, **ERRORS}, tags=['Scrum'], summary='Edit an epic')
+def update_epic(request, uuid: UUID, payload: schemas.EpicPatch):
+    epic = get_or_404(request, Epic, uuid)
+    values = {'name': epic.name, 'color': epic.color, **payload.dict(exclude_unset=True)}
+    return serializers.epic(scrum.save_epic(request.actor, epic.board, epic, **values))
+
+
+@api.delete('/epics/{uuid}', response={204: None, **ERRORS}, tags=['Scrum'],
+            summary='Permanently delete an epic and keep its cards')
+def delete_epic(request, uuid: UUID):
+    scrum.delete_epic(request.actor, get_or_404(request, Epic, uuid))
+    return 204, None
+
+
+@api.post('/boards/{uuid}/sprints', response={201: schemas.SprintOut, **ERRORS}, tags=['Scrum'],
+          summary='Plan a sprint')
+def create_sprint(request, uuid: UUID, payload: schemas.SprintIn):
+    board = get_or_404(request, Board, uuid)
+    sprint = create_once(request, Sprint, lambda: scrum.create_sprint(request.actor, board, **payload.dict()))
+    return 201, serializers.sprint(sprint)
+
+
+@api.patch('/sprints/{uuid}', response={200: schemas.SprintOut, **ERRORS}, tags=['Scrum'], summary='Edit a sprint')
+def update_sprint(request, uuid: UUID, payload: schemas.SprintPatch):
+    return serializers.sprint(scrum.update_sprint(
+        request.actor, get_or_404(request, Sprint, uuid), payload.dict(exclude_unset=True)))
+
+
+@api.post('/sprints/{uuid}/start', response={200: schemas.SprintOut, **ERRORS}, tags=['Scrum'],
+          summary='Start a planned sprint')
+def start_sprint(request, uuid: UUID):
+    return serializers.sprint(scrum.start_sprint(request.actor, get_or_404(request, Sprint, uuid)))
+
+
+@api.post('/sprints/{uuid}/complete', response={200: schemas.SprintOut, **ERRORS}, tags=['Scrum'],
+          summary='Complete the active sprint')
+def complete_sprint(request, uuid: UUID, payload: schemas.SprintCompleteIn):
+    target = get_or_404(request, Sprint, payload.target) if payload.target else None
+    return serializers.sprint(scrum.complete_sprint(request.actor, get_or_404(request, Sprint, uuid), target))
+
+
+@api.delete('/sprints/{uuid}', response={204: None, **ERRORS}, tags=['Scrum'],
+            summary='Permanently delete a planned sprint and return its cards to the backlog')
+def delete_sprint(request, uuid: UUID):
+    scrum.delete_sprint(request.actor, get_or_404(request, Sprint, uuid))
     return 204, None
 
 

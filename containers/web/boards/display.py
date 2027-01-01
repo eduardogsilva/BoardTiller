@@ -17,7 +17,7 @@ VIEW_ICONS = [
     (View.BOARD, View.BOARD.label, 'ti-layout-kanban'), (View.LIST, View.LIST.label, 'ti-list'),
     (View.CALENDAR, View.CALENDAR.label, 'ti-calendar'), (View.TIMELINE, View.TIMELINE.label, 'ti-timeline'),
 ]
-FILTER_NAMES = ['q', 'label', 'assignee', 'due']
+FILTER_NAMES = ['q', 'label', 'assignee', 'due', 'epic']
 TIMELINE_WEEKS = 8
 SORTS = {
     'title': (_('Title'), lambda card: card.title.lower()),
@@ -145,13 +145,18 @@ def display_lanes(query, preference, columns, cards):
         users = {user for card in cards for user in card.assignees.all()}
         groups = [{'key': str(user.uuid), 'name': str(user), 'user': user} for user in sorted(users, key=str)]
         empty, field = _('Unassigned'), 'assignees'
+    elif preference.group == Group.EPIC:
+        groups = [{'key': str(epic.uuid), 'name': epic.name, 'color': epic.color} for epic in preference.board.epics.all()]
+        empty, field = _('No epic'), 'epic'
     else:
         groups = [{'key': str(label.uuid), 'name': label.name, 'color': label.color}
                   for label in Label.objects.filter(board=preference.board)]
         empty, field = _('No label'), 'labels'
     found = defaultdict(lambda: defaultdict(list))
     for card in cards:
-        keys = [str(item.uuid) for item in getattr(card, field).all()] or ['none']
+        related = getattr(card, field)
+        items = [related] if field == 'epic' else related.all()
+        keys = [str(item.uuid) for item in items if item] or ['none']
         for key in keys:
             found[key][card.column.uuid].append(card)
     lanes = []

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<a href="{% url 'board_detail' board.uuid %}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ board.name }}</a>
+{% if burndown %}
+<section class="card mb-3">
+  <div class="card-header"><div><h2 class="card-title">{% translate "Burndown" %}: {{ sprint.name }}</h2><p class="card-subtitle mb-0">{% if burndown.unit == 'points' %}{% translate "Points remaining each day" %}{% else %}{% translate "Cards remaining each day" %}{% endif %}</p></div></div>
+  <div class="card-body">
+    <ul class="chart-legend"><li><span class="chart-key-line"></span>{% translate "Remaining" %}</li><li><span class="chart-key-line is-ideal"></span>{% translate "Ideal" %}</li></ul>
+    <div class="chart-scroll"><svg class="chart" viewBox="0 0 {{ burndown.width }} {{ burndown.height }}" role="img" aria-label="{% translate 'Burndown' %}: {{ sprint.name }}">
+      {% for line in burndown.grid %}<line class="chart-grid" x1="{{ burndown.left }}" x2="{{ burndown.right }}" y1="{{ line.y }}" y2="{{ line.y }}"/><text class="chart-text" x="{{ burndown.left }}" dx="-8" y="{{ line.y }}" dy="4" text-anchor="end">{{ line.value }}</text>{% endfor %}
+      {% for day in burndown.labels %}<text class="chart-text" x="{{ day.x }}" y="{{ burndown.height }}" dy="-8" text-anchor="{% if forloop.first %}start{% else %}middle{% endif %}">{{ day.date|date:"j/n" }}</text>{% endfor %}
+      <polyline class="chart-ideal" points="{{ burndown.ideal }}"/>
+      <polyline class="chart-line" points="{{ burndown.line }}"/>
+      {% if burndown.last %}<circle class="chart-dot" cx="{{ burndown.last.x }}" cy="{{ burndown.last.y }}" r="4"/>{% endif %}
+      {% for day in burndown.days %}<g class="chart-hover"><rect x="{{ day.hover_x }}" y="0" width="{{ burndown.hover_width }}" height="{{ burndown.height }}"><title>{{ day.date|date:"SHORT_DATE_FORMAT" }}{% if day.remaining is not None %}: {{ day.remaining }}{% endif %}</title></rect>{% if day.y %}<circle class="chart-dot" cx="{{ day.x }}" cy="{{ day.y }}" r="4"/>{% endif %}</g>{% endfor %}
+    </svg></div>
+    <details><summary>{% translate "View as table" %}</summary>
+      <table class="table table-sm mt-2"><thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Remaining" %}</th><th scope="col">{% translate "Ideal" %}</th></tr></thead><tbody>{% for day in burndown.days %}<tr><td>{{ day.date|date:"SHORT_DATE_FORMAT" }}</td><td>{{ day.remaining|default_if_none:"" }}</td><td>{{ day.ideal|floatformat }}</td></tr>{% endfor %}</tbody></table>
+    </details>
+  </div>
+</section>
+{% endif %}
+{% if velocity %}
+<section class="card mb-3">
+  <div class="card-header"><div><h2 class="card-title">{% translate "Velocity" %}</h2><p class="card-subtitle mb-0">{% if velocity.unit == 'points' %}{% blocktranslate with average=velocity.average %}Average: {{ average }} points completed in each sprint{% endblocktranslate %}{% else %}{% blocktranslate with average=velocity.average %}Average: {{ average }} cards completed in each sprint{% endblocktranslate %}{% endif %}</p></div></div>
+  <div class="card-body">
+    <ul class="chart-legend"><li><span class="chart-key-bar"></span>{% translate "Planned" %}</li><li><span class="chart-key-bar is-completed"></span>{% translate "Completed" %}</li></ul>
+    <div class="chart-scroll"><svg class="chart" viewBox="0 0 {{ velocity.width }} {{ velocity.height }}" role="img" aria-label="{% translate 'Velocity' %}">
+      {% for line in velocity.grid %}<line class="chart-grid" x1="{{ velocity.left }}" x2="{{ velocity.right }}" y1="{{ line.y }}" y2="{{ line.y }}"/><text class="chart-text" x="{{ velocity.left }}" dx="-8" y="{{ line.y }}" dy="4" text-anchor="end">{{ line.value }}</text>{% endfor %}
+      {% for group in velocity.groups %}<g class="chart-hover"><rect x="{{ group.hover_x }}" y="0" width="{{ velocity.hover_width }}" height="{{ velocity.height }}"><title>{{ group.sprint.name }}: {{ group.completed }}/{{ group.planned }}</title></rect>{% for bar in group.bars %}<rect class="chart-bar is-{{ bar.kind }}" x="{{ bar.x }}" y="{{ bar.y }}" width="{{ velocity.bar }}" height="{{ bar.height }}" rx="2"/>{% if bar.kind == 'completed' %}<text class="chart-text is-value" x="{{ bar.label_x }}" y="{{ bar.label_y }}" text-anchor="middle">{{ bar.value }}</text>{% endif %}{% endfor %}<text class="chart-text" x="{{ group.center }}" y="{{ velocity.height }}" dy="-8" text-anchor="middle">{{ group.sprint.name|truncatechars:12 }}</text></g>{% endfor %}
+    </svg></div>
+  </div>
+</section>
+{% endif %}
+{% if page.object_list %}
+<section class="card">
+  <div class="card-header"><h2 class="card-title">{% translate "Sprints" %}</h2></div>
+  <div class="list-group list-group-flush">
+    {% for item in page %}<a href="?sprint={{ item.uuid }}" class="list-group-item list-group-item-action{% if item == sprint %} active{% endif %}"><strong>{{ item.name }}</strong>{% if item.status == 'active' %} <span class="badge bg-green-lt">{% translate "Active" %}</span>{% endif %}<span class="d-block text-secondary small">{{ item.start_date|date:"SHORT_DATE_FORMAT" }} - {{ item.end_date|date:"SHORT_DATE_FORMAT" }}{% if item.status == 'completed' %} | {% blocktranslate with completed=item.cards_completed total=item.cards_planned %}{{ completed }} cards completed, {{ total }} planned{% endblocktranslate %}{% if item.points_planned %} | {% blocktranslate with completed=item.points_completed total=item.points_planned %}{{ completed }} points completed, {{ total }} planned{% endblocktranslate %}{% endif %}{% endif %}</span></a>{% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+</section>
+{% else %}<div class="card">{% include "includes/empty.html" with title=_("No sprints yet") text=_("The report displays the progress of the sprints after the first one starts.") %}</div>{% endif %}
+{% endblock %}

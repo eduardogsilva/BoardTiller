@@ -4,7 +4,7 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
-from boards.models import BoardBackground, TableColumn
+from boards.models import Board, BoardBackground, Card, Sprint, TableColumn
 from core.colors import COLOR_CHOICES
 
 Color = Literal[tuple(value for value, label in COLOR_CHOICES)]
@@ -57,6 +57,29 @@ class ColumnOut(Schema):
     archived: bool
 
 
+CardType = Literal[tuple(Card.Type.values)]
+Points = Literal[tuple(Card.POINTS)]
+
+
+class EpicOut(Schema):
+    uuid: UUID
+    name: str
+    color: Color
+
+
+class SprintOut(Schema):
+    uuid: UUID
+    name: str
+    goal: str
+    start_date: date
+    end_date: date
+    status: Literal[tuple(Sprint.Status.values)]
+    points_planned: int = Field(description='Saved when the sprint starts.')
+    points_completed: int = Field(description='Saved when the sprint is completed.')
+    cards_planned: int
+    cards_completed: int
+
+
 class CardSummaryOut(Schema):
     uuid: UUID
     title: str
@@ -68,6 +91,10 @@ class CardSummaryOut(Schema):
     completed: bool
     archived: bool
     entered_column_at: datetime
+    type: CardType = Field(description='For boards in Scrum mode, as the three next fields.')
+    points: Points | None
+    epic_uuid: UUID | None
+    sprint_uuid: UUID | None = Field(description='null means the backlog.')
     labels: list[LabelOut]
     assignees: list[MemberOut]
     version: int = Field(description='Send this value when updating the card.')
@@ -188,6 +215,7 @@ class BoardSummaryOut(Schema):
     name: str
     description: str
     color: Color
+    mode: Literal[tuple(Board.Mode.values)] = Field(description='Chosen by people in the interface. Read only.')
     background: BackgroundOut | None = Field(description='Chosen by people in the interface. Read only.')
     organization: OrganizationOut
     role: Role = Field(description='What you can do in this board.')
@@ -199,9 +227,16 @@ class BoardColumnOut(ColumnOut):
 
 
 class BoardOut(BoardSummaryOut):
-    columns: list[BoardColumnOut]
+    columns: list[BoardColumnOut] = Field(description='In Scrum mode, only with the cards of the active sprint.')
     labels: list[LabelOut]
+    epics: list[EpicOut]
+    sprints: list[SprintOut] = Field(description='The active and planned ones.')
     members: list[BoardMemberOut]
+
+
+class BacklogOut(Schema):
+    total: int
+    cards: list[CardSummaryOut] = Field(description='In order of priority.')
 
 
 class ArchivedOut(Schema):
@@ -283,6 +318,10 @@ class CardIn(Schema):
     due_date: date | None = None
     labels: list[UUID] = []
     assignees: list[UUID] = Field([], description='Members of the board.')
+    type: CardType = 'task'
+    points: Points | None = None
+    epic: UUID | None = None
+    sprint: UUID | None = Field(None, description='In Scrum mode, a card without a sprint is in the backlog.')
     position: int | None = Field(None, ge=0, description='Counted from 0. The default is the end of the column.')
 
 
@@ -295,6 +334,44 @@ class CardPatch(Schema):
     completed: bool = None
     labels: list[UUID] = Field(None, description='Replaces all labels.')
     assignees: list[UUID] = Field(None, description='Replaces all assignees.')
+    type: CardType = None
+    points: Points | None = None
+    epic: UUID | None = None
+    sprint: UUID | None = Field(None, description='null moves the card to the backlog.')
+
+
+class CardPlanIn(Schema):
+    sprint: UUID | None = Field(description='null means the backlog.')
+    position: int | None = Field(None, ge=0, description='Counted from 0. The default is the end.')
+
+
+class EpicIn(Schema):
+    name: str
+    color: Color = 'teal'
+
+
+class EpicPatch(Schema):
+    name: str = None
+    color: Color = None
+
+
+class SprintIn(Schema):
+    name: str
+    goal: str = ''
+    start_date: date
+    end_date: date
+
+
+class SprintPatch(Schema):
+    name: str = None
+    goal: str = None
+    start_date: date = None
+    end_date: date = None
+
+
+class SprintCompleteIn(Schema):
+    target: UUID | None = Field(None, description='Planned sprint that receives the unfinished cards. The default is the '
+                                                  'backlog.')
 
 
 class CardMoveIn(Schema):

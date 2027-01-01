@@ -16,6 +16,9 @@ OBJECT_TYPES = {
     'column': gettext_lazy('column'),
     'card': gettext_lazy('card'),
     'label': gettext_lazy('label'),
+    'epic': gettext_lazy('epic'),
+    'sprint': gettext_lazy('sprint'),
+    'automation': gettext_lazy('automation'),
     'checklist': gettext_lazy('checklist'),
     'checklistitem': gettext_lazy('checklist item'),
     'comment': gettext_lazy('comment'),
@@ -35,6 +38,8 @@ NAMED_OBJECTS = {
     'column': gettext_lazy('the column'),
     'card': gettext_lazy('the card'),
     'label': gettext_lazy('the label'),
+    'epic': gettext_lazy('the epic'),
+    'sprint': gettext_lazy('the sprint'),
     'checklist': gettext_lazy('the checklist'),
 }
 # Their sentences mention the card that contains them.
@@ -51,6 +56,8 @@ ACTIONS = {
     'deleted': gettext_lazy('Deleted'),
     'shared': gettext_lazy('Shared'),
     'unshared': gettext_lazy('Removed access'),
+    'started': gettext_lazy('Started'),
+    'completed': gettext_lazy('Completed'),
     'revoked': gettext_lazy('Revoked'),
     'connected': gettext_lazy('Connected'),
     'invited': gettext_lazy('Invited'),
@@ -201,6 +208,8 @@ def describe(entry, values=None):
         'reordered': _('reordered %(object)s "%(name)s"'),
         'archived': _('archived %(object)s "%(name)s"'),
         'restored': _('restored %(object)s "%(name)s"'),
+        'started': _('started %(object)s "%(name)s"'),
+        'completed': _('completed %(object)s "%(name)s"'),
         'revoked': _('revoked %(object)s "%(name)s"'),
         'connected': _('connected %(object)s "%(name)s"'),
     }.get(entry.action, _('deleted %(object)s "%(name)s"')) % values

@@ -1,0 +1,1 @@
+{% load i18n %}<i class="ti {% if card.type == 'story' %}ti-book-2 text-green{% elif card.type == 'bug' %}ti-bug text-red{% else %}ti-square-check text-blue{% endif %} me-1" title="{{ card.get_type_display }}" aria-hidden="true"></i><span class="visually-hidden">{{ card.get_type_display }}</span>

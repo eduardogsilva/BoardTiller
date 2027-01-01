@@ -1,9 +1,11 @@
 {% load i18n core_tags %}<a href="{% url 'card_detail' card.uuid %}" class="card-tile{% if card.completed %} card-tile-completed{% endif %}" id="card-{{ card.uuid }}{% if lane %}-{{ lane.key }}{% endif %}" data-uuid="{{ card.uuid }}" data-move-url="{% url 'card_move' card.uuid %}" data-dialog draggable="false">
   {% table_tile card as table %}
   {% if card.labels.all %}<span class="card-tile-labels">{% for label in card.labels.all %}<span class="badge label-badge color-solid color-{{ label.color }}">{{ label.name }}</span>{% endfor %}</span>{% endif %}
-  <span class="card-tile-title">{% if card.completed %}<i class="ti ti-circle-check-filled text-success me-1" aria-hidden="true"></i><span class="visually-hidden">{% translate "Completed" %}</span>{% endif %}{{ card.title }}</span>
-  {% if board.shows_column_age and not card.completed or table or card.due_date or card.description or card.attachments_total or card.items_total or card.comments_total or card.assignees.all %}
+  {% if board.is_scrum and card.epic %}<span class="card-tile-epic"><span class="color-dot color-solid color-{{ card.epic.color }}"></span>{{ card.epic.name }}</span>{% endif %}
+  <span class="card-tile-title">{% if board.is_scrum %}{% include "scrum/includes/type_icon.html" %}{% endif %}{% if card.completed %}<i class="ti ti-circle-check-filled text-success me-1" aria-hidden="true"></i><span class="visually-hidden">{% translate "Completed" %}</span>{% endif %}{{ card.title }}</span>
+  {% if board.is_scrum and card.points or board.shows_column_age and not card.completed or table or card.due_date or card.description or card.attachments_total or card.items_total or card.comments_total or card.assignees.all %}
   <span class="card-tile-meta">
+    {% if board.is_scrum and card.points %}{% include "scrum/includes/points.html" with points=card.points %}{% endif %}
     {% if card.due_date %}<span class="due due-{{ card.due_status }}"><i class="ti ti-calendar" aria-hidden="true"></i><span class="visually-hidden">{% if card.due_status == 'overdue' %}{% translate "Overdue" %}{% else %}{% translate "Due date" %}{% endif %}</span> {{ card.due_date|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}
     {% if board.shows_column_age and not card.completed %}<span title="{% translate 'Time in column' %}"><i class="ti ti-hourglass" aria-hidden="true"></i><span class="visually-hidden">{% translate "Time in column" %}</span> {% blocktranslate count days=card.days_in_column %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</span>{% endif %}
     {% if card.description %}<span title="{% translate 'Has a description' %}"><i class="ti ti-align-left" aria-hidden="true"></i><span class="visually-hidden">{% translate "Has a description" %}</span></span>{% endif %}

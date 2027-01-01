@@ -48,7 +48,7 @@ def add_links(user, entries):
         entry.object_url = {
             'organization': organization_url, 'assistant': assistant_url, 'apikey': assistant_url,
             'connection': assistant_url,
-            'board': entry.board_url, 'label': entry.board_url,
+            'board': entry.board_url, 'label': entry.board_url, 'epic': entry.board_url, 'sprint': entry.board_url,
             'column': f'{entry.board_url}#column-{entry.object_uuid}' if entry.board_url else '',
         }.get(entry.object_type, '')
     return entries

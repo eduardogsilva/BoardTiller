@@ -12,7 +12,7 @@ from django.utils.translation import gettext_lazy as _
 
 from activity.models import ActivityEntry
 from activity.services import build_change, describe_fields, display_value, record, set_fields
-from boards.models import Board, BoardBackground, Card, Checklist, ChecklistItem, Column, Comment, Label
+from boards.models import Board, BoardBackground, Card, Checklist, ChecklistItem, Column, Comment, Label, Sprint
 from core.colors import SUGGESTION_ORDER
 from core.exceptions import ConflictError
 from core.permissions import (
@@ -22,6 +22,7 @@ from tenancy.access import require_actor_permission, require_permission, user_ca
 from tenancy.services import get_board_users, remove_lost_assignees
 
 BOARD_FIELDS = ['name', 'description', 'color']
+SCRUM_FIELDS = ['type', 'points', 'epic', 'sprint']
 CARD_FIELDS = ['title', 'description', 'start_date', 'due_date', 'completed', 'labels', 'assignees']
 
 
@@ -55,20 +56,24 @@ def save_values(actor, target, permission, values):
     return target
 
 
-def next_position(queryset):
-    highest = queryset.aggregate(highest=Max('position'))['highest']
+def next_position(queryset, field='position'):
+    highest = queryset.aggregate(highest=Max(field))['highest']
     return 0 if highest is None else highest + 1
 
 
-def place(target, siblings, position):
+def place(target, siblings, position, field='position'):
     """Puts the object at a position (counted from 0, or None for the end) and renumbers its siblings."""
     ordered = [sibling for sibling in siblings if sibling.pk != target.pk]
     position = len(ordered) if position is None else max(0, min(position, len(ordered)))
     ordered.insert(position, target)
     for index, sibling in enumerate(ordered):
-        if sibling.position != index:
-            sibling.position = index
-            type(sibling).objects.filter(uuid=sibling.uuid).update(position=index, updated=timezone.now())
+        if getattr(sibling, field) != index:
+            setattr(sibling, field, index)
+            type(sibling).objects.filter(uuid=sibling.uuid).update(**{field: index}, updated=timezone.now())
+
+
+def get_card_fields(board):
+    return CARD_FIELDS + SCRUM_FIELDS if board.is_scrum else CARD_FIELDS
 
 
 # Boards
@@ -156,12 +161,6 @@ def set_glass(actor, board, has_glass):
         record(actor, 'updated', board, BOARDS_MANAGE, changes)
 
 
-@transaction.atomic
-def set_functions(actor, board, values):
-    begin(actor, BOARDS_MANAGE, board)
-    return save_values(actor, board, BOARDS_MANAGE, values)
-
-
 # Columns
 
 def active_columns(board):
@@ -197,6 +196,16 @@ def move_column(actor, column, position=None, before=None):
 
 # Cards
 
+def get_active_sprint(board):
+    return board.sprints.filter(status=Sprint.Status.ACTIVE).first() if board.is_scrum else None
+
+
+def displayed_cards(column):
+    """The cards of a column that appear on the board. In Scrum mode, only those of the active sprint."""
+    cards = active_cards(column)
+    return cards.filter(sprint__status=Sprint.Status.ACTIVE) if column.board.is_scrum else cards
+
+
 def active_cards(column):
     return Card.objects.filter(column=column, archived_at=None)
 
@@ -223,6 +232,13 @@ def check_card_relations(board, values):
         raise ValidationError({'labels': _('Select labels of this board.')})
     if 'assignees' in values and not set(values['assignees']) <= set(get_board_users(board)):
         raise ValidationError({'assignees': _('Select people or assistants with access to this board.')})
+    if values.get('epic') and values['epic'].board != board:
+        raise ValidationError({'epic': _('Select an epic of this board.')})
+    if sprint := values.get('sprint'):
+        if sprint.board != board:
+            raise ValidationError({'sprint': _('Select a sprint of this board.')})
+        if sprint.status == Sprint.Status.COMPLETED:
+            raise ValidationError({'sprint': _('This sprint is already completed.')})
 
 
 @transaction.atomic
@@ -233,14 +249,15 @@ def create_card(actor, column, title, position=None, **values):
     labels = values.pop('labels', [])
     assignees = values.pop('assignees', [])
     card = Card(
-        tenant=column.tenant, column=column, title=title, position=next_position(active_cards(column)), **values)
+        tenant=column.tenant, column=column, title=title, position=next_position(active_cards(column)),
+        rank=next_position(Card.objects.filter(column__board=column.board), 'rank'), **values)
     card.full_clean()
     card.save()
     card.labels.set(labels)
     card.assignees.set(assignees)
     if position is not None:
         place(card, list(active_cards(column)), position)
-    changes = describe_fields(card, ['column', *CARD_FIELDS], 'after')
+    changes = describe_fields(card, ['column', *get_card_fields(column.board)], 'after')
     record(actor, 'created', card, CARDS_MANAGE, [change for change in changes if change['after'] != 'No'],
            added_labels=labels, added_assignees=assignees)
     return card
@@ -286,6 +303,12 @@ def move_card(actor, card, column, position=None, before=None):
         raise ValidationError({'column': _('Select a column of the same board.')})
     require_active(column)
     siblings = list(active_cards(column))
+    if position is not None:
+        # The position counts only the cards that appear on the board.
+        displayed = [sibling.uuid for sibling in displayed_cards(column) if sibling != card]
+        if position < len(displayed):
+            before = displayed[position]
+        position = None
     position = get_position(siblings, card, position, before)
     if column != card.column:
         from_column = card.column
@@ -353,10 +376,10 @@ def delete_archived(actor, target):
         raise ValidationError(_('Archive the item before deleting it.'))
     if isinstance(target, Column):
         for card in target.cards.all():
-            record(actor, 'deleted', card, COLUMNS_MANAGE, describe_fields(card, CARD_FIELDS, 'before'))
+            record(actor, 'deleted', card, COLUMNS_MANAGE, describe_fields(card, get_card_fields(card.scope_board), 'before'))
         fields = ['name']
     else:
-        fields = CARD_FIELDS
+        fields = get_card_fields(target.scope_board)
     record(actor, 'deleted', target, target.manage_permission, describe_fields(target, fields, 'before'))
     target.delete()
 

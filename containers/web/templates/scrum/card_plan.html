@@ -1,0 +1,21 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" action="{% url 'card_plan' card.uuid %}">
+  {% csrf_token %}
+  <p class="text-break"><strong>{{ card.title }}</strong></p>
+  <div class="row g-2 mb-3">
+    <div class="col-12 col-sm-6">
+      <label class="form-label" for="plan-sprint">{% translate "Sprint" %}</label>
+      <select name="sprint" id="plan-sprint" class="form-select"><option value="">{% translate "Backlog" %}</option>{% for sprint in sprints %}<option value="{{ sprint.uuid }}"{% if sprint == card.sprint %} selected{% endif %}>{{ sprint.name }}</option>{% endfor %}</select>
+    </div>
+    <div class="col-12 col-sm-6">
+      <label class="form-label" for="plan-placement">{% translate "Position" %}</label>
+      <select name="placement" id="plan-placement" class="form-select"><option value="top">{% translate "Top" %}</option><option value="bottom" selected>{% translate "Bottom" %}</option></select>
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary">{% translate "Move" %}</button>
+  <a href="{{ back_url }}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>
+</form>
+{% endblock %}

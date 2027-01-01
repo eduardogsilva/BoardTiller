@@ -174,6 +174,17 @@ TOOLS = {tool.name: tool for tool in [
     Tool(endpoints.create_table_rows, 'Adds one or more rows to a table, with the values by column name.', 'table'),
     Tool(endpoints.update_table_row, 'Changes the cells sent and keeps the others.', 'row'),
     Tool(endpoints.delete_table_row, 'Permanently deletes a table row.', 'row'),
+    Tool(endpoints.get_backlog, 'In a board in Scrum mode, the cards of the backlog, or of the sprint sent, by '
+                                'priority. Up to 100 for each call; use offset for the next ones.', 'board'),
+    Tool(endpoints.plan_card, 'Moves a card to a sprint or to the backlog, and sets its priority.', 'card'),
+    Tool(endpoints.create_epic, 'Creates an epic, which groups the cards of a larger goal.', 'board'),
+    Tool(endpoints.update_epic, 'Changes the name or color of an epic.', 'epic'),
+    Tool(endpoints.create_sprint, 'Plans a sprint in a board in Scrum mode.', 'board'),
+    Tool(endpoints.update_sprint, 'Changes the name, goal or dates of a sprint.', 'sprint'),
+    Tool(endpoints.start_sprint, 'Starts a planned sprint. A board has one active sprint at a time. Only when asked '
+                                 'to.', 'sprint'),
+    Tool(endpoints.complete_sprint, 'Completes the active sprint and moves its unfinished cards. Only when asked to.',
+         'sprint'),
     Tool(endpoints.create_attachment, 'Attaches a small file to a card, with its content in Base64.', 'card'),
     Tool(endpoints.read_attachment, 'The content of a text attachment, such as Markdown, CSV or JSON.', 'attachment'),
     Tool(endpoints.delete_attachment, 'Permanently deletes an attachment.', 'attachment'),
