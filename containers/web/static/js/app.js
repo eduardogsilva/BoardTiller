@@ -213,6 +213,29 @@
         }
     }
 
+    // After a search, the first column with results is displayed. On phones, it may be outside the screen.
+
+    var shownResults = '';
+
+    function showColumn(id) {
+        var column = document.getElementById(id);
+        if (column) {
+            column.scrollIntoView({block: 'nearest', inline: 'center', behavior: 'smooth'});
+        }
+    }
+
+    function syncFilterResults() {
+        var results = document.querySelector('[data-filter-results]');
+        var key = results ? results.dataset.filterResults : '';
+        if (key !== shownResults) {
+            shownResults = key;
+            var first = results && results.querySelector('[data-show-column]');
+            if (first) {
+                showColumn(first.dataset.showColumn);
+            }
+        }
+    }
+
     // Texts edited in place.
 
     function setEditing(container, isEditing) {
@@ -1120,6 +1143,7 @@
         setupInstallButton();
         syncActivityPanel();
         syncFilters();
+        syncFilterResults();
         syncTables();
         syncColumnType();
         syncBell();
@@ -1172,6 +1196,10 @@
             toggleActivityPanel(!document.body.classList.contains('activity-open'));
         } else if (event.target.closest('#activity-close')) {
             toggleActivityPanel(false);
+        }
+        var found = event.target.closest('[data-show-column]');
+        if (found) {
+            showColumn(found.dataset.showColumn);
         }
         if (event.target.closest('#filter-button')) {
             toggleFilters();

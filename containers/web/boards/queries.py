@@ -1,11 +1,13 @@
 from datetime import timedelta
 
-from django.db.models import Count, OuterRef, Prefetch, Q, Subquery
-from django.db.models.functions import Coalesce
+from django.db.models import Count, Exists, F, Func, OuterRef, Prefetch, Q, Subquery, TextField, Value
+from django.db.models.functions import Cast, Coalesce
 from django.utils import timezone
 
 from boards.forms import DueFilter
-from boards.models import Attachment, Card, ChecklistItem, Column, Comment, Sprint
+from boards.models import Attachment, Card, ChecklistItem, Column, Comment, Sprint, TableRow
+
+MAX_SEARCH_WORDS = 10
 
 
 def count_subquery(queryset):
@@ -22,9 +24,25 @@ def with_counts(cards):
     ).select_related('table', 'epic', 'sprint').prefetch_related('labels', 'assignees', 'table__columns')
 
 
+def search_cards(cards, search):
+    """The cards with all the words, in any order and in any of their texts. Accents make no difference."""
+    cells = Func(F('values'), Value('$.*'), function='jsonb_path_query_array')
+    related = [
+        (Comment.objects.filter(card=OuterRef('pk')), 'text'),
+        (ChecklistItem.objects.filter(checklist__card=OuterRef('pk')), 'text'),
+        (TableRow.objects.filter(table__card=OuterRef('pk')).annotate(cells=Cast(cells, TextField())), 'cells'),
+    ]
+    for word in search.split()[:MAX_SEARCH_WORDS]:
+        found = Q(title__unaccent__icontains=word) | Q(description__unaccent__icontains=word)
+        for queryset, field in related:
+            found |= Q(Exists(queryset.filter(**{f'{field}__unaccent__icontains': word})))
+        cards = cards.filter(found)
+    return cards
+
+
 def filter_cards(cards, search='', label=None, assignee=None, due='', epic=None):
     if search:
-        cards = cards.filter(Q(title__icontains=search) | Q(description__icontains=search))
+        cards = search_cards(cards, search)
     if label:
         cards = cards.filter(labels=label)
     if assignee:

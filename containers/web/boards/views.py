@@ -30,7 +30,7 @@ from boards.forms import (
 from boards.models import (
     Attachment, Board, BoardBackground, BoardPreference, Card, Checklist, ChecklistItem, Column, Comment, Label,
 )
-from boards.queries import get_columns, with_counts
+from boards.queries import filter_cards, get_columns, with_counts
 from boards.table_display import display_table, select_sort
 from boards.versions import compare, get_versions
 from core.actor import Actor
@@ -124,6 +124,17 @@ def get_notice(request, auto_refresh, entries):
     return _('%(count)d changes by %(names)s.') % {'count': len(recent), 'names': names}
 
 
+def get_filters(board, values, users):
+    """The form of the filters and the values that select the cards."""
+    form = BoardFilterForm(values or None, board=board, users=users)
+    if not form.is_valid():
+        return form, {}
+    values = form.cleaned_data
+    return form, {
+        'search': values['q'], 'label': values['label'], 'assignee': values['assignee'], 'due': values['due'],
+        'epic': values.get('epic')}
+
+
 @login_required
 def board_detail(request, board_uuid):
     board = get_board(request, board_uuid)
@@ -132,13 +143,7 @@ def board_detail(request, board_uuid):
     if auto_refresh.is_unchanged:
         return HttpResponse(status=204)
     members = get_members(board)
-    form = BoardFilterForm(request.GET or None, board=board, users=[member['user'] for member in members])
-    filters = {}
-    if form.is_valid():
-        values = form.cleaned_data
-        filters = {
-            'search': values['q'], 'label': values['label'], 'assignee': values['assignee'], 'due': values['due'],
-            'epic': values.get('epic')}
+    form, filters = get_filters(board, request.GET, [member['user'] for member in members])
     entries = ActivityEntry.objects.filter(board_uuid=board.uuid).exclude(permission=MEMBERS_MANAGE)
     background = BoardBackground.objects.accessible_by(request.user).filter(board=board).first()
     preference = get_preference(request.user, board)
@@ -157,6 +162,8 @@ def board_detail(request, board_uuid):
         'preference': preference, 'views': VIEW_ICONS, 'groups': groups,
         'sprint': services.get_active_sprint(board),
         'filter_form': form, 'is_filtered': any(filters.values()),
+        'matches': [column for column in columns if column.active_cards] if any(filters.values()) else [],
+        'matches_total': sum(len(column.active_cards) for column in columns),
         'can_manage': user_can(request.user, BOARDS_MANAGE, board),
         'can_share': user_can(request.user, MEMBERS_MANAGE, board),
         'can_edit_columns': user_can(request.user, COLUMNS_MANAGE, board),
@@ -412,9 +419,15 @@ def card_create(request, column_uuid):
     column = Column.objects.get_accessible_or_404(request.user, uuid=column_uuid)
     board = column.board
     # In Scrum mode, the board displays only the active sprint.
-    run(request, services.create_card, column, request.POST.get('title', '').strip(),
-        sprint=services.get_active_sprint(board))
-    return redirect_to_board(request, board)
+    saved = run(request, services.create_card, column, request.POST.get('title', '').strip(),
+                sprint=services.get_active_sprint(board))
+    response = redirect_to_board(request, board)
+    filters = get_filters(board, QueryDict(urlsplit(response.url).query), get_board_users(board))[1]
+    if saved and any(filters.values()):
+        card = column.cards.order_by('created').last()
+        if not filter_cards(Card.objects.filter(uuid=card.uuid), **filters).exists():
+            messages.success(request, _('Card added. The current filters hide it.'))
+    return response
 
 
 @login_required

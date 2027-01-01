@@ -72,5 +72,11 @@
       {% if is_filtered %}<a href="{% url 'board_detail' board.uuid %}" class="btn btn-ghost-secondary">{% translate "Clear" %}</a>{% endif %}
     </div>
   </div>
-  {% if is_filtered %}<p class="text-secondary mt-2 mb-0">{% translate "Showing only the cards that match the filters." %}</p>{% endif %}
+  {% if is_filtered %}
+  <p class="mt-2 mb-0 filter-results" role="status" data-filter-results="{{ request.GET.urlencode }}">
+    {% if matches %}<strong>{% blocktranslate count total=matches_total %}{{ total }} card found{% plural %}{{ total }} cards found{% endblocktranslate %}</strong>
+    {% if preference.view == 'board' and not preference.group %}{% for column in matches %}<button type="button" class="btn btn-sm" data-show-column="column-{{ column.uuid }}">{{ column.name }} ({{ column.active_cards|length }})</button>{% endfor %}{% endif %}
+    {% else %}<strong>{% translate "No cards found" %}</strong>{% endif %}
+  </p>
+  {% endif %}
 </form>

@@ -2939,3 +2939,21 @@ button.avatar:focus-visible,
 #new-checklist:not([open]) {
     display: inline-block;
 }
+
+.filter-results {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.filter-results .btn {
+    min-height: 2.25rem;
+}
+
+/* On a board, messages also stay below its bar. */
+@media (min-width: 992px) {
+    body:has(.board-bar) .toast-container {
+        top: calc(7rem + env(safe-area-inset-top));
+    }
+}
