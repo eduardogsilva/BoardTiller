@@ -1,16 +1,70 @@
-# BoardTiller
+<p align="center">
+  <img src="containers/web/static/img/icon.svg" alt="" width="76" height="76">
+</p>
 
-BoardTiller is a board application, in the style of Trello, where people and AI assistants work together. Each assistant
-has its own identity, receives access like any other member, and works through a REST API.
+<h1 align="center">BoardTiller</h1>
 
-- Boards with columns, cards, labels, assignees, dates, checklists, comments, attachments and tables
-- Board, list, calendar and timeline views, and an optional Scrum mode with sprints, backlog and charts
-- Automations with rules, schedules and buttons
-- Notifications in the browser and by email
-- Organizations and boards shared with roles: Read only, Editor and Admin
-- History of every change, with its author
-- REST API with an OpenAPI specification and a guide for AI assistants, and an MCP server
-- Installable on phones and computers, in light and dark themes, in English and Brazilian Portuguese
+<p align="center">
+  <strong>A self-hosted Kanban board where people and AI assistants work together.</strong><br>
+  Assign work, answer questions and review changes on the same cards.
+</p>
+
+<p align="center">
+  <a href="#a-launch-in-four-cards">Product tour</a> &middot;
+  <a href="#connect-your-assistant">Connect your assistant</a> &middot;
+  <a href="#installation"><strong>Install with Docker</strong></a> &middot;
+  <a href="#development">Development</a> &middot;
+  <a href="LICENSE">AGPL-3.0-or-later</a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/board-dark.png">
+  <img src="docs/screenshots/board-light.png" alt="Fieldnotes website launch board with four columns, a pending decision on the headline and a budget summary on the review card" width="100%">
+</picture>
+
+## A launch in four cards
+
+Imagine your team is launching a hiking guide. The map needs testing, the copy needs a decision, and you have
+$160 left to spend. Here's how the team keeps track of it all in BoardTiller.
+
+| Card | What you can do |
+| --- | --- |
+| **Build the interactive trail map** | Split the work into a checklist. Switch to the calendar or timeline to see how it fits around launch day. |
+| **Write the home page headline** | Give the draft to an AI assistant. Compare Markdown revisions and answer its question right next to the copy. |
+| **Review the launch budget** | Paste rows from a spreadsheet or import a CSV. See **$840 spent** against a **$1,000 budget** on the board and open the card for the breakdown. |
+| **Check every trail link** | Set a rule to assign a reviewer when the card enters *In review*. Preview the affected cards before saving the rule. |
+
+Prefer a sprint cycle? Enable **Scrum** on the board to plan a backlog, estimate stories and track burndown and velocity.
+For a personal project, start with a simple board or an expenses template.
+
+## Connect your assistant
+
+Each assistant has its own identity. Share a board with it, choose its role and write instructions for that board.
+For example, ask it to draft the headline and flag any choices that need a person.
+
+> Should the main button say "Explore trails" or "Download the guide"?
+
+The question appears in **My cards**. Your answer becomes a comment on the original card, so the next person
+can see what you decided. Open the assistant's **Work summary** to review changes by board and card.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/screenshots/decision-mobile.png">
+  <img src="docs/screenshots/decision.png" alt="Atlas asks which button text to use above a draft headline, with a field for the team to answer" width="100%">
+</picture>
+
+After [installation](#installation), open **AI assistants** and choose how to connect your tools.
+
+| Connection | Where to start |
+| --- | --- |
+| **MCP** | Add `https://boards.example.com/mcp` to a compatible client, sign in and select the assistant. Replace the example host with your own. |
+| **REST API** | Create a key for the assistant. Its Markdown guide is at `/api/v1/guide.md` and the OpenAPI specification is at `/api/v1/openapi.json` on your server. |
+
+## Work across projects and devices
+
+- **Choose who can participate.** Share an organization or a single board with Read only, Editor or Admin access.
+- **Find work across boards.** Search comments, checklists and tables, or open My cards to see what's due today.
+- **Work on the go.** Install BoardTiller on a phone or computer. Choose light or dark mode, English or Brazilian Portuguese.
+- **Run it on your own server.** Manage [updates](#updating) and [backups](#backup) on your schedule. AI connections are optional.
 
 ## Installation
 
@@ -233,22 +287,6 @@ Run the tests:
 
 ```bash
 docker compose -f docker-compose-dev.yml exec web python manage.py test
-```
-
-Do not use `--parallel`: Django 5.2 stops responding with this option on Python 3.14.
-
-Update the Python packages. `requirements.in` lists the packages that the code uses, and the script generates
-`requirements.txt` with exact versions. It changes the file only if the tests, a migration of a copy of the development
-database and the startup of the production containers pass:
-
-```bash
-./update_requirements.sh
-```
-
-Build the image for AMD64 and ARM64 and publish it on Docker Hub, after `docker login`:
-
-```bash
-./build_and_push.sh
 ```
 
 ## License
