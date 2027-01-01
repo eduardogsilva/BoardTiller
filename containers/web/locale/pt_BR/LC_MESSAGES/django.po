@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 10:29-0300\n"
+"POT-Creation-Date: 2027-01-01 10:31-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -3973,7 +3973,7 @@ msgstr "Anterior"
 
 #: templates/boards/background.html:53
 #: templates/boards/includes/period_bar.html:5
-#: templates/boards/includes/timeline_bar.html:27
+#: templates/boards/includes/timeline_bar.html:30
 #: templates/includes/pagination.html:5
 msgid "Next"
 msgstr "Próxima"
@@ -4420,9 +4420,21 @@ msgstr "Período"
 msgid "Date and position"
 msgstr "Data e posição"
 
-#: templates/boards/includes/timeline_bar.html:23
-msgid "Position on the screen"
-msgstr "Posição na tela"
+#: templates/boards/includes/timeline_bar.html:24
+msgid "Date position"
+msgstr "Posição da data"
+
+#: templates/boards/includes/timeline_bar.html:25
+msgid ""
+"Move left to show more days after the date, or right to show more days "
+"before it."
+msgstr ""
+"Mova para a esquerda para ver mais dias depois da data, ou para a direita "
+"para ver mais dias antes dela."
+
+#: templates/boards/includes/timeline_bar.html:25
+msgid "Help"
+msgstr "Ajuda"
 
 #: templates/boards/includes/timeline_view.html:9
 msgid "Selected date"

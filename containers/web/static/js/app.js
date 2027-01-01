@@ -1229,8 +1229,28 @@
     window.addEventListener('appinstalled', setupInstallButton);
     darkQuery.addEventListener('change', applyTheme);
 
+    /* Attached to the body once. It opens with the mouse, the keyboard and touch. */
+    function setupHelp() {
+        new bootstrap.Tooltip(document.body, {
+            selector: '[data-help]', trigger: 'hover focus', placement: 'top',
+            title: function () {
+                return this.dataset.help;
+            },
+        });
+        // On touch screens, the focus does not always leave the button.
+        document.addEventListener('pointerdown', function (event) {
+            document.querySelectorAll('[data-help][aria-describedby]').forEach(function (button) {
+                var tooltip = bootstrap.Tooltip.getInstance(button);
+                if (tooltip && !button.contains(event.target)) {
+                    tooltip.hide();
+                }
+            });
+        });
+    }
+
     function start() {
         setupContent();
+        setupHelp();
         document.fonts.ready.then(placeTimelineTitles);
         setupServiceWorker();
         setupNotifications();

@@ -2193,6 +2193,26 @@ main:has(.card-view) {
     padding: 1rem;
 }
 
+.help-button,
+.help-button:hover,
+.help-button:focus,
+.help-button:active {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-color: transparent !important;
+    background: transparent !important;
+    color: var(--tblr-secondary) !important;
+}
+
+.help-button:hover,
+.help-button:focus {
+    color: var(--tblr-primary) !important;
+}
+
+.tooltip.show {
+    opacity: 1;
+}
+
 .timeline-position .form-range {
     height: 2.75rem;
 }

@@ -20,7 +20,10 @@
           <input type="date" name="date" id="timeline-date-field" class="form-control" value="{{ selected_date|date:'Y-m-d' }}" min="1901-01-01" max="2199-12-31">
           <button type="button" class="btn" data-timeline-today="{{ today|date:'Y-m-d' }}">{% translate "Today" %}</button>
         </div>
-        <label class="form-label mb-0" for="timeline-before-field">{% translate "Position on the screen" %}</label>
+        <div class="d-flex align-items-center">
+          <label class="form-label mb-0" for="timeline-before-field">{% translate "Date position" %}</label>
+          <button type="button" class="btn btn-icon btn-ghost-secondary help-button" data-help="{% translate 'Move left to show more days after the date, or right to show more days before it.' %}" aria-label="{% translate 'Help' %}"><i class="ti ti-info-circle" aria-hidden="true"></i></button>
+        </div>
         <input type="range" name="timeline_before" id="timeline-before-field" class="form-range" min="0" max="100" step="10" value="{{ preference.timeline_before }}">
       </form>
     </div>
