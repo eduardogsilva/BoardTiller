@@ -100,7 +100,8 @@ def handle_validation(request, exception):
 def handle_request_validation(request, exception):
     fields = {}
     for item in exception.errors:
-        fields.setdefault(str(item['loc'][-1]), []).append(item['msg'])
+        message = 'Unknown field.' if item['type'] == 'extra_forbidden' else item['msg']
+        fields.setdefault(str(item['loc'][-1]), []).append(message)
     return error(request, 422, 'invalid', 'The request has invalid values.', fields)
 
 

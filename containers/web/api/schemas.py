@@ -3,6 +3,7 @@ from typing import Literal
 from uuid import UUID
 
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from boards.models import Board, BoardBackground, Card, Sprint, TableColumn
 from core.colors import COLOR_CHOICES
@@ -11,6 +12,12 @@ Color = Literal[tuple(value for value, label in COLOR_CHOICES)]
 ColumnType = Literal[tuple(value for value, label in TableColumn.TYPE_CHOICES)]
 ColumnSummary = Literal[tuple(value for value, label in TableColumn.SUMMARY_CHOICES)]
 Role = Literal['owner', 'admin', 'editor', 'read_only']
+
+
+class InputSchema(Schema):
+    """Values sent by a client. An unknown field is an error, or a misspelled name would look like a saved change."""
+
+    model_config = ConfigDict(extra='forbid')
 
 
 class ErrorOut(Schema):
@@ -271,14 +278,14 @@ class ChangeListOut(Schema):
     next_since: datetime = Field(description='Send this value as since in the next query.')
 
 
-class BoardIn(Schema):
+class BoardIn(InputSchema):
     organization: UUID
     name: str
     description: str = ''
     color: Color = Field(None, description='The default is a color no board of the organization uses yet.')
 
 
-class BoardPatch(Schema):
+class BoardPatch(InputSchema):
     name: str = None
     description: str = None
     color: Color = None
@@ -287,31 +294,31 @@ class BoardPatch(Schema):
 CARD_LIMIT = 'Recommended maximum number of cards. Moving a card to a column above its limit is still possible.'
 
 
-class ColumnIn(Schema):
+class ColumnIn(InputSchema):
     name: str
     card_limit: int | None = Field(None, description=CARD_LIMIT)
 
 
-class ColumnPatch(Schema):
+class ColumnPatch(InputSchema):
     name: str = None
     card_limit: int | None = Field(None, description=f'{CARD_LIMIT} null removes it.')
 
 
-class ColumnMoveIn(Schema):
+class ColumnMoveIn(InputSchema):
     position: int = Field(ge=0, description='Counted from 0.')
 
 
-class LabelIn(Schema):
+class LabelIn(InputSchema):
     name: str
     color: Color = 'teal'
 
 
-class LabelPatch(Schema):
+class LabelPatch(InputSchema):
     name: str = None
     color: Color = None
 
 
-class CardIn(Schema):
+class CardIn(InputSchema):
     title: str
     description: str = Field('', description='Markdown.')
     start_date: date | None = None
@@ -325,7 +332,7 @@ class CardIn(Schema):
     position: int | None = Field(None, ge=0, description='Counted from 0. The default is the end of the column.')
 
 
-class CardPatch(Schema):
+class CardPatch(InputSchema):
     version: int = Field(description='The version you read. The update is rejected if the card has a newer one.')
     title: str = None
     description: str = Field(None, description='Markdown.')
@@ -340,70 +347,70 @@ class CardPatch(Schema):
     sprint: UUID | None = Field(None, description='null moves the card to the backlog.')
 
 
-class CardPlanIn(Schema):
+class CardPlanIn(InputSchema):
     sprint: UUID | None = Field(description='null means the backlog.')
     position: int | None = Field(None, ge=0, description='Counted from 0. The default is the end.')
 
 
-class EpicIn(Schema):
+class EpicIn(InputSchema):
     name: str
     color: Color = 'teal'
 
 
-class EpicPatch(Schema):
+class EpicPatch(InputSchema):
     name: str = None
     color: Color = None
 
 
-class SprintIn(Schema):
+class SprintIn(InputSchema):
     name: str
     goal: str = ''
     start_date: date
     end_date: date
 
 
-class SprintPatch(Schema):
+class SprintPatch(InputSchema):
     name: str = None
     goal: str = None
     start_date: date = None
     end_date: date = None
 
 
-class SprintCompleteIn(Schema):
+class SprintCompleteIn(InputSchema):
     target: UUID | None = Field(None, description='Planned sprint that receives the unfinished cards. The default is the '
                                                   'backlog.')
 
 
-class CardMoveIn(Schema):
+class CardMoveIn(InputSchema):
     column: UUID
     position: int | None = Field(None, ge=0, description='Counted from 0. The default is the end of the column.')
 
 
-class AttachmentIn(Schema):
+class AttachmentIn(InputSchema):
     name: str = Field(description='File name with its extension, such as report.csv.')
     content_base64: str = Field(description='Content of the file encoded in Base64. Up to 1.5 MB before encoding.')
 
 
-class ChecklistIn(Schema):
+class ChecklistIn(InputSchema):
     title: str
     items: list[str] = []
 
 
-class ChecklistPatch(Schema):
+class ChecklistPatch(InputSchema):
     title: str
 
 
-class ChecklistItemIn(Schema):
+class ChecklistItemIn(InputSchema):
     text: str
     completed: bool = False
 
 
-class ChecklistItemPatch(Schema):
+class ChecklistItemPatch(InputSchema):
     text: str = None
     completed: bool = None
 
 
-class TableColumnIn(Schema):
+class TableColumnIn(InputSchema):
     name: str
     type: ColumnType = 'text'
     options: list[str] = Field([], description='Required for the option type.')
@@ -415,7 +422,7 @@ class TableColumnIn(Schema):
     in_row_summary: bool = Field(True, description='For numbers and checkboxes.')
 
 
-class TableColumnPatch(Schema):
+class TableColumnPatch(InputSchema):
     name: str = None
     type: ColumnType = Field(None, description='Cannot change while the column has values.')
     options: list[str] = Field(None, description='Replaces all options. Those in use must be kept.')
@@ -426,13 +433,13 @@ class TableColumnPatch(Schema):
     position: int = Field(None, ge=0, description='Counted from 0.')
 
 
-class TableIn(Schema):
+class TableIn(InputSchema):
     columns: list[TableColumnIn]
     title_column: str = Field('', description='Name of the column that identifies each row. The default is the first.')
     show_row_summary: bool = Field(False, description='Adds the sum of the numbers and the count of the checkboxes.')
 
 
-class TablePatch(Schema):
+class TablePatch(InputSchema):
     title_column: str = Field(None, description='Name of the column that identifies each row.')
     show_row_summary: bool = None
 
@@ -440,15 +447,15 @@ class TablePatch(Schema):
 CellValue = bool | int | float | str | None
 
 
-class TableRowsIn(Schema):
+class TableRowsIn(InputSchema):
     rows: list[dict[str, CellValue]] = Field(description='One object for each row, with the values by column name.')
 
 
-class TableRowPatch(Schema):
+class TableRowPatch(InputSchema):
     version: int = Field(description='The version you read. The update is rejected if the row has a newer one.')
     values: dict[str, CellValue] = Field(
         description='Only the cells to change, by column name. Null clears a cell.')
 
 
-class CommentIn(Schema):
+class CommentIn(InputSchema):
     text: str = Field(description='Markdown.')

@@ -163,7 +163,7 @@ Errors have the format `{"code": "...", "message": "...", "fields": {}}`.
 |---|---|
 | 401 | The API key is missing, invalid, expired or revoked |
 | 403 | Your role does not allow the action |
-| 404 | The item does not exist or you do not have access to it |
+| 404 | The item does not exist or you do not have access to it. `unknown_address` means that the address is wrong |
 | 409 | The card or row has a newer version |
-| 422 | Invalid values. `fields` shows the reason |
+| 422 | Invalid values or unknown fields. Nothing was saved. `fields` shows the reason |
 | 429 | Request limit reached. Wait the seconds in `Retry-After` |
