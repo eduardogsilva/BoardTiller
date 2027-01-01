@@ -520,6 +520,41 @@ img.board-backdrop {
     flex: 1;
 }
 
+/* Each column scrolls its own cards, so the horizontal scroll bar and the field of a new card are always visible. */
+@media (min-width: 768px) and (min-height: 30rem) {
+    .board-page:has(.board-columns) {
+        height: 100dvh;
+    }
+
+    .board-page:has(.board-columns) .page-wrapper,
+    .board-page:has(.board-columns) .page-body,
+    .board-page:has(.board-columns) .page-body > [class*="container"],
+    .board-page:has(.board-columns) .refresh-block,
+    .board-page .board-columns {
+        min-height: 0;
+    }
+
+    .board-page .board-column {
+        display: flex;
+        flex-direction: column;
+        max-height: 100%;
+    }
+
+    .board-page .board-cards {
+        min-height: 1rem;
+        margin: -.25rem;
+        padding: .25rem;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scrollbar-width: thin;
+    }
+
+    .board-page .board-cards > *,
+    .board-page .board-column > :not(.board-cards) {
+        flex-shrink: 0;
+    }
+}
+
 .board-filters {
     margin-bottom: .75rem;
 }
@@ -767,7 +802,13 @@ img.board-backdrop {
     margin: 0 calc(-1 * var(--tblr-gutter-x, 1rem) * .5);
     padding: 0 calc(var(--tblr-gutter-x, 1rem) * .5) 1rem;
     overflow-x: auto;
-    scroll-snap-type: x proximity;
+}
+
+/* With a mouse, aligning the columns would cancel short movements of the wheel and of the scroll bar. */
+@media (pointer: coarse) {
+    .board-columns {
+        scroll-snap-type: x proximity;
+    }
 }
 
 .board-column {
