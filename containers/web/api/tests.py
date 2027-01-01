@@ -234,3 +234,57 @@ class LimitTests(ApiTestCase):
             self.assertLess(self.create_card().status_code, 300)
             self.assertEqual(self.call('GET', '/me', key='bt_wrong').status_code, 401)
         self.assertContains(self.client.get('/api/v1/guide.md'), 'This installation has no request limits.')
+
+
+class RequestValidationTests(ApiTestCase):
+    def setUp(self):
+        self.assistant, self.key = self.create_assistant(scope=self.board)
+
+    def test_unknown_fields_change_nothing(self):
+        for method, path, body in [
+            ('POST', f'/columns/{self.todo.uuid}/cards', {'title': 'New', 'deadline': '2027-01-10'}),
+            ('PATCH', f'/cards/{self.card.uuid}', {'version': 1, 'title': 'Changed', 'deadline': '2027-01-10'}),
+        ]:
+            with self.subTest(method=method):
+                response = self.call(method, path, body)
+                self.assertEqual(response.status_code, 422)
+                self.assertEqual(response.result['fields'], {'deadline': ['Unknown field.']})
+        self.assertEqual([card.title for card in Card.objects.all()], ['Write the texts'])
+
+    def test_unknown_addresses_answer_in_json(self):
+        for path in ('/unknown', '/cards/unknown/more'):
+            response = self.call('GET', path)
+            self.assertEqual((response.status_code, response['Content-Type'].split(';')[0]), (404, 'application/json'))
+            self.assertIn('code', response.result)
+
+    def test_columns_are_in_the_order_of_the_board(self):
+        services.move_column(Actor(self.ana), self.done, position=0)
+        columns = self.call('GET', f'/boards/{self.board.uuid}').result['columns']
+        self.assertEqual([column['name'] for column in columns], ['Done', 'To do'])
+
+
+class DuplicationTests(ApiTestCase):
+    def setUp(self):
+        self.assistant, self.key = self.create_assistant(scope=self.board)
+
+    def test_a_card_is_copied_once_with_the_summaries_of_its_table(self):
+        self.call('POST', f'/cards/{self.card.uuid}/table', {'columns': [
+            {'name': 'Expense'}, {'name': 'Amount', 'type': 'number', 'decimal_places': 2, 'summary': 'sum'}]})
+        table = self.call('GET', f'/cards/{self.card.uuid}/table').result
+        self.call('POST', f'/tables/{table["uuid"]}/rows', {'rows': [{'Expense': 'Hotel', 'Amount': 5}]})
+        path, headers = f'/cards/{self.card.uuid}/duplicate', {'Idempotency-Key': 'copy-1'}
+        first, second = self.call('POST', path, **headers), self.call('POST', path, **headers)
+        self.assertEqual((first.status_code, first.result['title']), (201, 'Write the texts (copy)'))
+        self.assertEqual(first.result['uuid'], second.result['uuid'])
+        self.assertEqual(first.result['table']['summaries']['Amount']['value'], '5.00')
+        self.assertEqual(Card.objects.count(), 2)
+
+    def test_boards_need_permission_in_the_organization(self):
+        """Without access to the organization, the answer does not reveal that it exists."""
+        for role, status in ((None, 404), ('read_only', 403), ('admin', 201)):
+            if role:
+                self.share(self.organization, self.assistant.user, role)
+            with self.subTest(role=role):
+                response = self.call('POST', f'/boards/{self.board.uuid}/duplicate', {})
+                self.assertEqual(response.status_code, status)
+        self.assertEqual([column['name'] for column in response.result['columns']], ['To do', 'Done'])

@@ -159,6 +159,16 @@ class SessionTests(BoardTestCase):
         self.assertEqual(second.get(reverse('home')).status_code, 302)
         self.assertEqual(UserSession.objects.get().signed_in_at, signed_in_at)
 
+    def test_one_session_can_be_ended_only_by_its_person(self):
+        first, second, other = self.sign_in(), self.sign_in(address='192.0.2.11'), self.sign_in('bruno', '192.0.2.12')
+        address = reverse('session_end', args=[UserSession.objects.get(ip_address='192.0.2.11').uuid])
+        other.post(address)
+        self.assertEqual(second.get(reverse('home')).status_code, 200)
+        first.post(address)
+        self.assertEqual(second.get(reverse('home')).status_code, 302)
+        first.post(reverse('session_end', args=[UserSession.objects.get(ip_address='192.0.2.10').uuid]))
+        self.assertEqual(first.get(reverse('home')).status_code, 200)
+
     def test_automatic_refresh_is_not_an_activity(self):
         client = self.sign_in()
         before = timezone.now() - timedelta(minutes=5)

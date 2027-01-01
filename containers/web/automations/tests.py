@@ -3,6 +3,7 @@ from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from django.core import mail
+from django.core.exceptions import ValidationError
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -10,7 +11,7 @@ from django.utils import timezone
 from activity.models import ActivityEntry
 from automations import services as automations
 from automations.catalog import ACTIONS, TRIGGERS
-from automations.engine import Execution, get_next_run, run_due, run_scheduled
+from automations.engine import Execution, get_next_run, preview, run_due, run_scheduled
 from automations.models import Automation, AutomationRun
 from automations.suggestions import get_suggestions
 from boards import services
@@ -320,3 +321,49 @@ class PageTests(AutomationTestCase):
         column = services.create_column(self.actor, other, 'A')
         button = self.create('card_button', actions=[{'type': 'move_card', 'column': str(column.uuid)}])
         self.assertEqual(automations.start(self.actor, button, self.get_card()).status, 'failed')
+
+
+class PreviewTests(AutomationTestCase):
+    def test_preview_counts_the_cards_and_changes_nothing(self):
+        services.create_card(self.actor, self.todo, 'Second')
+        services.create_card(self.actor, self.done, 'Finished')
+        automation = self.create('board_button', actions=[{'type': 'archive_cards', 'column': str(self.todo.uuid)}])
+        entries = ActivityEntry.objects.count()
+        found = preview(automation)
+        self.assertEqual([(item['column'], item['total']) for item in found['columns']], [(self.todo, 2)])
+        self.client.force_login(self.ana)
+        self.assertContains(self.client.get(reverse('automation_preview', args=[automation.uuid])), 'To do')
+        self.assertFalse(Card.objects.exclude(archived_at=None).exists())
+        self.assertEqual((ActivityEntry.objects.count(), AutomationRun.objects.count()), (entries, 0))
+
+    def test_preview_requires_permission(self):
+        automation = self.create('board_button', actions=[{'type': 'archive_cards', 'column': str(self.todo.uuid)}])
+        self.client.force_login(self.bruno)
+        for role, status in ((None, 404), ('editor', 403)):
+            if role:
+                self.share(self.board, self.bruno, role)
+            self.assertEqual(
+                self.client.get(reverse('automation_preview', args=[automation.uuid])).status_code, status)
+
+
+class DuplicateToBoardTests(AutomationTestCase):
+    def setUp(self):
+        super().setUp()
+        self.other = services.create_board(self.actor, self.organization, 'Store', color='red')
+        self.source = self.create(
+            trigger={'type': 'column_entered', 'column': str(self.done.uuid)},
+            actions=[{'type': 'add_label', 'label': str(self.label.uuid)}])
+
+    def test_columns_and_labels_are_found_by_name(self):
+        column = services.create_column(self.actor, self.other, 'done')
+        label = services.save_label(self.actor, self.other, None, 'Urgent', 'blue')
+        copy = automations.duplicate_to_board(self.actor, self.source, self.other)
+        self.assertEqual((copy.trigger['column'], copy.actions[0]['label']), (str(column.uuid), str(label.uuid)))
+        self.assertEqual((copy.board, copy.is_enabled), (self.other, False))
+
+    def test_missing_items_are_named_and_nothing_is_created(self):
+        with self.assertRaises(ValidationError) as caught:
+            automations.duplicate_to_board(self.actor, self.source, self.other)
+        for name in ('Done', 'Urgent', 'Store'):
+            self.assertIn(name, caught.exception.messages[0])
+        self.assertFalse(self.other.automations.exists())
