@@ -50,12 +50,10 @@ def display(query, preference, columns):
 
 
 def change_query(query, **values):
-    """The address of the same page with other values, which keeps the filters. None removes a value."""
+    """The address of the same page with other values, which keeps the filters."""
     query = query.copy()
     for name, value in values.items():
-        query.pop(name, None)
-        if value is not None:
-            query[name] = value
+        query[name] = value
     return query.urlencode()
 
 
@@ -144,7 +142,7 @@ def display_timeline(query, preference, cards):
         'undated_total': sum(not (card.start_date or card.due_date) for card in cards),
         'previous_query': change_query(query, date=selected - timedelta(days=days // 2)),
         'next_query': change_query(query, date=selected + timedelta(days=days // 2)),
-        'today_query': change_query(query, date=None),
+        'today': today,
     }
 
 

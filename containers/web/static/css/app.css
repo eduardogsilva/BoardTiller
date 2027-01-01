@@ -2182,7 +2182,7 @@ main:has(.card-view) {
     background: none;
 }
 
-.timeline-links {
+.timeline-dates {
     display: flex;
     gap: .5rem;
 }

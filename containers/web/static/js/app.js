@@ -957,6 +957,12 @@
             openDialog(link.href);
             return;
         }
+        var today = event.target.closest('[data-timeline-today]');
+        if (today) {
+            var dateField = document.getElementById('timeline-date-field');
+            dateField.value = today.dataset.timelineToday;
+            dateField.dispatchEvent(new Event('input', {bubbles: true}));
+        }
         var close = event.target.closest('[data-toast-close]');
         if (close) {
             hideToast(close.closest('.toast'));

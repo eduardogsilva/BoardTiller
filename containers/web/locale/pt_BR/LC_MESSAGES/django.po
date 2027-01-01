@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 10:16-0300\n"
+"POT-Creation-Date: 2027-01-01 10:26-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -1739,7 +1739,7 @@ msgid "Everyone on the board"
 msgstr "Todos do quadro"
 
 #: automations/forms.py:186 boards/models.py:452
-#: templates/boards/includes/timeline_bar.html:21
+#: templates/boards/includes/timeline_bar.html:18
 #: templates/scrum/report.html:20
 msgid "Date"
 msgstr "Data"
@@ -1919,15 +1919,15 @@ msgstr "O arquivo ultrapassa o limite de %(size)s."
 msgid "The file is empty."
 msgstr "O arquivo está vazio."
 
-#: boards/display.py:174
+#: boards/display.py:173
 msgid "Unassigned"
 msgstr "Sem responsável"
 
-#: boards/display.py:177
+#: boards/display.py:176
 msgid "No epic"
 msgstr "Sem épico"
 
-#: boards/display.py:181
+#: boards/display.py:180
 msgid "No label"
 msgstr "Sem etiqueta"
 
@@ -3973,7 +3973,7 @@ msgstr "Anterior"
 
 #: templates/boards/background.html:53
 #: templates/boards/includes/period_bar.html:5
-#: templates/boards/includes/timeline_bar.html:15
+#: templates/boards/includes/timeline_bar.html:31
 #: templates/includes/pagination.html:5
 msgid "Next"
 msgstr "Próxima"
@@ -4358,7 +4358,7 @@ msgid "No cards"
 msgstr "Nenhum cartão"
 
 #: templates/boards/includes/period_bar.html:4
-#: templates/boards/includes/timeline_bar.html:14
+#: templates/boards/includes/timeline_bar.html:21
 #: templates/boards/includes/timeline_view.html:9
 msgid "Today"
 msgstr "Hoje"
@@ -4416,7 +4416,7 @@ msgstr "Nenhuma linha ainda."
 msgid "Period"
 msgstr "Período"
 
-#: templates/boards/includes/timeline_bar.html:18
+#: templates/boards/includes/timeline_bar.html:15
 msgid "Date and position"
 msgstr "Data e posição"
 

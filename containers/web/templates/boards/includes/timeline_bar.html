@@ -9,24 +9,26 @@
     {% csrf_token %}
     <select name="timeline_period" class="form-select" data-submit-on-change aria-label="{% translate 'Period' %}">{% for value, label in period_options %}<option value="{{ value }}"{% if value == preference.timeline_period %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
   </form>
-  <div class="timeline-links" id="timeline-links">
-    <a href="?{{ previous_query }}" class="btn btn-icon" aria-label="{% translate 'Previous' %}" title="{% translate 'Previous' %}"><i class="ti ti-chevron-left" aria-hidden="true"></i></a>
-    <a href="?{{ today_query }}" class="btn">{% translate "Today" %}</a>
-    <a href="?{{ next_query }}" class="btn btn-icon" aria-label="{% translate 'Next' %}" title="{% translate 'Next' %}"><i class="ti ti-chevron-right" aria-hidden="true"></i></a>
-  </div>
-  <div class="dropdown">
-    <button type="button" class="btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="{% translate 'Date and position' %}"><i class="ti ti-calendar me-2" aria-hidden="true"></i><span class="visually-hidden">{% translate "Date and position" %}: </span><span id="timeline-date">{{ selected_date|date:"SHORT_DATE_FORMAT" }}</span></button>
-    <form method="post" action="{% url 'board_display' board.uuid %}" class="dropdown-menu dropdown-menu-end timeline-position" id="timeline-position" hx-post="{% url 'board_display' board.uuid %}" hx-trigger="input delay:250ms, submit" hx-sync="this:replace" hx-target="#timeline-content" hx-select="#timeline-content" hx-select-oob="#timeline-range,#timeline-links,#timeline-date" hx-swap="outerHTML" hx-push-url="true">
-      {% csrf_token %}
-      <label class="form-label" for="timeline-date-field">{% translate "Date" %}</label>
-      <input type="date" name="date" id="timeline-date-field" class="form-control mb-3" value="{{ selected_date|date:'Y-m-d' }}" min="1901-01-01" max="2199-12-31">
-      <label class="form-label mb-0" for="timeline-before-field">{% translate "Position on the screen" %}</label>
-      <input type="range" name="timeline_before" id="timeline-before-field" class="form-range" min="0" max="100" step="10" value="{{ preference.timeline_before }}" aria-describedby="timeline-shares">
-      <div class="d-flex justify-content-between text-secondary" id="timeline-shares">
-        <span>{% blocktranslate with percentage=preference.timeline_before %}<span data-share="before">{{ percentage }}</span>% before{% endblocktranslate %}</span>
-        <span>{% blocktranslate with percentage=after_percentage %}<span data-share="after">{{ percentage }}</span>% after{% endblocktranslate %}</span>
-      </div>
-    </form>
+  <div class="timeline-dates">
+    <a href="?{{ previous_query }}" id="timeline-previous" class="btn btn-icon" aria-label="{% translate 'Previous' %}" title="{% translate 'Previous' %}"><i class="ti ti-chevron-left" aria-hidden="true"></i></a>
+    <div class="dropdown">
+      <button type="button" class="btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="{% translate 'Date and position' %}"><i class="ti ti-calendar me-2" aria-hidden="true"></i><span class="visually-hidden">{% translate "Date and position" %}: </span><span id="timeline-date">{{ selected_date|date:"SHORT_DATE_FORMAT" }}</span></button>
+      <form method="post" action="{% url 'board_display' board.uuid %}" class="dropdown-menu dropdown-menu-end timeline-position" id="timeline-position" hx-post="{% url 'board_display' board.uuid %}" hx-trigger="input delay:250ms, submit" hx-sync="this:replace" hx-target="#timeline-content" hx-select="#timeline-content" hx-select-oob="#timeline-range,#timeline-previous,#timeline-next,#timeline-date" hx-swap="outerHTML" hx-push-url="true">
+        {% csrf_token %}
+        <label class="form-label" for="timeline-date-field">{% translate "Date" %}</label>
+        <div class="d-flex gap-2 mb-3">
+          <input type="date" name="date" id="timeline-date-field" class="form-control" value="{{ selected_date|date:'Y-m-d' }}" min="1901-01-01" max="2199-12-31">
+          <button type="button" class="btn" data-timeline-today="{{ today|date:'Y-m-d' }}">{% translate "Today" %}</button>
+        </div>
+        <label class="form-label mb-0" for="timeline-before-field">{% translate "Position on the screen" %}</label>
+        <input type="range" name="timeline_before" id="timeline-before-field" class="form-range" min="0" max="100" step="10" value="{{ preference.timeline_before }}" aria-describedby="timeline-shares">
+        <div class="d-flex justify-content-between text-secondary" id="timeline-shares">
+          <span>{% blocktranslate with percentage=preference.timeline_before %}<span data-share="before">{{ percentage }}</span>% before{% endblocktranslate %}</span>
+          <span>{% blocktranslate with percentage=after_percentage %}<span data-share="after">{{ percentage }}</span>% after{% endblocktranslate %}</span>
+        </div>
+      </form>
+    </div>
+    <a href="?{{ next_query }}" id="timeline-next" class="btn btn-icon" aria-label="{% translate 'Next' %}" title="{% translate 'Next' %}"><i class="ti ti-chevron-right" aria-hidden="true"></i></a>
   </div>
   {% include "boards/includes/close_view.html" %}
 </div>
