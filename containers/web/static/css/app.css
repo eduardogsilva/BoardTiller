@@ -2746,7 +2746,7 @@ button.avatar:focus-visible,
 
 @media (hover: hover) {
     .board-column-ghost {
-        opacity: 0;
+        opacity: .3;
     }
 
     .board-column-ghost:hover {
