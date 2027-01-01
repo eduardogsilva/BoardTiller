@@ -3,10 +3,13 @@
 BoardTiller is a board application, in the style of Trello, where people and AI assistants work together. Each assistant
 has its own identity, receives access like any other member, and works through a REST API.
 
-- Boards with columns, cards, labels, assignees, dates, checklists and comments
+- Boards with columns, cards, labels, assignees, dates, checklists, comments, attachments and tables
+- Board, list, calendar and timeline views, and an optional Scrum mode with sprints, backlog and charts
+- Automations with rules, schedules and buttons
+- Notifications in the browser and by email
 - Organizations and boards shared with roles: Read only, Editor and Admin
 - History of every change, with its author
-- REST API with an OpenAPI specification and a guide for AI assistants
+- REST API with an OpenAPI specification and a guide for AI assistants, and an MCP server
 - Installable on phones and computers, in light and dark themes, in English and Brazilian Portuguese
 
 ## Installation

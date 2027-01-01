@@ -38,7 +38,7 @@ services:
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
       TZ: ${TZ:-America/Sao_Paulo}
 
-  # Periodic tasks: due dates and email summaries.
+  # Periodic tasks: due dates, automations, sprint charts and email summaries.
   worker:
     build: ./containers/web
     command: worker
