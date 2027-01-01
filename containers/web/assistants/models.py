@@ -34,10 +34,10 @@ class Assistant(TenantModel):
 
     @property
     def api_status(self):
-        keys = self.api_keys.all()
-        if not any(api_key.is_active for api_key in keys):
-            return _('No API key')
-        last_used = max((api_key.last_used_at for api_key in keys if api_key.last_used_at), default=None)
+        credentials = [*self.api_keys.all(), *(item for item in self.connections.all() if item.access_hash)]
+        if not any(credential.is_active for credential in credentials):
+            return _('Not connected')
+        last_used = max((credential.last_used_at for credential in credentials if credential.last_used_at), default=None)
         if last_used is None:
             return _('Never used')
         if timezone.now() - last_used < timedelta(minutes=1):

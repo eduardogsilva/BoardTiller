@@ -8,4 +8,5 @@ urlpatterns = [
     path('', include('activity.urls')),
     path('', include('boards.urls')),
     path('', include('api.urls')),
+    path('', include('mcp.urls')),
 ]

@@ -59,13 +59,22 @@ def check_assistant(assistant, method):
     raise LimitError(seconds)
 
 
-def check_invalid_key(address):
-    """Valid keys from the same address keep working, because AIs in the cloud share addresses."""
+def check_address(kind, address):
+    """The same limit for each kind of request without a valid key."""
     minute, seconds = get_current_minute()
     network = get_network(address)
-    is_allowed, is_first = count_request(f'address:{network}', minute, settings.API_INVALID_KEYS_PER_MINUTE)
+    is_allowed, is_first = count_request(f'{kind}:{network}', minute, settings.API_INVALID_KEYS_PER_MINUTE)
     if is_allowed:
         return
     if is_first:
-        logger.warning('Too many invalid API keys from %s.', network)
+        logger.warning('Too many requests of the kind %s from %s.', kind, network)
     raise LimitError(seconds)
+
+
+def check_invalid_key(address):
+    """Valid keys from the same address keep working, because AIs in the cloud share addresses."""
+    check_address('address', address)
+
+
+def check_registration(address):
+    check_address('register', address)

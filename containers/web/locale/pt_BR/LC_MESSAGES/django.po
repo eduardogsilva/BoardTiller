@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 21:34-0300\n"
+"POT-Creation-Date: 2026-12-31 21:43-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -254,7 +254,8 @@ msgstr "Padrão"
 msgid "Person"
 msgstr "Pessoa"
 
-#: accounts/models.py:25 assistants/views.py:90 tenancy/forms.py:55
+#: accounts/models.py:25 assistants/views.py:98 mcp/forms.py:9
+#: tenancy/forms.py:55
 msgid "Assistant"
 msgstr "Assistente"
 
@@ -270,7 +271,7 @@ msgstr "Escuro"
 
 #: accounts/models.py:33 assistants/models.py:50 boards/models.py:24
 #: boards/models.py:110 boards/models.py:128 boards/models.py:278
-#: tenancy/models.py:26
+#: mcp/models.py:37 tenancy/models.py:26
 msgid "name"
 msgstr "nome"
 
@@ -458,419 +459,436 @@ msgstr "convite"
 msgid "assistant"
 msgstr "assistente"
 
-#: activity/sentences.py:13 assistants/models.py:64 assistants/views.py:121
+#: activity/sentences.py:13 assistants/models.py:64 assistants/views.py:129
 msgid "API key"
 msgstr "chave de API"
 
-#: activity/sentences.py:14 boards/models.py:35 boards/models.py:56
+#: activity/sentences.py:14 mcp/models.py:58
+msgid "connected application"
+msgstr "aplicativo conectado"
+
+#: activity/sentences.py:15 boards/models.py:35 boards/models.py:56
 msgid "board"
 msgstr "quadro"
 
-#: activity/sentences.py:15 boards/models.py:119 boards/models.py:150
+#: activity/sentences.py:16 boards/models.py:119 boards/models.py:150
 msgid "column"
 msgstr "coluna"
 
-#: activity/sentences.py:16 boards/models.py:170
+#: activity/sentences.py:17 boards/models.py:170
 msgid "card"
 msgstr "cartão"
 
-#: activity/sentences.py:17 boards/models.py:136
+#: activity/sentences.py:18 boards/models.py:136
 msgid "label"
 msgstr "etiqueta"
 
-#: activity/sentences.py:18 boards/models.py:203
+#: activity/sentences.py:19 boards/models.py:203
 msgid "checklist"
 msgstr "checklist"
 
-#: activity/sentences.py:19 boards/models.py:222
+#: activity/sentences.py:20 boards/models.py:222
 msgid "checklist item"
 msgstr "item de checklist"
 
-#: activity/sentences.py:20 boards/models.py:348
+#: activity/sentences.py:21 boards/models.py:348
 msgid "comment"
 msgstr "comentário"
 
-#: activity/sentences.py:21 boards/models.py:245
+#: activity/sentences.py:22 boards/models.py:245
 msgid "table"
 msgstr "tabela"
 
-#: activity/sentences.py:22 boards/models.py:294
+#: activity/sentences.py:23 boards/models.py:294
 msgid "table column"
 msgstr "coluna da tabela"
 
-#: activity/sentences.py:23 boards/models.py:325
+#: activity/sentences.py:24 boards/models.py:325
 msgid "table row"
 msgstr "linha da tabela"
 
-#: activity/sentences.py:24
+#: activity/sentences.py:25
 msgid "account"
 msgstr "conta"
 
-#: activity/sentences.py:28
+#: activity/sentences.py:29
 msgid "the organization"
 msgstr "a organização"
 
-#: activity/sentences.py:29
+#: activity/sentences.py:30
 msgid "the assistant"
 msgstr "o assistente"
 
-#: activity/sentences.py:30
+#: activity/sentences.py:31
 msgid "the API key"
 msgstr "a chave de API"
 
-#: activity/sentences.py:31
+#: activity/sentences.py:32
+msgid "the application"
+msgstr "o aplicativo"
+
+#: activity/sentences.py:33
 msgid "the board"
 msgstr "o quadro"
 
-#: activity/sentences.py:32
+#: activity/sentences.py:34
 msgid "the column"
 msgstr "a coluna"
 
-#: activity/sentences.py:33
+#: activity/sentences.py:35
 msgid "the card"
 msgstr "o cartão"
 
-#: activity/sentences.py:34
+#: activity/sentences.py:36
 msgid "the label"
 msgstr "a etiqueta"
 
-#: activity/sentences.py:35
+#: activity/sentences.py:37
 msgid "the checklist"
 msgstr "o checklist"
 
-#: activity/sentences.py:41
+#: activity/sentences.py:43
 msgid "Created"
 msgstr "Criado"
 
-#: activity/sentences.py:42
+#: activity/sentences.py:44
 msgid "Updated"
 msgstr "Atualizado"
 
-#: activity/sentences.py:43
+#: activity/sentences.py:45
 msgid "Moved"
 msgstr "Movido"
 
-#: activity/sentences.py:44
+#: activity/sentences.py:46
 msgid "Reordered"
 msgstr "Reordenado"
 
-#: activity/sentences.py:45
+#: activity/sentences.py:47
 msgid "Archived"
 msgstr "Arquivado"
 
-#: activity/sentences.py:46
+#: activity/sentences.py:48
 msgid "Restored"
 msgstr "Restaurado"
 
-#: activity/sentences.py:47
+#: activity/sentences.py:49
 msgid "Deleted"
 msgstr "Excluído"
 
-#: activity/sentences.py:48
+#: activity/sentences.py:50
 msgid "Shared"
 msgstr "Compartilhado"
 
-#: activity/sentences.py:49
+#: activity/sentences.py:51
 msgid "Removed access"
 msgstr "Acesso removido"
 
-#: activity/sentences.py:50 templates/assistants/detail.html:34
+#: activity/sentences.py:52 templates/assistants/detail.html:34
 msgid "Revoked"
 msgstr "Revogado"
 
-#: activity/sentences.py:51
+#: activity/sentences.py:53
+msgid "Connected"
+msgstr "Conectado"
+
+#: activity/sentences.py:54
 msgid "Invited"
 msgstr "Convidou"
 
-#: activity/sentences.py:52
+#: activity/sentences.py:55
 msgid "Resent"
 msgstr "Reenviou"
 
-#: activity/sentences.py:53
+#: activity/sentences.py:56
 msgid "Canceled"
 msgstr "Cancelou"
 
-#: activity/sentences.py:54
+#: activity/sentences.py:57
 msgid "Accepted"
 msgstr "Aceitou"
 
-#: activity/sentences.py:55
+#: activity/sentences.py:58
 msgid "Signed up"
 msgstr "Cadastro"
 
-#: activity/sentences.py:56 templates/accounts/preferences.html:38
+#: activity/sentences.py:59 templates/accounts/preferences.html:38
 msgid "Signed in"
 msgstr "Login"
 
-#: activity/sentences.py:57
+#: activity/sentences.py:60
 msgid "Signed out"
 msgstr "Logout"
 
-#: activity/sentences.py:58
+#: activity/sentences.py:61
 msgid "Failed sign-in"
 msgstr "Falha no login"
 
-#: activity/sentences.py:59
+#: activity/sentences.py:62
 msgid "Refused sign-in code"
 msgstr "Código de entrada recusado"
 
-#: activity/sentences.py:60
+#: activity/sentences.py:63
 msgid "Changed password"
 msgstr "Senha alterada"
 
-#: activity/sentences.py:61
+#: activity/sentences.py:64
 msgid "Password reset"
 msgstr "Redefiniu a senha"
 
-#: activity/sentences.py:62
+#: activity/sentences.py:65
 msgid "Verified email address"
 msgstr "Confirmou o e-mail"
 
-#: activity/sentences.py:73 boards/models.py:75
+#: activity/sentences.py:76 boards/models.py:75
 #, python-format
 msgid "Photo by %(name)s"
 msgstr "Foto de %(name)s"
 
-#: activity/sentences.py:115
+#: activity/sentences.py:118
 msgid "signed up"
 msgstr "criou a conta"
 
-#: activity/sentences.py:116
+#: activity/sentences.py:119
 msgid "signed in"
 msgstr "entrou"
 
-#: activity/sentences.py:117
+#: activity/sentences.py:120
 msgid "signed out"
 msgstr "saiu"
 
-#: activity/sentences.py:118
+#: activity/sentences.py:121
 msgid "failed to sign in"
 msgstr "não conseguiu entrar"
 
-#: activity/sentences.py:119
+#: activity/sentences.py:122
 msgid "entered an invalid sign-in code"
 msgstr "digitou um código de entrada inválido"
 
-#: activity/sentences.py:120
+#: activity/sentences.py:123
 msgid "changed the password"
 msgstr "alterou a senha"
 
-#: activity/sentences.py:121
+#: activity/sentences.py:124
 msgid "reset the password"
 msgstr "redefiniu a senha"
 
-#: activity/sentences.py:122
+#: activity/sentences.py:125
 msgid "verified the email address"
 msgstr "confirmou o e-mail"
 
-#: activity/sentences.py:123
+#: activity/sentences.py:126
 msgid "updated the account"
 msgstr "atualizou a conta"
 
-#: activity/sentences.py:126
+#: activity/sentences.py:129
 #, python-format
 msgid "gave %(name)s the %(role)s role in \"%(place)s\""
 msgstr "deu a %(name)s o papel %(role)s em \"%(place)s\""
 
-#: activity/sentences.py:127
+#: activity/sentences.py:130
 #, python-format
 msgid "changed the role of %(name)s in \"%(place)s\" to %(role)s"
 msgstr "alterou o papel de %(name)s em \"%(place)s\" para %(role)s"
 
-#: activity/sentences.py:128
+#: activity/sentences.py:131
 #, python-format
 msgid "removed the access of %(name)s to \"%(place)s\""
 msgstr "removeu o acesso de %(name)s a \"%(place)s\""
 
-#: activity/sentences.py:131
+#: activity/sentences.py:134
 #, python-format
 msgid "invited %(name)s to \"%(place)s\""
 msgstr "convidou %(name)s para \"%(place)s\""
 
-#: activity/sentences.py:132
+#: activity/sentences.py:135
 #, python-format
 msgid "invited %(name)s to create an account"
 msgstr "convidou %(name)s para criar uma conta"
 
-#: activity/sentences.py:134
+#: activity/sentences.py:137
 #, python-format
 msgid "accepted the invitation to \"%(place)s\""
 msgstr "aceitou o convite para \"%(place)s\""
 
-#: activity/sentences.py:135
+#: activity/sentences.py:138
 msgid "accepted an invitation"
 msgstr "aceitou um convite"
 
-#: activity/sentences.py:137
+#: activity/sentences.py:140
 #, python-format
 msgid "resent the invitation to %(name)s"
 msgstr "reenviou o convite para %(name)s"
 
-#: activity/sentences.py:138
+#: activity/sentences.py:141
 #, python-format
 msgid "canceled the invitation to %(name)s"
 msgstr "cancelou o convite para %(name)s"
 
-#: activity/sentences.py:141
+#: activity/sentences.py:144
 #, python-format
 msgid "commented on \"%(parent)s\""
 msgstr "comentou em \"%(parent)s\""
 
-#: activity/sentences.py:142
+#: activity/sentences.py:145
 #, python-format
 msgid "edited a comment on \"%(parent)s\""
 msgstr "editou um comentário em \"%(parent)s\""
 
-#: activity/sentences.py:143
+#: activity/sentences.py:146
 #, python-format
 msgid "deleted a comment on \"%(parent)s\""
 msgstr "excluiu um comentário em \"%(parent)s\""
 
-#: activity/sentences.py:147
+#: activity/sentences.py:150
 #, python-format
 msgid "completed \"%(name)s\" on \"%(parent)s\""
 msgstr "concluiu \"%(name)s\" em \"%(parent)s\""
 
-#: activity/sentences.py:148
+#: activity/sentences.py:151
 #, python-format
 msgid "reopened \"%(name)s\" on \"%(parent)s\""
 msgstr "reabriu \"%(name)s\" em \"%(parent)s\""
 
-#: activity/sentences.py:150
+#: activity/sentences.py:153
 #, python-format
 msgid "added \"%(name)s\" to a checklist on \"%(parent)s\""
 msgstr "adicionou \"%(name)s\" a um checklist em \"%(parent)s\""
 
-#: activity/sentences.py:151
+#: activity/sentences.py:154
 #, python-format
 msgid "updated \"%(name)s\" on \"%(parent)s\""
 msgstr "atualizou \"%(name)s\" em \"%(parent)s\""
 
-#: activity/sentences.py:152
+#: activity/sentences.py:155
 #, python-format
 msgid "removed \"%(name)s\" from a checklist on \"%(parent)s\""
 msgstr "removeu \"%(name)s\" de um checklist em \"%(parent)s\""
 
-#: activity/sentences.py:155
+#: activity/sentences.py:158
 #, python-format
 msgid "added a table to \"%(parent)s\""
 msgstr "adicionou uma tabela a \"%(parent)s\""
 
-#: activity/sentences.py:156
+#: activity/sentences.py:159
 #, python-format
 msgid "updated the table of \"%(parent)s\" (%(fields)s)"
 msgstr "atualizou a tabela de \"%(parent)s\" (%(fields)s)"
 
-#: activity/sentences.py:157
+#: activity/sentences.py:160
 #, python-format
 msgid "deleted the table of \"%(parent)s\""
 msgstr "excluiu a tabela de \"%(parent)s\""
 
-#: activity/sentences.py:160
+#: activity/sentences.py:163
 #, python-format
 msgid "added the column \"%(name)s\" to the table of \"%(parent)s\""
 msgstr "adicionou a coluna \"%(name)s\" à tabela de \"%(parent)s\""
 
-#: activity/sentences.py:161
+#: activity/sentences.py:164
 #, python-format
 msgid ""
 "updated the column \"%(name)s\" in the table of \"%(parent)s\" (%(fields)s)"
 msgstr ""
 "atualizou a coluna \"%(name)s\" na tabela de \"%(parent)s\" (%(fields)s)"
 
-#: activity/sentences.py:162
+#: activity/sentences.py:165
 #, python-format
 msgid "moved the column \"%(name)s\" in the table of \"%(parent)s\""
 msgstr "moveu a coluna \"%(name)s\" na tabela de \"%(parent)s\""
 
-#: activity/sentences.py:163
+#: activity/sentences.py:166
 #, python-format
 msgid "deleted the column \"%(name)s\" from the table of \"%(parent)s\""
 msgstr "excluiu a coluna \"%(name)s\" da tabela de \"%(parent)s\""
 
-#: activity/sentences.py:166
+#: activity/sentences.py:169
 #, python-format
 msgid "added the row \"%(name)s\" to the table of \"%(parent)s\""
 msgstr "adicionou a linha \"%(name)s\" à tabela de \"%(parent)s\""
 
-#: activity/sentences.py:167
+#: activity/sentences.py:170
 #, python-format
 msgid ""
 "updated the row \"%(name)s\" in the table of \"%(parent)s\" (%(fields)s)"
 msgstr ""
 "atualizou a linha \"%(name)s\" na tabela de \"%(parent)s\" (%(fields)s)"
 
-#: activity/sentences.py:168
+#: activity/sentences.py:171
 #, python-format
 msgid "deleted the row \"%(name)s\" from the table of \"%(parent)s\""
 msgstr "excluiu a linha \"%(name)s\" da tabela de \"%(parent)s\""
 
-#: activity/sentences.py:171
+#: activity/sentences.py:174
 #, python-format
 msgid "created the card \"%(name)s\" in %(column)s"
 msgstr "criou o cartão \"%(name)s\" em %(column)s"
 
-#: activity/sentences.py:173
+#: activity/sentences.py:176
 #, python-format
 msgid "moved the card \"%(name)s\" to %(column)s"
 msgstr "moveu o cartão \"%(name)s\" para %(column)s"
 
-#: activity/sentences.py:176
+#: activity/sentences.py:179
 #, python-format
 msgid "completed the card \"%(name)s\""
 msgstr "concluiu o cartão \"%(name)s\""
 
-#: activity/sentences.py:177
+#: activity/sentences.py:180
 #, python-format
 msgid "reopened the card \"%(name)s\""
 msgstr "reabriu o cartão \"%(name)s\""
 
-#: activity/sentences.py:180
+#: activity/sentences.py:183
 #, python-format
 msgid "changed the background of the board \"%(name)s\" to %(background)s"
 msgstr "alterou o fundo do quadro \"%(name)s\" para %(background)s"
 
-#: activity/sentences.py:181
+#: activity/sentences.py:184
 #, python-format
 msgid "removed the background of the board \"%(name)s\""
 msgstr "removeu o fundo do quadro \"%(name)s\""
 
-#: activity/sentences.py:183
+#: activity/sentences.py:186
 #, python-format
 msgid "created %(object)s \"%(name)s\""
 msgstr "criou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:184
+#: activity/sentences.py:187
 #, python-format
 msgid "updated %(object)s \"%(name)s\" (%(fields)s)"
 msgstr "atualizou %(object)s \"%(name)s\" (%(fields)s)"
 
-#: activity/sentences.py:185
+#: activity/sentences.py:188
 #, python-format
 msgid "moved %(object)s \"%(name)s\""
 msgstr "moveu %(object)s \"%(name)s\""
 
-#: activity/sentences.py:186
+#: activity/sentences.py:189
 #, python-format
 msgid "reordered %(object)s \"%(name)s\""
 msgstr "reordenou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:187
+#: activity/sentences.py:190
 #, python-format
 msgid "archived %(object)s \"%(name)s\""
 msgstr "arquivou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:188
+#: activity/sentences.py:191
 #, python-format
 msgid "restored %(object)s \"%(name)s\""
 msgstr "restaurou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:189
+#: activity/sentences.py:192
 #, python-format
 msgid "revoked %(object)s \"%(name)s\""
 msgstr "revogou %(object)s \"%(name)s\""
 
-#: activity/sentences.py:190
+#: activity/sentences.py:193
+#, python-format
+msgid "connected %(object)s \"%(name)s\""
+msgstr "conectou %(object)s \"%(name)s\""
+
+#: activity/sentences.py:194
 #, python-format
 msgid "deleted %(object)s \"%(name)s\""
 msgstr "excluiu %(object)s \"%(name)s\""
@@ -918,10 +936,11 @@ msgid "description"
 msgstr "descrição"
 
 #: assistants/models.py:39
-msgid "No API key"
-msgstr "Sem chave de API"
+msgid "Not connected"
+msgstr "Não conectado"
 
 #: assistants/models.py:42 templates/assistants/detail.html:31
+#: templates/assistants/detail.html:51
 msgid "Never used"
 msgstr "Nunca usada"
 
@@ -938,17 +957,17 @@ msgstr "Último uso há %(time)s"
 msgid "expiration date"
 msgstr "data de validade"
 
-#: assistants/views.py:24 templates/assistants/detail.html:4
+#: assistants/views.py:26 templates/assistants/detail.html:4
 #: templates/base.html:20 templates/tenancy/includes/organization_block.html:31
 #: templates/tenancy/members.html:28
 msgid "AI assistants"
 msgstr "Assistentes de IA"
 
-#: assistants/views.py:61
+#: assistants/views.py:64
 msgid "Assistant saved."
 msgstr "Assistente salvo."
 
-#: assistants/views.py:62
+#: assistants/views.py:65
 msgid ""
 "Assistant created. Create an API key and share organizations or boards with "
 "it."
@@ -956,58 +975,65 @@ msgstr ""
 "Assistente criado. Crie uma chave de API e compartilhe organizações ou "
 "quadros com ele."
 
-#: assistants/views.py:65
+#: assistants/views.py:68
 msgid "Edit assistant"
 msgstr "Editar assistente"
 
-#: assistants/views.py:65 templates/assistants/list.html:4
-#: templates/tenancy/members.html:40
+#: assistants/views.py:68 templates/assistants/list.html:4
+#: templates/mcp/authorize.html:32 templates/tenancy/members.html:40
 msgid "New assistant"
 msgstr "Novo assistente"
 
-#: assistants/views.py:77
+#: assistants/views.py:80
 msgid "Assistant deleted."
 msgstr "Assistente excluído."
 
-#: assistants/views.py:81
+#: assistants/views.py:85
 msgid "Its comments and history remain available."
 msgstr "Os comentários e o histórico dele continuam disponíveis."
 
-#: assistants/views.py:84
+#: assistants/views.py:88
 #, python-format
 msgid "%(count)d API key will be revoked."
 msgid_plural "%(count)d API keys will be revoked."
 msgstr[0] "%(count)d chave de API será revogada."
 msgstr[1] "%(count)d chaves de API serão revogadas."
 
-#: assistants/views.py:87
+#: assistants/views.py:91
+#, python-format
+msgid "%(count)d application will be disconnected."
+msgid_plural "%(count)d applications will be disconnected."
+msgstr[0] "%(count)d aplicativo será desconectado."
+msgstr[1] "%(count)d aplicativos serão desconectados."
+
+#: assistants/views.py:95
 #, python-format
 msgid "It will be unassigned from %(count)d card."
 msgid_plural "It will be unassigned from %(count)d cards."
 msgstr[0] "Deixará de ser responsável por %(count)d cartão."
 msgstr[1] "Deixará de ser responsável por %(count)d cartões."
 
-#: assistants/views.py:104
+#: assistants/views.py:112
 msgid "API key created"
 msgstr "Chave de API criada"
 
-#: assistants/views.py:107 templates/assistants/detail.html:23
+#: assistants/views.py:115 templates/assistants/detail.html:23
 msgid "New API key"
 msgstr "Nova chave de API"
 
-#: assistants/views.py:107
+#: assistants/views.py:115
 msgid "Create key"
 msgstr "Criar chave"
 
-#: assistants/views.py:118
+#: assistants/views.py:126
 msgid "API key revoked."
 msgstr "Chave de API revogada."
 
-#: assistants/views.py:122 templates/assistants/detail.html:36
+#: assistants/views.py:130 templates/assistants/detail.html:36
 msgid "Revoke"
 msgstr "Revogar"
 
-#: assistants/views.py:123
+#: assistants/views.py:131
 #, python-format
 msgid "%(name)s loses API access through this key."
 msgstr "%(name)s perde o acesso à API por esta chave."
@@ -1748,7 +1774,7 @@ msgstr "Comentário excluído."
 msgid "Comment"
 msgstr "Comentário"
 
-#: boardtiller/settings.py:173 templates/base_head.html:3
+#: boardtiller/settings.py:174 templates/base_head.html:3
 msgid "Boards for people and AI assistants"
 msgstr "Quadros para pessoas e assistentes de IA"
 
@@ -1815,6 +1841,32 @@ msgstr "Admin"
 #: core/views.py:65
 msgid "Offline"
 msgstr "Sem conexão"
+
+#: mcp/views.py:175
+msgid "Connection refused"
+msgstr "Conexão recusada"
+
+#: mcp/views.py:194
+#, python-format
+msgid "Connect %(application)s"
+msgstr "Conectar %(application)s"
+
+#: mcp/views.py:205
+msgid "Application disconnected."
+msgstr "Aplicativo desconectado."
+
+#: mcp/views.py:208
+msgid "Connected application"
+msgstr "Aplicativo conectado"
+
+#: mcp/views.py:209 templates/assistants/detail.html:56
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: mcp/views.py:210
+#, python-format
+msgid "It can no longer act as %(name)s."
+msgstr "Ele não poderá mais agir como %(name)s."
 
 #: templates/403.html:4
 msgid "Access denied"
@@ -2200,7 +2252,7 @@ msgstr ""
 msgid "API keys"
 msgstr "Chaves de API"
 
-#: templates/assistants/detail.html:31
+#: templates/assistants/detail.html:31 templates/assistants/detail.html:51
 #, python-format
 msgid "Last used %(date)s"
 msgstr "Último uso em %(date)s"
@@ -2210,39 +2262,61 @@ msgstr "Último uso em %(date)s"
 msgid "Expires %(date)s"
 msgstr "Expira em %(date)s"
 
-#: templates/assistants/detail.html:35
+#: templates/assistants/detail.html:35 templates/assistants/detail.html:55
 msgid "Expired"
 msgstr "Expirada"
 
 #: templates/assistants/detail.html:39
-msgid "The assistant needs an API key to access its boards."
-msgstr "O assistente precisa de uma chave de API para acessar os quadros."
+msgid "Required for the REST API and for programs without a sign-in page."
+msgstr "Necessária para a API REST e para programas sem página de login."
 
-#: templates/assistants/detail.html:46 templates/assistants/list.html:17
+#: templates/assistants/detail.html:44
+msgid "Connected applications"
+msgstr "Aplicativos conectados"
+
+#: templates/assistants/detail.html:51
+#, python-format
+msgid "Connected on %(date)s"
+msgstr "Conectado em %(date)s"
+
+#: templates/assistants/detail.html:54
+msgid "Disconnected"
+msgstr "Desconectado"
+
+#: templates/assistants/detail.html:56
+#, python-format
+msgid "Disconnect %(name)s"
+msgstr "Desconectar %(name)s"
+
+#: templates/assistants/detail.html:59
+msgid "No applications connected through MCP sign-in."
+msgstr "Nenhum aplicativo conectado por login MCP."
+
+#: templates/assistants/detail.html:66 templates/assistants/list.html:17
 msgid "Access"
 msgstr "Acesso"
 
-#: templates/assistants/detail.html:52 tenancy/views.py:181
+#: templates/assistants/detail.html:72 tenancy/views.py:181
 #, python-format
 msgid "Share %(name)s"
 msgstr "Compartilhar %(name)s"
 
-#: templates/assistants/detail.html:52
+#: templates/assistants/detail.html:72
 #: templates/boards/includes/board_bar.html:17
 #: templates/tenancy/includes/organization_block.html:4
 #: templates/tenancy/members.html:14 templates/tenancy/members.html:36
 msgid "Share"
 msgstr "Compartilhar"
 
-#: templates/assistants/detail.html:54
+#: templates/assistants/detail.html:74
 msgid "All boards"
 msgstr "Todos os quadros"
 
-#: templates/assistants/detail.html:58 templates/assistants/list.html:17
+#: templates/assistants/detail.html:78 templates/assistants/list.html:17
 msgid "No access"
 msgstr "Sem acesso"
 
-#: templates/assistants/detail.html:62
+#: templates/assistants/detail.html:82
 msgid "To share a single board, open it and select Share."
 msgstr "Para compartilhar um único quadro, abra-o e selecione Compartilhar."
 
@@ -2303,49 +2377,91 @@ msgstr "Crie um assistente."
 msgid "Share organizations or boards with it."
 msgstr "Compartilhe organizações ou quadros com ele."
 
-#: templates/assistants/list.html:32
-msgid "Create an API key for it. The same key works in all of them."
-msgstr "Crie uma chave de API para ele. A mesma chave vale para todos."
-
 #: templates/assistants/list.html:33
-msgid "Provide the AI with the key and the address of the guide."
-msgstr "Forneça à IA a chave e o endereço do guia."
+msgid "Then choose one of the options:"
+msgstr "Depois, escolha uma das opções:"
 
-#: templates/assistants/list.html:40
-msgid "Specification"
-msgstr "Especificação"
+#: templates/assistants/list.html:34
+msgid "MCP with sign-in"
+msgstr "MCP com login"
 
-#: templates/assistants/list.html:42
+#: templates/assistants/list.html:35
+msgid ""
+"For applications that support custom connectors, such as Claude and ChatGPT. "
+"Add the address of the MCP server, sign in and select the assistant."
+msgstr ""
+"Para aplicativos que aceitam conectores personalizados, como Claude e "
+"ChatGPT. Adicione o endereço do servidor MCP, entre na sua conta e selecione "
+"o assistente."
+
+#: templates/assistants/list.html:36
+msgid "MCP with an API key"
+msgstr "MCP com chave de API"
+
+#: templates/assistants/list.html:37
+msgid ""
+"For programs that support MCP but cannot open a sign-in page. Enter the "
+"address of the MCP server and send the key in the Authorization header."
+msgstr ""
+"Para programas compatíveis com MCP que não conseguem abrir uma página de "
+"login. Informe o endereço do servidor MCP e envie a chave no cabeçalho "
+"Authorization."
+
+#: templates/assistants/list.html:38
+msgid "REST API"
+msgstr "API REST"
+
+#: templates/assistants/list.html:39
+msgid ""
+"For any other AI. Create an API key for the assistant, and provide the AI "
+"with the key and the address of the guide."
+msgstr ""
+"Para qualquer outra IA. Crie uma chave de API para o assistente e forneça à "
+"IA a chave e o endereço do guia."
+
+#: templates/assistants/list.html:45
+msgid "Addresses"
+msgstr "Endereços"
+
+#: templates/assistants/list.html:47
 msgid "Guide for AI assistants"
 msgstr "Guia para assistentes de IA"
 
-#: templates/assistants/list.html:42
+#: templates/assistants/list.html:47
 msgid "OpenAPI specification"
 msgstr "Especificação OpenAPI"
 
-#: templates/assistants/list.html:46
+#: templates/assistants/list.html:48
+msgid "MCP server"
+msgstr "Servidor MCP"
+
+#: templates/assistants/list.html:51
+msgid "Copy the MCP server address"
+msgstr "Copiar o endereço do servidor MCP"
+
+#: templates/assistants/list.html:56
 msgid "Copy the guide address"
 msgstr "Copiar o endereço do guia"
 
-#: templates/assistants/list.html:47
+#: templates/assistants/list.html:57
 msgid "Open the guide"
 msgstr "Abrir o guia"
 
-#: templates/assistants/list.html:52
+#: templates/assistants/list.html:62
 msgid "Copy the specification address"
 msgstr "Copiar o endereço da especificação"
 
-#: templates/assistants/list.html:53
+#: templates/assistants/list.html:63
 msgid "Open the specification"
 msgstr "Abrir a especificação"
 
-#: templates/assistants/list.html:55
+#: templates/assistants/list.html:65
 msgid ""
-"AIs that run in the cloud can connect only if this address is available on "
-"the Internet with HTTPS."
+"AIs that run in the cloud can connect only if these addresses are available "
+"on the Internet with HTTPS."
 msgstr ""
-"IAs que rodam na nuvem só conseguem se conectar se este endereço estiver "
-"disponível na Internet com HTTPS."
+"IAs que rodam na nuvem só conseguem se conectar se estes endereços estiverem "
+"disponíveis na Internet com HTTPS."
 
 #: templates/base.html:8
 msgid "Skip to content"
@@ -2502,6 +2618,7 @@ msgstr "Substituir e salvar"
 #: templates/boards/table_column_form.html:10
 #: templates/boards/table_row_form.html:17
 #: templates/generic_delete_confirmation.html:23 templates/generic_form.html:12
+#: templates/mcp/authorize.html:28
 #: templates/tenancy/includes/invitations.html:26
 msgid "Cancel"
 msgstr "Cancelar"
@@ -2964,6 +3081,63 @@ msgstr "Atualizar"
 msgid "Copied."
 msgstr "Copiado."
 
+#: templates/mcp/authorize.html:8
+#, python-format
+msgid ""
+"%(name)s requests access to BoardTiller. It will act as the assistant you "
+"select, with access only to what is shared with that assistant."
+msgstr ""
+"%(name)s solicita acesso ao BoardTiller. Ele agirá como o assistente que "
+"você selecionar, com acesso apenas ao que foi compartilhado com esse "
+"assistente."
+
+#: templates/mcp/authorize.html:10
+#, python-format
+msgid ""
+"After you connect, you will return to <strong>%(host)s</strong>. Continue "
+"only if you started this connection."
+msgstr ""
+"Ao conectar, você voltará para <strong>%(host)s</strong>. Continue somente "
+"se você iniciou esta conexão."
+
+#: templates/mcp/authorize.html:11
+msgid ""
+"After you connect, you will return to an application on this device. "
+"Continue only if you started this connection."
+msgstr ""
+"Ao conectar, você voltará para um aplicativo neste dispositivo. Continue "
+"somente se você iniciou esta conexão."
+
+#: templates/mcp/authorize.html:27
+msgid "Connect"
+msgstr "Conectar"
+
+#: templates/mcp/authorize.html:31
+msgid ""
+"You have no assistants. Create one, share boards with it, and start the "
+"connection again in the application."
+msgstr ""
+"Você não tem assistentes. Crie um, compartilhe quadros com ele e inicie a "
+"conexão novamente no aplicativo."
+
+#: templates/mcp/authorize.html:36
+#, python-format
+msgid "Signed in as %(name)s"
+msgstr "Conectado como %(name)s"
+
+#: templates/mcp/refused.html:8
+msgid ""
+"The application sent an invalid connection request. Start the connection "
+"again in the application."
+msgstr ""
+"O aplicativo enviou uma solicitação de conexão inválida. Inicie a conexão "
+"novamente no aplicativo."
+
+#: templates/mcp/refused.html:10 templates/tenancy/invitation.html:10
+#: templates/tenancy/invitation.html:22
+msgid "Go to BoardTiller"
+msgstr "Ir para o BoardTiller"
+
 #: templates/tenancy/home.html:4
 #, python-format
 msgid "Hello, %(name)s"
@@ -3076,10 +3250,6 @@ msgstr "Convite inválido ou vencido"
 #: templates/tenancy/invitation.html:9
 msgid "Ask the person who invited you to send another invitation."
 msgstr "Peça outro convite para a pessoa que convidou você."
-
-#: templates/tenancy/invitation.html:10 templates/tenancy/invitation.html:22
-msgid "Go to BoardTiller"
-msgstr "Ir para o BoardTiller"
 
 #: templates/tenancy/invitation.html:12
 #, python-format

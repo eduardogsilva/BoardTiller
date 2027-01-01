@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'assistants',
     'boards',
     'api',
+    'mcp',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',

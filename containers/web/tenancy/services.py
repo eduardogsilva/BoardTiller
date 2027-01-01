@@ -153,7 +153,8 @@ def remove_lost_assignees(actor, boards, users):
 
 def get_shareable_assistants(user, scope):
     """The owner can share with any assistant of the account, and the others only with those already present."""
-    assistants = Assistant.objects.filter(tenant=scope.tenant).select_related('user').prefetch_related('api_keys')
+    assistants = Assistant.objects.filter(tenant=scope.tenant).select_related('user').prefetch_related(
+        'api_keys', 'connections')
     if user_can(user, ASSISTANTS_MANAGE, scope):
         return assistants
     organization = scope.scope_organization

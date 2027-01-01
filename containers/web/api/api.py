@@ -124,14 +124,20 @@ def get_card_values(board, payload):
 
 @transaction.atomic
 def create_once(request, model, create, returns_list=False):
-    """Runs a creation. With an Idempotency-Key, a repeated request returns what was created the first time."""
+    """Runs a creation. With an Idempotency-Key, a repeated request returns what was created the first time.
+
+    Calls of MCP tools have no header of their own, so request.tool_call brings their key and content.
+    """
     key = request.headers.get('Idempotency-Key', '')
+    content = f'{request.method} {request.path}\n'.encode() + request.body
+    if hasattr(request, 'tool_call'):
+        key, content = request.tool_call
     if not key:
         return create()
     if len(key) > 100:
         raise ValidationError('The Idempotency-Key must have at most 100 characters.')
     assistant = request.auth.assistant
-    fingerprint = sha256(f'{request.method} {request.path}\n'.encode() + request.body).hexdigest()
+    fingerprint = sha256(content).hexdigest()
     saved, is_new = IdempotentRequest.objects.get_or_create(
         assistant=assistant, key=key, defaults={'tenant': assistant.tenant, 'fingerprint': fingerprint})
     if not is_new:

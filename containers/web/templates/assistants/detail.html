@@ -31,12 +31,32 @@
                 {% if api_key.last_used_at %}{% blocktranslate with date=api_key.last_used_at|date:"SHORT_DATETIME_FORMAT" %}Last used {{ date }}{% endblocktranslate %}{% else %}{% translate "Never used" %}{% endif %}{% if api_key.expires_at %} | {% blocktranslate with date=api_key.expires_at|date:"SHORT_DATE_FORMAT" %}Expires {{ date }}{% endblocktranslate %}{% endif %}
               </div>
             </div>
-            {% if api_key.revoked_at %}<span class="badge bg-red-lt">{% translate "Revoked" %}</span>
-            {% elif api_key.is_expired %}<span class="badge bg-yellow-lt">{% translate "Expired" %}</span>
+            {% if api_key.revoked_at %}<span class="badge bg-red-lt flex-shrink-0">{% translate "Revoked" %}</span>
+            {% elif api_key.is_expired %}<span class="badge bg-yellow-lt flex-shrink-0">{% translate "Expired" %}</span>
             {% else %}<a href="{% url 'api_key_revoke' api_key.uuid %}" class="btn btn-sm btn-ghost-danger">{% translate "Revoke" %}</a>{% endif %}
           </div>
         {% empty %}
-          <div class="list-group-item text-secondary">{% translate "The assistant needs an API key to access its boards." %}</div>
+          <div class="list-group-item text-secondary">{% translate "Required for the REST API and for programs without a sign-in page." %}</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header"><h2 class="card-title">{% translate "Connected applications" %}</h2></div>
+      <div class="list-group list-group-flush">
+        {% for connection in connections %}
+          <div class="list-group-item d-flex align-items-center gap-2">
+            <div class="flex-fill text-break">
+              <strong>{{ connection.name }}</strong>
+              <div class="text-secondary small">
+                {% blocktranslate with date=connection.created|date:"SHORT_DATE_FORMAT" %}Connected on {{ date }}{% endblocktranslate %} | {% if connection.last_used_at %}{% blocktranslate with date=connection.last_used_at|date:"SHORT_DATETIME_FORMAT" %}Last used {{ date }}{% endblocktranslate %}{% else %}{% translate "Never used" %}{% endif %}
+              </div>
+            </div>
+            {% if connection.revoked_at %}<span class="badge bg-red-lt flex-shrink-0">{% translate "Disconnected" %}</span>
+            {% elif connection.is_expired %}<span class="badge bg-yellow-lt flex-shrink-0">{% translate "Expired" %}</span>
+            {% else %}<a href="{% url 'connection_revoke' connection.uuid %}" class="btn btn-sm btn-ghost-danger" aria-label="{% blocktranslate with name=connection.name %}Disconnect {{ name }}{% endblocktranslate %}">{% translate "Disconnect" %}</a>{% endif %}
+          </div>
+        {% empty %}
+          <div class="list-group-item text-secondary">{% translate "No applications connected through MCP sign-in." %}</div>
         {% endfor %}
       </div>
     </div>

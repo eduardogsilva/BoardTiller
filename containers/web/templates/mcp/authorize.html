@@ -1,0 +1,37 @@
+{% extends "base_minimal.html" %}
+{% load i18n core_tags %}
+
+{% block content %}
+<div class="card card-md">
+  <div class="card-body">
+    <h1 class="h2 text-center text-break">{{ page_title }}</h1>
+    <p class="text-secondary text-center">{% blocktranslate with name=client.name %}{{ name }} requests access to BoardTiller. It will act as the assistant you select, with access only to what is shared with that assistant.{% endblocktranslate %}</p>
+    <div class="alert alert-warning" role="note">
+      {% if return_host %}{% blocktranslate with host=return_host %}After you connect, you will return to <strong>{{ host }}</strong>. Continue only if you started this connection.{% endblocktranslate %}
+      {% else %}{% translate "After you connect, you will return to an application on this device. Continue only if you started this connection." %}{% endif %}
+    </div>
+    {% if has_assistants %}
+      <form method="post" action="{{ request.get_full_path }}" hx-boost="false">
+        {% csrf_token %}
+        <fieldset class="mb-3">
+          <legend class="form-label fs-4">{{ form.assistant.label }}</legend>
+          <div class="list-group">
+            {% for option in form.assistant %}
+              <label class="list-group-item list-group-item-action d-flex align-items-center gap-3" for="{{ option.id_for_label }}">
+                {{ option.tag }}<span class="text-break">{{ option.choice_label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          {% for error in form.assistant.errors %}<div class="text-danger mt-2" role="alert">{{ error }}</div>{% endfor %}
+        </fieldset>
+        <button type="submit" class="btn btn-primary w-100">{% translate "Connect" %}</button>
+        <button type="submit" name="cancel" value="1" class="btn w-100 mt-2" formnovalidate>{% translate "Cancel" %}</button>
+      </form>
+    {% else %}
+      <p>{% translate "You have no assistants. Create one, share boards with it, and start the connection again in the application." %}</p>
+      <a href="{% url 'assistant_create' %}" class="btn btn-primary w-100">{% translate "New assistant" %}</a>
+    {% endif %}
+  </div>
+</div>
+<p class="text-center text-secondary mt-3">{% blocktranslate with name=request.user %}Signed in as {{ name }}{% endblocktranslate %}</p>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base_minimal.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card card-md">
+  <div class="card-body text-center">
+    <h1 class="h2">{{ page_title }}</h1>
+    <p class="text-secondary">{% translate "The application sent an invalid connection request. Start the connection again in the application." %}</p>
+    <p class="text-secondary small text-break" lang="en">{{ detail }}</p>
+    <a href="{% url 'home' %}" class="btn">{% translate "Go to BoardTiller" %}</a>
+  </div>
+</div>
+{% endblock %}

@@ -26,20 +26,30 @@
     <div class="card">
       <div class="card-header"><h2 class="card-title">{% translate "Connect an AI assistant" %}</h2></div>
       <div class="card-body">
-        <ol class="mb-0">
+        <ol class="mb-3">
           <li class="mb-2">{% translate "Create an assistant." %}</li>
-          <li class="mb-2">{% translate "Share organizations or boards with it." %}</li>
-          <li class="mb-2">{% translate "Create an API key for it. The same key works in all of them." %}</li>
-          <li>{% translate "Provide the AI with the key and the address of the guide." %}</li>
+          <li>{% translate "Share organizations or boards with it." %}</li>
         </ol>
+        <p>{% translate "Then choose one of the options:" %}</p>
+        <h3 class="h4 mb-1">{% translate "MCP with sign-in" %}</h3>
+        <p class="text-secondary">{% translate "For applications that support custom connectors, such as Claude and ChatGPT. Add the address of the MCP server, sign in and select the assistant." %}</p>
+        <h3 class="h4 mb-1">{% translate "MCP with an API key" %}</h3>
+        <p class="text-secondary">{% translate "For programs that support MCP but cannot open a sign-in page. Enter the address of the MCP server and send the key in the Authorization header." %}</p>
+        <h3 class="h4 mb-1">{% translate "REST API" %}</h3>
+        <p class="text-secondary mb-0">{% translate "For any other AI. Create an API key for the assistant, and provide the AI with the key and the address of the guide." %}</p>
       </div>
     </div>
   </div>
   <div class="col-12 col-lg-5">
     <div class="card">
-      <div class="card-header"><h2 class="card-title">{% translate "Specification" %}</h2></div>
+      <div class="card-header"><h2 class="card-title">{% translate "Addresses" %}</h2></div>
       <div class="card-body">
         {% translate "Guide for AI assistants" as guide_label %}{% translate "OpenAPI specification" as openapi_label %}
+        <label class="form-label" for="mcp-url">{% translate "MCP server" %}</label>
+        <div class="input-group mb-3">
+          <input type="text" id="mcp-url" class="form-control" value="{{ mcp_url }}" readonly>
+          <button type="button" class="btn btn-icon" data-copy="#mcp-url" aria-label="{% translate 'Copy the MCP server address' %}"><i class="ti ti-copy" aria-hidden="true"></i></button>
+        </div>
         <label class="form-label" for="guide-url">{{ guide_label }}</label>
         <div class="input-group mb-3">
           <input type="text" id="guide-url" class="form-control" value="{{ base_url }}/guide.md" readonly>
@@ -52,7 +62,7 @@
           <button type="button" class="btn btn-icon" data-copy="#openapi-url" aria-label="{% translate 'Copy the specification address' %}"><i class="ti ti-copy" aria-hidden="true"></i></button>
           <a class="btn btn-icon" href="{{ base_url }}/openapi.json" target="_blank" rel="noopener" aria-label="{% translate 'Open the specification' %}"><i class="ti ti-external-link" aria-hidden="true"></i></a>
         </div>
-        <p class="form-hint mt-3 mb-0">{% translate "AIs that run in the cloud can connect only if this address is available on the Internet with HTTPS." %}</p>
+        <p class="form-hint mt-3 mb-0">{% translate "AIs that run in the cloud can connect only if these addresses are available on the Internet with HTTPS." %}</p>
       </div>
     </div>
   </div>

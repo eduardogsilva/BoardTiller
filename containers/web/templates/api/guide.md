@@ -7,6 +7,7 @@ to the other members under your name.
 - Paths: complete in this guide, and always start with `/api/v1`. Example: {{ server_url }}/api/v1/boards
 - Specification (OpenAPI): {{ server_url }}/api/v1/openapi.json
 - Authentication: send the header `Authorization: Bearer YOUR_API_KEY` in every request.
+- MCP: programs that support the Model Context Protocol can use {{ server_url }}/mcp with the same key, instead of this API.
 - Format: JSON. Objects are identified by `uuid`. Dates use `YYYY-MM-DD`, and times include the time zone.
 
 ## How to work

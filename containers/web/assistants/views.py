@@ -10,17 +10,19 @@ from assistants.forms import ApiKeyForm, AssistantForm
 from assistants.models import ApiKey, Assistant
 from assistants.services import create_api_key, delete_assistant, revoke_api_key, save_assistant
 from core.actor import Actor
+from mcp.services import get_connections
 from tenancy.models import Organization
 
 
 @login_required
 def assistant_list(request):
     assistants = Assistant.objects.accessible_by(request.user).select_related('user').prefetch_related(
-        'api_keys', 'user__role_assignments__organization', 'user__role_assignments__board__organization')
+        'api_keys', 'connections', 'user__role_assignments__organization', 'user__role_assignments__board__organization')
     for assistant in assistants:
         assignments = assistant.user.role_assignments.all()
         assistant.place_names = sorted({str(assignment.scope_organization) for assignment in assignments})
     return render(request, 'assistants/list.html', {
+        'mcp_url': request.build_absolute_uri(reverse('mcp')),
         'page_title': _('AI assistants'), 'assistants': assistants,
         'base_url': request.build_absolute_uri('/api/v1'),
     })
@@ -41,6 +43,7 @@ def assistant_detail(request, assistant_uuid):
             group['assignment'] = assignment
     return render(request, 'assistants/detail.html', {
         'page_title': str(assistant), 'assistant': assistant, 'api_keys': assistant.api_keys.all(),
+        'connections': get_connections(assistant),
         'groups': groups.values(),
     })
 
@@ -77,11 +80,16 @@ def assistant_delete(request, assistant_uuid):
         messages.success(request, _('Assistant deleted.'))
         return redirect('assistant_list')
     keys = sum(api_key.is_active for api_key in assistant.api_keys.all())
+    connections = sum(connection.is_active for connection in get_connections(assistant))
     cards = assistant.user.assigned_cards.count()
     consequences = [_('Its comments and history remain available.')]
     if keys:
         consequences.insert(0, ngettext(
             '%(count)d API key will be revoked.', '%(count)d API keys will be revoked.', keys) % {'count': keys})
+    if connections:
+        consequences.insert(0, ngettext(
+            '%(count)d application will be disconnected.', '%(count)d applications will be disconnected.', connections,
+        ) % {'count': connections})
     if cards:
         consequences.insert(0, ngettext(
             'It will be unassigned from %(count)d card.', 'It will be unassigned from %(count)d cards.', cards,
