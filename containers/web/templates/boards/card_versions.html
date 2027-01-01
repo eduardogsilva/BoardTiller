@@ -1,0 +1,39 @@
+{% extends base_template %}
+{% load i18n core_tags %}
+
+{% block content %}
+{% if version %}
+<p class="mb-3"><strong>{{ version.user_name|translate_text }}</strong>{% if version.user_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %} <span class="text-secondary">{{ version.created|date:"SHORT_DATETIME_FORMAT" }}</span></p>
+{% if others %}
+<form method="get" action="{% url 'card_version' card.uuid version.uuid %}" class="mb-3">
+  <label class="form-label" for="compare">{% translate "Compare with" %}</label>
+  <select name="compare" id="compare" class="form-select" data-submit-on-change>
+    {% for item in others %}<option value="{{ item.uuid }}"{% if item == other %} selected{% endif %}>{{ item.created|date:"SHORT_DATETIME_FORMAT" }} | {{ item.user_name|translate_text }}</option>{% endfor %}
+  </select>
+</form>
+<p class="d-flex flex-wrap gap-3 text-secondary small mb-2">
+  {% if older %}<span><span class="text-diff-removed">{% translate "Removed" %}</span> {{ older.created|date:"SHORT_DATETIME_FORMAT" }}</span>{% endif %}
+  <span><span class="text-diff-added">{% translate "Added" %}</span> {{ newer.created|date:"SHORT_DATETIME_FORMAT" }}</span>
+</p>
+{% endif %}
+<div class="text-diff mb-3">
+  {% for block in blocks %}<div class="text-diff-{{ block.kind }}">{% if block.kind == 'removed' %}<span class="visually-hidden">{% translate "Removed" %}:</span>{% elif block.kind == 'added' %}<span class="visually-hidden">{% translate "Added" %}:</span>{% endif %}{% for is_changed, text in block.parts %}{% if is_changed %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}</div>{% empty %}<div class="text-secondary">{% translate "The description is empty." %}</div>{% endfor %}
+</div>
+<div class="d-flex flex-wrap gap-2">
+  {% if can_restore %}<form method="post" action="{% url 'card_version' card.uuid version.uuid %}">{% csrf_token %}<button type="submit" class="btn btn-primary"><i class="ti ti-restore me-2" aria-hidden="true"></i>{% translate "Restore this version" %}</button></form>{% endif %}
+  <a href="{% url 'card_versions' card.uuid %}" class="btn btn-ghost-secondary">{% translate "All versions" %}</a>
+</div>
+{% else %}
+<ul class="list-unstyled mb-3">
+  {% for item in versions %}
+  <li class="member-row">
+    <span class="flex-fill text-break"><strong>{{ item.user_name|translate_text }}</strong>{% if item.user_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}{% if forloop.first %} <span class="badge">{% translate "Current" %}</span>{% endif %}<br><span class="text-secondary">{{ item.created|date:"SHORT_DATETIME_FORMAT" }}</span></span>
+    <a href="{% url 'card_version' card.uuid item.uuid %}" class="btn">{% translate "View" %}</a>
+  </li>
+  {% empty %}
+  <li class="text-secondary">{% translate "No versions yet." %}</li>
+  {% endfor %}
+</ul>
+<a href="{{ back_url }}" class="btn btn-ghost-secondary">{% translate "Back to the card" %}</a>
+{% endif %}
+{% endblock %}

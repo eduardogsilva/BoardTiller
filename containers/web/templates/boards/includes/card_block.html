@@ -32,9 +32,12 @@
     {% if card.due_date %}<div><dt>{% translate "Due date" %}</dt><dd><span class="due due-{{ card.due_status }}">{{ card.due_date|date:"SHORT_DATE_FORMAT" }}{% if card.due_status == 'overdue' %} ({% translate "Overdue" %}){% endif %}</span></dd></div>{% endif %}
   </dl>
   <div class="card-view-main">
-  {% if card.description %}
+  {% if card.description or has_versions %}
   <section class="mb-4">
-    <h3>{% translate "Description" %}</h3>
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <h3 class="mb-0">{% translate "Description" %}</h3>
+      {% if has_versions %}<a href="{% url 'card_versions' card.uuid %}" class="btn btn-ghost-secondary ms-auto"><i class="ti ti-versions me-2" aria-hidden="true"></i>{% translate "Versions" %}</a>{% endif %}
+    </div>
     <div class="markdown">{{ card.description|markdown }}</div>
   </section>
   {% endif %}

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 21:33-0300\n"
+"POT-Creation-Date: 2026-12-31 21:34-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -897,7 +897,7 @@ msgid "Displayed on cards, comments and history."
 msgstr "Exibido em cartões, comentários e histórico."
 
 #: assistants/forms.py:13 templates/boards/includes/board_bar.html:8
-#: templates/boards/includes/card_block.html:37
+#: templates/boards/includes/card_block.html:38
 msgid "Description"
 msgstr "Descrição"
 
@@ -1016,11 +1016,11 @@ msgstr "%(name)s perde o acesso à API por esta chave."
 msgid "Organization"
 msgstr "Organização"
 
-#: boards/forms.py:64 boards/views.py:210
+#: boards/forms.py:64 boards/views.py:211
 msgid "Select a background."
 msgstr "Selecione um fundo."
 
-#: boards/forms.py:70 boards/views.py:465
+#: boards/forms.py:70 boards/views.py:499
 #: templates/boards/includes/board_bar.html:28
 #: templates/boards/includes/card_block.html:30
 msgid "Labels"
@@ -1051,7 +1051,7 @@ msgstr "Sem prazo"
 msgid "Search cards"
 msgstr "Buscar cartões"
 
-#: boards/forms.py:125 boards/views.py:478
+#: boards/forms.py:125 boards/views.py:512
 msgid "Label"
 msgstr "Etiqueta"
 
@@ -1372,7 +1372,7 @@ msgstr "Tabela excluída."
 msgid "Table"
 msgstr "Tabela"
 
-#: boards/table_views.py:56 boards/views.py:163
+#: boards/table_views.py:56 boards/views.py:164
 #, python-format
 msgid "%(count)d column will be deleted."
 msgid_plural "%(count)d columns will be deleted."
@@ -1399,11 +1399,11 @@ msgstr "Editar coluna"
 msgid "Add column"
 msgstr "Adicionar coluna"
 
-#: boards/table_views.py:105 boards/views.py:426
+#: boards/table_views.py:105 boards/views.py:460
 msgid "Column deleted."
 msgstr "Coluna excluída."
 
-#: boards/table_views.py:109 boards/views.py:439
+#: boards/table_views.py:109 boards/views.py:473
 #: templates/boards/card_move.html:10
 msgid "Column"
 msgstr "Coluna"
@@ -1581,162 +1581,170 @@ msgstr "As fotos não estão disponíveis. Tente novamente mais tarde."
 msgid "This photo is not available."
 msgstr "Esta foto não está disponível."
 
-#: boards/views.py:87
+#: boards/views.py:88
 #, python-format
 msgid "%(count)d changes by %(names)s."
 msgstr "%(count)d alterações por %(names)s."
 
-#: boards/views.py:141
+#: boards/views.py:142
 msgid "Board saved."
 msgstr "Quadro salvo."
 
-#: boards/views.py:144 templates/boards/includes/board_bar.html:26
+#: boards/views.py:145 templates/boards/includes/board_bar.html:26
 msgid "Edit board"
 msgstr "Editar quadro"
 
-#: boards/views.py:144 templates/tenancy/includes/board_grid.html:14
+#: boards/views.py:145 templates/tenancy/includes/board_grid.html:14
 msgid "New board"
 msgstr "Novo quadro"
 
-#: boards/views.py:155
+#: boards/views.py:156
 msgid "Board deleted."
 msgstr "Quadro excluído."
 
-#: boards/views.py:166
+#: boards/views.py:167
 #, python-format
 msgid "%(count)d card will be deleted, including archived cards."
 msgid_plural "%(count)d cards will be deleted, including archived cards."
 msgstr[0] "%(count)d cartão será excluído, incluindo os arquivados."
 msgstr[1] "%(count)d cartões serão excluídos, incluindo os arquivados."
 
-#: boards/views.py:170
+#: boards/views.py:171
 #, python-format
 msgid "%(count)d member will lose access."
 msgid_plural "%(count)d members will lose access."
 msgstr[0] "%(count)d membro perderá o acesso."
 msgstr[1] "%(count)d membros perderão o acesso."
 
-#: boards/views.py:172 tenancy/views.py:340
+#: boards/views.py:173 tenancy/views.py:340
 msgid "Board"
 msgstr "Quadro"
 
-#: boards/views.py:193
+#: boards/views.py:194
 msgid "Background updated."
 msgstr "Fundo atualizado."
 
-#: boards/views.py:205
+#: boards/views.py:206
 msgid "Appearance updated."
 msgstr "Aparência atualizada."
 
-#: boards/views.py:216 templates/boards/includes/board_bar.html:27
+#: boards/views.py:217 templates/boards/includes/board_bar.html:27
 msgid "Appearance"
 msgstr "Aparência"
 
-#: boards/views.py:341
+#: boards/views.py:343
 msgid "Card saved."
 msgstr "Cartão salvo."
 
-#: boards/views.py:344
+#: boards/views.py:346
 msgid "Edit card"
 msgstr "Editar cartão"
 
-#: boards/views.py:359
+#: boards/views.py:361
+msgid "Version restored."
+msgstr "Versão restaurada."
+
+#: boards/views.py:364
+msgid "Description versions"
+msgstr "Versões da descrição"
+
+#: boards/views.py:393
 msgid "Card moved."
 msgstr "Cartão movido."
 
-#: boards/views.py:364
+#: boards/views.py:398
 msgid "Move card"
 msgstr "Mover cartão"
 
-#: boards/views.py:389 templates/boards/includes/board_bar.html:29
+#: boards/views.py:423 templates/boards/includes/board_bar.html:29
 msgid "Archived items"
 msgstr "Itens arquivados"
 
-#: boards/views.py:403
+#: boards/views.py:437
 msgid "Card archived."
 msgstr "Cartão arquivado."
 
-#: boards/views.py:403
+#: boards/views.py:437
 msgid "Column archived."
 msgstr "Coluna arquivada."
 
-#: boards/views.py:414
+#: boards/views.py:448
 msgid "Card restored."
 msgstr "Cartão restaurado."
 
-#: boards/views.py:415
+#: boards/views.py:449
 msgid "Column restored."
 msgstr "Coluna restaurada."
 
-#: boards/views.py:425
+#: boards/views.py:459
 msgid "Card deleted."
 msgstr "Cartão excluído."
 
-#: boards/views.py:432 tenancy/views.py:126
+#: boards/views.py:466 tenancy/views.py:126
 #, python-format
 msgid "%(count)d card will be deleted."
 msgid_plural "%(count)d cards will be deleted."
 msgstr[0] "%(count)d cartão será excluído."
 msgstr[1] "%(count)d cartões serão excluídos."
 
-#: boards/views.py:436
+#: boards/views.py:470
 #, python-format
 msgid "%(count)d comment will be deleted."
 msgid_plural "%(count)d comments will be deleted."
 msgstr[0] "%(count)d comentário será excluído."
 msgstr[1] "%(count)d comentários serão excluídos."
 
-#: boards/views.py:439 templates/boards/card.html:6
+#: boards/views.py:473 templates/boards/card.html:6
 msgid "Card"
 msgstr "Cartão"
 
-#: boards/views.py:461
+#: boards/views.py:495
 msgid "Label saved."
 msgstr "Etiqueta salva."
 
-#: boards/views.py:474
+#: boards/views.py:508
 msgid "Label deleted."
 msgstr "Etiqueta excluída."
 
-#: boards/views.py:480
+#: boards/views.py:514
 #, python-format
 msgid "It will be removed from %(count)d card."
 msgid_plural "It will be removed from %(count)d cards."
 msgstr[0] "Será removida de %(count)d cartão."
 msgstr[1] "Será removida de %(count)d cartões."
 
-#: boards/views.py:508
+#: boards/views.py:542
 msgid "Checklist deleted."
 msgstr "Checklist excluído."
 
-#: boards/views.py:512
+#: boards/views.py:546
 msgid "Checklist"
 msgstr "Checklist"
 
-#: boards/views.py:515
+#: boards/views.py:549
 #, python-format
 msgid "%(count)d item will be deleted."
 msgid_plural "%(count)d items will be deleted."
 msgstr[0] "%(count)d item será excluído."
 msgstr[1] "%(count)d itens serão excluídos."
 
-#: boards/views.py:552
+#: boards/views.py:586
 msgid "Checklist item"
 msgstr "Item de checklist"
 
-#: boards/views.py:571
+#: boards/views.py:605
 msgid "Comment saved."
 msgstr "Comentário salvo."
 
-#: boards/views.py:575 templates/boards/includes/card_block.html:116
+#: boards/views.py:609 templates/boards/includes/card_block.html:119
 msgid "Edit comment"
 msgstr "Editar comentário"
 
-#: boards/views.py:584
+#: boards/views.py:618
 msgid "Comment deleted."
 msgstr "Comentário excluído."
 
-#: boards/views.py:587
+#: boards/views.py:621
 msgid "Comment"
 msgstr "Comentário"
 
@@ -1995,8 +2003,8 @@ msgid "Verification pending for %(address)s."
 msgstr "Confirmação pendente para %(address)s."
 
 #: templates/accounts/preferences.html:17 templates/boards/card_form.html:15
-#: templates/boards/includes/card_block.html:51
-#: templates/boards/includes/card_block.html:69
+#: templates/boards/includes/card_block.html:54
+#: templates/boards/includes/card_block.html:72
 #: templates/boards/table_column_form.html:9
 #: templates/boards/table_manage.html:20
 #: templates/boards/table_row_form.html:15 templates/generic_form.html:11
@@ -2168,7 +2176,7 @@ msgid "Changes to boards and cards are listed here."
 msgstr "As alterações em quadros e cartões aparecem aqui."
 
 #: templates/assistants/detail.html:7
-#: templates/boards/includes/card_block.html:105
+#: templates/boards/includes/card_block.html:108
 #: templates/tenancy/includes/organization_block.html:6
 msgid "History"
 msgstr "Histórico"
@@ -2489,8 +2497,8 @@ msgid "Replace and save"
 msgstr "Substituir e salvar"
 
 #: templates/boards/card_form.html:16 templates/boards/card_move.html:19
-#: templates/boards/includes/card_block.html:52
-#: templates/boards/includes/card_block.html:70 templates/boards/labels.html:13
+#: templates/boards/includes/card_block.html:55
+#: templates/boards/includes/card_block.html:73 templates/boards/labels.html:13
 #: templates/boards/table_column_form.html:10
 #: templates/boards/table_row_form.html:17
 #: templates/generic_delete_confirmation.html:23 templates/generic_form.html:12
@@ -2515,13 +2523,55 @@ msgstr "Fim"
 msgid "Move"
 msgstr "Mover"
 
+#: templates/boards/card_versions.html:9
+msgid "Compare with"
+msgstr "Comparar com"
+
+#: templates/boards/card_versions.html:15
+#: templates/boards/card_versions.html:20
+msgid "Removed"
+msgstr "Removido"
+
+#: templates/boards/card_versions.html:16
+#: templates/boards/card_versions.html:20
+msgid "Added"
+msgstr "Adicionado"
+
+#: templates/boards/card_versions.html:20
+msgid "The description is empty."
+msgstr "A descrição está vazia."
+
+#: templates/boards/card_versions.html:23
+msgid "Restore this version"
+msgstr "Restaurar esta versão"
+
+#: templates/boards/card_versions.html:24
+msgid "All versions"
+msgstr "Todas as versões"
+
+#: templates/boards/card_versions.html:30
+msgid "Current"
+msgstr "Atual"
+
+#: templates/boards/card_versions.html:31
+msgid "View"
+msgstr "Ver"
+
+#: templates/boards/card_versions.html:34
+msgid "No versions yet."
+msgstr "Nenhuma versão ainda."
+
+#: templates/boards/card_versions.html:37 templates/boards/table_manage.html:21
+msgid "Back to the card"
+msgstr "Voltar ao cartão"
+
 #: templates/boards/includes/archive_actions.html:3
 msgid "Restore"
 msgstr "Restaurar"
 
 #: templates/boards/includes/archive_actions.html:5
-#: templates/boards/includes/card_block.html:54
-#: templates/boards/includes/card_block.html:72 templates/boards/labels.html:22
+#: templates/boards/includes/card_block.html:57
+#: templates/boards/includes/card_block.html:75 templates/boards/labels.html:22
 #, python-format
 msgid "Delete %(name)s"
 msgstr "Excluir %(name)s"
@@ -2634,7 +2684,7 @@ msgid "Status"
 msgstr "Status"
 
 #: templates/boards/includes/card_block.html:28
-#: templates/boards/includes/card_block.html:74
+#: templates/boards/includes/card_block.html:77
 #: templates/boards/includes/card_tile.html:4
 msgid "Completed"
 msgstr "Concluído"
@@ -2643,77 +2693,81 @@ msgstr "Concluído"
 msgid "Start date"
 msgstr "Data de início"
 
-#: templates/boards/includes/card_block.html:47
-#: templates/boards/includes/card_block.html:65 templates/boards/labels.html:21
+#: templates/boards/includes/card_block.html:39
+msgid "Versions"
+msgstr "Versões"
+
+#: templates/boards/includes/card_block.html:50
+#: templates/boards/includes/card_block.html:68 templates/boards/labels.html:21
 #: templates/boards/table_manage.html:11
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Editar %(name)s"
 
-#: templates/boards/includes/card_block.html:50
-#: templates/boards/includes/card_block.html:96
+#: templates/boards/includes/card_block.html:53
+#: templates/boards/includes/card_block.html:99
 msgid "Checklist title"
 msgstr "Título do checklist"
 
-#: templates/boards/includes/card_block.html:68
+#: templates/boards/includes/card_block.html:71
 msgid "Item text"
 msgstr "Texto do item"
 
-#: templates/boards/includes/card_block.html:74
+#: templates/boards/includes/card_block.html:77
 msgid "Not completed"
 msgstr "Não concluído"
 
-#: templates/boards/includes/card_block.html:82
+#: templates/boards/includes/card_block.html:85
 msgid "Add an item"
 msgstr "Adicionar um item"
 
-#: templates/boards/includes/card_block.html:82
+#: templates/boards/includes/card_block.html:85
 #, python-format
 msgid "Add an item to %(name)s"
 msgstr "Adicionar um item em %(name)s"
 
-#: templates/boards/includes/card_block.html:83
+#: templates/boards/includes/card_block.html:86
 msgid "Add item"
 msgstr "Adicionar item"
 
-#: templates/boards/includes/card_block.html:89
+#: templates/boards/includes/card_block.html:92
 msgid "Add table"
 msgstr "Adicionar tabela"
 
-#: templates/boards/includes/card_block.html:93
+#: templates/boards/includes/card_block.html:96
 msgid "Add checklist"
 msgstr "Adicionar checklist"
 
-#: templates/boards/includes/card_block.html:97
+#: templates/boards/includes/card_block.html:100
 msgid "Add"
 msgstr "Adicionar"
 
-#: templates/boards/includes/card_block.html:104
+#: templates/boards/includes/card_block.html:107
 #: templates/boards/includes/card_tile.html:11
 msgid "Comments"
 msgstr "Comentários"
 
-#: templates/boards/includes/card_block.html:114
+#: templates/boards/includes/card_block.html:117
 msgid "edited"
 msgstr "editado"
 
-#: templates/boards/includes/card_block.html:117
+#: templates/boards/includes/card_block.html:120
 msgid "Delete comment"
 msgstr "Excluir comentário"
 
-#: templates/boards/includes/card_block.html:124
+#: templates/boards/includes/card_block.html:127
 msgid "No comments yet."
 msgstr "Nenhum comentário ainda."
 
-#: templates/boards/includes/card_block.html:130
+#: templates/boards/includes/card_block.html:133
 msgid "New comment"
 msgstr "Novo comentário"
 
-#: templates/boards/includes/card_block.html:131
+#: templates/boards/includes/card_block.html:134
 msgid "Supports Markdown"
 msgstr "Aceita Markdown"
 
-#: templates/boards/includes/card_block.html:132
+#: templates/boards/includes/card_block.html:135
 msgctxt "button"
 msgid "Comment"
 msgstr "Comentar"
@@ -2821,10 +2875,6 @@ msgstr "Mover %(name)s para cima"
 #, python-format
 msgid "Move %(name)s down"
 msgstr "Mover %(name)s para baixo"
-
-#: templates/boards/table_manage.html:21
-msgid "Back to the card"
-msgstr "Voltar ao cartão"
 
 #: templates/boards/table_manage.html:22
 msgid "Delete table"

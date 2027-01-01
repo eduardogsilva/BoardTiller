@@ -1338,6 +1338,53 @@ main:has(.card-view) {
     }
 }
 
+/* Comparison of two versions of a text */
+.text-diff {
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    padding: .5rem 0;
+    overflow-wrap: anywhere;
+}
+
+.text-diff > div {
+    white-space: pre-wrap;
+    min-height: 1.5rem;
+    padding: 0 .75rem;
+    border-left: 3px solid transparent;
+}
+
+.text-diff mark {
+    padding: 0;
+    color: inherit;
+    background: none;
+    font-weight: 600;
+}
+
+.text-diff-removed {
+    background: color-mix(in srgb, var(--tblr-danger) 12%, transparent);
+    text-decoration: line-through;
+}
+
+.text-diff-added {
+    background: color-mix(in srgb, var(--tblr-success) 14%, transparent);
+}
+
+.text-diff > .text-diff-removed {
+    border-left-color: var(--tblr-danger);
+}
+
+.text-diff > .text-diff-added {
+    border-left-color: var(--tblr-success);
+}
+
+.text-diff > .text-diff-removed mark {
+    background: color-mix(in srgb, var(--tblr-danger) 25%, transparent);
+}
+
+.text-diff > .text-diff-added mark {
+    background: color-mix(in srgb, var(--tblr-success) 28%, transparent);
+}
+
 /* Tables of cards. On narrow screens, each row is a block, unless the person selects the table. */
 .data-table-scroll {
     max-height: 70vh;

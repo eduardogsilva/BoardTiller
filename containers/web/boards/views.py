@@ -21,6 +21,7 @@ from boards.forms import BackgroundForm, BoardFilterForm, BoardForm, CardForm, C
 from boards.models import Board, BoardBackground, Card, Checklist, ChecklistItem, Column, Comment, Label
 from boards.queries import get_columns, with_counts
 from boards.table_display import display_table, select_sort
+from boards.versions import compare, get_versions
 from core.actor import Actor
 from core.colors import COLOR_CHOICES
 from core.exceptions import ConflictError
@@ -301,6 +302,7 @@ def card_detail(request, card_uuid):
     is_active = card.archived_at is None and card.column.archived_at is None
     return auto_refresh.render('boards/card.html', 'boards/includes/card_block.html', {
         'page_title': card.title, 'card': with_counts(Card.objects.filter(uuid=card.uuid)).get(), 'board': board,
+        'has_versions': len(get_versions(request.user, card)) > 1,
         'table_display': display_table(
             card.table, select_sort(request, card), 'all' in request.GET) if hasattr(card, 'table') else None,
         'checklists': card.checklists.prefetch_related('items'), 'comments': comments, 'is_active': is_active,
@@ -344,6 +346,38 @@ def card_manage(request, card_uuid):
         'form': form, 'card': card, 'page_title': _('Edit card'), 'conflict': conflict,
         'cancel_url': reverse('card_detail', args=[card.uuid]),
     }, status=409 if conflict else 200)
+
+
+@login_required
+def card_versions(request, card_uuid, version_uuid=None):
+    """Lists the saved descriptions, compares one of them with another, and restores it."""
+    card = get_card(request, card_uuid)
+    versions = get_versions(request.user, card)
+    version = next((item for item in versions if item.uuid == version_uuid), None) if version_uuid else None
+    if version_uuid and version is None:
+        raise Http404
+    can_edit = user_can(request.user, CARDS_MANAGE, card) and not (card.archived_at or card.column.archived_at)
+    if version and request.method == 'POST':
+        run(request, services.update_card, card, {'description': version.text}, success=_('Version restored.'))
+        return redirect('card_detail', card.uuid)
+    context = {
+        'card': card, 'versions': versions, 'version': version, 'page_title': _('Description versions'),
+        'back_url': reverse('card_detail', args=[card.uuid]),
+    }
+    if version:
+        position = versions.index(version)
+        others = [item for item in versions if item != version]
+        selected = request.GET.get('compare', '')
+        other = next((item for item in others if str(item.uuid) == selected), None)
+        if other is None and position + 1 < len(versions):
+            other = versions[position + 1]
+        older, newer = sorted([other, version], key=versions.index, reverse=True) if other else (None, version)
+        context.update({
+            'others': others, 'other': other, 'older': older, 'newer': newer,
+            'blocks': compare(older.text if older else '', newer.text),
+            'can_restore': can_edit and version.text != card.description,
+        })
+    return render(request, 'boards/card_versions.html', context)
 
 
 @login_required
