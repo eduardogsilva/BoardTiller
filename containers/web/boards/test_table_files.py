@@ -54,6 +54,19 @@ class ImportTests(TableFileTestCase):
         self.assertEqual((self.get_column('Quantity').type, self.get_column('Quantity').decimal_places), ('number', 1))
         self.assertEqual(self.get_column('Note').type, 'text')
 
+    def test_rows_without_names_fill_in_only_the_visible_columns(self):
+        self.table.columns.filter(name__in=['Amount', 'Paid']).update(is_hidden=True)
+        self.load('Hotel;12/31/2026', has_header=False)
+        self.assertEqual(self.get_values(), [{'Expense': 'Hotel', 'Date': '2026-12-31'}])
+        with self.assertRaises(ValidationError) as caught:
+            self.load('Food;12/31/2026\nTaxi;10;12/31/2026', has_header=False)
+        self.assertIn('hidden columns', caught.exception.messages[0])
+        self.assertEqual(TableRow.objects.count(), 1)
+        self.load('Expense;Amount\nFood;10')
+        self.assertEqual(self.get_values()[1], {'Expense': 'Food', 'Amount': '10.00'})
+        page = self.client.get(reverse('table_import', args=[self.table.uuid]))
+        self.assertContains(page, 'this order: Expense, Date. Hidden columns are not filled in.')
+
     def test_rows_without_names_and_invalid_contents(self):
         self.assertEqual(self.load('Hotel;10\nFood;20', has_header=False), 2)
         for text in ('', 'Expense,Amount', 'Expense,Expense\na,b', 'Expense,Amount\nHotel,5,c'):

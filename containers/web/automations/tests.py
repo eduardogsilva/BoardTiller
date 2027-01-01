@@ -2,6 +2,7 @@ from datetime import date, datetime, timedelta
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
+from django.contrib.messages import get_messages
 from django.core import mail
 from django.core.exceptions import ValidationError
 from django.test import override_settings
@@ -321,6 +322,33 @@ class PageTests(AutomationTestCase):
         column = services.create_column(self.actor, other, 'A')
         button = self.create('card_button', actions=[{'type': 'move_card', 'column': str(column.uuid)}])
         self.assertEqual(automations.start(self.actor, button, self.get_card()).status, 'failed')
+
+
+class UndoTests(AutomationTestCase):
+    def undo(self, name, values):
+        """Changes the card through the interface and selects Undo. Returns the message and its action."""
+        self.client.force_login(self.ana)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(reverse(name, args=[self.card.uuid]), values)
+        address = list(get_messages(response.wsgi_request))[-1].extra_tags
+        message = list(get_messages(self.client.post(address).wsgi_request))[-1]
+        return str(message), message.extra_tags
+
+    def test_the_message_of_an_undo_says_when_automations_changed_the_card(self):
+        services.update_card(self.actor, self.get_card(), {'due_date': date(2027, 1, 10)})
+        cases = [
+            ('card_move', {'column': self.done.uuid}, 'Move undone.', {'type': 'column_entered'}),
+            ('card_reschedule', {'due_date': '2027-01-12'}, 'Dates restored.', {'type': 'due_set'})]
+        note = 'Changes made by automations were kept.'
+        history = f'View history|{reverse("history", args=["card", self.card.uuid])}'
+        for name, values, message, trigger in cases:
+            with self.subTest(name=name):
+                self.assertEqual(self.undo(name, values), (message, ''))
+                rule = self.create(trigger=trigger, actions=[{'type': 'complete_card'}])
+                self.assertEqual(self.undo(name, values), (f'{message} {note}', history))
+                self.assertTrue(self.get_card().completed)
+                automations.delete_automation(self.actor, rule)
+                services.update_card(self.actor, self.get_card(), {'completed': False})
 
 
 class PreviewTests(AutomationTestCase):

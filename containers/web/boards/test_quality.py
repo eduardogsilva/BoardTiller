@@ -169,3 +169,21 @@ class DecisionTests(QualityTestCase):
             self.assertContains(response, text, status_code=409)
         self.assertEqual(Comment.objects.count(), total)
         self.assertEqual(self.get_card().decision_request, 'Cancel the booking?')
+
+    def test_an_answer_is_refused_when_the_same_question_was_requested_again(self):
+        services.update_card(self.actor, self.get_card(), {'decision_request': 'Approve the cost?'})
+        former = self.get_card().decision_key
+        for values in (
+                {'decision_request': ''}, {'description': 'Cost: 900'}, {'decision_request': 'Approve the cost?'}):
+            services.update_card(self.actor, self.get_card(), values)
+        total = Comment.objects.count()
+        response = self.post('card_decision', self.card, {
+            'answer': 'Only 100', 'question': 'Approve the cost?', 'decision_key': former})
+        self.assertContains(response, 'Only 100', status_code=409)
+        self.assertEqual(Comment.objects.count(), total)
+        self.assertEqual(self.get_card().decision_request, 'Approve the cost?')
+        # Other changes do not refuse an answer to the request that is still pending.
+        key = self.get_card().decision_key
+        services.update_card(self.actor, self.get_card(), {'title': 'Another title'})
+        self.post('card_decision', self.card, {'answer': 'Yes', 'decision_key': key})
+        self.assertEqual(self.get_card().decision_request, '')
