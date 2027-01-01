@@ -27,6 +27,23 @@
     </div>
   </div>
 </div>
+<template id="image-viewer-template">
+  <dialog class="image-viewer" aria-label="{% translate 'Image viewer' %}">
+    <header>
+      <span class="image-viewer-name"></span>
+      <span class="image-viewer-count"></span>
+      <a class="btn btn-icon" data-viewer-open target="_blank" rel="noopener" hx-boost="false" aria-label="{% translate 'Open in new tab' %}" title="{% translate 'Open in new tab' %}"><i class="ti ti-external-link" aria-hidden="true"></i></a>
+      <a class="btn btn-icon" data-viewer-download hx-boost="false" aria-label="{% translate 'Download' %}" title="{% translate 'Download' %}"><i class="ti ti-download" aria-hidden="true"></i></a>
+      <button type="button" class="btn btn-icon" data-viewer-full aria-label="{% translate 'Full screen' %}" title="{% translate 'Full screen' %}"><i class="ti ti-maximize" aria-hidden="true"></i></button>
+      <button type="button" class="btn btn-icon" data-viewer-close aria-label="{% translate 'Close' %}" title="{% translate 'Close' %}"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </header>
+    <figure>
+      <button type="button" class="btn btn-icon" data-viewer-step="-1" aria-label="{% translate 'Previous image' %}"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+      <img alt="">
+      <button type="button" class="btn btn-icon" data-viewer-step="1" aria-label="{% translate 'Next image' %}"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+    </figure>
+  </dialog>
+</template>
 <div id="texts" hidden
      data-close="{% translate 'Close' %}"
      data-offline-link="{% translate 'You are offline. This page stays open until the connection returns.' %}"

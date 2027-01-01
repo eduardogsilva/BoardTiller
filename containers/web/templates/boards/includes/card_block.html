@@ -120,7 +120,7 @@
     <ul class="attachment-list">
       {% for attachment in attachments %}
       <li class="attachment" id="attachment-{{ attachment.uuid }}">
-        <a href="{% url 'attachment_download' attachment.uuid %}" hx-boost="false" class="attachment-link"{% if attachment.has_thumbnail %} target="_blank"{% endif %}>
+        <a href="{% url 'attachment_download' attachment.uuid %}" hx-boost="false" class="attachment-link"{% if attachment.has_thumbnail %} target="_blank" data-image="{{ attachment.name }}"{% endif %}>
           {% if attachment.has_thumbnail %}<img src="{% url 'attachment_thumbnail' attachment.uuid %}" alt="" loading="lazy">{% else %}<span class="attachment-icon"><i class="ti ti-file" aria-hidden="true"></i></span>{% endif %}
           <span class="attachment-text"><span class="attachment-name">{{ attachment.name }}</span><span class="text-secondary small">{{ attachment.size|filesizeformat }} | {{ attachment.author_name }} | {{ attachment.created|date:"SHORT_DATE_FORMAT" }}</span></span>
         </a>

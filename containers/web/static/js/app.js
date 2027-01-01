@@ -164,7 +164,7 @@
         if (upload && upload.isUploading && block.contains(upload)) {
             return false;
         }
-        return document.visibilityState === 'visible' && !isOffline && !isDragging && !block.isRefreshing
+        return document.visibilityState === 'visible' && !isOffline && !isDragging && !viewer && !block.isRefreshing
             && !(person && block.contains(person.button))
             && !block.querySelector('.dropdown-menu.show, .htmx-request')
             && !(active && block.contains(active) && active.matches('input, textarea, select'))
@@ -1018,6 +1018,71 @@
         return document.getElementById('auto-refresh');
     }
 
+    // Images of a card. The viewer is inside the dialog of the card, which would otherwise take the focus back.
+
+    var viewer = null;
+
+    function openViewer(link) {
+        var images = Array.from(document.querySelectorAll('[data-image]'));
+        viewer = document.getElementById('image-viewer-template').content.firstElementChild.cloneNode(true);
+        viewer.images = images.map(function (image) {
+            return {url: image.getAttribute('href'), name: image.dataset.image};
+        });
+        viewer.link = link;
+        (link.closest('.modal') || document.body).append(viewer);
+        viewer.querySelector('[data-viewer-full]').hidden = !document.fullscreenEnabled;
+        viewer.addEventListener('close', function () {
+            viewer.remove();
+            if (viewer.link.isConnected) {
+                viewer.link.focus();
+            }
+            viewer = null;
+        });
+        var start = null;
+        viewer.addEventListener('pointerdown', function (event) {
+            start = event.pointerType === 'mouse' ? null : event.clientX;
+        });
+        viewer.addEventListener('pointerup', function (event) {
+            if (start !== null && Math.abs(event.clientX - start) > 50) {
+                showImage(viewer.position + (event.clientX < start ? 1 : -1));
+            }
+            start = null;
+        });
+        viewer.showModal();
+        showImage(images.indexOf(link));
+    }
+
+    function showImage(position) {
+        var total = viewer.images.length;
+        viewer.position = (position + total) % total;
+        var image = viewer.images[viewer.position];
+        var element = viewer.querySelector('img');
+        element.src = image.url;
+        element.alt = image.name;
+        viewer.querySelector('.image-viewer-name').textContent = image.name;
+        viewer.querySelector('.image-viewer-count').textContent = total > 1 ? viewer.position + 1 + ' / ' + total : '';
+        viewer.querySelector('[data-viewer-open]').href = image.url;
+        viewer.querySelector('[data-viewer-download]').href = image.url + '?download';
+        viewer.querySelectorAll('[data-viewer-step]').forEach(function (button) {
+            button.hidden = total < 2;
+        });
+    }
+
+    function handleViewerClick(event) {
+        var step = event.target.closest('[data-viewer-step]');
+        if (step) {
+            showImage(viewer.position + Number(step.dataset.viewerStep));
+        } else if (event.target.closest('[data-viewer-full]')) {
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            } else {
+                viewer.requestFullscreen();
+            }
+        } else if (event.target.closest('[data-viewer-close]') || event.target.matches('figure')) {
+            viewer.close();
+        }
+    }
+
     // Installation
 
     function isInstalled() {
@@ -1156,6 +1221,16 @@
     // Events. They are attached to the document once, so they keep working when the content is replaced.
 
     document.addEventListener('click', function (event) {
+        if (viewer) {
+            handleViewerClick(event);
+            return;
+        }
+        var image = event.target.closest('[data-image]');
+        if (image && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+            event.preventDefault();
+            openViewer(image);
+            return;
+        }
         var link = event.target.closest('a[data-dialog]');
         if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) {
             event.preventDefault();
@@ -1263,6 +1338,14 @@
     });
 
     document.addEventListener('keydown', function (event) {
+        if (viewer) {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                showImage(viewer.position + (event.key === 'ArrowLeft' ? -1 : 1));
+            }
+            // Escape closes the viewer, and not the dialog of the card.
+            event.stopPropagation();
+            return;
+        }
         var mentions = document.getElementById('mention-list');
         if (mentions && (event.key === 'Escape' || event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
             event.preventDefault();
