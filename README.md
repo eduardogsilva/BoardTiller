@@ -70,7 +70,7 @@ After the first account, others are created only from an invitation. To let anyo
   ```
 
 - With Cloudflare Tunnel, set the service of the route to `http://127.0.0.1:8000`.
-- With more than one proxy in sequence, add `TRUSTED_PROXY_COUNT` to `.env` with the number of proxies.
+- With more than one proxy in sequence, set `TRUSTED_PROXY_COUNT` in `.env` to the number of proxies.
 
 ## Email
 
