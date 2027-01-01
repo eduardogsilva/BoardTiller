@@ -34,7 +34,7 @@
         {% for card in column.active_cards %}{% include "boards/includes/card_tile.html" %}{% endfor %}
       </div>
       {% if can_edit_cards %}
-      <form method="post" action="{% url 'card_create' column.uuid %}" class="board-add" id="add-card-{{ column.uuid }}">
+      <form method="post" action="{% url 'card_create' column.uuid %}" class="board-add" data-quick-add id="add-card-{{ column.uuid }}">
         {% csrf_token %}
         <input type="text" name="title" class="form-control" maxlength="250" required placeholder="{% translate 'Add a card' %}" aria-label="{% blocktranslate with name=column.name %}Add a card to {{ name }}{% endblocktranslate %}" autocomplete="off">
         <button type="submit" class="btn btn-icon" aria-label="{% translate 'Add card' %}"><i class="ti ti-plus" aria-hidden="true"></i></button>
@@ -45,7 +45,7 @@
     {% if not can_edit_columns %}<div class="card flex-fill">{% include "includes/empty.html" with icon="ti-columns-3" title=_("No columns yet") text=_("Cards appear here after an editor adds the first column.") %}</div>{% endif %}
   {% endfor %}
   {% if can_edit_columns %}
-  <form method="post" action="{% url 'column_create' board.uuid %}" class="board-column{% if columns %} board-column-new{% endif %}" id="add-column">
+  <form method="post" action="{% url 'column_create' board.uuid %}" class="board-column{% if columns %} board-column-new{% endif %}" id="add-column" data-quick-add>
     {% csrf_token %}
     {% if columns %}<label class="board-column-ghost" for="new-column"><i class="ti ti-plus" aria-hidden="true"></i>{% translate "New column" %}</label>{% else %}<label class="form-label" for="new-column">{% translate "Add the first column, such as To do" %}</label>{% endif %}
     <div class="board-column-fields">

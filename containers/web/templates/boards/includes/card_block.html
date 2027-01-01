@@ -93,7 +93,7 @@
       {% endfor %}
     </ul>
     {% if can_edit %}
-    <form method="post" action="{% url 'checklist_item_create' checklist.uuid %}" class="d-flex gap-2" id="add-item-{{ checklist.uuid }}">
+    <form method="post" action="{% url 'checklist_item_create' checklist.uuid %}" class="d-flex gap-2" data-quick-add id="add-item-{{ checklist.uuid }}">
       {% csrf_token %}
       <input type="text" name="text" class="form-control" maxlength="250" required placeholder="{% translate 'Add an item' %}" aria-label="{% blocktranslate with name=checklist.title %}Add an item to {{ name }}{% endblocktranslate %}" autocomplete="off">
       <button type="submit" class="btn btn-icon" aria-label="{% translate 'Add item' %}"><i class="ti ti-plus" aria-hidden="true"></i></button>
@@ -171,7 +171,7 @@
       {% csrf_token %}
       <label class="form-label" for="new-comment">{% translate "New comment" %}</label>
       {{ mention_names|json_script:"mention-names" }}
-      <textarea name="text" id="new-comment" data-mentions class="form-control mb-2" rows="3" maxlength="10000" required placeholder="{% translate 'Supports Markdown. Use @ to mention someone.' %}"></textarea>
+      <textarea name="text" id="new-comment" data-mentions data-draft class="form-control mb-2" rows="3" maxlength="10000" required placeholder="{% translate 'Supports Markdown. Use @ to mention someone.' %}"></textarea>
       <button type="submit" class="btn btn-primary">{% translate "Comment" context "button" %}</button>
     </form>
     {% endif %}

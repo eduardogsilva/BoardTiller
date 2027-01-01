@@ -227,6 +227,165 @@
         }
     }
 
+    // Short forms that add several items in a row. Each text waits for its turn, and the field is free for the next one.
+
+    var additions = [];
+    var addition = null;
+
+    function addItem(form) {
+        var field = form.querySelector('input[type="text"]');
+        if (field.value.trim()) {
+            additions.push({form: form.id, url: form.getAttribute('action'), name: field.name, value: field.value});
+        }
+        field.value = '';
+        sendAddition();
+    }
+
+    function sendAddition() {
+        if (addition || !additions.length) {
+            return;
+        }
+        addition = additions.shift();
+        var form = document.getElementById(addition.form);
+        var values = {};
+        values[addition.name] = addition.value;
+        // The form itself would be refused, because its field is already empty. It is gone when the dialog was closed,
+        // but the item is still saved.
+        window.htmx.ajax('POST', addition.url, form ? {source: form.parentElement, values: values}
+            : {target: document.body, swap: 'none', values: values}).then(finishAddition, finishAddition);
+    }
+
+    function finishAddition() {
+        var failed = addition.isSaved ? [] : [addition].concat(additions.splice(0));
+        addition = null;
+        if (failed.length) {
+            var form = document.getElementById(failed[0].form);
+            var field = form && form.querySelector('input[type="text"]');
+            if (field && !field.value && failed.length === 1) {
+                field.value = failed[0].value;
+            } else {
+                showToast(text('notAdded') + ' ' + failed.map(function (item) {
+                    return item.value;
+                }).join(', '), true);
+            }
+        }
+        sendAddition();
+    }
+
+    // What the person is typing is kept when the response to another action replaces the page or the dialog.
+    // Fields with data-draft are also kept while the dialog is closed, until they are sent.
+
+    var TYPED = 'input[type="text"], input[type="number"], input[type="date"], input[type="url"], textarea';
+    var drafts = {};
+    var typed = [];
+
+    function getFieldKey(field) {
+        return field.form && field.name ? field.form.getAttribute('action') + ' ' + field.name : '';
+    }
+
+    function wasSent(field, event) {
+        return event.detail.requestConfig.elt === field.form && field.form.sentValues && !event.detail.isError
+            && field.form.sentValues[field.name] === field.value;
+    }
+
+    function keepTyped(event) {
+        typed = Array.from(event.detail.target.querySelectorAll(TYPED)).filter(function (field) {
+            var isActive = field === document.activeElement;
+            return getFieldKey(field) && (isActive || isEdited(field)) && !wasSent(field, event);
+        }).map(function (field) {
+            var editor = field.closest('[data-inline-edit]');
+            var hasSelection = field.type === 'text' || field.tagName === 'TEXTAREA';
+            return {
+                key: getFieldKey(field), value: field.value, isEdited: isEdited(field),
+                isActive: field === document.activeElement, isEditing: editor && editor.classList.contains('is-editing'),
+                start: hasSelection ? field.selectionStart : null, end: hasSelection ? field.selectionEnd : null,
+            };
+        });
+        event.detail.target.querySelectorAll('[data-draft]').forEach(function (field) {
+            if (wasSent(field, event)) {
+                delete drafts[getFieldKey(field)];
+            }
+        });
+    }
+
+    function restoreTyped() {
+        var fields = {};
+        document.querySelectorAll(TYPED).forEach(function (field) {
+            fields[getFieldKey(field)] = field;
+        });
+        typed.forEach(function (item) {
+            var field = fields[item.key];
+            if (!field) {
+                return;
+            }
+            if (item.isEdited) {
+                field.value = item.value;
+            }
+            if (item.isEditing) {
+                field.closest('[data-inline-edit]').classList.add('is-editing');
+            }
+            if (item.isActive) {
+                field.focus({preventScroll: true});
+                if (item.start !== null) {
+                    field.setSelectionRange(item.start, item.end);
+                }
+            }
+        });
+        typed = [];
+        restoreDrafts();
+    }
+
+    function restoreDrafts() {
+        document.querySelectorAll('[data-draft]').forEach(function (field) {
+            if (!field.value && drafts[getFieldKey(field)]) {
+                field.value = drafts[getFieldKey(field)];
+            }
+        });
+    }
+
+    function hasUnsaved(container) {
+        return Array.from(container.querySelectorAll('form[method="post"]')).some(function (form) {
+            var editor = form.matches('.inline-edit-form') && form.closest('[data-inline-edit]');
+            if (form.matches('[data-quick-add]') || (editor && !editor.classList.contains('is-editing'))) {
+                return false;
+            }
+            return Array.from(form.elements).some(function (field) {
+                return field.name && !field.matches('[data-draft]') && (isEdited(field) || field.matches('.is-invalid'));
+            });
+        });
+    }
+
+    function askToDiscard(dialog) {
+        var notice = document.getElementById('unsaved-notice');
+        if (!notice) {
+            notice = document.createElement('div');
+            notice.id = 'unsaved-notice';
+            notice.className = 'unsaved-notice';
+            notice.setAttribute('role', 'alertdialog');
+            notice.setAttribute('aria-label', text('unsaved'));
+            var question = document.createElement('strong');
+            question.textContent = text('unsaved');
+            var keep = document.createElement('button');
+            keep.type = 'button';
+            keep.className = 'btn btn-primary';
+            keep.textContent = text('keepEditing');
+            keep.addEventListener('click', function () {
+                notice.remove();
+            });
+            var discard = document.createElement('button');
+            discard.type = 'button';
+            discard.className = 'btn';
+            discard.textContent = text('discard');
+            discard.addEventListener('click', function () {
+                dialog.isDiscarding = true;
+                bootstrap.Modal.getInstance(dialog).hide();
+            });
+            notice.append(question, keep, discard);
+            document.getElementById('dialog-content').append(notice);
+        }
+        notice.querySelector('button').focus();
+    }
+
     function applyRefresh(block, response, html) {
         var details = Array.from(block.querySelectorAll('details[open][id]')).map(function (element) {
             return element.id;
@@ -1044,6 +1203,9 @@
         if (event.target.matches('[data-mentions]')) {
             suggestMentions(event.target);
         }
+        if (event.target.matches('[data-draft]')) {
+            drafts[getFieldKey(event.target)] = event.target.value;
+        }
     });
 
     document.addEventListener('keydown', function (event) {
@@ -1134,6 +1296,12 @@
 
     document.addEventListener('submit', function (event) {
         var form = event.target;
+        if (form.matches('[data-quick-add]')) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            addItem(form);
+            return;
+        }
         var isBoosted = form.closest('[hx-boost]') && form.closest('[hx-boost]').getAttribute('hx-boost') === 'true';
         if (form.classList.contains('htmx-request')) {
             event.preventDefault();
@@ -1159,13 +1327,19 @@
         }
     });
 
-    document.addEventListener('htmx:beforeRequest', function () {
+    document.addEventListener('htmx:beforeRequest', function (event) {
+        if (event.detail.elt.tagName === 'FORM') {
+            event.detail.elt.sentValues = Object.fromEntries(new FormData(event.detail.elt));
+        }
         document.getElementById('loading-bar').classList.add('active');
     });
 
     document.addEventListener('htmx:afterRequest', function (event) {
         if (event.detail.elt.id === 'timeline-position' && event.detail.successful) {
             keepTimelinePosition(event.detail.elt);
+        }
+        if (addition && event.detail.pathInfo.requestPath === addition.url) {
+            addition.isSaved = event.detail.successful;
         }
         var bar = document.getElementById('loading-bar');
         if (bar) {
@@ -1181,6 +1355,7 @@
     });
 
     document.addEventListener('htmx:beforeSwap', function (event) {
+        keepTyped(event);
         if (event.detail.target === document.body) {
             // An open dialog leaves these on the body, which is kept when its content is replaced.
             document.body.classList.remove('modal-open');
@@ -1191,11 +1366,16 @@
     });
 
     document.addEventListener('htmx:afterSwap', function (event) {
+        restoreTyped();
         if (event.detail.target.id === 'dialog-content') {
             var body = document.querySelector('#dialog-content .modal-body');
             // Opening a card or the list changes what is unread.
             checkNotifications();
             syncExpanded();
+            if (document.activeElement === document.body) {
+                // The focused element was replaced. Without the focus in the dialog, Escape would not close it.
+                document.getElementById('dialog').focus({preventScroll: true});
+            }
             if (event.detail.requestConfig.verb === 'get' && body) {
                 body.scrollTop = 0;
             }
@@ -1227,8 +1407,16 @@
         showToast(text(status === 403 ? 'forbidden' : status === 404 ? 'gone' : 'error'), true);
     });
 
+    document.addEventListener('hide.bs.modal', function (event) {
+        if (event.target.id === 'dialog' && !event.target.isDiscarding && hasUnsaved(event.target)) {
+            event.preventDefault();
+            askToDiscard(event.target);
+        }
+    });
+
     document.addEventListener('hidden.bs.modal', function (event) {
         if (event.target.id === 'dialog') {
+            event.target.isDiscarding = false;
             document.getElementById('dialog-content').replaceChildren();
         }
     });
