@@ -44,12 +44,10 @@ STACK_ENVIRONMENT = {
 STACK_OVERRIDE = f"""services:
   web:
     image: {IMAGE}
-    build: !reset null
     ports: !reset []
     restart: 'no'
   worker:
     image: {IMAGE}
-    build: !reset null
     restart: 'no'
   db:
     restart: 'no'

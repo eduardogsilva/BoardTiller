@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 18:37-0300\n"
+"POT-Creation-Date: 2027-01-01 19:18-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -22,7 +22,7 @@ msgstr "Olá, %(name)s."
 msgid "Hello."
 msgstr "Olá."
 
-#: accounts/emails.py:81 accounts/views.py:84 accounts/views.py:100
+#: accounts/emails.py:81 accounts/views.py:82 accounts/views.py:98
 #: templates/accounts/unverified_email.html:7
 #: templates/accounts/verify_email.html:8
 msgid "Verify your email address"
@@ -61,7 +61,7 @@ msgstr ""
 msgid "If this was not you, no action is needed."
 msgstr "Se não foi você, não é preciso fazer nada."
 
-#: accounts/emails.py:93 accounts/views.py:107
+#: accounts/emails.py:93 accounts/views.py:105
 #: templates/accounts/sign_in.html:7 templates/accounts/sign_in.html:14
 #: templates/accounts/sign_in_code.html:13 templates/accounts/sign_up.html:18
 #: templates/accounts/verify_email.html:17 templates/tenancy/invitation.html:26
@@ -89,7 +89,7 @@ msgid ""
 msgstr ""
 "Se você não pediu esta mensagem, ignore-a. Sua senha não será alterada."
 
-#: accounts/emails.py:102 accounts/views.py:186 accounts/views.py:199
+#: accounts/emails.py:102 accounts/views.py:184 accounts/views.py:197
 #: templates/accounts/recover_password.html:7
 msgid "Reset password"
 msgstr "Redefinir senha"
@@ -339,86 +339,82 @@ msgstr "Muitos códigos inválidos. Entre novamente."
 msgid "Too many messages requested. Try again later."
 msgstr "Muitas mensagens solicitadas. Tente novamente mais tarde."
 
-#: accounts/views.py:45 accounts/views.py:65 templates/accounts/sign_in.html:20
+#: accounts/views.py:47 accounts/views.py:63 templates/accounts/sign_in.html:20
 #: templates/accounts/sign_up.html:7 templates/accounts/sign_up.html:13
 #: templates/tenancy/invitation.html:33
 msgid "Create account"
 msgstr "Criar conta"
 
-#: accounts/views.py:62
-msgid "Welcome to BoardTiller. Create your first board to get started."
-msgstr "Boas-vindas ao BoardTiller. Crie seu primeiro quadro para começar."
-
-#: accounts/views.py:79
+#: accounts/views.py:77
 msgid "Message sent."
 msgstr "Mensagem enviada."
 
-#: accounts/views.py:93
+#: accounts/views.py:91
 msgid "Email address verified."
 msgstr "E-mail confirmado."
 
-#: accounts/views.py:149
+#: accounts/views.py:147
 msgid "Code sent."
 msgstr "Código enviado."
 
-#: accounts/views.py:170 templates/accounts/sign_in_code.html:7
+#: accounts/views.py:168 templates/accounts/sign_in_code.html:7
 msgid "Enter the code"
 msgstr "Digite o código"
 
-#: accounts/views.py:182
+#: accounts/views.py:180
 msgid "If the address has an account, a message was sent to it."
 msgstr ""
 "Se houver uma conta com esse e-mail, uma mensagem foi enviada para ele."
 
-#: accounts/views.py:197
+#: accounts/views.py:195
 msgid "Password changed. Sign in with the new password."
 msgstr "Senha alterada. Entre com a nova senha."
 
-#: accounts/views.py:221
+#: accounts/views.py:219
 msgid "Preferences saved."
 msgstr "Preferências salvas."
 
-#: accounts/views.py:225 accounts/views.py:313 templates/base.html:45
+#: accounts/views.py:223 accounts/views.py:311 templates/base.html:45
 msgid "Account"
 msgstr "Conta"
 
-#: accounts/views.py:237
+#: accounts/views.py:235
 msgid "Session ended."
 msgstr "Sessão encerrada."
 
-#: accounts/views.py:267
+#: accounts/views.py:265
 msgid "Open the link sent to the new address to complete the change."
 msgstr "Abra o link enviado ao novo e-mail para concluir a alteração."
 
-#: accounts/views.py:268
+#: accounts/views.py:266
 msgid "Email address changed."
 msgstr "E-mail alterado."
 
-#: accounts/views.py:272
+#: accounts/views.py:270
 msgid "Change email address"
 msgstr "Alterar e-mail"
 
-#: accounts/views.py:286
+#: accounts/views.py:284
 msgid "Password changed."
 msgstr "Senha alterada."
 
-#: accounts/views.py:289 templates/accounts/preferences.html:19
+#: accounts/views.py:287 templates/accounts/preferences.html:19
 #: templates/accounts/reset_password.html:12
 msgid "Change password"
 msgstr "Alterar senha"
 
-#: accounts/views.py:302
+#: accounts/views.py:300
 msgid "Account deleted."
 msgstr "Conta excluída."
 
-#: accounts/views.py:307
+#: accounts/views.py:305
 #, python-format
 msgid "%(count)d organization will be deleted."
 msgid_plural "%(count)d organizations will be deleted."
 msgstr[0] "%(count)d organização será excluída."
 msgstr[1] "%(count)d organizações serão excluídas."
 
-#: accounts/views.py:311 tenancy/views.py:130
+#: accounts/views.py:309 tenancy/views.py:130
 #, python-format
 msgid "%(count)d board will be deleted."
 msgid_plural "%(count)d boards will be deleted."
@@ -3431,7 +3427,7 @@ msgstr "Editar comentário"
 msgid "Comment deleted."
 msgstr "Comentário excluído."
 
-#: boardtiller/settings.py:195 templates/base_head.html:3
+#: boardtiller/settings.py:201 templates/base_head.html:3
 msgid "Boards for people and AI assistants"
 msgstr "Quadros para pessoas e assistentes de IA"
 
@@ -3893,7 +3889,7 @@ msgstr "Enviar link"
 
 #: templates/accounts/recover_password.html:19
 #: templates/accounts/sign_in_code.html:22
-#: templates/accounts/sign_up_closed.html:9
+#: templates/accounts/sign_up_closed.html:14
 #: templates/accounts/unverified_email.html:24
 msgid "Back to sign in"
 msgstr "Voltar para a entrada"
@@ -3941,11 +3937,25 @@ msgstr "Se a mensagem não chegar, confira a pasta de spam."
 msgid "Already have an account?"
 msgstr "Já tem uma conta?"
 
-#: templates/accounts/sign_up_closed.html:7
+#: templates/accounts/sign_up_closed.html:8
+msgid "Sign-up is unavailable"
+msgstr "Criação de contas indisponível"
+
+#: templates/accounts/sign_up_closed.html:9
+msgid ""
+"Accounts require a verified email address, and no mail server is configured. "
+"The administrator of this installation must set EMAIL_HOST and "
+"DEFAULT_FROM_EMAIL in the .env file."
+msgstr ""
+"As contas exigem um endereço de e-mail verificado, e nenhum servidor de e-"
+"mail está configurado. O administrador desta instalação precisa definir "
+"EMAIL_HOST e DEFAULT_FROM_EMAIL no arquivo .env."
+
+#: templates/accounts/sign_up_closed.html:11
 msgid "Sign-up is by invitation only"
 msgstr "O cadastro é só por convite"
 
-#: templates/accounts/sign_up_closed.html:8
+#: templates/accounts/sign_up_closed.html:12
 msgid "Contact the administrator of this installation to request access."
 msgstr "Fale com o administrador desta instalação para pedir acesso."
 

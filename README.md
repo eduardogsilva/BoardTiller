@@ -14,28 +14,52 @@ has its own identity, receives access like any other member, and works through a
 
 ## Installation
 
-Requirements: Docker with Compose, and a reverse proxy with HTTPS.
+Requirements:
 
-1. Copy `.env.example` to `.env` and fill in the values.
-2. Start the containers:
+- A server with Docker and Docker Compose, AMD64 or ARM64.
+- A domain name for the server, such as `boards.example.com`.
+- A [reverse proxy](#reverse-proxy) with HTTPS.
+- A mail server (SMTP), because every account needs a verified email address.
+
+1. Create a directory and download the Compose file and the settings:
 
    ```bash
-   docker compose up -d --build
+   mkdir boardtiller && cd boardtiller
+   wget https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose.yml
+   wget -O .env https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/.env.example
+   chmod 600 .env
    ```
 
-3. Open the address of the server and create an account.
+2. Edit `.env` and fill in the first two sections:
+
+   - `SITE_HOST`: exactly the address typed in the browser, without `https://`.
+   - `POSTGRES_PASSWORD`: the containers do not start with the example value. To generate a password:
+
+     ```bash
+     openssl rand -hex 32
+     ```
+
+   - `EMAIL_*` and `DEFAULT_FROM_EMAIL`: the [mail server](#email).
+
+3. Start the containers:
+
+   ```bash
+   docker compose up -d
+   ```
+
+4. Open `https://boards.example.com`, create the first account and open the link sent to your email address.
+
+> [!WARNING]
+> Until the first account exists, anyone who opens the address can create it. Do this step right after starting the
+> containers.
+
+After the first account, others are created only from an invitation. To let anyone create an account, set
+`SIGN_UP_MODE=open` in `.env`.
 
 ### Reverse proxy
 
-Production requires a reverse proxy with HTTPS. Set the public address in `.env`, without `https://`:
-
-```
-SITE_HOST=boards.example.com
-```
-
-- The proxy connects to `WEB_PORT`, by default `127.0.0.1:8000`, which accepts connections only from the server itself.
-  If the port is open to others, they can forge their IP address and avoid the limits. If the proxy is on another
-  server, allow only its address in the firewall.
+- The proxy connects to `127.0.0.1:8000`, which accepts connections only from the server itself. Do not open this port to
+  others: they could forge their IP address and avoid the limits.
 - The proxy must send the `Host`, `X-Forwarded-For` and `X-Forwarded-Proto` headers, and redirect HTTP to HTTPS. Example
   for Caddy, which does this by default and obtains the certificate:
 
@@ -48,14 +72,11 @@ SITE_HOST=boards.example.com
 - With Cloudflare Tunnel, set the service of the route to `http://127.0.0.1:8000`.
 - With more than one proxy in sequence, add `TRUSTED_PROXY_COUNT` to `.env` with the number of proxies.
 
-Create your account before sharing the address. The first account can be created by anyone who opens it.
-
-To close the sign-up after the first account, set `SIGN_UP_MODE=invite_only` in `.env`.
-
 ## Email
 
-With an SMTP server, BoardTiller verifies the address of new accounts and recovers forgotten passwords. Fill in the
-`EMAIL_*` variables and `DEFAULT_FROM_EMAIL` in `.env`, and recreate the container to apply them:
+BoardTiller verifies the address of every new account. Without a mail server, nobody can create an account, and there are
+no invitations, password recovery or notifications by email. Fill in the `EMAIL_*` variables and `DEFAULT_FROM_EMAIL` in
+`.env`, and recreate the containers to apply them:
 
 ```bash
 docker compose up -d
@@ -116,20 +137,80 @@ key from each IP address, 20 by default. The page of the assistant displays when
 BoardTiller checks for new versions every hour and displays a notice in the menu. The check sends only the name of the
 application and the installed version. Updates are never installed automatically.
 
-1. Back up the database:
+1. [Back up](#backup) your data.
+2. Download the Compose file again, because new versions may change it:
 
    ```bash
-   docker compose exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > boardtiller.dump
+   mv docker-compose.yml docker-compose.yml.old
+   wget https://raw.githubusercontent.com/eduardogsilva/BoardTiller/main/docker-compose.yml
    ```
 
-2. Download the new version and restart the containers:
+   If you had changed the old file, make the same changes in the new one.
+
+3. Download the new image and start it:
 
    ```bash
-   git pull
-   docker compose up -d --build
+   docker compose pull
+   docker compose up -d
    ```
 
-The database is updated when the containers start.
+4. Check the log until the application starts. The database is updated at this moment:
+
+   ```bash
+   docker compose logs -f web
+   ```
+
+> [!WARNING]
+> Going back to an earlier version is not supported.
+
+## Backup
+
+Run these commands in the installation directory. The application can stay in use:
+
+```bash
+mkdir -p -m 700 backup
+docker compose exec -T db pg_dump -Fc -U boardtiller boardtiller > backup/database-$(date +%F).dump
+docker compose exec -T web tar czf - -C /attachments . > backup/attachments-$(date +%F).tar.gz
+cp .env docker-compose.yml backup/
+```
+
+> [!IMPORTANT]
+> The backup contains passwords and the data of every account. Store it somewhere safe, and keep a copy off the server.
+
+> [!CAUTION]
+> Never run `docker compose down -v`. The `-v` option deletes the volumes, and all your data with them.
+
+### Restore
+
+On a new server, install BoardTiller with the `.env` of the backup and start it once. Then, with the dates of your
+files:
+
+1. Stop the application. The database continues to run:
+
+   ```bash
+   docker compose stop web worker
+   ```
+
+2. Replace the database:
+
+   ```bash
+   docker compose exec -T db dropdb -U boardtiller boardtiller
+   docker compose exec -T db createdb -U boardtiller boardtiller
+   docker compose exec -T db pg_restore -U boardtiller -d boardtiller < backup/database-2027-01-31.dump
+   ```
+
+3. Replace the attachments:
+
+   ```bash
+   docker compose run --rm -T --no-deps --entrypoint sh web -c \
+     'find /attachments -mindepth 1 -delete && tar xzf - -C /attachments' < backup/attachments-2027-01-31.tar.gz
+   ```
+
+4. Start the application:
+
+   ```bash
+   docker compose up -d
+   ```
 
 ## Administration
 

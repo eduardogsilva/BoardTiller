@@ -1,5 +1,6 @@
 from django.apps import apps
 from django.core.exceptions import ValidationError
+from django.test import override_settings
 from django.urls import reverse
 
 from activity.models import ActivityEntry
@@ -256,12 +257,14 @@ class AccountTests(BoardTestCase):
             'password2': 'long-Enough-42',
         })
 
+    @override_settings(EMAILS_ENABLED=True)
     def test_sign_up_creates_a_regular_user_with_an_organization(self):
-        self.assertRedirects(self.sign_up('Carla'), reverse('home'))
+        self.assertRedirects(self.sign_up('Carla'), reverse('unverified_email'))
         organization = Organization.objects.get(tenant__owner__username='carla')
         self.assertEqual(organization.name, 'Personal')
         self.assertFalse(organization.tenant.owner.is_staff or organization.tenant.owner.is_superuser)
 
+    @override_settings(EMAILS_ENABLED=True)
     def test_username_is_unique_regardless_of_case(self):
         self.assertContains(self.sign_up('ANA'), 'not available')
 

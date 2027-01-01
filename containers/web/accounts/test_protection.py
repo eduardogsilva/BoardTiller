@@ -56,6 +56,7 @@ class ChallengeTests(BoardTestCase):
             altcha = self.solve()
         self.assertFalse(self.sign_in(altcha))
 
+    @override_settings(EMAILS_ENABLED=True)
     def test_every_form_requires_the_verification(self):
         values = {'username': 'carla', 'email': 'carla@example.com', 'password1': PASSWORD, 'password2': PASSWORD}
         response = self.client.post(reverse('sign_up'), values)
@@ -64,12 +65,8 @@ class ChallengeTests(BoardTestCase):
         self.assertFalse(User.objects.filter(username='carla').exists())
         self.client.post(reverse('sign_up'), {**values, 'altcha': self.solve('sign_up')})
         self.assertTrue(User.objects.filter(username='carla').exists())
-        with self.settings(EMAILS_ENABLED=True):
-            User.objects.update(email_verified_at=timezone.now())
-            self.client.logout()
-            self.assertContains(
-                self.client.post(reverse('recover_password'), {'email': 'ana@example.com'}),
-                'Browser verification failed')
+        self.assertContains(
+            self.client.post(reverse('recover_password'), {'email': 'ana@example.com'}), 'Browser verification failed')
 
     def test_command_disables_and_enables_the_verification(self):
         call_command('disable_browser_verification', stdout=StringIO())
@@ -109,6 +106,7 @@ class AttemptTests(BoardTestCase):
         self.pass_minutes(60)
         self.assertEqual(self.sign_in(PASSWORD).status_code, 302)
 
+    @override_settings(EMAILS_ENABLED=True)
     def test_forms_share_the_limit(self):
         for number in range(3):
             self.sign_in()

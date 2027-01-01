@@ -12,14 +12,16 @@ services:
     volumes:
       - ./containers/web:/app
       - attachments:/attachments
+      - secrets:/app_secrets
     environment: &environment
       DEV_MODE: "true"
-      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      # Optional. Without it, the web container creates one and keeps it in the secrets volume.
+      SECRET_KEY: ${SECRET_KEY:-}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       AUTO_REFRESH_SECONDS: ${AUTO_REFRESH_SECONDS:-30}
       GUNICORN_WORKERS: ${GUNICORN_WORKERS:-3}
       UNSPLASH_ACCESS_KEY: ${UNSPLASH_ACCESS_KEY:-}
-      SIGN_UP_MODE: ${SIGN_UP_MODE:-open}
+      SIGN_UP_MODE: ${SIGN_UP_MODE:-invite_only}
       SIGN_IN_ATTEMPTS_PER_MINUTE: ${SIGN_IN_ATTEMPTS_PER_MINUTE:-5}
       SIGN_IN_ATTEMPTS_PER_HOUR: ${SIGN_IN_ATTEMPTS_PER_HOUR:-20}
       API_REQUESTS_PER_MINUTE: ${API_REQUESTS_PER_MINUTE:-120}
@@ -47,11 +49,22 @@ services:
       - db
     volumes:
       - ./containers/web:/app
+      - secrets:/app_secrets:ro
     environment: *environment
 
   db:
     image: postgres:19-alpine
     restart: unless-stopped
+    # The password is stored in the first start, so the example value is refused before that.
+    entrypoint:
+      - sh
+      - -c
+      - |
+        if [ "$$POSTGRES_PASSWORD" = "change-me" ]; then
+          echo "POSTGRES_PASSWORD still has the example value. Choose a password in .env."
+          exit 1
+        fi
+        exec docker-entrypoint.sh postgres
     environment:
       POSTGRES_DB: boardtiller
       POSTGRES_USER: boardtiller
@@ -63,3 +76,4 @@ services:
 volumes:
   attachments:
   database:
+  secrets:

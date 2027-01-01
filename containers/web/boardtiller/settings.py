@@ -10,7 +10,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DEV_MODE = os.environ.get('DEV_MODE', '').lower() == 'true'
 DEBUG = DEV_MODE
 
-SECRET_KEY = os.environ['SECRET_KEY']
+# Created by entrypoint.sh in the first start, in a volume. A key in the environment takes precedence.
+SECRET_KEY_FILE = Path('/app_secrets/secret_key')
+SECRET_KEY = os.environ.get('SECRET_KEY', '')
+if not SECRET_KEY and SECRET_KEY_FILE.is_file():
+    SECRET_KEY = SECRET_KEY_FILE.read_text().strip()
+if not SECRET_KEY:
+    raise ImproperlyConfigured('There is no SECRET_KEY. The container creates one in the first start.')
 # The public address, without https://. Production is always behind a reverse proxy with HTTPS.
 SITE_HOST = os.environ.get('SITE_HOST', '').strip()
 if '/' in SITE_HOST or ',' in SITE_HOST:
@@ -151,7 +157,7 @@ AUTO_REFRESH_SECONDS = int(os.environ.get('AUTO_REFRESH_SECONDS') or 30)
 # Without a key, boards have no photo backgrounds.
 UNSPLASH_ACCESS_KEY = os.environ.get('UNSPLASH_ACCESS_KEY', '')
 
-SIGN_UP_MODE = os.environ.get('SIGN_UP_MODE') or 'open'
+SIGN_UP_MODE = os.environ.get('SIGN_UP_MODE') or 'invite_only'
 if SIGN_UP_MODE not in ('open', 'invite_only'):
     raise ImproperlyConfigured('SIGN_UP_MODE must be open or invite_only.')
 
@@ -178,7 +184,7 @@ EMAIL_BACKEND = 'core.mail.EmailBackend'
 # Accepts a self-signed certificate, but only the one with this fingerprint.
 EMAIL_CERTIFICATE_SHA256 = os.environ.get('EMAIL_CERTIFICATE_SHA256', '').replace(':', '').strip().lower()
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '')
-# Without a server and a sender, there is no email verification or password recovery.
+# Without a server and a sender, nobody can create an account or recover a password.
 EMAILS_ENABLED = bool(EMAIL_HOST and DEFAULT_FROM_EMAIL)
 # Hours that unread notifications wait, to be sent together. Zero disables the activity emails.
 NOTIFICATION_EMAIL_HOURS = int(os.environ.get('NOTIFICATION_EMAIL_HOURS') or 6)

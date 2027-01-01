@@ -41,8 +41,10 @@ def sign_up(request):
         return redirect('home')
     if settings.EMAILS_ENABLED:
         services.delete_unverified_accounts()
-    if not services.is_sign_up_open():
-        return render(request, 'accounts/sign_up_closed.html', {'page_title': _('Create account')}, status=403)
+    # Without a mail server there are no new accounts, because every address has to be verified.
+    if not settings.EMAILS_ENABLED or not services.is_sign_up_open():
+        return render(request, 'accounts/sign_up_closed.html', {
+            'page_title': _('Create account'), 'needs_mail_server': not settings.EMAILS_ENABLED}, status=403)
     refusal = check_form(request, 'sign_up')
     form = SignUpForm(initial=get_refused_values(request)) if refusal else SignUpForm(request.POST or None)
     if form.is_valid():
@@ -53,14 +55,10 @@ def sign_up(request):
                 return redirect('sign_up')
             user = form.save()
             create_account(Actor(user=user, ip_address=ip_address), user)
-        if services.needs_verification(user):
-            request.session[UNVERIFIED_KEY] = str(user.uuid)
-            if not services.request_verification(request, user, ip_address):
-                messages.error(request, REQUEST_LIMIT_MESSAGE)
-            return redirect('unverified_email')
-        login(request, user)
-        messages.success(request, _('Welcome to BoardTiller. Create your first board to get started.'))
-        return redirect('home')
+        request.session[UNVERIFIED_KEY] = str(user.uuid)
+        if not services.request_verification(request, user, ip_address):
+            messages.error(request, REQUEST_LIMIT_MESSAGE)
+        return redirect('unverified_email')
     return render(
         request, 'accounts/sign_up.html', {'form': form, 'page_title': _('Create account')}, status=get_status(request))
 

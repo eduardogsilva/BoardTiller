@@ -1,6 +1,24 @@
 #!/bin/sh
 set -e
 
+SECRET_KEY_FILE=/app_secrets/secret_key
+
+if [ "$POSTGRES_PASSWORD" = "change-me" ]; then
+    echo "POSTGRES_PASSWORD still has the example value. Choose a password in .env and start the containers again."
+    exit 1
+fi
+
+if [ -z "$SECRET_KEY" ]; then
+    if [ "$1" = "worker" ]; then
+        until [ -s "$SECRET_KEY_FILE" ]; do sleep 2; done
+    elif [ ! -s "$SECRET_KEY_FILE" ]; then
+        # Kept in a volume, so that people stay signed in when the container is replaced.
+        (umask 077 && python -c "import secrets; print(secrets.token_urlsafe(64))" > "$SECRET_KEY_FILE.new")
+        mv "$SECRET_KEY_FILE.new" "$SECRET_KEY_FILE"
+        echo "SECRET_KEY created."
+    fi
+fi
+
 python manage.py wait_for_database
 
 if [ "$1" = "worker" ]; then

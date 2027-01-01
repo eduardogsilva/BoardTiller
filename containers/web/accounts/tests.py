@@ -183,10 +183,13 @@ class ChangeOfAddressTests(EmailTestCase):
 
 @override_settings(EMAILS_ENABLED=False)
 class WithoutServerTests(EmailTestCase):
-    def test_accounts_work_without_emails(self):
-        self.assertRedirects(self.sign_up(), reverse('home'))
+    def test_nobody_creates_an_account_and_the_existing_ones_work(self):
+        self.assertContains(self.sign_up(), 'Sign-up is unavailable', status_code=403)
+        self.assertFalse(User.objects.filter(username='carla').exists())
+        User.objects.filter(username='ana').update(email_verified_at=None)
+        self.assertRedirects(self.sign_in('ana'), reverse('home'))
         self.post(reverse('change_email'), email='new@example.com', password=PASSWORD)
-        self.assertEqual(User.objects.get(username='carla').email, 'new@example.com')
+        self.assertEqual(User.objects.get(username='ana').email, 'new@example.com')
         self.client.logout()
         self.assertNotContains(self.client.get(reverse('login')), 'Forgot password?')
         self.assertRedirects(self.client.get(reverse('recover_password')), reverse('login'))

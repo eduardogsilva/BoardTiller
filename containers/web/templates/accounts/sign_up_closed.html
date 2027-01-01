@@ -4,8 +4,13 @@
 {% block content %}
 <div class="card card-md">
   <div class="card-body text-center">
+    {% if needs_mail_server %}
+    <h1 class="h2 mb-3">{% translate "Sign-up is unavailable" %}</h1>
+    <p class="text-secondary">{% translate "Accounts require a verified email address, and no mail server is configured. The administrator of this installation must set EMAIL_HOST and DEFAULT_FROM_EMAIL in the .env file." %}</p>
+    {% else %}
     <h1 class="h2 mb-3">{% translate "Sign-up is by invitation only" %}</h1>
     <p class="text-secondary">{% translate "Contact the administrator of this installation to request access." %}</p>
+    {% endif %}
     <a href="{% url 'login' %}" class="btn btn-primary w-100">{% translate "Back to sign in" %}</a>
   </div>
 </div>
