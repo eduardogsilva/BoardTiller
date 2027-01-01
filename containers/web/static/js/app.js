@@ -1432,9 +1432,8 @@
             saveTheme(event.target.value);
         } else if (event.target.matches('[data-suggested-colors]')) {
             // A color selected by the person is kept.
-            var color = event.target.form.elements.color;
-            if (!color.dataset.selected) {
-                color.value = JSON.parse(event.target.dataset.suggestedColors)[event.target.value];
+            if (!event.target.form.dataset.colorSelected) {
+                event.target.form.elements.color.value = JSON.parse(event.target.dataset.suggestedColors)[event.target.value];
             }
         } else if (event.target.matches('[data-browser-toggle]')) {
             toggleBrowserNotices(event.target.checked);
@@ -1444,7 +1443,7 @@
         } else if (event.target.matches('[data-type-select]')) {
             syncColumnType();
         } else if (event.target.matches('[name=color]')) {
-            event.target.dataset.selected = 'true';
+            event.target.form.dataset.colorSelected = 'true';
         } else if (event.target.matches('[data-submit-on-change]')) {
             event.target.form.requestSubmit();
         }

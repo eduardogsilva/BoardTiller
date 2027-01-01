@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -21,7 +21,7 @@ from accounts.forms import (
     SignUpForm,
 )
 from accounts.models import User
-from accounts.sessions import end_other_sessions, get_active_sessions
+from accounts.sessions import end_other_sessions, end_session, get_active_sessions
 from activity.services import record_account, set_fields
 from boards.attachments import get_used_space
 from boards.models import Board
@@ -225,6 +225,17 @@ def preferences(request):
         'page_title': _('Account'), 'used_space': get_used_space(user.tenant),
         'total_space': settings.ATTACHMENTS_ACCOUNT_BYTES,
     })
+
+
+@require_POST
+@login_required
+def session_end(request, session_uuid):
+    with transaction.atomic():
+        if not end_session(request.user, session_uuid, request.session.session_key):
+            raise Http404
+        record_account(Actor.from_request(request), 'ended_session', request.user)
+    messages.success(request, _('Session ended.'))
+    return redirect('preferences')
 
 
 @require_POST

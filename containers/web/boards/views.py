@@ -218,7 +218,7 @@ def board_manage(request, board_uuid=None):
             return redirect_page(request, 'board_detail', board.uuid)
     return render(request, 'generic_form.html', {
         'form': form, 'extra_form': functions_form, 'extra_title': _('Functions'),
-        'closes_dialog': True,
+        'closes_dialog': True, 'focus_first': board_uuid is None,
         'page_title': _('Edit board') if board_uuid else _('New board'),
         'cancel_url': reverse('board_detail', args=[board_uuid]) if board_uuid else reverse('home'),
         'delete_url': reverse('board_delete', args=[board_uuid]) if board_uuid else '',
@@ -335,7 +335,7 @@ def column_create(request, board_uuid):
     if form.is_valid() and run(request, services.create_column, board, form.cleaned_data['name']):
         return redirect_page(request, 'board_detail', board.uuid)
     return render(request, 'generic_form.html', {
-        'form': form, 'page_title': _('New column'), 'closes_dialog': True,
+        'form': form, 'page_title': _('New column'), 'closes_dialog': True, 'focus_first': True,
         'cancel_url': reverse('board_detail', args=[board.uuid])})
 
 

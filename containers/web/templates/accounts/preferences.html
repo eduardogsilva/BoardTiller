@@ -24,7 +24,7 @@
       <div class="card-header">
         <div>
           <h2 class="card-title">{% translate "Active sessions" %}</h2>
-          <p class="card-subtitle mb-0">{% translate "If you do not recognize a session, change your password to end all the others." %}</p>
+          <p class="card-subtitle mb-0">{% translate "If you do not recognize a session, end it and change your password." %}</p>
         </div>
       </div>
       <ul class="list-group list-group-flush">
@@ -32,8 +32,8 @@
         <li class="list-group-item">
           <div class="d-flex flex-wrap align-items-center gap-2">
             <i class="ti ti-device-desktop" aria-hidden="true"></i>
-            <strong class="text-break">{{ session.ip_address|default:_("Unknown address") }}</strong>
-            {% if session.session_id == current_session %}<span class="badge bg-primary-lt">{% translate "This session" %}</span>{% endif %}
+            <strong class="text-break">{{ session.browser|default:_("Unknown browser") }}</strong> <span class="text-secondary text-break">{{ session.ip_address|default:_("Unknown address") }}</span>
+            {% if session.session_id == current_session %}<span class="badge bg-primary-lt">{% translate "This session" %}</span>{% else %}<form method="post" action="{% url 'session_end' session.uuid %}" class="ms-auto">{% csrf_token %}<button type="submit" class="btn btn-sm">{% translate "End session" %}</button></form>{% endif %}
           </div>
           <div class="row g-1 mt-1 text-secondary small">
             <div class="col-12 col-sm-6">{% translate "Signed in" %}: {{ session.signed_in_at|date:"SHORT_DATETIME_FORMAT" }}</div>

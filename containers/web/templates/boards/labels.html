@@ -7,7 +7,7 @@
   {{ form.non_field_errors }}
   <div class="row g-2 align-items-start">
     <div class="col-12 col-sm">{{ form.name|as_crispy_field }}</div>
-    <div class="col-12 col-sm-4">{{ form.color|as_crispy_field }}</div>
+    <div class="col-12">{{ form.color|as_crispy_field }}</div>
   </div>
   <button type="submit" class="btn btn-primary">{% if label %}{% translate "Save label" %}{% else %}{% translate "Add label" %}{% endif %}</button>
   {% if label %}<a href="{% url 'label_list' board.uuid %}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>{% endif %}

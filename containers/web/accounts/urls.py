@@ -14,6 +14,7 @@ urlpatterns = [
     path('password/reset/<uuid:user_uuid>/<str:token>/', views.reset_password, name='reset_password'),
     path('sign-out/', views.sign_out, name='logout'),
     path('account/', views.preferences, name='preferences'),
+    path('account/sessions/<uuid:session_uuid>/end/', views.session_end, name='session_end'),
     path('account/display/', views.save_display_option, name='save_display_option'),
     path('account/email/', views.change_email, name='change_email'),
     path('account/password/', views.change_password, name='change_password'),

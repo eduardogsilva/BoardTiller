@@ -2,14 +2,13 @@
 {% load i18n crispy_forms_tags %}
 
 {% block content %}
-{% if not is_dialog %}<a href="{{ back_url }}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Backlog" %}</a>{% endif %}
 {% if can_edit %}
 <form method="post" action="{% if epic %}{% url 'epic_manage' board.uuid epic.uuid %}{% else %}{% url 'epic_list' board.uuid %}{% endif %}" class="mb-4" novalidate>
   {% csrf_token %}
   {{ form.non_field_errors }}
   <div class="row g-2 align-items-start">
     <div class="col-12 col-sm">{{ form.name|as_crispy_field }}</div>
-    <div class="col-12 col-sm-4">{{ form.color|as_crispy_field }}</div>
+    <div class="col-12">{{ form.color|as_crispy_field }}</div>
   </div>
   <button type="submit" class="btn btn-primary">{% if epic %}{% translate "Save epic" %}{% else %}{% translate "Add epic" %}{% endif %}</button>
   {% if epic %}<a href="{% url 'epic_list' board.uuid %}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>{% endif %}

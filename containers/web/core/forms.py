@@ -1,5 +1,6 @@
 from crispy_forms.helper import FormHelper
 from django import forms
+from django.template.loader import render_to_string
 
 
 class HelperMixin:
@@ -17,6 +18,15 @@ class DateInput(forms.DateInput):
 
     def __init__(self, **kwargs):
         super().__init__(format='%Y-%m-%d', **kwargs)
+
+
+class ColorInput(forms.Select):
+    """One sample for each color."""
+
+    def render(self, name, value, attrs=None, renderer=None):
+        return render_to_string('includes/color_input.html', {
+            'name': name, 'selected': value, 'choices': [choice for choice in self.choices if choice[0]],
+            'id': (attrs or {}).get('id', '')})
 
 
 def add_validation_errors(form, error):

@@ -4,7 +4,7 @@
 {% block content %}
 <div class="row justify-content-center g-3">
   <div class="col-12{% if not is_dialog %} col-lg-8{% endif %}">
-    <form method="post" action="{{ request.get_full_path }}"{% if not is_dialog %} class="card"{% endif %} novalidate>
+    <form method="post" action="{{ request.get_full_path }}"{% if not is_dialog %} class="card"{% endif %}{% if focus_first %} data-focus-first{% endif %} novalidate>
       {% csrf_token %}
       <div{% if not is_dialog %} class="card-body"{% endif %}>
         {% crispy form %}

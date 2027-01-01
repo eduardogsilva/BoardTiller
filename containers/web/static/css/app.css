@@ -2466,7 +2466,6 @@ main:has(.card-view) {
     display: block;
     width: 100%;
     min-width: 30rem;
-    max-width: 42rem;
 }
 
 .chart-grid {
@@ -3040,4 +3039,55 @@ button.avatar:focus-visible,
 .image-viewer [data-viewer-step="1"] {
     right: .75rem;
     left: auto;
+}
+
+.chart-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+    align-items: start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* Color samples */
+.color-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+}
+
+.color-option input {
+    position: absolute;
+    opacity: 0;
+}
+
+.color-option {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+}
+
+.color-option > .color-solid {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+}
+
+.color-option .ti {
+    visibility: hidden;
+}
+
+.color-option input:checked + .color-solid .ti {
+    visibility: visible;
+}
+
+.color-option input:checked + .color-solid,
+.color-option input:focus-visible + .color-solid {
+    outline: 2px solid var(--tblr-body-color);
+    outline-offset: 2px;
 }

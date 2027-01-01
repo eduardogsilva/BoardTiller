@@ -99,9 +99,9 @@ def organization_manage(request, organization_uuid=None):
             add_validation_errors(form, error)
         else:
             messages.success(request, _('Organization saved.'))
-            return redirect('organization_detail', saved.uuid)
+            return redirect_page(request, 'organization_detail', saved.uuid)
     return render(request, 'generic_form.html', {
-        'form': form, 'page_title': _('Edit organization') if organization else _('New organization'),
+        'closes_dialog': True, 'focus_first': organization is None, 'form': form, 'page_title': _('Edit organization') if organization else _('New organization'),
         'cancel_url': reverse('organization_detail', args=[organization.uuid]) if organization else reverse('home'),
         'delete_url': reverse('organization_delete', args=[organization.uuid]) if organization else '',
     })

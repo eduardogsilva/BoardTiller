@@ -4,7 +4,7 @@
 {% block page_title %}{% blocktranslate with name=user %}Hello, {{ name }}{% endblocktranslate %}{% endblock %}
 {% block page_description %}<p class="text-secondary mb-0">{% translate "Continue where you left off, or start a new board." %}</p>{% endblock %}
 {% block page_actions %}
-<a href="{% url 'organization_create' %}" class="btn"><i class="ti ti-building-plus me-2" aria-hidden="true"></i>{% translate "New organization" %}</a>
+<a href="{% url 'organization_create' %}" class="btn" data-dialog><i class="ti ti-building-plus me-2" aria-hidden="true"></i>{% translate "New organization" %}</a>
 {% endblock %}
 
 {% block content %}{{ auto_refresh_block }}{% endblock %}

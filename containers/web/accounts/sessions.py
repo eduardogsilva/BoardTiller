@@ -1,5 +1,6 @@
 """Active sessions of a person, displayed in the account page."""
 
+import re
 from datetime import datetime, timedelta
 
 from django.contrib.sessions.models import Session
@@ -14,6 +15,24 @@ SIGNED_IN_KEY = 'signed_in_at'
 ACTIVITY_INTERVAL = timedelta(minutes=1)
 
 
+# The first one found is used, because browsers also include the names of the others.
+BROWSERS = [
+    (r'Edg(?:e|A|iOS)?/', 'Edge'), (r'OPR/', 'Opera'), (r'SamsungBrowser/', 'Samsung Internet'),
+    (r'Firefox/|FxiOS/', 'Firefox'), (r'Chrome/|CriOS/', 'Chrome'), (r'Version/.*Safari/', 'Safari'),
+]
+SYSTEMS = [
+    (r'iPhone', 'iPhone'), (r'iPad', 'iPad'), (r'Android', 'Android'), (r'Windows', 'Windows'),
+    (r'Macintosh|Mac OS X', 'macOS'), (r'CrOS', 'ChromeOS'), (r'Linux', 'Linux'),
+]
+
+
+def describe_browser(user_agent):
+    """Such as "Chrome, Windows". Empty when the browser does not identify itself."""
+    return ', '.join(
+        next((name for pattern, name in names if re.search(pattern, user_agent)), '')
+        for names in (BROWSERS, SYSTEMS)).strip(', ')
+
+
 def track_session(request):
     """Saves the address and the last activity. The automatic refresh of an open page is not an activity."""
     now = timezone.now()
@@ -21,15 +40,18 @@ def track_session(request):
         request.session[SIGNED_IN_KEY] = now.isoformat()
     found = UserSession.objects.filter(session=request.session.session_key).first()
     address = get_client_ip(request)
+    browser = describe_browser(request.headers.get('User-Agent', ''))
     if found is None:
         # The key of a session changes when the password does, but not when the person signed in.
         found = UserSession(
             session_id=request.session.session_key, user=request.user,
             signed_in_at=datetime.fromisoformat(request.session[SIGNED_IN_KEY]))
     elif 'X-Refresh-Version' in request.headers or (
-            found.ip_address == address and found.last_activity > now - ACTIVITY_INTERVAL):
+            found.ip_address == address and found.browser == browser
+            and found.last_activity > now - ACTIVITY_INTERVAL):
         return
     found.ip_address = address or None
+    found.browser = browser
     found.last_activity = now
     try:
         found.save()
@@ -52,6 +74,12 @@ class SessionActivityMiddleware:
 
 def get_active_sessions(user):
     return UserSession.objects.filter(user=user, session__expire_date__gt=timezone.now())
+
+
+def end_session(user, uuid, current_key):
+    """Ends one of the other sessions of a person. Returns whether it was found."""
+    return bool(Session.objects.filter(user_session__user=user, user_session__uuid=uuid).exclude(
+        session_key=current_key).delete()[0])
 
 
 def end_other_sessions(user, session_key=''):

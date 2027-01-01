@@ -15,7 +15,7 @@ from boards.models import (
 from boards.services import suggest_color
 from boards.table_display import parse_local_number
 from core.colors import COLOR_CHOICES, DEFAULT_COLOR
-from core.forms import DateInput, HelperMixin
+from core.forms import ColorInput, DateInput, HelperMixin
 from core.permissions import BOARDS_CREATE
 from tenancy.models import Organization
 from tenancy.services import get_board_users
@@ -31,7 +31,7 @@ class BoardForm(HelperMixin, forms.ModelForm):
     class Meta:
         model = Board
         fields = ['name', 'organization', 'color', 'description']
-        widgets = {'description': forms.Textarea(attrs={'rows': 3})}
+        widgets = {'description': forms.Textarea(attrs={'rows': 3}), 'color': ColorInput()}
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
@@ -48,8 +48,7 @@ class BoardForm(HelperMixin, forms.ModelForm):
             self.initial['color'] = suggestions.get(selected, DEFAULT_COLOR)
             self.fields['organization'].widget.attrs['data-suggested-colors'] = json.dumps(suggestions)
         self.helper.layout = Layout(
-            'name', Row(LayoutColumn('organization', css_class='col-md-6'), LayoutColumn('color', css_class='col-md-6')),
-            'description',
+            'name', 'organization', 'color', 'description',
         )
 
 
@@ -101,6 +100,7 @@ class EpicForm(HelperMixin, forms.ModelForm):
     class Meta:
         model = Epic
         fields = ['name', 'color']
+        widgets = {'color': ColorInput()}
 
 
 class SprintForm(HelperMixin, forms.ModelForm):
@@ -196,6 +196,7 @@ class LabelForm(HelperMixin, forms.ModelForm):
     class Meta:
         model = Label
         fields = ['name', 'color']
+        widgets = {'color': ColorInput()}
 
 
 class CommentForm(HelperMixin, forms.ModelForm):

@@ -111,6 +111,7 @@ class UserSession(BaseModel):
     session = models.OneToOneField(Session, on_delete=models.CASCADE, related_name='user_session')
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sessions')
     ip_address = models.GenericIPAddressField(null=True)
+    browser = models.CharField(max_length=100, blank=True)
     signed_in_at = models.DateTimeField()
     last_activity = models.DateTimeField()
 

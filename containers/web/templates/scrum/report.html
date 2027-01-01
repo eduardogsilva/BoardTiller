@@ -3,8 +3,9 @@
 
 {% block content %}
 <a href="{% url 'board_detail' board.uuid %}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ board.name }}</a>
+<div class="chart-sections">
 {% if burndown %}
-<section class="card mb-3">
+<section class="card">
   <div class="card-header"><div><h2 class="card-title">{% translate "Burndown" %}: {{ sprint.name }}</h2><p class="card-subtitle mb-0">{% if burndown.unit == 'points' %}{% translate "Points remaining each day" %}{% else %}{% translate "Cards remaining each day" %}{% endif %}</p></div></div>
   <div class="card-body">
     <ul class="chart-legend"><li><span class="chart-key-line"></span>{% translate "Remaining" %}</li><li><span class="chart-key-line is-ideal"></span>{% translate "Ideal" %}</li></ul>
@@ -23,7 +24,7 @@
 </section>
 {% endif %}
 {% if velocity %}
-<section class="card mb-3">
+<section class="card">
   <div class="card-header"><div><h2 class="card-title">{% translate "Velocity" %}</h2><p class="card-subtitle mb-0">{% if velocity.unit == 'points' %}{% blocktranslate with average=velocity.average %}Average: {{ average }} points completed in each sprint{% endblocktranslate %}{% else %}{% blocktranslate with average=velocity.average %}Average: {{ average }} cards completed in each sprint{% endblocktranslate %}{% endif %}</p></div></div>
   <div class="card-body">
     <ul class="chart-legend"><li><span class="chart-key-bar"></span>{% translate "Planned" %}</li><li><span class="chart-key-bar is-completed"></span>{% translate "Completed" %}</li></ul>
@@ -34,6 +35,7 @@
   </div>
 </section>
 {% endif %}
+</div>
 {% if page.object_list %}
 <section class="card">
   <div class="card-header"><h2 class="card-title">{% translate "Sprints" %}</h2></div>
