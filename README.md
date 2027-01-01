@@ -169,3 +169,11 @@ Build the image for AMD64 and ARM64 and publish it on Docker Hub, after `docker 
 ```bash
 ./build_and_push.sh
 ```
+
+## License
+
+BoardTiller is licensed under the GNU Affero General Public License, version 3 or later. See [LICENSE](LICENSE).
+
+## Contributing
+
+Contributions require signing the [Contributor License Agreement](CLA.md). See [CONTRIBUTING.md](CONTRIBUTING.md).
