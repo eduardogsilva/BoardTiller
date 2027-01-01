@@ -1643,10 +1643,10 @@ main:has(.card-view) {
     }
 
     body:not(.show-tables) .data-table tfoot > tr {
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
+        max-height: 40vh;
         margin: 0;
-        overflow-x: auto;
-        white-space: nowrap;
+        overflow-y: auto;
         background: var(--tblr-bg-surface-secondary);
         box-shadow: 0 -.25rem .75rem rgba(0, 0, 0, .12);
     }
@@ -1657,9 +1657,8 @@ main:has(.card-view) {
 
     body:not(.show-tables) .data-table tfoot tr > * {
         flex: none;
-        max-width: 75vw;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        max-width: 100%;
+        overflow-wrap: anywhere;
     }
 
     body:not(.show-tables) .data-table .summary-type {

@@ -1332,6 +1332,12 @@
         if (event.target.matches('[data-mentions]')) {
             suggestMentions(event.target);
         }
+        // Amounts of money have cents, unless the person chose another number of decimal places.
+        var places = event.target.name === 'symbol' && event.target.form.elements.decimal_places;
+        if (places && places.value === places.defaultValue && places.value === '0'
+                && /^([^\w\s]?[$\u20ac\u00a3\u00a5]|[a-z]{0,2}\$|[a-z]{3})$/i.test(event.target.value.trim())) {
+            places.value = '2';
+        }
         if (event.target.matches('[data-draft]')) {
             drafts[getFieldKey(event.target)] = event.target.value;
         }
@@ -1522,6 +1528,10 @@
             // Opening a card or the list changes what is unread.
             checkNotifications();
             syncExpanded();
+            if (document.querySelector('#dialog-content [data-focus-first]')) {
+                document.activeElement.blur();
+                focusFirst();
+            }
             if (document.activeElement === document.body) {
                 // The focused element was replaced. Without the focus in the dialog, Escape would not close it.
                 document.getElementById('dialog').focus({preventScroll: true});
@@ -1532,6 +1542,16 @@
         }
     });
 
+    // A form to add something starts in its first field.
+    function focusFirst() {
+        var field = document.querySelector('#dialog-content [data-focus-first] :is(input:not([type="hidden"]), textarea, select)')
+            || document.querySelector('[data-focus-first] :is(input:not([type="hidden"]), textarea, select)');
+        if (field && !field.form.contains(document.activeElement)) {
+            field.focus();
+        }
+    }
+
+    document.addEventListener('shown.bs.modal', focusFirst);
     document.addEventListener('htmx:afterSettle', setupContent);
 
     function handleConnectionError(event) {

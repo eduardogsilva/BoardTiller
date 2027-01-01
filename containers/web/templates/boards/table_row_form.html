@@ -2,7 +2,7 @@
 {% load i18n crispy_forms_tags %}
 
 {% block content %}
-<form method="post" action="{{ request.get_full_path }}" novalidate>
+<form method="post" action="{{ request.get_full_path }}"{% if not row %} data-focus-first{% endif %} novalidate>
   {% csrf_token %}
   {% if conflict %}
     <div class="alert alert-warning" role="alert">
