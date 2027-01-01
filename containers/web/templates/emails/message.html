@@ -4,35 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
   <title>{{ subject }}</title>
+  {# The colors are inline because some mail applications ignore this block. Here are only those of the dark mode. #}
+  <style>
+    :root { color-scheme: light dark; supported-color-schemes: light dark; }
+    @media (prefers-color-scheme: dark) {
+      .page { background: #121316 !important; }
+      .panel { background: #1f2226 !important; }
+      .text { color: #e6e9ed !important; }
+      .brand { color: #5eead4 !important; }
+      .muted { color: #a9b3c0 !important; }
+      .code { background: #2b2f35 !important; }
+    }
+  </style>
 </head>
-<body style="margin: 0; padding: 24px 12px; background: #f1f5f4; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #1c2533;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<body class="page text" style="margin: 0; padding: 24px 12px; background: #f1f5f4; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #1c2533;">
+  <table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 520px; background: #ffffff; border-radius: 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="panel" style="max-width: 520px; background: #ffffff; border-radius: 12px;">
           <tr>
-            <td style="padding: 32px; font-size: 16px; line-height: 1.5; color: #1c2533;">
-              <p style="margin: 0 0 24px; font-size: 18px; font-weight: 700; color: #0f766e;">{{ app_name }}</p>
-              <h1 style="margin: 0 0 16px; font-size: 22px; line-height: 1.3;">{{ subject }}</h1>
-              <p style="margin: 0 0 16px;">{{ greeting }}</p>
+            <td class="text" style="padding: 32px; font-size: 16px; line-height: 1.5; color: #1c2533;">
+              <p class="brand" style="margin: 0 0 24px; font-size: 18px; font-weight: 700; color: #0f766e;">{{ app_name }}</p>
+              <h1 class="text" style="color: #1c2533; margin: 0 0 16px; font-size: 22px; line-height: 1.3;">{{ subject }}</h1>
+              <p class="text" style="margin: 0 0 16px; color: #1c2533;">{{ greeting }}</p>
               {% for paragraph in paragraphs %}
-              <p style="margin: 0 0 16px;">{{ paragraph }}</p>
+              <p class="text" style="margin: 0 0 16px; color: #1c2533;">{{ paragraph }}</p>
               {% if forloop.first and url %}
               <p style="margin: 24px 0;"><a href="{{ url }}" style="display: inline-block; padding: 12px 24px; background: #0f766e; border-radius: 8px; color: #ffffff; font-weight: 700; text-decoration: none;">{{ button }}</a></p>
-              <p style="margin: 0 0 16px; font-size: 13px; color: #5b6675; word-break: break-all;">{{ url }}</p>
+              <p class="muted" style="margin: 0 0 16px; font-size: 13px; color: #5b6675; word-break: break-all;"><a href="{{ url }}" class="muted" style="color: #5b6675;">{{ url }}</a></p>
               {% endif %}
               {% if forloop.first and code %}
-              <p style="margin: 24px 0; padding: 16px; background: #f1f5f4; border-radius: 8px; font-size: 32px; font-weight: 700; letter-spacing: 8px; text-align: center; color: #1c2533;">{{ code }}</p>
+              <p class="code text" style="margin: 24px 0; padding: 16px; background: #f1f5f4; border-radius: 8px; font-size: 32px; font-weight: 700; letter-spacing: 8px; text-align: center; color: #1c2533;">{{ code }}</p>
               {% endif %}
               {% endfor %}
               {% for section in sections %}
-              <h2 style="margin: 24px 0 8px; font-size: 16px;">{{ section.title }}</h2>
+              <h2 class="text" style="color: #1c2533; margin: 24px 0 8px; font-size: 16px;">{{ section.title }}</h2>
               {% for item in section.items_list %}
-              <p style="margin: 0 0 12px;"><a href="{{ item.url }}" style="color: #0f766e;">{{ item.text }}</a>{% if item.detail %}<br><span style="font-size: 14px; color: #5b6675;">{{ item.detail }}</span>{% endif %}</p>
+              <p style="margin: 0 0 12px;"><a href="{{ item.url }}" class="brand" style="color: #0f766e;">{{ item.text }}</a>{% if item.detail %}<br><span class="muted" style="font-size: 14px; color: #5b6675;">{{ item.detail }}</span>{% endif %}</p>
               {% endfor %}
               {% endfor %}
-              {% if footer %}<p style="margin: 24px 0 0; font-size: 13px;"><a href="{{ footer.url }}" style="color: #5b6675;">{{ footer.text }}</a></p>{% endif %}
+              {% if footer %}<p style="margin: 24px 0 0; font-size: 13px;"><a href="{{ footer.url }}" class="muted" style="color: #5b6675;">{{ footer.text }}</a></p>{% endif %}
             </td>
           </tr>
         </table>
