@@ -12,7 +12,7 @@
     <tbody>
       {% for card in list_cards %}
       <tr>
-        <td class="board-list-title"><a href="{% url 'card_detail' card.uuid %}" data-dialog{% if card.completed %} class="text-secondary"{% endif %}>{% if card.completed %}<i class="ti ti-circle-check-filled text-success me-1" aria-hidden="true"></i><span class="visually-hidden">{% translate "Completed" %}</span>{% endif %}{{ card.title }}</a>{% if card.labels.all %}<span class="d-flex flex-wrap gap-1 mt-1">{% for label in card.labels.all %}<span class="badge label-badge color-solid color-{{ label.color }}">{{ label.name }}</span>{% endfor %}</span>{% endif %}</td>
+        <td class="board-list-title"><a href="{% url 'card_detail' card.uuid %}{% if search %}?match={{ search|urlencode:'' }}{% endif %}" data-dialog{% if card.completed %} class="text-secondary"{% endif %}>{% if card.completed %}<i class="ti ti-circle-check-filled text-success me-1" aria-hidden="true"></i><span class="visually-hidden">{% translate "Completed" %}</span>{% endif %}{{ card.title }}</a>{% if card.labels.all %}<span class="d-flex flex-wrap gap-1 mt-1">{% for label in card.labels.all %}<span class="badge label-badge color-solid color-{{ label.color }}">{{ label.name }}</span>{% endfor %}</span>{% endif %}</td>
         <td>{{ card.column.name }}</td>
         <td>{% if card.assignees.all %}<span class="avatar-list avatar-list-stacked">{% for person in card.assignees.all %}{% avatar person 'xs' expands=True opens=True board=board.uuid %}{% endfor %}</span>{% endif %}</td>
         <td>{% if card.due_date %}<span class="due due-{{ card.due_status }}">{{ card.due_date|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}</td>

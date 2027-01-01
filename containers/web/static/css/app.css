@@ -576,6 +576,11 @@ img.board-backdrop {
     display: none;
 }
 
+::highlight(search-match) {
+    color: #1f2937;
+    background-color: #fde047;
+}
+
 /* Glass effect: translucent columns and cards, with light along the edges. */
 .board-glass {
     /* At 50, the columns have 42% of their color and the cards 72%. At 100, 2% and 40%. */
@@ -1560,6 +1565,11 @@ main:has(.card-view) {
     white-space: nowrap;
 }
 
+.data-table.is-pending :is(tbody, tfoot tr > *) {
+    color: var(--tblr-secondary);
+    opacity: .5;
+}
+
 .summary-type {
     display: block;
     font-size: .75rem;
@@ -1669,6 +1679,11 @@ main:has(.card-view) {
 
     body:not(.show-tables) .data-table tfoot tr > :first-child {
         display: none;
+    }
+
+    body:not(.show-tables) .data-table tfoot tr.is-filtered > :first-child {
+        display: block;
+        width: 100%;
     }
 
     body:not(.show-tables) .data-table tfoot tr > * {

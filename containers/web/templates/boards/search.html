@@ -13,7 +13,7 @@
 {% endif %}
 {% if cards %}
 <h2 class="h3 mb-2">{% translate "Cards" %} <span class="badge badge-pill">{{ total }}</span></h2>
-<div class="card"><div class="list-group list-group-flush">{% for card in cards %}{% include "boards/includes/card_row.html" %}{% endfor %}</div></div>
+<div class="card" data-match="{{ search }}"><div class="list-group list-group-flush">{% for card in cards %}{% include "boards/includes/card_row.html" %}{% endfor %}</div></div>
 {% if total > cards|length %}<p class="text-secondary mt-2 mb-0">{% blocktranslate with count=cards|length %}Showing the {{ count }} most recently updated cards. Add words to narrow the search.{% endblocktranslate %}</p>{% endif %}
 {% elif not boards %}{% include "includes/empty.html" with icon="ti-search" title=_("No results") text=_("Try other words.") %}{% endif %}
 {% endif %}

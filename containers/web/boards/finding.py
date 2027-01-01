@@ -1,14 +1,21 @@
 """Boards and cards of a person, wherever they are."""
+import html
 from datetime import timedelta
 
+from django.db.models import prefetch_related_objects
 from django.utils import timezone
+from django.utils.html import strip_tags
 from django.utils.translation import gettext as _
 
 from boards.models import Board, BoardPreference, Card
 from boards.queries import search_cards, with_counts
+from boards.table_display import format_value, simplify
+from core.markdown import render_markdown
 
 RESULTS_SIZE = 50
 RECENT_BOARDS_SIZE = 4
+EXCERPT_SIZE = 160
+EXCERPT_START = 40
 
 
 def get_open_cards(user):
@@ -21,13 +28,63 @@ def with_details(cards):
     return with_counts(cards).select_related('column__board__organization').prefetch_related('labels', 'assignees')
 
 
+def get_row_text(columns, row):
+    values = [(column, row.values[column.key]) for column in columns if column.key in row.values]
+    return ', '.join(
+        format_value(column, value) if column == columns[0] else f'{column.name}: {format_value(column, value)}'
+        for column, value in values)
+
+
+def get_texts(card):
+    """The texts of a card, besides its title, with the name of the place where each one is."""
+    yield _('Description'), html.unescape(strip_tags(render_markdown(card.description)))
+    for checklist in card.checklists.all():
+        for item in checklist.items.all():
+            yield checklist.title, item.text
+    for comment in card.comments.all():
+        yield _('Comment by %(name)s') % {'name': comment.author_name}, html.unescape(
+            strip_tags(render_markdown(comment.text)))
+    if hasattr(card, 'table'):
+        columns = list(card.table.columns.all())
+        for row in card.table.rows.all():
+            yield _('Table'), get_row_text(columns, row)
+
+
+def cut(text, words):
+    """The part of a text around the first word found."""
+    text = ' '.join(text.split())
+    found = [position for word in words if (position := simplify(text).find(word)) >= 0]
+    start = max(min(found, default=0) - EXCERPT_START, 0)
+    part = text[start:start + EXCERPT_SIZE]
+    return ('...' if start else '') + part + ('...' if start + EXCERPT_SIZE < len(text) else '')
+
+
+def add_excerpts(cards, text):
+    """Shows where the words were found in the cards whose title does not have all of them."""
+    words = simplify(text).split()
+    missing = {}
+    for card in cards:
+        missing[card.uuid] = [word for word in words if word not in simplify(card.title)]
+    incomplete = [card for card in cards if missing[card.uuid]]
+    prefetch_related_objects(
+        incomplete, 'checklists__items', 'comments', 'table__columns', 'table__rows')
+    for card in incomplete:
+        def count_words(item):
+            return sum(word in simplify(item[1]) for word in missing[card.uuid])
+        best = max(get_texts(card), key=count_words)
+        if count_words(best):
+            card.excerpt_place, card.excerpt = best[0], cut(best[1], missing[card.uuid])
+    return cards
+
+
 def search(user, text):
     """The boards and the cards found, and the total of cards."""
     boards = Board.objects.accessible_by(user).select_related('organization')
     for word in text.split():
         boards = boards.filter(name__unaccent__icontains=word)
     cards = search_cards(get_open_cards(user), text)
-    return boards[:RESULTS_SIZE], with_details(cards).order_by('-updated')[:RESULTS_SIZE], cards.count()
+    found = list(with_details(cards).order_by('-updated')[:RESULTS_SIZE])
+    return boards[:RESULTS_SIZE], add_excerpts(found, text), cards.count()
 
 
 def get_my_cards(user):

@@ -31,8 +31,8 @@ from boards.forms import (
 from boards.models import (
     Attachment, Board, BoardBackground, BoardPreference, Card, Checklist, ChecklistItem, Column, Comment, Label,
 )
-from boards.queries import filter_cards, get_columns, with_counts
-from boards.table_display import display_table, select_option
+from boards.queries import MAX_SEARCH, filter_cards, get_columns, with_counts
+from boards.table_display import display_table, select_filter, select_option
 from boards.versions import compare, get_versions
 from core.actor import Actor
 from core.colors import COLOR_CHOICES
@@ -167,6 +167,7 @@ def board_detail(request, board_uuid):
         'page_title': board.name, 'board': board, 'background': background, 'columns': columns, 'members': members,
         'preference': preference, 'views': VIEW_ICONS, 'groups': groups,
         'sprint': services.get_active_sprint(board),
+        'search': filters.get('search', ''),
         'filter_form': form, 'is_filtered': any(filters.values()),
         'matches': [column for column in columns if column.active_cards] if any(filters.values()) else [],
         'matches_total': sum(len(column.active_cards) for column in columns),
@@ -453,13 +454,16 @@ def card_detail(request, card_uuid):
         for comment in card.comments.select_related('author')
     ]
     is_active = card.archived_at is None and card.column.archived_at is None
+    # The text searched before opening the card, which the page highlights.
+    match = request.GET.get('match', '').strip()[:MAX_SEARCH]
     return auto_refresh.render('boards/card.html', 'boards/includes/card_block.html', {
         'page_title': card.title, 'card': with_counts(Card.objects.filter(uuid=card.uuid)).get(), 'board': board,
         'has_versions': len(get_versions(request.user, card)) > 1,
         'table_templates': copying.TABLE_TEMPLATES,
+        'match': match,
         'table_display': display_table(
-            card.table, select_option(request, card, 'sort'), 'all' in request.GET,
-            select_option(request, card, 'find')) if hasattr(card, 'table') else None,
+            card.table, select_option(request, card, 'sort'), bool(match) or 'all' in request.GET,
+            *select_filter(request, card)) if hasattr(card, 'table') else None,
         'card_buttons': board.automations.filter(type=Automation.Type.CARD_BUTTON, is_enabled=True),
         'attachments': card.attachments.all(), 'max_file_size': settings.ATTACHMENT_MAX_BYTES,
         'checklists': card.checklists.prefetch_related('items'), 'comments': comments, 'is_active': is_active,

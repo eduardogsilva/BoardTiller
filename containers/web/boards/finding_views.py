@@ -5,10 +5,9 @@ from django.views.decorators.http import require_POST
 
 from boards import finding
 from boards.models import Board
+from boards.queries import MAX_SEARCH
 from boards.views import get_board, get_preference, redirect_to_board
 from core.refresh import AutoRefresh
-
-MAX_SEARCH = 200
 
 
 @login_required

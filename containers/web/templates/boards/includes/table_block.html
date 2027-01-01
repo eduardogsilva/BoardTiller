@@ -17,9 +17,12 @@
   </div>
   {% if data.can_filter %}
   <form method="get" action="{% url 'card_detail' card.uuid %}" class="d-flex align-items-center gap-2 mb-2" role="search">
-    <input type="search" name="find" class="form-control" value="{{ data.search }}" maxlength="100" placeholder="{% translate 'Filter rows' %}" aria-label="{% translate 'Filter rows' %}" autocomplete="off" data-submit-on-change>
+    <input type="search" name="find" class="form-control" value="{{ data.search }}" maxlength="100" placeholder="{% translate 'Filter rows' %}" aria-label="{% translate 'Filter rows' %}" autocomplete="off" data-live-filter>
     {% if data.search %}<span class="text-secondary text-nowrap" role="status">{% blocktranslate with found=data.found total=data.total %}{{ found }} of {{ total }}{% endblocktranslate %}</span>{% endif %}
   </form>
+  {% endif %}
+  {% if data.removed_search %}
+  <p class="d-flex flex-wrap align-items-center gap-2 mb-2"><span class="text-secondary text-break">{% blocktranslate with filter=data.removed_search %}Filter "{{ filter }}" removed to display the search result.{% endblocktranslate %}</span> <a href="{% url 'card_detail' card.uuid %}?find={{ data.removed_search|urlencode:'' }}" class="btn btn-sm">{% translate "Restore filter" %}</a></p>
   {% endif %}
   {% if data.rows %}
   {% if data.total > 1 %}
@@ -51,8 +54,8 @@
       </tbody>
       {% if data.has_summaries %}
       <tfoot>
-        <tr>
-          {% for item in data.columns %}{% if forloop.first %}<th scope="row">{% translate "Summary" %}</th>{% else %}<td class="cell-{{ item.column.type }}" data-label="{{ item.column.name }}">{% if item.summary %}<span class="summary-type">{{ item.column.get_summary_display }}</span> {{ item.summary }}{% endif %}</td>{% endif %}
+        <tr{% if data.search %} class="is-filtered"{% endif %}>
+          {% for item in data.columns %}{% if forloop.first %}<th scope="row">{% if data.search %}<i class="ti ti-filter me-1" aria-hidden="true"></i>{% translate "Filtered summary" %} <span class="summary-type">{% blocktranslate with found=data.found count total=data.total %}{{ found }} of {{ total }} row{% plural %}{{ found }} of {{ total }} rows{% endblocktranslate %}</span>{% else %}{% translate "Summary" %}{% endif %}</th>{% else %}<td class="cell-{{ item.column.type }}" data-label="{{ item.column.name }}">{% if item.summary %}<span class="summary-type">{{ item.column.get_summary_display }}</span> {{ item.summary }}{% endif %}</td>{% endif %}
           {% endfor %}
           {% if data.has_row_summary %}<td class="cell-summary" data-label="{% translate 'Total' %}">{{ data.grand_total }}</td>{% endif %}
         </tr>

@@ -7,6 +7,7 @@ from django.utils import timezone
 from boards.forms import DueFilter
 from boards.models import Attachment, Card, ChecklistItem, Column, Comment, Sprint, TableRow
 
+MAX_SEARCH = 200
 MAX_SEARCH_WORDS = 10
 
 

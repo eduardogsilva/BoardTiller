@@ -304,7 +304,7 @@
     // What the person is typing is kept when the response to another action replaces the page or the dialog.
     // Fields with data-draft are also kept while the dialog is closed, until they are sent.
 
-    var TYPED = 'input[type="text"], input[type="number"], input[type="date"], input[type="url"], textarea';
+    var TYPED = 'input[type="text"], input[type="number"], input[type="date"], input[type="url"], [data-live-filter], textarea';
     var drafts = {};
     var typed = [];
 
@@ -317,10 +317,12 @@
             && field.form.sentValues[field.name] === field.value;
     }
 
+    // The focus stays in a filter that is applied while the person types, even after its text was sent.
     function keepTyped(event) {
         typed = Array.from(event.detail.target.querySelectorAll(TYPED)).filter(function (field) {
             var isActive = field === document.activeElement;
-            return getFieldKey(field) && (isActive || isEdited(field)) && !wasSent(field, event);
+            return getFieldKey(field) && (isActive || isEdited(field))
+                && (!wasSent(field, event) || (isActive && field.matches('[data-live-filter]')));
         }).map(function (field) {
             var editor = field.closest('[data-inline-edit]');
             var hasSelection = field.type === 'text' || field.tagName === 'TEXTAREA';
@@ -349,6 +351,9 @@
             }
             if (item.isEdited) {
                 field.value = item.value;
+                if (field.matches('[data-live-filter]')) {
+                    scheduleFilter(field);
+                }
             }
             if (item.isEditing) {
                 field.closest('[data-inline-edit]').classList.add('is-editing');
@@ -362,6 +367,26 @@
         });
         typed = [];
         restoreDrafts();
+    }
+
+    // Filters of tables are applied after a short pause. Until then, the former rows and sums are dimmed.
+
+    var FILTER_PAUSE = 400;
+    var filterTimer = null;
+
+    function applyFilter() {
+        clearTimeout(filterTimer);
+        filterTimer = null;
+        var field = document.querySelector('[data-live-filter]');
+        if (field && isEdited(field)) {
+            field.form.requestSubmit();
+        }
+    }
+
+    function scheduleFilter(field) {
+        clearTimeout(filterTimer);
+        filterTimer = setTimeout(applyFilter, FILTER_PAUSE);
+        field.closest('.data-table').classList.toggle('is-pending', isEdited(field));
     }
 
     function restoreDrafts() {
@@ -1311,7 +1336,77 @@
         });
     }
 
+    // Words of a search, highlighted without changing the page. Browsers without this function only skip the color.
+
+    var MATCH_SKIPPED = 'script, style, textarea, select, .visually-hidden, .dropdown-menu, .inline-edit-form, .data-table tfoot';
+    var scrolledMatch = null;
+
+    function simplifyText(value) {
+        return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    function findMatches(container) {
+        var words = simplifyText(container.dataset.match).split(/\s+/).filter(Boolean);
+        var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+        var ranges = [];
+        while (walker.nextNode()) {
+            var node = walker.currentNode;
+            if (!node.data.trim() || node.parentElement.closest(MATCH_SKIPPED)) {
+                continue;
+            }
+            // An accent or a ligature changes the length, so each character keeps its original position.
+            var plain = '';
+            var positions = [];
+            for (var index = 0; index < node.data.length; index++) {
+                var character = simplifyText(node.data[index]);
+                plain += character;
+                for (var part = 0; part < character.length; part++) {
+                    positions.push(index);
+                }
+            }
+            words.forEach(function (word) {
+                for (var start = plain.indexOf(word); start >= 0; start = plain.indexOf(word, start + word.length)) {
+                    var range = new Range();
+                    range.setStart(node, positions[start]);
+                    range.setEnd(node, positions[start + word.length - 1] + 1);
+                    ranges.push(range);
+                }
+            });
+        }
+        return ranges;
+    }
+
+    function highlightMatches() {
+        var ranges = [];
+        document.querySelectorAll('[data-match]').forEach(function (container) {
+            ranges = ranges.concat(findMatches(container));
+        });
+        if (window.CSS && CSS.highlights) {
+            CSS.highlights.set('search-match', new Highlight(...ranges));
+        }
+        var card = document.querySelector('[data-scroll-to-match]');
+        var key = card && card.dataset.cardTitle + ' ' + card.dataset.match;
+        // The dialog opens after its content is ready. Until then there is nothing to scroll.
+        if (card && !card.getClientRects().length) {
+            return;
+        }
+        if (card && key !== scrolledMatch) {
+            var title = card.querySelector('.card-view-title');
+            var inTitle = ranges.some(function (range) {
+                return title.contains(range.startContainer);
+            });
+            var first = ranges.find(function (range) {
+                return card.contains(range.startContainer);
+            });
+            if (first && !inTitle) {
+                first.startContainer.parentElement.scrollIntoView({block: 'center'});
+            }
+        }
+        scrolledMatch = key;
+    }
+
     function setupContent() {
+        highlightMatches();
         setupToasts();
         setupSorting();
         setupInstallButton();
@@ -1447,6 +1542,9 @@
                 && /^([^\w\s]?[$\u20ac\u00a3\u00a5]|[a-z]{0,2}\$|[a-z]{3})$/i.test(event.target.value.trim())) {
             places.value = '2';
         }
+        if (event.target.matches('[data-live-filter]')) {
+            scheduleFilter(event.target);
+        }
         if (event.target.matches('[data-glass]')) {
             // The board behind the dialog changes while the control moves.
             var surface = document.querySelector('.board-columns, .board-lanes');
@@ -1567,6 +1665,8 @@
             syncColumnType();
         } else if (event.target.matches('[name=color]')) {
             event.target.form.dataset.colorSelected = 'true';
+        } else if (event.target.matches('[data-live-filter]')) {
+            applyFilter();
         } else if (event.target.matches('[data-submit-on-change]')) {
             event.target.form.requestSubmit();
         }
@@ -1658,7 +1758,7 @@
                 // The focused element was replaced. Without the focus in the dialog, Escape would not close it.
                 document.getElementById('dialog').focus({preventScroll: true});
             }
-            if (event.detail.requestConfig.verb === 'get' && body) {
+            if (event.detail.requestConfig.verb === 'get' && body && !event.detail.requestConfig.elt.closest('#card-table')) {
                 body.scrollTop = 0;
             }
         }
@@ -1674,6 +1774,10 @@
     }
 
     document.addEventListener('shown.bs.modal', focusFirst);
+    document.addEventListener('shown.bs.modal', highlightMatches);
+    document.addEventListener('hidden.bs.modal', function () {
+        scrolledMatch = null;
+    });
     document.addEventListener('htmx:afterSettle', setupContent);
 
     function handleConnectionError(event) {

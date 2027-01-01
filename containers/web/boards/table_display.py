@@ -102,15 +102,39 @@ def sort_rows(rows, columns, sort):
     return sorted(filled, key=get_sort_key(column), reverse=sort.startswith('-')) + empty
 
 
-def select_option(request, card, name):
-    """The order or the filter chosen by the person for this table. It is kept while the session lasts."""
-    saved = request.session.get(f'table_{name}', {})
-    key = str(card.uuid)
-    if name in request.GET and request.GET[name][:MAX_OPTION_LENGTH] != saved.get(key, ''):
-        saved = {other: value for other, value in saved.items() if other != key}
-        saved[key] = request.GET[name][:MAX_OPTION_LENGTH]
+def get_option(request, card, name):
+    return request.session.get(f'table_{name}', {}).get(str(card.uuid), '')
+
+
+def save_option(request, card, name, value):
+    """Options are kept while the session lasts, for the tables used last."""
+    value = value[:MAX_OPTION_LENGTH]
+    if value != get_option(request, card, name):
+        saved = {
+            key: option for key, option in request.session.get(f'table_{name}', {}).items() if key != str(card.uuid)}
+        if value:
+            saved[str(card.uuid)] = value
         request.session[f'table_{name}'] = dict(list(saved.items())[-OPTIONS_KEPT:])
-    return request.session.get(f'table_{name}', {}).get(key, '')
+
+
+def select_option(request, card, name):
+    """The order or the filter chosen by the person for this table."""
+    if name in request.GET:
+        save_option(request, card, name, request.GET[name])
+    return get_option(request, card, name)
+
+
+def select_filter(request, card):
+    """The filter of the rows, and the one that was removed because the card was opened from a search.
+
+    The row found by the search could be hidden by the filter that the person used before.
+    """
+    if 'find' in request.GET:
+        save_option(request, card, 'removed', '')
+    elif request.GET.get('match') and get_option(request, card, 'find'):
+        save_option(request, card, 'removed', get_option(request, card, 'find'))
+        save_option(request, card, 'find', '')
+    return select_option(request, card, 'find'), get_option(request, card, 'removed')
 
 
 def simplify(text):
@@ -127,7 +151,7 @@ def filter_rows(rows, columns, search):
         for word in words)]
 
 
-def display_table(table, sort='', show_all=False, search=''):
+def display_table(table, sort='', show_all=False, search='', removed_search=''):
     every_column = get_columns(table)
     columns = [every_column[0], *(column for column in every_column[1:] if not column.is_hidden)]
     included = get_summarized_columns(table, every_column)
@@ -164,6 +188,7 @@ def display_table(table, sort='', show_all=False, search=''):
             (f'{prefix}{column.key}', label % {'name': column.name}) for column in columns
             for prefix, label in (('', _('%(name)s, ascending')), ('-', _('%(name)s, descending')))],
         'total': total, 'found': len(rows), 'hidden': len(rows) - len(shown), 'search': search.strip(),
+        'removed_search': removed_search,
         'can_filter': total > FILTER_FROM_ROWS or bool(search.strip()),
         'hidden_columns': len(every_column) - len(columns),
     }

@@ -6,7 +6,7 @@
     {% for week in weeks %}{% for day in week %}
     <section class="month-day{% if not day.is_current_month %} is-other-month{% endif %}{% if day.is_today %} is-today{% endif %}{% if not day.cards %} is-empty{% endif %}" aria-label="{{ day.date|date:'DATE_FORMAT' }}"{% if can_edit_cards %} data-sort-days="{{ day.date|date:'Y-m-d' }}"{% endif %}>
       <h3 class="month-date"><span class="month-date-long">{{ day.date|date:"D" }}, {{ day.date|date:"SHORT_DATE_FORMAT" }}</span><span class="month-date-short">{{ day.date.day }}</span>{% if can_edit_cards and columns %}<a href="{% url 'card_add' board.uuid %}?due={{ day.date|date:'Y-m-d' }}" class="month-add" data-dialog aria-label="{% blocktranslate with date=day.date|date:'DATE_FORMAT' %}Add a card on {{ date }}{% endblocktranslate %}"><i class="ti ti-plus" aria-hidden="true"></i></a>{% endif %}</h3>
-      {% for card in day.cards %}<a href="{% url 'card_detail' card.uuid %}" class="month-card due-{{ card.due_status }}{% if card.completed %} is-completed{% endif %}" data-dialog data-uuid="{{ card.uuid }}" data-move-url="{% url 'card_reschedule' card.uuid %}" draggable="false" title="{{ card.title }}">{{ card.title }}</a>{% endfor %}
+      {% for card in day.cards %}<a href="{% url 'card_detail' card.uuid %}{% if search %}?match={{ search|urlencode:'' }}{% endif %}" class="month-card due-{{ card.due_status }}{% if card.completed %} is-completed{% endif %}" data-dialog data-uuid="{{ card.uuid }}" data-move-url="{% url 'card_reschedule' card.uuid %}" draggable="false" title="{{ card.title }}">{{ card.title }}</a>{% endfor %}
     </section>
     {% endfor %}{% endfor %}
   </div>

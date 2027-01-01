@@ -1,4 +1,4 @@
-{% load i18n core_tags %}<a href="{% url 'card_detail' card.uuid %}" class="card-tile{% if card.completed %} card-tile-completed{% endif %}" id="card-{{ card.uuid }}{% if lane %}-{{ lane.key }}{% endif %}" data-uuid="{{ card.uuid }}" data-move-url="{% url 'card_move' card.uuid %}" data-dialog draggable="false">
+{% load i18n core_tags %}<a href="{% url 'card_detail' card.uuid %}{% if search %}?match={{ search|urlencode:'' }}{% endif %}" class="card-tile{% if card.completed %} card-tile-completed{% endif %}" id="card-{{ card.uuid }}{% if lane %}-{{ lane.key }}{% endif %}" data-uuid="{{ card.uuid }}" data-move-url="{% url 'card_move' card.uuid %}" data-dialog draggable="false">
   {% table_tile card as table %}
   {% if card.labels.all %}<span class="card-tile-labels">{% for label in card.labels.all %}<span class="badge label-badge color-solid color-{{ label.color }}">{{ label.name }}</span>{% endfor %}</span>{% endif %}
   {% if board.is_scrum and card.epic %}<span class="card-tile-epic"><span class="color-dot color-solid color-{{ card.epic.color }}"></span>{{ card.epic.name }}</span>{% endif %}
