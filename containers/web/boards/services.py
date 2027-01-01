@@ -500,11 +500,17 @@ def create_comment(actor, card, text):
 
 
 @transaction.atomic
-def answer_decision(actor, card, text):
-    """Keeps the question and the answer in a comment, and ends the request."""
+def answer_decision(actor, card, text, question):
+    """Keeps the question and the answer in a comment, and ends the request.
+
+    The question is the one that the person read. An assistant may have replaced it in the meantime, and an answer
+    such as "yes" must never be recorded for another question.
+    """
     begin(actor, CARDS_MANAGE, card)
     if not card.decision_request:
-        raise ValidationError(_('This request was already answered.'))
+        raise ConflictError(_('This request was already answered or withdrawn.'), card)
+    if ' '.join(question.split()) != ' '.join(card.decision_request.split()):
+        raise ConflictError(_('The question changed while you were answering.'), card)
     if not text:
         raise ValidationError(_('Enter the answer.'))
     comment = create_comment(actor, card, f'> {card.decision_request}\n\n{text}')

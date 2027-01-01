@@ -57,6 +57,7 @@
     {% if can_edit %}
     <form method="post" action="{% url 'card_decision' card.uuid %}" class="mt-2">
       {% csrf_token %}
+      <input type="hidden" name="question" value="{{ card.decision_request }}">
       <textarea name="answer" class="form-control mb-2" rows="2" maxlength="5000" required placeholder="{% translate 'Write your decision' %}" aria-label="{% translate 'Your decision' %}"></textarea>
       <button type="submit" class="btn btn-primary"><i class="ti ti-check me-2" aria-hidden="true"></i>{% translate "Answer" %}</button>
     </form>

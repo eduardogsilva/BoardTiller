@@ -73,7 +73,7 @@ class CollaborationTests(ApiTestCase):
         self.assertEqual(response.result['decision_request'], 'Which color?')
         notification = Notification.objects.get(kind=Kind.DECISION)
         self.assertEqual(notification.user, self.ana)
-        services.answer_decision(Actor(self.ana), Card.objects.get(uuid=self.card.uuid), 'Blue')
+        services.answer_decision(Actor(self.ana), Card.objects.get(uuid=self.card.uuid), 'Blue', 'Which color?')
         found = self.call('GET', address).result
         self.assertEqual(found['decision_request'], '')
         self.assertEqual(Comment.objects.order_by('created').last().text, '> Which color?\n\nBlue')

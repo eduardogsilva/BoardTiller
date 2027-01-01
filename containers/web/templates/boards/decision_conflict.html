@@ -1,0 +1,26 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block content %}
+<div class="alert alert-warning" role="alert">{{ message }}</div>
+{% if former_question %}<p class="text-break"><strong class="d-block">{% translate "Question you answered" %}</strong>{{ former_question }}</p>{% endif %}
+{% if card.decision_request %}
+<form method="post" action="{% url 'card_decision' card.uuid %}">
+  {% csrf_token %}
+  <input type="hidden" name="question" value="{{ card.decision_request }}">
+  <p class="text-break"><strong class="d-block">{% translate "Current question" %}</strong>{{ card.decision_request }}</p>
+  <label class="form-label" for="decision-answer">{% translate "Your decision" %}</label>
+  <textarea name="answer" id="decision-answer" class="form-control mb-3" rows="3" maxlength="5000" required>{{ answer }}</textarea>
+  <button type="submit" class="btn btn-primary">{% translate "Answer the current question" %}</button>
+  <a href="{% url 'card_detail' card.uuid %}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>
+</form>
+{% else %}
+<form method="post" action="{% url 'comment_create' card.uuid %}">
+  {% csrf_token %}
+  <label class="form-label" for="decision-answer">{% translate "Your decision" %}</label>
+  <textarea name="text" id="decision-answer" class="form-control mb-3" rows="3" maxlength="5000" required>{{ answer }}</textarea>
+  <button type="submit" class="btn btn-primary">{% translate "Add as a comment" %}</button>
+  <a href="{% url 'card_detail' card.uuid %}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>
+</form>
+{% endif %}
+{% endblock %}

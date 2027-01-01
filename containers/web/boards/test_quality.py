@@ -9,6 +9,7 @@ from boards import services
 from boards.models import Card, Comment
 from boards.queries import get_columns
 from core.actor import Actor
+from core.exceptions import ConflictError
 from core.testing import BoardTestCase
 
 
@@ -127,7 +128,7 @@ class DecisionTests(QualityTestCase):
         self.post('card_decision', self.card, {'decision_request': 'Which color?'})
         self.assertEqual(self.get_card().decision_request, 'Which color?')
         self.assertContains(self.client.get(reverse('my_cards')), 'Write the texts')
-        self.post('card_decision', self.card, {'answer': 'Blue'})
+        self.post('card_decision', self.card, {'answer': 'Blue', 'question': 'Which color?'})
         comment = Comment.objects.order_by('created').last()
         self.assertEqual((comment.text, comment.author), ('> Which color?\n\nBlue', self.ana))
         self.assertEqual(self.get_card().decision_request, '')
@@ -135,8 +136,8 @@ class DecisionTests(QualityTestCase):
     def test_empty_and_repeated_answers_are_refused(self):
         services.update_card(self.actor, self.get_card(), {'decision_request': 'Which color?'})
         with self.assertRaises(ValidationError):
-            services.answer_decision(self.actor, self.get_card(), '')
-        services.answer_decision(self.actor, self.get_card(), 'Blue')
-        with self.assertRaises(ValidationError):
-            services.answer_decision(self.actor, self.get_card(), 'Red')
+            services.answer_decision(self.actor, self.get_card(), '', 'Which color?')
+        services.answer_decision(self.actor, self.get_card(), 'Blue', 'Which color?')
+        with self.assertRaises(ConflictError):
+            services.answer_decision(self.actor, self.get_card(), 'Red', 'Which color?')
         self.assertEqual(Comment.objects.filter(card=self.card).count(), 2)
