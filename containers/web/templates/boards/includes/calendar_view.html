@@ -1,0 +1,15 @@
+{% load i18n %}
+<div class="board-panel" id="board-calendar">
+  {% include "boards/includes/period_bar.html" %}
+  <div class="month-grid">
+    {% for day in weeks.0 %}<div class="month-weekday" aria-hidden="true">{{ day.date|date:"D" }}</div>{% endfor %}
+    {% for week in weeks %}{% for day in week %}
+    <section class="month-day{% if not day.is_current_month %} is-other-month{% endif %}{% if day.is_today %} is-today{% endif %}{% if not day.cards %} is-empty{% endif %}" aria-label="{{ day.date|date:'DATE_FORMAT' }}">
+      <h3 class="month-date"><span class="month-date-long">{{ day.date|date:"D" }}, {{ day.date|date:"SHORT_DATE_FORMAT" }}</span><span class="month-date-short">{{ day.date.day }}</span></h3>
+      {% for card in day.cards %}<a href="{% url 'card_detail' card.uuid %}" class="month-card due-{{ card.due_status }}{% if card.completed %} is-completed{% endif %}" data-dialog title="{{ card.title }}">{{ card.title }}</a>{% endfor %}
+    </section>
+    {% endfor %}{% endfor %}
+  </div>
+  {% if not has_cards %}<p class="text-secondary mt-3 mb-0">{% translate "No cards with a due date in this month." %}</p>{% endif %}
+  {% if undated_total %}<p class="text-secondary mt-3 mb-0">{% blocktranslate count total=undated_total %}{{ total }} card without a due date is not displayed.{% plural %}{{ total }} cards without a due date are not displayed.{% endblocktranslate %}</p>{% endif %}
+</div>

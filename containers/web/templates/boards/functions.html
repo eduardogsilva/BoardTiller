@@ -1,0 +1,11 @@
+{% extends base_template %}
+{% load i18n crispy_forms_tags %}
+
+{% block content %}
+{% if not is_dialog %}<a href="{{ back_url }}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ board.name }}</a>{% endif %}
+<form method="post" action="{{ request.get_full_path }}">
+  {% csrf_token %}
+  {% crispy form %}
+  <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{% translate "Save" %}</button>
+</form>
+{% endblock %}

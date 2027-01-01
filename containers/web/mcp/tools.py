@@ -141,7 +141,7 @@ TOOLS = {tool.name: tool for tool in [
     Tool(endpoints.create_board, 'Creates a board in an organization where you are an administrator.'),
     Tool(endpoints.update_board, 'Changes the name, description or color of a board.', 'board'),
     Tool(endpoints.create_column, 'Adds a column to the end of a board.', 'board'),
-    Tool(endpoints.update_column, 'Renames a column.', 'column'),
+    Tool(endpoints.update_column, 'Changes the name or the card limit of a column.', 'column'),
     Tool(endpoints.move_column, 'Changes the position of a column in its board.', 'column'),
     Tool(endpoints.archive_column, 'Archives a column. Its cards are no longer displayed until it is restored.',
          'column'),

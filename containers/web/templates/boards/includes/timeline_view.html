@@ -1,0 +1,16 @@
+{% load i18n %}
+<div class="board-panel" id="board-timeline">
+  {% include "boards/includes/period_bar.html" %}
+  {% if timeline_rows %}
+  <div class="timeline-scroll" tabindex="0" role="region" aria-label="{% translate 'Timeline' %}">
+    <div class="timeline">
+      <div class="timeline-head">{% for week in timeline_weeks %}<span>{{ week|date:"SHORT_DATE_FORMAT" }}</span>{% endfor %}</div>
+      {% if today_offset != None %}<div class="timeline-today" style="left: {{ today_offset }}%" title="{% translate 'Today' %}"></div>{% endif %}
+      {% for row in timeline_rows %}
+      <div class="timeline-row"><a href="{% url 'card_detail' row.card.uuid %}" data-dialog class="timeline-bar due-{{ row.card.due_status }}{% if row.card.completed %} is-completed{% endif %}" style="left: {{ row.left }}%; min-width: {{ row.width }}%" title="{{ row.card.title }}: {{ row.start|date:'SHORT_DATE_FORMAT' }} - {{ row.end|date:'SHORT_DATE_FORMAT' }}">{{ row.card.title }}</a></div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}<p class="text-secondary mt-3 mb-0">{% translate "No cards with dates in this period." %}</p>{% endif %}
+  {% if undated_total %}<p class="text-secondary mt-3 mb-0">{% blocktranslate count total=undated_total %}{{ total }} card without dates is not displayed.{% plural %}{{ total }} cards without dates are not displayed.{% endblocktranslate %}</p>{% endif %}
+</div>

@@ -34,7 +34,7 @@ class IsolationTests(BoardTestCase):
             'api_key_revoke': [api_key.uuid],
         }
         actions = {
-            'column_create': [self.board.uuid], 'column_rename': [self.todo.uuid], 'column_move': [self.todo.uuid],
+            'column_create': [self.board.uuid], 'column_update': [self.todo.uuid], 'column_move': [self.todo.uuid],
             'card_create': [self.todo.uuid], 'card_complete': [self.card.uuid],
             'checklist_create': [self.card.uuid], 'comment_create': [self.card.uuid],
             'checklist_item_create': [self.checklist.uuid], 'checklist_item_complete': [self.item.uuid],
@@ -122,7 +122,7 @@ class RoleTests(BoardTestCase):
         self.assertContains(self.client.get(reverse('board_detail', args=[self.board.uuid])), 'Write the texts')
         self.assertEqual(self.client.get(reverse('card_detail', args=[self.card.uuid])).status_code, 200)
         self.assertEqual(self.client.get(reverse('card_manage', args=[self.card.uuid])).status_code, 403)
-        for name, target in [('card_create', self.todo), ('comment_create', self.card), ('column_rename', self.todo),
+        for name, target in [('card_create', self.todo), ('comment_create', self.card), ('column_update', self.todo),
                              ('column_create', self.board), ('card_complete', self.card)]:
             with self.subTest(name=name):
                 response = self.client.post(

@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxLengthValidator, MaxValueValidator
+from django.core.validators import MaxLengthValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 from django.urls import reverse
@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from core.colors import COLOR_CHOICES, DEFAULT_COLOR
+from core.models import BaseModel
 from core.permissions import (
     BOARDS_MANAGE, BOARDS_VIEW, CARDS_MANAGE, COLUMNS_MANAGE, COMMENTS_MANAGE, LABELS_MANAGE,
 )
@@ -26,6 +27,7 @@ class Board(TenantModel):
         _('description'), max_length=2000, validators=[MaxLengthValidator(2000)], blank=True)
     color = models.CharField(_('color'), max_length=10, choices=COLOR_CHOICES, default=DEFAULT_COLOR)
     has_glass = models.BooleanField(_('glass effect'), default=False)
+    shows_column_age = models.BooleanField(_('time in column'), default=False)
 
     view_permission = BOARDS_VIEW
     manage_permission = BOARDS_MANAGE
@@ -37,6 +39,32 @@ class Board(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+class BoardPreference(BaseModel):
+    """How each person displays a board."""
+
+    class View(models.TextChoices):
+        BOARD = 'board', _('Board')
+        LIST = 'list', _('List')
+        CALENDAR = 'calendar', _('Calendar')
+        TIMELINE = 'timeline', _('Timeline')
+
+    class Group(models.TextChoices):
+        NONE = '', _('None')
+        ASSIGNEE = 'assignee', _('Assignee')
+        LABEL = 'label', _('Label')
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='board_preferences')
+    board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name='preferences')
+    view = models.CharField(max_length=10, choices=View, default=View.BOARD)
+    group = models.CharField(max_length=10, choices=Group, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['user', 'board'], name='unique_board_preference')]
+
+    def __str__(self):
+        return f'{self.user}: {self.board}'
 
 
 class BoardBackground(TenantModel):
@@ -108,6 +136,8 @@ class BoardItem(TenantModel):
 class Column(BoardItem):
     board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name='columns')
     name = models.CharField(_('name'), max_length=100)
+    card_limit = models.PositiveSmallIntegerField(
+        _('card limit'), null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(999)])
     position = models.PositiveIntegerField(default=0)
     archived_at = models.DateTimeField(null=True, editable=False)
 
@@ -161,6 +191,7 @@ class Card(BoardItem):
     # Increases with each change of the content, to detect edits based on an outdated copy.
     version = models.PositiveIntegerField(default=1)
     archived_at = models.DateTimeField(null=True, editable=False)
+    entered_column_at = models.DateTimeField(default=timezone.now, editable=False)
 
     manage_permission = CARDS_MANAGE
     organization_path = 'column__board__organization'
@@ -176,6 +207,10 @@ class Card(BoardItem):
     def clean(self):
         if self.start_date and self.due_date and self.start_date > self.due_date:
             raise ValidationError({'due_date': _('The due date must not be before the start date.')})
+
+    @property
+    def days_in_column(self):
+        return (timezone.localdate() - timezone.localdate(self.entered_column_at)).days
 
     @property
     def due_status(self):

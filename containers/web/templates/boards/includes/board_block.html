@@ -8,60 +8,11 @@
   {% endif %}
 {% endif %}
 {% include "boards/includes/board_bar.html" %}
-{# Changes made here replace only this block, so the page keeps its position. #}
-<div class="board-columns{% if board.has_glass %} board-glass{% endif %}" hx-target="#auto-refresh" hx-select="#auto-refresh" hx-swap="morph:outerHTML" hx-select-oob="#toasts" hx-push-url="false"{% if can_edit_columns %} data-sort-columns{% endif %}>
-  {% for column in columns %}
-    <section class="board-column" id="column-{{ column.uuid }}" data-uuid="{{ column.uuid }}" data-move-url="{% url 'column_move' column.uuid %}" aria-label="{{ column.name }}">
-      <header class="board-column-header">
-        <h2 class="board-column-title{% if can_edit_columns %} drag-handle{% endif %}">{{ column.name }}</h2>
-        <span class="badge bg-secondary-lt">{{ column.active_cards|length }}</span>
-        {% if can_edit_columns %}
-        <div class="dropdown">
-          <button type="button" class="btn btn-icon btn-ghost-secondary" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="{% blocktranslate with name=column.name %}Menu of {{ name }}{% endblocktranslate %}"><i class="ti ti-dots" aria-hidden="true"></i></button>
-          <div class="dropdown-menu dropdown-menu-end p-2 column-menu">
-            <form method="post" action="{% url 'column_rename' column.uuid %}" class="d-flex gap-2 mb-2">
-              {% csrf_token %}
-              <input type="text" name="name" class="form-control" value="{{ column.name }}" maxlength="100" required aria-label="{% translate 'Column name' %}">
-              <button type="submit" class="btn">{% translate "Rename" %}</button>
-            </form>
-            <form method="post" action="{% url 'column_move' column.uuid %}" class="d-flex flex-wrap gap-2 mb-2">
-              {% csrf_token %}
-              <button type="submit" name="direction" value="left" class="btn flex-fill"{% if forloop.first %} disabled{% endif %}><i class="ti ti-arrow-left me-1" aria-hidden="true"></i>{% translate "Move left" %}</button>
-              <button type="submit" name="direction" value="right" class="btn flex-fill"{% if forloop.last %} disabled{% endif %}>{% translate "Move right" %}<i class="ti ti-arrow-right ms-1" aria-hidden="true"></i></button>
-            </form>
-            <form method="post" action="{% url 'item_archive' 'column' column.uuid %}">
-              {% csrf_token %}
-              <button type="submit" class="dropdown-item"><i class="ti ti-archive me-2" aria-hidden="true"></i>{% translate "Archive column" %}</button>
-            </form>
-          </div>
-        </div>
-        {% endif %}
-      </header>
-      <div class="board-cards" data-column="{{ column.uuid }}"{% if can_edit_cards %} data-sort-cards{% endif %}>
-        {% for card in column.active_cards %}{% include "boards/includes/card_tile.html" %}{% endfor %}
-      </div>
-      {% if can_edit_cards %}
-      <form method="post" action="{% url 'card_create' column.uuid %}" class="board-add" id="add-card-{{ column.uuid }}">
-        {% csrf_token %}
-        <input type="text" name="title" class="form-control" maxlength="250" required placeholder="{% translate 'Add a card' %}" aria-label="{% blocktranslate with name=column.name %}Add a card to {{ name }}{% endblocktranslate %}" autocomplete="off">
-        <button type="submit" class="btn btn-icon" aria-label="{% translate 'Add card' %}"><i class="ti ti-plus" aria-hidden="true"></i></button>
-      </form>
-      {% endif %}
-    </section>
-  {% empty %}
-    {% if not can_edit_columns %}<div class="card flex-fill">{% include "includes/empty.html" with icon="ti-columns-3" title=_("No columns yet") text=_("Cards appear here after an editor adds the first column.") %}</div>{% endif %}
-  {% endfor %}
-  {% if can_edit_columns %}
-  <form method="post" action="{% url 'column_create' board.uuid %}" class="board-column board-column-new" id="add-column">
-    {% csrf_token %}
-    <label class="form-label" for="new-column">{% if columns %}{% translate "New column" %}{% else %}{% translate "Add the first column, such as To do" %}{% endif %}</label>
-    <div class="d-flex gap-2">
-      <input type="text" name="name" id="new-column" class="form-control" maxlength="100" required placeholder="{% translate 'Column name' %}" autocomplete="off">
-      <button type="submit" class="btn btn-icon" aria-label="{% translate 'Add column' %}"><i class="ti ti-plus" aria-hidden="true"></i></button>
-    </div>
-  </form>
-  {% endif %}
-</div>
+{% if preference.view == 'list' %}{% include "boards/includes/list_view.html" %}
+{% elif preference.view == 'calendar' %}{% include "boards/includes/calendar_view.html" %}
+{% elif preference.view == 'timeline' %}{% include "boards/includes/timeline_view.html" %}
+{% elif preference.group %}{% include "boards/includes/lanes_view.html" %}
+{% else %}{% include "boards/includes/columns_view.html" %}{% endif %}
 {% if background.style == 'photo' %}
   <p class="photo-credit">{% include "boards/includes/photo_credit.html" with name=background.photographer_name url=background.photographer_url %}</p>
 {% endif %}

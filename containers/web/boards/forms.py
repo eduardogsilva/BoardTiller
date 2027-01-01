@@ -9,7 +9,9 @@ from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 
 from boards.backgrounds import MAX_SEED
-from boards.models import Board, BoardBackground, Card, Comment, Label, Table, TableColumn
+from boards.models import (
+    Board, BoardBackground, BoardPreference, Card, Column, Comment, Label, Table, TableColumn,
+)
 from boards.services import suggest_color
 from boards.table_display import parse_local_number
 from core.colors import COLOR_CHOICES, DEFAULT_COLOR
@@ -46,6 +48,27 @@ class BoardForm(HelperMixin, forms.ModelForm):
             'name', Row(LayoutColumn('organization', css_class='col-md-6'), LayoutColumn('color', css_class='col-md-6')),
             'description',
         )
+
+
+class ColumnForm(forms.ModelForm):
+    """The short form in the menu of each column."""
+
+    class Meta:
+        model = Column
+        fields = ['name', 'card_limit']
+
+
+class DisplayForm(forms.ModelForm):
+    class Meta:
+        model = BoardPreference
+        fields = ['view', 'group']
+
+
+class FunctionsForm(HelperMixin, forms.ModelForm):
+    class Meta:
+        model = Board
+        fields = ['shows_column_age']
+        help_texts = {'shows_column_age': _('Displays for how many days each card has been in its column.')}
 
 
 class BackgroundForm(forms.Form):

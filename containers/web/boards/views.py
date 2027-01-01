@@ -19,9 +19,13 @@ from activity.queries import add_links, get_visible_entries
 from activity.sentences import describe, translate_author
 from automations.models import Automation
 from boards import attachments, backgrounds, services, unsplash
-from boards.forms import BackgroundForm, BoardFilterForm, BoardForm, CardForm, CommentForm, LabelForm
+from boards.display import VIEW_ICONS, display
+from boards.forms import (
+    BackgroundForm, BoardFilterForm, BoardForm, CardForm, ColumnForm, CommentForm, DisplayForm, FunctionsForm,
+    LabelForm,
+)
 from boards.models import (
-    Attachment, Board, BoardBackground, Card, Checklist, ChecklistItem, Column, Comment, Label,
+    Attachment, Board, BoardBackground, BoardPreference, Card, Checklist, ChecklistItem, Column, Comment, Label,
 )
 from boards.queries import get_columns, with_counts
 from boards.table_display import display_table, select_sort
@@ -72,6 +76,11 @@ def get_board(request, board_uuid):
     return Board.objects.get_accessible_or_404(request.user, uuid=board_uuid)
 
 
+def get_preference(user, board):
+    """A new one is saved only when the person changes it."""
+    return BoardPreference.objects.filter(user=user, board=board).first() or BoardPreference(user=user, board=board)
+
+
 def get_refresh_querysets(board):
     """Every change in a board marks the board as updated. Roles change who can do what in it."""
     return [
@@ -97,8 +106,8 @@ def get_notice(request, auto_refresh, entries):
 @login_required
 def board_detail(request, board_uuid):
     board = get_board(request, board_uuid)
-    auto_refresh = AutoRefresh(
-        request, AutoRefresh.UPDATED, every=BOARD_REFRESH_SECONDS, querysets=get_refresh_querysets(board))
+    auto_refresh = AutoRefresh(request, AutoRefresh.UPDATED, every=BOARD_REFRESH_SECONDS, querysets=[
+        *get_refresh_querysets(board), BoardPreference.objects.filter(user=request.user, board=board)])
     if auto_refresh.is_unchanged:
         return HttpResponse(status=204)
     members = get_members(board)
@@ -110,8 +119,12 @@ def board_detail(request, board_uuid):
             'search': values['q'], 'label': values['label'], 'assignee': values['assignee'], 'due': values['due']}
     entries = ActivityEntry.objects.filter(board_uuid=board.uuid).exclude(permission=MEMBERS_MANAGE)
     background = BoardBackground.objects.accessible_by(request.user).filter(board=board).first()
+    preference = get_preference(request.user, board)
+    columns = list(get_columns(board, **filters))
     return auto_refresh.render('boards/board.html', 'boards/includes/board_block.html', {
-        'page_title': board.name, 'board': board, 'background': background, 'columns': get_columns(board, **filters), 'members': members,
+        **display(request.GET, preference, columns),
+        'page_title': board.name, 'board': board, 'background': background, 'columns': columns, 'members': members,
+        'preference': preference, 'views': VIEW_ICONS, 'groups': BoardPreference.Group.choices,
         'filter_form': form, 'is_filtered': any(filters.values()),
         'can_manage': user_can(request.user, BOARDS_MANAGE, board),
         'can_share': user_can(request.user, MEMBERS_MANAGE, board),
@@ -124,6 +137,31 @@ def board_detail(request, board_uuid):
         'is_muted': MutedBoard.objects.filter(user=request.user, board=board).exists(),
         'can_leave': RoleAssignment.objects.filter(board=board, user=request.user).exists(),
     }, notice=get_notice(request, auto_refresh, entries))
+
+
+@require_POST
+@login_required
+def board_display(request, board_uuid):
+    """The view and the grouping selected by this person."""
+    board = get_board(request, board_uuid)
+    preference = get_preference(request.user, board)
+    form = DisplayForm({'view': preference.view, 'group': preference.group, **request.POST.dict()}, instance=preference)
+    if form.is_valid():
+        form.save()
+    return redirect_to_board(request, board)
+
+
+@login_required
+def board_functions(request, board_uuid):
+    """The optional functions of a board."""
+    board = Board.objects.get_editable_or_404(request.user, uuid=board_uuid)
+    form = FunctionsForm(request.POST or None, instance=board)
+    if form.is_valid() and run(request, services.set_functions, get_board(request, board.uuid), form.cleaned_data,
+                               success=_('Board saved.')):
+        return redirect_page(request, 'board_detail', board.uuid)
+    return render(request, 'boards/functions.html', {
+        'form': form, 'board': board, 'page_title': _('Functions'),
+        'back_url': reverse('board_detail', args=[board.uuid])})
 
 
 @login_required
@@ -262,11 +300,20 @@ def column_create(request, board_uuid):
     return redirect_to_board(request, board)
 
 
+def get_column(request, column_uuid):
+    return Column.objects.get_accessible_or_404(request.user, uuid=column_uuid)
+
+
 @require_POST
 @login_required
-def column_rename(request, column_uuid):
+def column_update(request, column_uuid):
     column = Column.objects.get_accessible_or_404(request.user, uuid=column_uuid)
-    run(request, services.rename_column, column, request.POST.get('name', '').strip())
+    board = column.board
+    form = ColumnForm(request.POST, instance=column)
+    if form.is_valid():
+        run(request, services.update_column, get_column(request, column_uuid), form.cleaned_data)
+    else:
+        messages.error(request, ' '.join(message for errors in form.errors.values() for message in errors))
     return redirect_to_board(request, column.board)
 
 

@@ -40,7 +40,7 @@ def label(target):
 
 def column(target):
     return {
-        'uuid': target.uuid, 'name': target.name, 'position': target.position,
+        'uuid': target.uuid, 'name': target.name, 'card_limit': target.card_limit, 'position': target.position,
         'archived': target.archived_at is not None,
     }
 
@@ -51,7 +51,7 @@ def card_summary(request, target):
         'uuid': target.uuid, 'title': target.title, 'board_uuid': target.column.board.uuid,
         'column_uuid': target.column.uuid, 'position': target.position, 'start_date': target.start_date,
         'due_date': target.due_date, 'completed': target.completed, 'archived': target.archived_at is not None,
-        'labels': [label(item) for item in target.labels.all()],
+        'entered_column_at': target.entered_column_at, 'labels': [label(item) for item in target.labels.all()],
         'assignees': [member(user) for user in target.assignees.all()], 'version': target.version,
         'checklist_items_total': target.items_total, 'checklist_items_completed': target.items_completed,
         'comments_total': target.comments_total, 'attachments_total': target.attachments_total,

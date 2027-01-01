@@ -1,0 +1,6 @@
+{% load i18n %}<div class="board-period">
+  <h2 class="h3 mb-0">{{ period_name }}</h2>
+  <a href="?{{ previous_query }}" class="btn btn-icon ms-auto" aria-label="{% translate 'Previous' %}" title="{% translate 'Previous' %}"><i class="ti ti-chevron-left" aria-hidden="true"></i></a>
+  <a href="?{{ today_query }}" class="btn">{% translate "Today" %}</a>
+  <a href="?{{ next_query }}" class="btn btn-icon" aria-label="{% translate 'Next' %}" title="{% translate 'Next' %}"><i class="ti ti-chevron-right" aria-hidden="true"></i></a>
+</div>

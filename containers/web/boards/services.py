@@ -156,6 +156,12 @@ def set_glass(actor, board, has_glass):
         record(actor, 'updated', board, BOARDS_MANAGE, changes)
 
 
+@transaction.atomic
+def set_functions(actor, board, values):
+    begin(actor, BOARDS_MANAGE, board)
+    return save_values(actor, board, BOARDS_MANAGE, values)
+
+
 # Columns
 
 def active_columns(board):
@@ -163,16 +169,18 @@ def active_columns(board):
 
 
 @transaction.atomic
-def create_column(actor, board, name):
+def create_column(actor, board, name, card_limit=None):
     begin(actor, COLUMNS_MANAGE, board)
-    column = Column(tenant=board.tenant, board=board, name=name, position=next_position(active_columns(board)))
-    return save_new(actor, column, COLUMNS_MANAGE, ['name'])
+    column = Column(
+        tenant=board.tenant, board=board, name=name, card_limit=card_limit,
+        position=next_position(active_columns(board)))
+    return save_new(actor, column, COLUMNS_MANAGE, ['name', 'card_limit'])
 
 
 @transaction.atomic
-def rename_column(actor, column, name):
+def update_column(actor, column, values):
     begin(actor, COLUMNS_MANAGE, column)
-    return save_values(actor, column, COLUMNS_MANAGE, {'name': name})
+    return save_values(actor, column, COLUMNS_MANAGE, values)
 
 
 @transaction.atomic
@@ -282,6 +290,7 @@ def move_card(actor, card, column, position=None, before=None):
     if column != card.column:
         from_column = card.column
         changes = set_fields(card, {'column': column})
+        card.entered_column_at = timezone.now()
         card.save()
         place(card, siblings, position)
         record(actor, 'moved', card, CARDS_MANAGE, changes, from_column=from_column)

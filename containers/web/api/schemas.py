@@ -52,6 +52,7 @@ class LabelOut(Schema):
 class ColumnOut(Schema):
     uuid: UUID
     name: str
+    card_limit: int | None = Field(description='Recommended maximum number of cards.')
     position: int
     archived: bool
 
@@ -66,6 +67,7 @@ class CardSummaryOut(Schema):
     due_date: date | None
     completed: bool
     archived: bool
+    entered_column_at: datetime
     labels: list[LabelOut]
     assignees: list[MemberOut]
     version: int = Field(description='Send this value when updating the card.')
@@ -247,8 +249,17 @@ class BoardPatch(Schema):
     color: Color = None
 
 
+CARD_LIMIT = 'Recommended maximum number of cards. Moving a card to a column above its limit is still possible.'
+
+
 class ColumnIn(Schema):
     name: str
+    card_limit: int | None = Field(None, description=CARD_LIMIT)
+
+
+class ColumnPatch(Schema):
+    name: str = None
+    card_limit: int | None = Field(None, description=f'{CARD_LIMIT} null removes it.')
 
 
 class ColumnMoveIn(Schema):

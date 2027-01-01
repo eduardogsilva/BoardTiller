@@ -13,7 +13,18 @@
     {% for member in members|slice:":5" %}{% avatar member.user %}{% endfor %}
     {% if members|length > 5 %}<span class="avatar avatar-sm rounded-circle">+{{ members|length|add:"-5" }}</span>{% endif %}
   </div>
-  <button type="button" class="btn btn-icon ms-auto ms-md-0" id="filter-button" aria-expanded="false" aria-controls="board-filters" aria-label="{% translate 'Search and filter' %}" title="{% translate 'Search and filter' %}"><i class="ti ti-filter{% if is_filtered %}-filled{% endif %}" aria-hidden="true"></i></button>
+  <div class="dropdown ms-auto ms-md-0">
+    <button type="button" class="btn btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Views' %}" title="{% translate 'Views' %}"><i class="ti {% for value, label, icon in views %}{% if value == preference.view %}{{ icon }}{% endif %}{% endfor %}" aria-hidden="true"></i></button>
+    <form method="post" action="{% url 'board_display' board.uuid %}" class="dropdown-menu dropdown-menu-end">
+      {% csrf_token %}
+      {% for value, label, icon in views %}<button type="submit" name="view" value="{{ value }}" class="dropdown-item{% if value == preference.view %} active{% endif %}"{% if value == preference.view %} aria-current="true"{% endif %}><i class="ti {{ icon }} me-2" aria-hidden="true"></i>{{ label }}</button>{% endfor %}
+      {% if preference.view == 'board' %}
+      <h3 class="dropdown-header">{% translate "Group by" %}</h3>
+      {% for value, label in groups %}<button type="submit" name="group" value="{{ value }}" class="dropdown-item{% if value == preference.group %} active{% endif %}"{% if value == preference.group %} aria-current="true"{% endif %}>{{ label }}</button>{% endfor %}
+      {% endif %}
+    </form>
+  </div>
+  <button type="button" class="btn btn-icon" id="filter-button" aria-expanded="false" aria-controls="board-filters" aria-label="{% translate 'Search and filter' %}" title="{% translate 'Search and filter' %}"><i class="ti ti-filter{% if is_filtered %}-filled{% endif %}" aria-hidden="true"></i></button>
   {% if can_share %}<a href="{% url 'members' 'board' board.uuid %}" class="btn board-bar-share" data-dialog aria-label="{% translate 'Share' %}"><i class="ti ti-user-plus" aria-hidden="true"></i><span class="d-none d-md-inline">{% translate "Share" %}</span></a>{% endif %}
   {% if board_buttons and can_edit_cards %}
   <div class="dropdown">
@@ -33,6 +44,7 @@
       </div>
       {% if can_manage %}<a class="dropdown-item" href="{% url 'board_manage' board.uuid %}"><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit board" %}</a>{% endif %}
       {% if can_manage %}<a class="dropdown-item" href="{% url 'board_background' board.uuid %}" data-dialog><i class="ti ti-palette me-2" aria-hidden="true"></i>{% translate "Appearance" %}</a>{% endif %}
+      {% if can_manage %}<a class="dropdown-item" href="{% url 'board_functions' board.uuid %}" data-dialog><i class="ti ti-adjustments me-2" aria-hidden="true"></i>{% translate "Functions" %}</a>{% endif %}
       {% if can_edit_labels %}<a class="dropdown-item" href="{% url 'label_list' board.uuid %}" data-dialog><i class="ti ti-tags me-2" aria-hidden="true"></i>{% translate "Labels" %}</a>{% endif %}
       <a class="dropdown-item" href="{% url 'board_archive' board.uuid %}" data-dialog><i class="ti ti-archive me-2" aria-hidden="true"></i>{% translate "Archived items" %}</a>
       <a class="dropdown-item" href="{% url 'automation_list' board.uuid %}"><i class="ti ti-bolt me-2" aria-hidden="true"></i>{% translate "Automations" %}</a>

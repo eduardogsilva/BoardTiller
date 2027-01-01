@@ -319,7 +319,7 @@
             values.before = next.dataset.uuid;
         }
         var origin = {parent: event.from, next: event.originalNext};
-        var columns = event.item.closest('.board-columns');
+        var columns = event.item.closest('.board-columns, .board-lanes');
         columns.revertMove = function () {
             origin.parent.insertBefore(event.item, origin.next);
         };
@@ -357,7 +357,8 @@
     function setupSorting() {
         document.querySelectorAll('[data-sort-cards]').forEach(function (element) {
             createSorting(element, {
-                sortable: {group: 'cards', draggable: '.card-tile'},
+                // In a board with groups, a card stays in its group: dragging changes only the column.
+                sortable: {group: 'cards' + (element.dataset.lane || ''), draggable: '.card-tile'},
                 getValues: function (event) {
                     return {column: event.to.dataset.column};
                 },

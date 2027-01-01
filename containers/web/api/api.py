@@ -268,14 +268,16 @@ def list_archived(request, uuid: UUID):
           summary='Add a column at the end')
 def create_column(request, uuid: UUID, payload: schemas.ColumnIn):
     board = get_or_404(request, Board, uuid)
-    column = create_once(request, Column, lambda: services.create_column(request.actor, board, payload.name))
+    column = create_once(request, Column, lambda: services.create_column(
+        request.actor, board, payload.name, payload.card_limit))
     return 201, serializers.column(column)
 
 
 @api.patch('/columns/{uuid}', response={200: schemas.ColumnOut, **ERRORS}, tags=['Columns'],
-           summary='Rename a column')
-def update_column(request, uuid: UUID, payload: schemas.ColumnIn):
-    return serializers.column(services.rename_column(request.actor, get_or_404(request, Column, uuid), payload.name))
+           summary='Edit a column')
+def update_column(request, uuid: UUID, payload: schemas.ColumnPatch):
+    return serializers.column(services.update_column(
+        request.actor, get_or_404(request, Column, uuid), payload.dict(exclude_unset=True)))
 
 
 @api.post('/columns/{uuid}/move', response={200: schemas.ColumnOut, **ERRORS}, tags=['Columns'],

@@ -42,5 +42,6 @@ def filter_cards(cards, search='', label=None, assignee=None, due=''):
 def get_columns(board, **filters):
     """The active columns of a board with their active cards, ready to display."""
     cards = with_counts(filter_cards(Card.objects.filter(archived_at=None), **filters))
-    return Column.objects.filter(board=board, archived_at=None).prefetch_related(
+    return Column.objects.filter(board=board, archived_at=None).annotate(
+        cards_total=Count('cards', filter=Q(cards__archived_at=None))).prefetch_related(
         Prefetch('cards', queryset=cards, to_attr='active_cards'))
