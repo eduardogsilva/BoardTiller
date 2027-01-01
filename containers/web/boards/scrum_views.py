@@ -16,7 +16,7 @@ from boards.queries import with_counts
 from boards.views import BOARD_REFRESH_SECONDS, get_before, get_board, get_card, get_refresh_querysets, run
 from core.actor import Actor
 from core.forms import add_validation_errors
-from core.http import parse_uuid
+from core.http import parse_uuid, redirect_page
 from core.pagination import paginate
 from core.permissions import CARDS_MANAGE, EPICS_MANAGE, SPRINTS_MANAGE
 from core.refresh import AutoRefresh
@@ -72,12 +72,12 @@ def backlog_card_create(request, board_uuid):
     column = services.active_columns(board).first()
     if column is None:
         messages.error(request, _('Add a column to the board first.'))
-        return redirect('backlog', board.uuid)
+        return redirect_page(request, 'backlog', board.uuid)
     values = {'type': request.POST.get('type', Card.Type.TASK)}
     if values['type'] == Card.Type.STORY:
         values['description'] = _('As a ..., I want ..., so that ...')
     run(request, services.create_card, column, request.POST.get('title', '').strip(), **values)
-    return redirect('backlog', board.uuid)
+    return redirect_page(request, 'backlog', board.uuid)
 
 
 @login_required
@@ -92,7 +92,7 @@ def card_plan(request, card_uuid):
             sprint = Sprint.objects.get_accessible_or_404(request.user, uuid=parse_uuid(request.POST['sprint']))
         position = 0 if request.POST.get('placement') == 'top' else None
         run(request, scrum.plan_card, get_card(request, card.uuid), sprint, position=position, before=get_before(request))
-        return redirect('backlog', board.uuid)
+        return redirect_page(request, 'backlog', board.uuid)
     return render(request, 'scrum/card_plan.html', {
         'card': card, 'sprints': sprints, 'page_title': _('Move card'),
         'back_url': reverse('backlog', args=[board.uuid])})
@@ -157,7 +157,7 @@ def sprint_manage(request, board_uuid, sprint_uuid=None):
             add_validation_errors(form, error)
         else:
             messages.success(request, _('Sprint saved.'))
-            return redirect('backlog', board.uuid)
+            return redirect_page(request, 'backlog', board.uuid)
     can_delete = sprint and sprint.status == Sprint.Status.PLANNED
     return render(request, 'generic_form.html', {
         'form': form, 'page_title': _('Edit sprint') if sprint else _('New sprint'),
@@ -170,8 +170,8 @@ def sprint_manage(request, board_uuid, sprint_uuid=None):
 def sprint_start(request, sprint_uuid):
     sprint = get_sprint(request, sprint_uuid)
     if run(request, scrum.start_sprint, sprint, success=_('Sprint started.')):
-        return redirect('board_detail', sprint.board.uuid)
-    return redirect('backlog', sprint.board.uuid)
+        return redirect_page(request, 'board_detail', sprint.board.uuid)
+    return redirect_page(request, 'backlog', sprint.board.uuid)
 
 
 @login_required
@@ -184,8 +184,8 @@ def sprint_complete(request, sprint_uuid):
         if request.POST.get('target'):
             target = Sprint.objects.get_accessible_or_404(request.user, uuid=parse_uuid(request.POST['target']))
         if run(request, scrum.complete_sprint, sprint, target, success=_('Sprint completed.')):
-            return redirect('sprint_report', board.uuid)
-        return redirect('backlog', board.uuid)
+            return redirect_page(request, 'sprint_report', board.uuid)
+        return redirect_page(request, 'backlog', board.uuid)
     numbers = scrum.measure(sprint)
     return render(request, 'scrum/sprint_complete.html', {
         'sprint': sprint, 'numbers': numbers, 'pending': numbers['cards'] - numbers['cards_completed'],
@@ -199,7 +199,7 @@ def sprint_delete(request, sprint_uuid):
     board = sprint.board
     if request.method == 'POST':
         run(request, scrum.delete_sprint, sprint, success=_('Sprint deleted.'))
-        return redirect('backlog', board.uuid)
+        return redirect_page(request, 'backlog', board.uuid)
     cards = sprint.cards.count()
     return render(request, 'generic_delete_confirmation.html', {
         'object_type': _('Sprint'), 'object_name': sprint.name,
