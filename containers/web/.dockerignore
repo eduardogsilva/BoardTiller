@@ -3,3 +3,4 @@
 *.pyc
 staticfiles/
 update_messages.sh
+requirements.in

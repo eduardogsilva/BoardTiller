@@ -1,0 +1,12 @@
+Django>=5.2,<5.3
+django-ninja
+django-crispy-forms
+crispy-bootstrap5
+gunicorn
+whitenoise
+psycopg[binary]
+pydantic
+markdown-it-py
+nh3
+pillow
+requests

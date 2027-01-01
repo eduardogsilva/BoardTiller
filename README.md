@@ -155,3 +155,17 @@ docker compose -f docker-compose-dev.yml exec web python manage.py test
 ```
 
 Do not use `--parallel`: Django 5.2 stops responding with this option on Python 3.14.
+
+Update the Python packages. `requirements.in` lists the packages that the code uses, and the script generates
+`requirements.txt` with exact versions. It changes the file only if the tests, a migration of a copy of the development
+database and the startup of the production containers pass:
+
+```bash
+./update_requirements.sh
+```
+
+Build the image for AMD64 and ARM64 and publish it on Docker Hub, after `docker login`:
+
+```bash
+./build_and_push.sh
+```

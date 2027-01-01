@@ -121,6 +121,7 @@ class AttemptTests(BoardTestCase):
         self.assertContains(self.sign_in(address='2001:db8:0:1:ffff::1'), self.message, status_code=429)
         self.assertNotContains(self.sign_in(address='2001:db8:0:2::1'), self.message)
 
+    @override_settings(TRUSTED_PROXY_COUNT=0)
     def test_forged_proxy_header_does_not_change_the_address(self):
         for number in range(3):
             self.sign_in(x_forwarded_for=f'198.51.100.{number}')
