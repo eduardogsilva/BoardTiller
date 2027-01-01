@@ -4,10 +4,12 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
-from boards.models import BoardBackground
+from boards.models import BoardBackground, TableColumn
 from core.colors import COLOR_CHOICES
 
 Color = Literal[tuple(value for value, label in COLOR_CHOICES)]
+ColumnType = Literal[tuple(value for value, label in TableColumn.TYPE_CHOICES)]
+ColumnSummary = Literal[tuple(value for value, label in TableColumn.SUMMARY_CHOICES)]
 Role = Literal['owner', 'admin', 'editor', 'read_only']
 
 
@@ -94,9 +96,63 @@ class CommentOut(Schema):
     edited_at: datetime | None
 
 
+class TableColumnOut(Schema):
+    uuid: UUID
+    name: str
+    type: ColumnType
+    options: list[str]
+    decimal_places: int
+    symbol: str
+    summary: ColumnSummary | None
+    in_row_summary: bool
+
+
+class ColumnSummaryOut(Schema):
+    type: ColumnSummary
+    value: str | None = Field(None, description='For numbers and dates.')
+    selected: int | None = Field(None, description='Selected checkboxes.')
+    total: int | None = Field(None, description='Rows, for checkboxes.')
+    options: dict[str, int] | None = Field(None, description='Number of rows with each option.')
+
+
+class RowSummaryOut(Schema):
+    sum: str | None = Field(None, description='Sum of the numbers.')
+    selected: int | None = Field(None, description='Selected checkboxes.')
+    total: int | None = Field(None, description='Checkboxes.')
+
+
+class TableOut(Schema):
+    uuid: UUID
+    card_uuid: UUID
+    title_column: str = Field(description='The name of the column that identifies each row.')
+    show_row_summary: bool
+    columns: list[TableColumnOut]
+    rows_total: int
+    summaries: dict[str, ColumnSummaryOut] = Field(description='By the name of the column.')
+    grand_total: RowSummaryOut | None
+
+
+class TableRowOut(Schema):
+    uuid: UUID
+    version: int = Field(description='Send this value when updating the row.')
+    values: dict[str, str | bool | None] = Field(
+        description='By the name of the column. Numbers are text, to keep their exact value.')
+    summary: RowSummaryOut | None
+
+
+class TableWithRowsOut(TableOut):
+    rows: list[TableRowOut] = Field(description='Up to 200 rows. Use offset for the next ones.')
+
+
+class TableRowsOut(Schema):
+    rows: list[TableRowOut]
+    table: TableOut
+
+
 class CardOut(CardSummaryOut):
     description: str
     checklists: list[ChecklistOut]
+    table: TableOut | None = Field(description='Without the rows.')
     comments: list[CommentOut]
 
 
@@ -234,6 +290,53 @@ class ChecklistItemIn(Schema):
 class ChecklistItemPatch(Schema):
     text: str = None
     completed: bool = None
+
+
+class TableColumnIn(Schema):
+    name: str
+    type: ColumnType = 'text'
+    options: list[str] = Field([], description='Required for the option type.')
+    decimal_places: int = Field(0, ge=0, le=6, description='For numbers.')
+    symbol: str = Field('', description='For numbers. Currency or unit, such as $ or kg.')
+    summary: ColumnSummary | Literal[''] = Field(
+        '', description='Numbers: sum, average, lowest or highest. Dates: earliest or latest. '
+                        'Options and checkboxes: count.')
+    in_row_summary: bool = Field(True, description='For numbers and checkboxes.')
+
+
+class TableColumnPatch(Schema):
+    name: str = None
+    type: ColumnType = Field(None, description='Cannot change while the column has values.')
+    options: list[str] = Field(None, description='Replaces all options. Those in use must be kept.')
+    decimal_places: int = Field(None, ge=0, le=6)
+    symbol: str = None
+    summary: ColumnSummary | Literal[''] = None
+    in_row_summary: bool = None
+    position: int = Field(None, ge=0, description='Counted from 0.')
+
+
+class TableIn(Schema):
+    columns: list[TableColumnIn]
+    title_column: str = Field('', description='Name of the column that identifies each row. The default is the first.')
+    show_row_summary: bool = Field(False, description='Adds the sum of the numbers and the count of the checkboxes.')
+
+
+class TablePatch(Schema):
+    title_column: str = Field(None, description='Name of the column that identifies each row.')
+    show_row_summary: bool = None
+
+
+CellValue = bool | int | float | str | None
+
+
+class TableRowsIn(Schema):
+    rows: list[dict[str, CellValue]] = Field(description='One object for each row, with the values by column name.')
+
+
+class TableRowPatch(Schema):
+    version: int = Field(description='The version you read. The update is rejected if the row has a newer one.')
+    values: dict[str, CellValue] = Field(
+        description='Only the cells to change, by column name. Null clears a cell.')
 
 
 class CommentIn(Schema):

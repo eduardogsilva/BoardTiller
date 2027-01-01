@@ -6,8 +6,10 @@ from django.urls import reverse
 from django.utils import translation
 
 from activity.sentences import describe
-from boards.models import Card
+from boards.models import Card, TableColumn
 from boards.queries import get_columns, with_counts
+from boards.tables import get_columns as get_table_columns
+from boards.tables import get_summarized_columns, summarize_cells
 from core.permissions import ROLE_ORDER
 from tenancy.models import Organization, RoleAssignment
 from tenancy.services import get_members
@@ -73,11 +75,44 @@ def comment(target):
     }
 
 
+def table_column(target):
+    return {
+        'uuid': target.uuid, 'name': target.name, 'type': target.type, 'options': target.options,
+        'decimal_places': target.decimal_places, 'symbol': target.symbol, 'summary': target.summary or None,
+        'in_row_summary': target.in_row_summary,
+    }
+
+
+def table(target):
+    summaries = target.totals.get('columns', {})
+    columns = get_table_columns(target)
+    return {
+        'uuid': target.uuid, 'card_uuid': target.card.uuid, 'title_column': columns[0].name,
+        'show_row_summary': target.show_row_summary, 'columns': [table_column(column) for column in columns],
+        'rows_total': target.totals.get('rows', 0),
+        'summaries': {column.name: summaries[column.key] for column in columns if column.key in summaries},
+        'grand_total': target.totals.get('grand_total') or None,
+    }
+
+
+def table_row(target, columns, row):
+    """Values by the name of the column. Empty cells are included, so the reader sees all columns."""
+    included = get_summarized_columns(target, columns)
+    return {
+        'uuid': row.uuid, 'version': row.version,
+        'values': {
+            column.name: row.values.get(column.key, False if column.type == TableColumn.CHECKBOX else None)
+            for column in columns},
+        'summary': (summarize_cells(included, [row]) or None) if included else None,
+    }
+
+
 def card(request, target):
     loaded = with_counts(Card.objects.filter(uuid=target.uuid).select_related('column__board')).get()
     return {
         **card_summary(request, loaded), 'description': loaded.description,
         'checklists': [checklist(item) for item in loaded.checklists.prefetch_related('items')],
+        'table': table(loaded.table) if hasattr(loaded, 'table') else None,
         'comments': [comment(item) for item in loaded.comments.select_related('author')],
     }
 

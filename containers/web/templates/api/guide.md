@@ -14,7 +14,8 @@ to the other members under your name.
 1. Call `GET /api/v1/me` to learn your name and organizations, and `GET /api/v1/boards` to list your boards, with the
    organization and your role in each one.
 2. Call `GET /api/v1/boards/{uuid}` before changing a board. It returns the columns, cards, labels and members.
-3. Call `GET /api/v1/cards/{uuid}` before changing a card. It returns the description, checklists and comments.
+3. Call `GET /api/v1/cards/{uuid}` before changing a card. It returns the description, checklists, comments
+   and the columns of its table.
 4. Make the change.
 5. Comment on the card with what you did, or with a question if you need an answer. Write as a colleague would: short and
    specific. Do not comment on trivial changes, such as moving a card, because the history already shows them.
@@ -37,7 +38,7 @@ progress. When you finish, comment on the result and then move or complete the c
 | Role | Permissions |
 |---|---|
 | `read_only` | View boards |
-| `editor` | Also work with columns, cards, labels, checklists and comments |
+| `editor` | Also work with columns, cards, labels, checklists, tables and comments |
 | `admin` | Also create and edit boards |
 
 Sharing, members, assistants, API keys and the deletion of boards are available only in the interface.
@@ -57,6 +58,9 @@ Sharing, members, assistants, API keys and the deletion of boards are available 
 | `POST /api/v1/cards/{uuid}/checklists` | Add a checklist, with its items |
 | `PATCH /api/v1/checklist-items/{uuid}` | Complete or reopen an item |
 | `POST /api/v1/cards/{uuid}/comments` | Comment on a card |
+| `GET /api/v1/cards/{uuid}/table` | The table of a card, with its rows |
+| `POST /api/v1/tables/{uuid}/rows` | Add rows to a table |
+| `PATCH /api/v1/table-rows/{uuid}` | Change cells of a row |
 | `GET /api/v1/changes?since=TIME` | What other members changed |
 
 The specification lists all requests and fields.
@@ -82,10 +86,42 @@ POST {{ server_url }}/api/v1/cards/CARD_UUID/move
 the card again and repeat the change only if it still applies. Send only the fields you want to change. The `labels` and
 `assignees` lists replace the current ones.
 
+## Tables
+
+A card can have one table, with typed columns. Use it for structured data, such as expenses, comparisons or an inventory,
+and the description for text. The server calculates the summaries, so do not add rows with totals.
+
+Create a table. The first column identifies each row, unless you send `title_column`:
+
+```
+POST {{ server_url }}/api/v1/cards/CARD_UUID/table
+{"columns": [
+  {"name": "Expense"},
+  {"name": "Date", "type": "date"},
+  {"name": "Ana", "type": "number", "decimal_places": 2, "symbol": "$", "summary": "sum"},
+  {"name": "Kind", "type": "option", "options": ["Food", "Hotel"]},
+  {"name": "Paid", "type": "checkbox", "summary": "count"}
+], "show_row_summary": true}
+```
+
+Add up to 100 rows in one request, with the values by column name. If one row is invalid, none is added:
+
+```
+POST {{ server_url }}/api/v1/tables/TABLE_UUID/rows
+Idempotency-Key: trip-expenses-1
+{"rows": [{"Expense": "Hotel", "Date": "2027-01-15", "Ana": 120.50, "Kind": "Hotel", "Paid": true}]}
+```
+
+- Types: `text`, `number`, `date` (`YYYY-MM-DD`), `option`, `checkbox` (`true` or `false`) and `link` (`http` or `https`).
+- Numbers use a decimal point and no thousands separator. They are returned as text, to keep their exact value.
+- `PATCH /api/v1/table-rows/{uuid}` requires the `version` of the row, and changes only the cells you send. `null` clears
+  a cell.
+- `GET /api/v1/cards/{uuid}/table` returns up to 200 rows. Use `offset` for the next ones.
+
 ## Repeating a request
 
 Send a unique `Idempotency-Key` header when you create something. If the connection fails, repeat the same request with
-the same key: the API returns the object created the first time instead of a duplicate.
+the same key: the API returns what was created the first time instead of a duplicate.
 
 ## Following changes
 
@@ -111,6 +147,6 @@ Errors have the format `{"code": "...", "message": "...", "fields": {}}`.
 | 401 | The API key is missing, invalid, expired or revoked |
 | 403 | Your role does not allow the action |
 | 404 | The item does not exist or you do not have access to it |
-| 409 | The card has a newer version |
+| 409 | The card or row has a newer version |
 | 422 | Invalid values. `fields` shows the reason |
 | 429 | Request limit reached. Wait the seconds in `Retry-After` |

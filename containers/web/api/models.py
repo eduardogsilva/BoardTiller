@@ -11,7 +11,8 @@ class IdempotentRequest(TenantModel):
     assistant = models.ForeignKey('assistants.Assistant', on_delete=models.CASCADE, related_name='+')
     key = models.CharField(max_length=100)
     fingerprint = models.CharField(max_length=64)
-    object_uuid = models.UUIDField(null=True)
+    # More than one when the request creates several objects.
+    object_uuids = models.JSONField(default=list)
 
     view_permission = ASSISTANTS_MANAGE
     manage_permission = ASSISTANTS_MANAGE

@@ -18,9 +18,11 @@ from api import schemas, serializers
 from api.auth import ApiKeyAuth
 from api.limits import LimitError
 from api.models import IdempotentRequest
-from boards import services
+from boards import services, tables
 from boards.forms import DueFilter
-from boards.models import Board, Card, Checklist, ChecklistItem, Column, Comment, Label
+from boards.models import (
+    Board, Card, Checklist, ChecklistItem, Column, Comment, Label, Table, TableColumn, TableRow,
+)
 from boards.queries import filter_cards, with_counts
 from core.exceptions import ConflictError
 from core.permissions import MEMBERS_MANAGE
@@ -29,6 +31,7 @@ from tenancy.services import get_board_users
 
 CHANGES_PAGE_SIZE = 100
 CARDS_PAGE_SIZE = 100
+TABLE_PAGE_SIZE = 200
 # Changes appear in the log only when their transaction ends, so the newest seconds wait for the next query.
 CHANGES_DELAY = timedelta(seconds=2)
 
@@ -76,7 +79,7 @@ def handle_permission(request, exception):
 @api.exception_handler(ConflictError)
 def handle_conflict(request, exception):
     return error(
-        request, 409, 'version_conflict', f'{exception.message} Read the card again and repeat the change if it still '
+        request, 409, 'version_conflict', f'{exception.message} Read it again and repeat the change if it still '
         f'applies. Current version: {exception.current.version}.')
 
 
@@ -120,8 +123,8 @@ def get_card_values(board, payload):
 
 
 @transaction.atomic
-def create_once(request, model, create):
-    """Runs a creation. With an Idempotency-Key, a repeated request returns the object created the first time."""
+def create_once(request, model, create, returns_list=False):
+    """Runs a creation. With an Idempotency-Key, a repeated request returns what was created the first time."""
     key = request.headers.get('Idempotency-Key', '')
     if not key:
         return create()
@@ -134,9 +137,10 @@ def create_once(request, model, create):
     if not is_new:
         if saved.fingerprint != fingerprint:
             raise ValidationError('This Idempotency-Key was already used with a different request.')
-        return get_or_404(request, model, saved.object_uuid)
+        found = [get_or_404(request, model, uuid) for uuid in saved.object_uuids]
+        return found if returns_list else found[0]
     created = create()
-    saved.object_uuid = created.uuid
+    saved.object_uuids = [str(item.uuid) for item in (created if returns_list else [created])]
     saved.save()
     return created
 
@@ -421,6 +425,100 @@ def update_checklist_item(request, uuid: UUID, payload: schemas.ChecklistItemPat
             summary='Permanently delete a checklist item')
 def delete_checklist_item(request, uuid: UUID):
     services.delete_checklist_item(request.actor, get_or_404(request, ChecklistItem, uuid))
+    return 204, None
+
+
+# Tables
+
+@api.get('/cards/{uuid}/table', response={200: schemas.TableWithRowsOut, **ERRORS}, tags=['Tables'],
+         summary='The table of a card, with its rows')
+def get_table(request, uuid: UUID, offset: int = Query(0, ge=0)):
+    card = get_or_404(request, Card, uuid)
+    table = Table.objects.accessible_by(request.user).filter(card=card).first()
+    if table is None:
+        raise Http404
+    columns = tables.get_columns(table)
+    rows = table.rows.all()[offset:offset + TABLE_PAGE_SIZE]
+    return {**serializers.table(table), 'rows': [serializers.table_row(table, columns, row) for row in rows]}
+
+
+@api.post('/cards/{uuid}/table', response={201: schemas.TableOut, **ERRORS}, tags=['Tables'],
+          summary='Add a table to a card that does not have one')
+def create_table(request, uuid: UUID, payload: schemas.TableIn):
+    card = get_or_404(request, Card, uuid)
+    return 201, serializers.table(create_once(request, Table, lambda: tables.create_table(
+        request.actor, card, **payload.dict(exclude_unset=True))))
+
+
+@api.patch('/tables/{uuid}', response={200: schemas.TableOut, **ERRORS}, tags=['Tables'],
+           summary='Change the options of a table')
+def update_table(request, uuid: UUID, payload: schemas.TablePatch):
+    table = get_or_404(request, Table, uuid)
+    values = payload.dict(exclude_unset=True)
+    if 'title_column' in values:
+        values['title_column'] = tables.find_column(table.columns.all(), values['title_column'])
+    return serializers.table(tables.update_table(request.actor, table, values))
+
+
+@api.delete('/tables/{uuid}', response={204: None, **ERRORS}, tags=['Tables'],
+            summary='Permanently delete a table, with its rows')
+def delete_table(request, uuid: UUID):
+    tables.delete_table(request.actor, get_or_404(request, Table, uuid))
+    return 204, None
+
+
+@api.post('/tables/{uuid}/columns', response={201: schemas.TableColumnOut, **ERRORS}, tags=['Tables'],
+          summary='Add a column to a table')
+def create_table_column(request, uuid: UUID, payload: schemas.TableColumnIn):
+    table = get_or_404(request, Table, uuid)
+    return 201, serializers.table_column(create_once(request, TableColumn, lambda: tables.create_column(
+        request.actor, table, payload.dict(exclude_unset=True))))
+
+
+@api.patch('/table-columns/{uuid}', response={200: schemas.TableColumnOut, **ERRORS}, tags=['Tables'],
+           summary='Edit or move a column of a table')
+def update_table_column(request, uuid: UUID, payload: schemas.TableColumnPatch):
+    column = get_or_404(request, TableColumn, uuid)
+    values = payload.dict(exclude_unset=True)
+    position = values.pop('position', None)
+    with transaction.atomic():
+        if values:
+            tables.update_column(request.actor, column, values)
+        if position is not None:
+            tables.move_column(request.actor, column, position)
+    return serializers.table_column(get_or_404(request, TableColumn, uuid))
+
+
+@api.delete('/table-columns/{uuid}', response={204: None, **ERRORS}, tags=['Tables'],
+            summary='Permanently delete a column of a table, with its values')
+def delete_table_column(request, uuid: UUID):
+    tables.delete_column(request.actor, get_or_404(request, TableColumn, uuid))
+    return 204, None
+
+
+@api.post('/tables/{uuid}/rows', response={201: schemas.TableRowsOut, **ERRORS}, tags=['Tables'],
+          summary='Add up to 100 rows to a table. If one is invalid, none is added')
+def create_table_rows(request, uuid: UUID, payload: schemas.TableRowsIn):
+    table = get_or_404(request, Table, uuid)
+    rows = create_once(
+        request, TableRow, lambda: tables.create_rows(request.actor, table, payload.rows), returns_list=True)
+    table.refresh_from_db()
+    columns = tables.get_columns(table)
+    return 201, {
+        'rows': [serializers.table_row(table, columns, row) for row in rows], 'table': serializers.table(table)}
+
+
+@api.patch('/table-rows/{uuid}', response={200: schemas.TableRowOut, **ERRORS}, tags=['Tables'],
+           summary='Change cells of a row')
+def update_table_row(request, uuid: UUID, payload: schemas.TableRowPatch):
+    row = tables.update_row(request.actor, get_or_404(request, TableRow, uuid), payload.values, payload.version)
+    return serializers.table_row(row.table, tables.get_columns(row.table), row)
+
+
+@api.delete('/table-rows/{uuid}', response={204: None, **ERRORS}, tags=['Tables'],
+            summary='Permanently delete a row')
+def delete_table_row(request, uuid: UUID):
+    tables.delete_row(request.actor, get_or_404(request, TableRow, uuid))
     return 204, None
 
 
