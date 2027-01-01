@@ -1,5 +1,5 @@
 {% load i18n core_tags %}
-<div class="board-lanes{% if board.has_glass %} board-glass{% endif %}" hx-target="#auto-refresh" hx-select="#auto-refresh" hx-swap="morph:outerHTML" hx-select-oob="#toasts" hx-push-url="false">
+<div class="board-lanes{% if board.glass %} board-glass{% endif %}"{% if board.glass %} style="--glass: {{ board.glass }}"{% endif %} hx-target="#auto-refresh" hx-select="#auto-refresh" hx-swap="morph:outerHTML" hx-select-oob="#toasts" hx-push-url="false">
   <form method="get" class="board-lane-select" hx-disinherit="*">
     {% for name, value in lane_filters %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
     <select name="lane" class="form-select" data-submit-on-change aria-label="{% translate 'Group' %}">{% for lane in lanes %}<option value="{{ lane.key }}"{% if lane.is_selected %} selected{% endif %}>{{ lane.name }} ({{ lane.total }})</option>{% endfor %}</select>

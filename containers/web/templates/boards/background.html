@@ -5,11 +5,13 @@
 <form method="post" action="{% url 'board_background' board.uuid %}" class="mb-3">
   {% csrf_token %}
   <input type="hidden" name="glass_form" value="1">
-  <label class="form-check form-switch mb-0">
-    <input type="checkbox" name="has_glass" class="form-check-input" data-submit-on-change{% if board.has_glass %} checked{% endif %}>
-    <span class="form-check-label">{% translate "Glass effect" %}</span>
-    <span class="form-check-description">{% translate "Makes the columns and cards translucent." %}</span>
-  </label>
+  <label class="form-label mb-0" for="glass">{% translate "Glass effect" %}</label>
+  <p class="form-hint mb-1" id="glass-hint">{% translate "Makes the columns and cards translucent." %}</p>
+  <div class="d-flex align-items-center gap-3">
+    <span class="text-secondary small">{% translate "Off" %}</span>
+    <input type="range" name="glass" id="glass" class="form-range flex-fill" min="0" max="100" step="5" value="{{ board.glass }}" aria-describedby="glass-hint" data-glass data-submit-on-change>
+    <span class="text-secondary small">{% translate "Maximum" %}</span>
+  </div>
 </form>
 <h3 class="mb-2">{% translate "Background" %}</h3>
 {% if has_photos %}

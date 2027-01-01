@@ -1,6 +1,6 @@
 {% load i18n %}
 {# Changes made here replace only this block, so the page keeps its position. #}
-<div class="board-columns{% if board.has_glass %} board-glass{% endif %}" hx-target="#auto-refresh" hx-select="#auto-refresh" hx-swap="morph:outerHTML" hx-select-oob="#toasts" hx-push-url="false"{% if can_edit_columns %} data-sort-columns{% endif %}>
+<div class="board-columns{% if board.glass %} board-glass{% endif %}"{% if board.glass %} style="--glass: {{ board.glass }}"{% endif %} hx-target="#auto-refresh" hx-select="#auto-refresh" hx-swap="morph:outerHTML" hx-select-oob="#toasts" hx-push-url="false"{% if can_edit_columns %} data-sort-columns{% endif %}>
   {% for column in columns %}
     <section class="board-column{% if column.card_limit and column.cards_total > column.card_limit %} is-over-limit{% endif %}" id="column-{{ column.uuid }}" data-uuid="{{ column.uuid }}" data-move-url="{% url 'column_move' column.uuid %}" aria-label="{{ column.name }}">
       <header class="board-column-header">

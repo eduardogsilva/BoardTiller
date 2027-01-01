@@ -280,8 +280,11 @@ def board_background(request, board_uuid):
     board = Board.objects.get_editable_or_404(request.user, uuid=board_uuid)
     has_photos = unsplash.is_enabled()
     if request.method == 'POST' and 'glass_form' in request.POST:
-        if run(request, services.set_glass, board, 'has_glass' in request.POST, success=_('Appearance updated.')):
-            return redirect_page(request, 'board_detail', board.uuid)
+        level = request.POST.get('glass', '')
+        level = min(int(level), 100) if level.isdecimal() else board.glass
+        # The dialog stays open, to try other levels.
+        run(request, services.set_glass, board, level)
+        return redirect('board_background', board.uuid)
     elif request.method == 'POST':
         form = BackgroundForm(request.POST)
         if not form.is_valid() or (form.cleaned_data['style'] == BoardBackground.PHOTO and not has_photos):

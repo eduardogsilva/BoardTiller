@@ -31,7 +31,8 @@ class Board(TenantModel):
     description = models.TextField(
         _('description'), max_length=2000, validators=[MaxLengthValidator(2000)], blank=True)
     color = models.CharField(_('color'), max_length=10, choices=COLOR_CHOICES, default=DEFAULT_COLOR)
-    has_glass = models.BooleanField(_('glass effect'), default=False)
+    # How translucent the columns and cards are, from 0 to 100.
+    glass = models.PositiveSmallIntegerField(_('glass effect'), default=50, validators=[MaxValueValidator(100)])
     mode = models.CharField(_('mode'), max_length=10, choices=Mode, default=Mode.KANBAN)
     shows_column_age = models.BooleanField(_('time in column'), default=False)
 

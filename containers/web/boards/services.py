@@ -153,10 +153,11 @@ def set_background(actor, board, style='', **values):
 
 
 @transaction.atomic
-def set_glass(actor, board, has_glass):
+def set_glass(actor, board, level):
     begin(actor, BOARDS_MANAGE, board)
-    changes = set_fields(board, {'has_glass': has_glass})
+    changes = set_fields(board, {'glass': level})
     if changes:
+        board.full_clean()
         board.save()
         record(actor, 'updated', board, BOARDS_MANAGE, changes)
 

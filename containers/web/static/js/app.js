@@ -1338,6 +1338,14 @@
                 && /^([^\w\s]?[$\u20ac\u00a3\u00a5]|[a-z]{0,2}\$|[a-z]{3})$/i.test(event.target.value.trim())) {
             places.value = '2';
         }
+        if (event.target.matches('[data-glass]')) {
+            // The board behind the dialog changes while the control moves.
+            var surface = document.querySelector('.board-columns, .board-lanes');
+            if (surface) {
+                surface.classList.toggle('board-glass', event.target.value !== '0');
+                surface.style.setProperty('--glass', event.target.value);
+            }
+        }
         if (event.target.matches('[data-draft]')) {
             drafts[getFieldKey(event.target)] = event.target.value;
         }
