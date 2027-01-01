@@ -579,7 +579,7 @@ def label_manage(request, board_uuid, label_uuid=None):
             messages.success(request, _('Label saved.'))
             return redirect('label_list', board.uuid)
     return render(request, 'boards/labels.html', {
-        'board': board, 'labels': board.labels.annotate(cards_total=Count('cards')), 'form': form, 'label': label,
+        'board': board, 'labels': board.labels.annotate(cards_total=Count('cards')).order_by('name', 'created'), 'form': form, 'label': label,
         'page_title': _('Labels'), 'back_url': reverse('board_detail', args=[board.uuid]),
     })
 

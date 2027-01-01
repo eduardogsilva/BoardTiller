@@ -68,7 +68,8 @@ def get_epics(board):
         cards_total=Count('cards', filter=Q(cards__archived_at=None)),
         cards_completed=Count('cards', filter=Q(cards__archived_at=None, cards__completed=True)),
         points_total=Sum('cards__points', filter=Q(cards__archived_at=None), default=0),
-        points_completed=Sum('cards__points', filter=Q(cards__archived_at=None, cards__completed=True), default=0))
+        points_completed=Sum('cards__points', filter=Q(cards__archived_at=None, cards__completed=True), default=0),
+    ).order_by('name', 'created')
 
 
 # Sprints

@@ -49,6 +49,7 @@ def get_columns(board, **filters):
         cards = cards.filter(sprint__status=Sprint.Status.ACTIVE)
         total &= Q(cards__sprint__status=Sprint.Status.ACTIVE)
     cards = with_counts(filter_cards(cards, **filters))
+    # Django ignores the ordering of the model in queries that group rows, such as this count.
     return Column.objects.filter(board=board, archived_at=None).annotate(
         cards_total=Count('cards', filter=total)).prefetch_related(
-        Prefetch('cards', queryset=cards, to_attr='active_cards'))
+        Prefetch('cards', queryset=cards, to_attr='active_cards')).order_by('position', 'created')
