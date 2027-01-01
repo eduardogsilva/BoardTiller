@@ -145,24 +145,26 @@ class DecisionTests(QualityTestCase):
         self.post('card_decision', self.card, {'decision_request': 'Which color?'})
         self.assertEqual(self.get_card().decision_request, 'Which color?')
         self.assertContains(self.client.get(reverse('my_cards')), 'Write the texts')
-        self.post('card_decision', self.card, {'answer': 'Blue', 'question': 'Which color?'})
+        self.post('card_decision', self.card, {'answer': 'Blue', 'decision_key': self.get_card().decision_key})
         comment = Comment.objects.order_by('created').last()
         self.assertEqual((comment.text, comment.author), ('> Which color?\n\nBlue', self.ana))
         self.assertEqual(self.get_card().decision_request, '')
 
     def test_empty_and_repeated_answers_are_refused(self):
         services.update_card(self.actor, self.get_card(), {'decision_request': 'Which color?'})
+        key = str(self.get_card().decision_key)
         with self.assertRaises(ValidationError):
-            services.answer_decision(self.actor, self.get_card(), '', 'Which color?')
-        services.answer_decision(self.actor, self.get_card(), 'Blue', 'Which color?')
+            services.answer_decision(self.actor, self.get_card(), '', key)
+        services.answer_decision(self.actor, self.get_card(), 'Blue', key)
         with self.assertRaises(ConflictError):
-            services.answer_decision(self.actor, self.get_card(), 'Red', 'Which color?')
+            services.answer_decision(self.actor, self.get_card(), 'Red', key)
         self.assertEqual(Comment.objects.filter(card=self.card).count(), 2)
 
     def test_an_answer_is_refused_when_the_question_changed(self):
         services.update_card(self.actor, self.get_card(), {'decision_request': 'Cancel the booking?'})
         total = Comment.objects.count()
-        response = self.post('card_decision', self.card, {'answer': 'Yes, approve', 'question': 'Approve the cost?'})
+        response = self.post('card_decision', self.card, {
+            'answer': 'Yes, approve', 'question': 'Approve the cost?', 'decision_key': self.card.decision_key})
         for text in ('Approve the cost?', 'Cancel the booking?', 'Yes, approve'):
             self.assertContains(response, text, status_code=409)
         self.assertEqual(Comment.objects.count(), total)

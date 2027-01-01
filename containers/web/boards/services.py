@@ -3,6 +3,7 @@ the values and record the activity."""
 
 from collections import Counter
 from datetime import timedelta
+from uuid import uuid4
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -296,6 +297,8 @@ def update_card(actor, card, values, version=None):
             changes.append(build_change(card, name, before, display_value(card, name)))
     if changes:
         card.version += 1
+        if any(change['field'] == 'decision_request' for change in changes):
+            card.decision_key = uuid4()
         card.full_clean()
         card.save()
         record(actor, 'updated', card, CARDS_MANAGE, changes, **details)
@@ -500,17 +503,17 @@ def create_comment(actor, card, text):
 
 
 @transaction.atomic
-def answer_decision(actor, card, text, question):
+def answer_decision(actor, card, text, key):
     """Keeps the question and the answer in a comment, and ends the request.
 
-    The question is the one that the person read. An assistant may have replaced it in the meantime, and an answer
-    such as "yes" must never be recorded for another question.
+    The key is the one of the request that the person read. An assistant may have replaced it in the meantime, even by
+    the same question after changing the card, and an answer such as "yes" must never be recorded for another request.
     """
     begin(actor, CARDS_MANAGE, card)
     if not card.decision_request:
         raise ConflictError(_('This request was already answered or withdrawn.'), card)
-    if ' '.join(question.split()) != ' '.join(card.decision_request.split()):
-        raise ConflictError(_('The question changed while you were answering.'), card)
+    if key != str(card.decision_key):
+        raise ConflictError(_('The decision request was replaced while you were answering.'), card)
     if not text:
         raise ValidationError(_('Enter the answer.'))
     comment = create_comment(actor, card, f'> {card.decision_request}\n\n{text}')

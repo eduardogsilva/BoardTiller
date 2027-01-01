@@ -2,13 +2,15 @@
 {% load i18n %}
 
 {% block content %}
-<div class="alert alert-warning" role="alert">{{ message }}</div>
+<div class="alert alert-warning" role="alert">{{ message }}{% if card.decision_request %} {% translate "Review the card before answering: its content may have changed too." %}{% endif %}</div>
 {% if former_question %}<p class="text-break"><strong class="d-block">{% translate "Question you answered" %}</strong>{{ former_question }}</p>{% endif %}
 {% if card.decision_request %}
 <form method="post" action="{% url 'card_decision' card.uuid %}">
   {% csrf_token %}
   <input type="hidden" name="question" value="{{ card.decision_request }}">
+  <input type="hidden" name="decision_key" value="{{ card.decision_key }}">
   <p class="text-break"><strong class="d-block">{% translate "Current question" %}</strong>{{ card.decision_request }}</p>
+  <p><a href="{% url 'card_detail' card.uuid %}" target="_blank" rel="noopener"><i class="ti ti-external-link me-1" aria-hidden="true"></i>{% translate "Review the card" %}</a></p>
   <label class="form-label" for="decision-answer">{% translate "Your decision" %}</label>
   <textarea name="answer" id="decision-answer" class="form-control mb-3" rows="3" maxlength="5000" required>{{ answer }}</textarea>
   <button type="submit" class="btn btn-primary">{% translate "Answer the current question" %}</button>

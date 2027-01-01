@@ -706,13 +706,13 @@ def card_decision(request, card_uuid):
     """Requests a decision with a question, or answers the one that is pending."""
     card = Card.objects.get_editable_or_404(request.user, uuid=card_uuid)
     if 'answer' in request.POST:
-        text, question = request.POST['answer'].strip(), request.POST.get('question', '')
+        text, key = request.POST['answer'].strip(), request.POST.get('decision_key', '')
         try:
-            run(request, services.answer_decision, card, text, question, success=_('Decision recorded.'))
+            run(request, services.answer_decision, card, text, key, success=_('Decision recorded.'))
         except ConflictError as error:
             return render(request, 'boards/decision_conflict.html', {
                 'page_title': _('Your answer was not recorded'), 'card': error.current, 'message': error.message,
-                'former_question': question, 'answer': text}, status=409)
+                'former_question': request.POST.get('question', ''), 'answer': text}, status=409)
         return redirect('card_detail', card.uuid)
     form = DecisionForm(request.POST or None, instance=card)
     if form.is_valid():

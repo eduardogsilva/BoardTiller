@@ -351,7 +351,7 @@
             var hasSelection = field.type === 'text' || field.tagName === 'TEXTAREA';
             return {
                 key: getFieldKey(field), value: field.value, isEdited: isEdited(field),
-                question: field.name === 'answer' ? field.form.elements.question.value : null,
+                request: field.name === 'answer' ? getRequest(field.form) : null,
                 isActive: field === document.activeElement, isEditing: editor && editor.classList.contains('is-editing'),
                 start: hasSelection ? field.selectionStart : null, end: hasSelection ? field.selectionEnd : null,
             };
@@ -361,6 +361,10 @@
                 saveDraft(field, '');
             }
         });
+    }
+
+    function getRequest(form) {
+        return {question: form.elements.question.value, key: form.elements.decision_key.value};
     }
 
     function restoreTyped() {
@@ -375,9 +379,10 @@
             }
             if (item.isEdited) {
                 field.value = item.value;
-                if (item.question !== null) {
-                    // The answer belongs to the question that was being read, even if a refresh displays a new one.
-                    field.form.elements.question.value = item.question;
+                if (item.request) {
+                    // The answer belongs to the request that was being read, even if a refresh displays a new one.
+                    field.form.elements.question.value = item.request.question;
+                    field.form.elements.decision_key.value = item.request.key;
                 }
                 if (field.matches('[data-live-filter]')) {
                     scheduleFilter(field);

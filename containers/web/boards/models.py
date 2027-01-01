@@ -1,4 +1,5 @@
 from datetime import timedelta
+from uuid import uuid4
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -305,6 +306,8 @@ class Card(BoardItem):
         _('description'), max_length=50000, validators=[MaxLengthValidator(50000)], blank=True)
     # A question that only a person can answer. Empty when there is none pending.
     decision_request = models.CharField(_('decision request'), max_length=500, blank=True)
+    # Changes with each request, even when the question is the same, so an answer is never recorded for another one.
+    decision_key = models.UUIDField(default=uuid4, editable=False)
     start_date = models.DateField(_('start date'), null=True, blank=True)
     due_date = models.DateField(_('due date'), null=True, blank=True)
     completed = models.BooleanField(_('completed'), default=False)
