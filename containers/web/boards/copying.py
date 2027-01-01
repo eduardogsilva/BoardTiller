@@ -108,6 +108,7 @@ def copy_contents(source, card):
         for row in table.rows.all()])
     new.save()
     tables.update_totals(new)
+    new.refresh_from_db()
 
 
 def copy_card(actor, source, column, title=None, position=None, labels=None, epics=None):

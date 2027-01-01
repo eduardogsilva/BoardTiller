@@ -588,11 +588,17 @@ def card_versions(request, card_uuid, version_uuid=None):
     return render(request, 'boards/card_versions.html', context)
 
 
+def get_next(target, siblings):
+    """The uuid of the item that follows another one, or None if it is the last."""
+    uuids = [sibling.uuid for sibling in siblings]
+    following = uuids[uuids.index(target.uuid) + 1:] if target.uuid in uuids else []
+    return following[0] if following else None
+
+
 def get_undo_move(card):
     """The address that moves the card back to where it is now."""
-    cards = [item.uuid for item in services.active_cards(card.column)]
-    following = cards[cards.index(card.uuid) + 1:][:1] if card.uuid in cards else []
-    values = {'column': card.column.uuid, **({'before': following[0]} if following else {})}
+    following = get_next(card, services.active_cards(card.column))
+    values = {'column': card.column.uuid, **({'before': following} if following else {})}
     return f'{reverse("card_move", args=[card.uuid])}?{urlencode(values)}'
 
 
@@ -730,8 +736,10 @@ def board_archive(request, board_uuid):
 def item_archive(request, object_type, object_uuid):
     target = get_archivable(request, object_type, object_uuid)
     success = _('Card archived.') if object_type == 'card' else _('Column archived.')
+    siblings = services.active_cards(target.column) if object_type == 'card' else services.active_columns(target.board)
+    undo = urlencode({'board': 1, 'before': get_next(target, siblings) or ''})
     run(request, services.archive, target, success=success,
-        undo=f'{reverse("item_restore", args=[object_type, object_uuid])}?board')
+        undo=f'{reverse("item_restore", args=[object_type, object_uuid])}?{undo}')
     if object_type == 'card':
         return redirect_page(request, 'board_detail', target.scope_board.uuid)
     return redirect_to_board(request, target.scope_board)
@@ -741,7 +749,8 @@ def item_archive(request, object_type, object_uuid):
 @login_required
 def item_restore(request, object_type, object_uuid):
     target = get_archivable(request, object_type, object_uuid)
-    run(request, services.restore, target, success=_('Card restored.') if object_type == 'card' else _(
+    before = parse_uuid(request.GET['before']) if request.GET.get('before') else None
+    run(request, services.restore, target, before=before, success=_('Card restored.') if object_type == 'card' else _(
         'Column restored.'))
     # From the Undo button, the page is the board.
     return redirect('board_detail' if 'board' in request.GET else 'board_archive', target.scope_board.uuid)

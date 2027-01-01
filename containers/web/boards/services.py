@@ -376,7 +376,8 @@ def archive(actor, target):
 
 
 @transaction.atomic
-def restore(actor, target):
+def restore(actor, target, before=None):
+    """Returns an item to the end of its list, or to the place before another one that is still there."""
     begin(actor, target.manage_permission, target)
     if target.archived_at is None:
         return target
@@ -389,6 +390,9 @@ def restore(actor, target):
     target.position = next_position(siblings)
     target.archived_at = None
     target.save()
+    siblings = list(siblings)
+    if before in [sibling.uuid for sibling in siblings]:
+        place(target, siblings, get_position(siblings, target, None, before))
     record(actor, 'restored', target, target.manage_permission)
     return target
 
