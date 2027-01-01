@@ -152,7 +152,7 @@
         if (field.type === 'checkbox' || field.type === 'radio') {
             return field.checked !== field.defaultChecked;
         }
-        if (field.tagName === 'SELECT') {
+        if (field.tagName === 'SELECT' || field.tagName === 'BUTTON') {
             return false;
         }
         return field.type !== 'hidden' && field.value !== field.defaultValue;

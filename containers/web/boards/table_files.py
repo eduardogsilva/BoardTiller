@@ -164,7 +164,9 @@ def import_rows(actor, table, text, has_header=True, creates_columns=False):
         rows.append(values)
     if errors:
         hidden = len(errors) - MAX_ERRORS
-        raise ValidationError(errors[:MAX_ERRORS] + ([_('And %(count)d more errors.') % {'count': hidden}] if hidden > 0 else []))
+        if hidden > 0:
+            errors[MAX_ERRORS:] = [_('And %(count)d more errors.') % {'count': hidden}]
+        raise ValidationError(errors)
     for start in range(0, len(rows), tables.MAX_ROWS_PER_REQUEST):
         tables.create_rows(actor, table, rows[start:start + tables.MAX_ROWS_PER_REQUEST])
     return len(rows)

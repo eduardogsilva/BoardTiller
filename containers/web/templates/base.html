@@ -18,7 +18,7 @@
         <a class="nav-link d-none d-sm-flex{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="{% url 'home' %}">{% translate "Boards" %}</a>
         <a class="nav-link text-nowrap{% if request.resolver_match.url_name == 'my_cards' %} active{% endif %}" href="{% url 'my_cards' %}">{% translate "My cards" %}</a>
         <a class="nav-link d-none d-sm-flex{% if request.resolver_match.url_name == 'activity_log' %} active{% endif %}" href="{% url 'activity_log' %}">{% translate "Activity" %}</a>
-        <a class="nav-link d-none d-sm-flex{% if request.resolver_match.url_name == 'assistant_list' or request.resolver_match.url_name == 'assistant_detail' %} active{% endif %}" href="{% url 'assistant_list' %}">{% translate "AI assistants" %}</a>
+        <a class="nav-link d-none d-sm-flex{% if request.resolver_match.url_name == 'assistant_list' or request.resolver_match.url_name == 'assistant_detail' %} active{% endif %}" href="{% url 'assistant_list' %}" aria-label="{% translate 'AI assistants' %}"><span class="d-lg-none">{% translate "Assistants" %}</span><span class="d-none d-lg-inline">{% translate "AI assistants" %}</span></a>
       </nav>
       <a href="{% url 'search' %}" class="btn btn-ghost-secondary btn-icon" id="search-link" data-dialog aria-label="{% translate 'Search' %}" aria-keyshortcuts="/" title="{% translate 'Search' %} (/)"><i class="ti ti-search" aria-hidden="true"></i></a>
       {% block navbar_actions %}{% endblock %}

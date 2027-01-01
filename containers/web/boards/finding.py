@@ -72,6 +72,8 @@ def get_highlights(user, boards):
     favorites = [found[item.board.uuid] for item in preferences if item.is_favorite]
     recent = []
     if len(found) > RECENT_BOARDS_SIZE:
-        opened = sorted((item for item in preferences if item.opened_at and not item.is_favorite), key=lambda item: item.opened_at, reverse=True)
+        opened = sorted(
+            (item for item in preferences if item.opened_at and not item.is_favorite),
+            key=lambda item: item.opened_at, reverse=True)
         recent = [found[item.board.uuid] for item in opened[:RECENT_BOARDS_SIZE]]
     return sorted(favorites, key=lambda board: board.name.lower()), recent
