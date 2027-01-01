@@ -296,19 +296,13 @@ fieldset legend {
     border-radius: var(--tblr-border-radius-lg);
     box-shadow: var(--card-shadow);
     overflow-wrap: anywhere;
-    transition: transform .12s ease-out, box-shadow .12s ease-out;
+    transition: box-shadow .25s ease;
 }
 
 .board-tile:hover,
 .board-tile:focus-within {
     box-shadow: var(--card-shadow-raised);
     text-decoration: none;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .board-tile:hover {
-        transform: translateY(-3px);
-    }
 }
 
 .board-tile-name {
@@ -832,7 +826,8 @@ img.board-backdrop {
     color: var(--tblr-body-color);
     overflow-wrap: anywhere;
     -webkit-touch-callout: none;
-    transition: transform .12s ease-out, box-shadow .12s ease-out;
+    /* It does not move on hover: with the mouse on its edge, it would go back and forth. */
+    transition: border-color .25s ease, box-shadow .25s ease;
 }
 
 .card-tile:hover,
@@ -840,12 +835,6 @@ img.board-backdrop {
     border-color: var(--item-color, var(--tblr-primary));
     box-shadow: var(--card-shadow-raised);
     text-decoration: none;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .card-tile:hover {
-        transform: translateY(-2px);
-    }
 }
 
 .card-tile-title {
@@ -2557,7 +2546,7 @@ button.avatar:focus-visible,
     align-items: center;
     height: 100%;
     min-width: 100%;
-    max-width: 100%;
+    max-width: 13rem;
     padding: 0 .625rem;
     border-radius: 999px;
     font-size: .75rem;
@@ -2566,6 +2555,7 @@ button.avatar:focus-visible,
     white-space: nowrap;
     overflow: hidden;
     opacity: 0;
+    clip-path: inset(0 0 0 calc(100% - var(--tblr-avatar-size)) round 999px);
     pointer-events: none;
 }
 
@@ -2576,6 +2566,7 @@ button.avatar:focus-visible,
 .board-bar-details .avatar-name {
     right: auto;
     left: 0;
+    clip-path: inset(0 calc(100% - var(--tblr-avatar-size)) 0 0 round 999px);
 }
 
 @media (hover: hover) {
@@ -2584,7 +2575,7 @@ button.avatar:focus-visible,
     }
 
     .avatar-expands:hover .avatar-name {
-        max-width: 13rem;
+        clip-path: inset(0 round 0);
         opacity: 1;
     }
 }
@@ -2594,13 +2585,27 @@ button.avatar:focus-visible,
 }
 
 .avatar-expands:focus-visible .avatar-name {
-    max-width: 13rem;
+    clip-path: inset(0 round 0);
     opacity: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
     .avatar-name {
-        transition: max-width .2s ease-out, opacity .1s;
+        transition: clip-path .35s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+    }
+
+    /* A short wait, so crossing the avatars with the mouse does not open all of them. */
+    .avatar-expands:hover .avatar-name {
+        transition-delay: .1s;
+    }
+
+    .person-popover {
+        translate: 0 .5rem;
+        transition: opacity .25s ease, translate .3s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .person-popover.show {
+        translate: 0 0;
     }
 }
 
@@ -2661,6 +2666,10 @@ button.avatar:focus-visible,
         padding-bottom: env(safe-area-inset-bottom);
         border-radius: 1rem 1rem 0 0;
         transform: none !important;
+    }
+
+    .person-popover:not(.show) {
+        translate: 0 2rem;
     }
 
     .person-popover .popover-arrow {

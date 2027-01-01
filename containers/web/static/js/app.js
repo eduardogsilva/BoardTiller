@@ -487,11 +487,13 @@
 
     // Notifications. One request updates the number of the bell and, in a single tab, displays the new ones.
 
+    var PERSON_CLOSE_TIME = 300;
     var NOTICES_KEY = 'boardtiller-browser-notifications';
     var NOTICES_SOUND_KEY = 'boardtiller-notification-sound';
     var NOTICES_CURSOR_KEY = 'boardtiller-notification-cursor';
     var person = null;
     var personRequest = 0;
+    var closingPerson = null;
     var audio = null;
     var unread = 0;
 
@@ -1254,13 +1256,26 @@
 
     // Card of a person, next to the name or avatar that opened it. On phones, the styles place it at the bottom.
 
+    function finishPersonClosing() {
+        if (closingPerson) {
+            window.clearTimeout(closingPerson.timer);
+            closingPerson.popover.dispose();
+            closingPerson = null;
+        }
+    }
+
     function closePerson(returnsFocus) {
         if (!person) {
             return;
         }
         var button = person.button;
-        person.popover.dispose();
+        var popover = person.popover;
         person = null;
+        finishPersonClosing();
+        // It is removed after the transition, or as soon as another one opens.
+        popover.tip.classList.remove('show');
+        popover.tip.style.pointerEvents = 'none';
+        closingPerson = {popover: popover, timer: window.setTimeout(finishPersonClosing, PERSON_CLOSE_TIME)};
         if (returnsFocus && button.isConnected) {
             button.focus();
         }
@@ -1290,6 +1305,7 @@
             }
             var content = document.createElement('div');
             content.innerHTML = html;
+            finishPersonClosing();
             // Inside a dialog, which keeps the focus to itself, the card belongs to the dialog.
             var popover = new bootstrap.Popover(button, {
                 container: button.closest('.modal') || document.body, content: content, customClass: 'person-popover',
