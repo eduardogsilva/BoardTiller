@@ -1,0 +1,15 @@
+{% load i18n %}
+{% if not preview %}<p class="text-danger mb-0" role="alert">{% translate "Fill in the required fields to see the affected cards." %}</p>
+{% else %}
+{% for item in preview.columns %}<p class="mb-2"><strong>{{ item.action }}</strong>: {% blocktranslate count total=item.total with column=item.column.name %}{{ total }} card in {{ column }}{% plural %}{{ total }} cards in {{ column }}{% endblocktranslate %}</p>{% endfor %}
+{% if preview.uses_matches %}
+<p class="mb-2"><strong>{% blocktranslate count total=preview.total %}{{ total }} card meets the conditions now.{% plural %}{{ total }} cards meet the conditions now.{% endblocktranslate %}</strong>{% if not preview.for_all %} {% translate "The automation runs for one card at a time, when its trigger occurs." %}{% endif %}{% if preview.limit %} {% blocktranslate with limit=preview.limit %}Each run changes up to {{ limit }} cards.{% endblocktranslate %}{% endif %}</p>
+{% if preview.cards %}
+<ul class="list-group">
+  {% for card in preview.cards %}<li class="list-group-item py-2 text-break">{{ card.title }} <span class="text-secondary small">{{ card.column.name }}{% if card.due_date %} | {{ card.due_date|date:"SHORT_DATE_FORMAT" }}{% endif %}</span></li>{% endfor %}
+</ul>
+{% if preview.hidden %}<p class="text-secondary mt-2 mb-0">{% blocktranslate count total=preview.hidden %}And {{ total }} more card.{% plural %}And {{ total }} more cards.{% endblocktranslate %}</p>{% endif %}
+{% endif %}
+{% elif not preview.columns %}<p class="text-secondary mb-0">{% translate "The actions do not change existing cards." %}</p>
+{% endif %}
+{% endif %}

@@ -8,11 +8,15 @@ from activity.services import describe_fields, record, set_fields
 from automations.describe import Names, describe_actions, describe_conditions, describe_trigger
 from automations.engine import get_next_run, run
 from automations.models import Automation
-from boards.models import Board
+from boards.models import Board, Label
+from core.http import parse_uuid
 from core.permissions import AUTOMATIONS_MANAGE, CARDS_MANAGE
 from tenancy.access import require_permission
+from tenancy.services import get_board_users
 
 MAX_AUTOMATIONS = 50
+# The values that identify something of the board.
+REFERENCES = ('column', 'target', 'label', 'assignee', 'author', 'member', 'recipient')
 
 
 def describe_configuration(automation):
@@ -96,6 +100,43 @@ def duplicate_automation(actor, automation):
     return create_automation(
         actor, automation.board, automation.type, _('%(name)s (copy)') % {'name': automation.name[:90]},
         automation.trigger, automation.conditions, automation.actions, is_enabled=False)
+
+
+def find_equivalents(source, target):
+    """The columns, labels and members of another board with the same names, by the uuid of the original."""
+    found = {}
+    for items in (
+            lambda board: board.columns.filter(archived_at=None), lambda board: Label.objects.filter(board=board)):
+        by_name = {item.name.casefold(): str(item.uuid) for item in items(target)}
+        found.update({str(item.uuid): by_name.get(item.name.casefold()) for item in items(source)})
+    members = {str(user.uuid) for user in get_board_users(target)}
+    found.update({
+        str(user.uuid): str(user.uuid) if str(user.uuid) in members else None for user in get_board_users(source)})
+    return found
+
+
+def duplicate_to_board(actor, automation, board):
+    """Copies the automation to another board, where each column and label is found by its name."""
+    equivalents, names, missing = find_equivalents(automation.board, board), Names(automation.board), []
+
+    def translate(values):
+        copied = dict(values)
+        for name in REFERENCES:
+            value = values.get(name)
+            # The other values are options, such as "everyone".
+            if value and parse_uuid(value):
+                copied[name] = equivalents.get(value)
+                if copied[name] is None:
+                    missing.append(names.get(name, value))
+        return copied
+
+    trigger, conditions = translate(automation.trigger), translate(automation.conditions)
+    actions = [translate(values) for values in automation.actions]
+    if missing:
+        raise ValidationError(_('Not available in the board %(board)s: %(names)s.') % {
+            'board': board.name, 'names': ', '.join(dict.fromkeys(missing))})
+    return create_automation(
+        actor, board, automation.type, automation.name, trigger, conditions, actions, is_enabled=False)
 
 
 def start(actor, automation, card=None):

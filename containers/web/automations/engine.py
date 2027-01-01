@@ -26,6 +26,7 @@ from tenancy.services import get_board_users, get_members
 logger = logging.getLogger(__name__)
 
 MAX_CARDS = 200
+MAX_PREVIEWED = 20
 MAX_RUNS_KEPT = 50
 MAX_FAILURES = 3
 # An automation that could not run on time, for example during an update of the server, still runs within this period.
@@ -62,6 +63,31 @@ def find_cards(automation, card=None):
     elif due == 'none':
         cards = cards.filter(due_date=None)
     return cards.order_by('column__position', 'position', 'created')
+
+
+def preview(automation):
+    """What the automation would change now, without changing anything. It may not be saved yet."""
+    cards = find_cards(automation)
+    if automation.type == Automation.Type.DUE:
+        cards = cards.filter(completed=False).exclude(due_date=None)
+    cards = cards.distinct()
+    for_all = automation.type in (Automation.Type.SCHEDULE, Automation.Type.BOARD_BUTTON)
+    columns = []
+    for values in automation.actions if for_all else []:
+        if values['type'] in ('move_cards', 'archive_cards'):
+            column = Column.objects.filter(board=automation.board, uuid=values['column'], archived_at=None).first()
+            if column:
+                columns.append({
+                    'column': column, 'action': ACTIONS[values['type']].label,
+                    'total': min(len(services.displayed_cards(column)), MAX_CARDS)})
+    uses_matches = not for_all or any(
+        ACTIONS[values['type']].has_card or values['type'] == 'email_report' for values in automation.actions)
+    total = cards.count() if uses_matches else 0
+    return {
+        'for_all': for_all, 'uses_matches': uses_matches, 'total': total, 'columns': columns,
+        'cards': cards.select_related('column')[:MAX_PREVIEWED] if uses_matches else [],
+        'hidden': max(total - MAX_PREVIEWED, 0), 'limit': MAX_CARDS if for_all and total > MAX_CARDS else None,
+    }
 
 
 def meets_author(automation, starter):

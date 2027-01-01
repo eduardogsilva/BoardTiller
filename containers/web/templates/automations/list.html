@@ -22,8 +22,8 @@
         <div class="dropdown-menu dropdown-menu-end">
           <a class="dropdown-item" href="{% url 'automation_manage' automation.uuid %}"><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit" %}</a>
           <form method="post" action="{% url 'automation_toggle' automation.uuid %}">{% csrf_token %}<button type="submit" class="dropdown-item"><i class="ti ti-power me-2" aria-hidden="true"></i>{% if automation.is_enabled %}{% translate "Disable" %}{% else %}{% translate "Enable" %}{% endif %}</button></form>
-          {% if automation.type == 'schedule' %}<form method="post" action="{% url 'automation_run' automation.uuid %}">{% csrf_token %}<button type="submit" class="dropdown-item"><i class="ti ti-player-play me-2" aria-hidden="true"></i>{% translate "Run now" %}</button></form>{% endif %}
-          <form method="post" action="{% url 'automation_duplicate' automation.uuid %}">{% csrf_token %}<button type="submit" class="dropdown-item"><i class="ti ti-copy me-2" aria-hidden="true"></i>{% translate "Duplicate" %}</button></form>
+          <a class="dropdown-item" href="{% url 'automation_preview' automation.uuid %}"><i class="ti ti-eye me-2" aria-hidden="true"></i>{% if automation.type == 'schedule' %}{% translate "Preview and run" %}{% else %}{% translate "Preview" %}{% endif %}</a>
+          <a class="dropdown-item" href="{% url 'automation_duplicate' automation.uuid %}"><i class="ti ti-copy me-2" aria-hidden="true"></i>{% translate "Duplicate" %}</a>
           <a class="dropdown-item text-danger" href="{% url 'automation_delete' automation.uuid %}"><i class="ti ti-trash me-2" aria-hidden="true"></i>{% translate "Delete" %}</a>
         </div>
       </div>

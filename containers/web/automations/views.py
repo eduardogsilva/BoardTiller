@@ -11,11 +11,13 @@ from django.views.decorators.http import require_POST
 from automations import services
 from automations.catalog import VARIABLES
 from automations.describe import Names, describe_actions, describe_conditions, describe_trigger
-from automations.forms import AutomationForms
+from automations.engine import preview
+from automations.forms import AutomationForms, DuplicateAutomationForm
 from automations.models import Automation, AutomationRun
 from automations.suggestions import get_suggestions
 from boards.models import Board, Card
 from core.actor import Actor
+from core.forms import add_validation_errors
 from core.http import parse_uuid
 from core.pagination import paginate
 from core.permissions import AUTOMATIONS_MANAGE
@@ -98,17 +100,56 @@ def automation_toggle(request, automation_uuid):
     return redirect('automation_list', automation.board.uuid)
 
 
-@require_POST
 @login_required
 def automation_duplicate(request, automation_uuid):
     automation = get_automation(request, automation_uuid)
-    try:
-        copy = services.duplicate_automation(Actor.from_request(request), automation)
-    except ValidationError as error:
-        messages.error(request, ' '.join(error.messages))
-        return redirect('automation_list', automation.board.uuid)
-    messages.success(request, _('Automation duplicated. The copy is disabled.'))
-    return redirect('automation_manage', copy.uuid)
+    form = DuplicateAutomationForm(request.POST or None, user=request.user, automation=automation)
+    if form.is_valid():
+        board = form.cleaned_data['board']
+        actor = Actor.from_request(request)
+        try:
+            if board == automation.board:
+                copy = services.duplicate_automation(actor, automation)
+            else:
+                copy = services.duplicate_to_board(actor, automation, board)
+        except ValidationError as error:
+            add_validation_errors(form, error)
+        else:
+            messages.success(request, _('Automation duplicated. The copy is disabled.'))
+            return redirect('automation_manage', copy.uuid)
+    return render(request, 'generic_form.html', {
+        'form': form, 'page_title': _('Duplicate automation'), 'submit_label': _('Duplicate'),
+        'cancel_url': reverse('automation_list', args=[automation.board.uuid]),
+    })
+
+
+@login_required
+def automation_preview(request, automation_uuid):
+    """The cards that the automation would change now, before starting it."""
+    automation = get_automation(request, automation_uuid)
+    return render(request, 'automations/preview.html', {
+        'page_title': _('Preview of %(name)s') % {'name': automation.name}, 'automation': automation,
+        'action_texts': describe_actions(automation, Names(automation.board)), 'preview': preview(automation),
+        'can_run': automation.type == Automation.Type.SCHEDULE or (
+            automation.type == Automation.Type.BOARD_BUTTON and automation.is_enabled),
+    })
+
+
+@require_POST
+@login_required
+def automation_draft_preview(request, board_uuid, type):
+    """The same, for the values of a form that was not saved."""
+    board = Board.objects.get_accessible_or_404(request.user, uuid=board_uuid)
+    require_permission(request.user, AUTOMATIONS_MANAGE, board)
+    if type not in Automation.Type.values:
+        raise Http404
+    forms = AutomationForms(board, type, request.POST)
+    found = None
+    if forms.can_preview():
+        found = preview(Automation(
+            board=board, type=type, trigger=forms.trigger.get_trigger(), conditions=forms.conditions.get_conditions(),
+            actions=forms.actions.get_actions(), timezone=request.user.timezone))
+    return render(request, 'automations/includes/preview.html', {'preview': found})
 
 
 @login_required

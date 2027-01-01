@@ -5,7 +5,9 @@ from django.utils.translation import gettext_lazy as _
 from automations.catalog import ACTIONS, TRIGGERS, WEEKDAYS
 from automations.describe import CHOICES, WEEKDAY_NAMES
 from automations.models import Automation
-from boards.models import Column, Label
+from boards.models import Board, Column, Label
+from core.forms import HelperMixin
+from core.permissions import AUTOMATIONS_MANAGE
 from tenancy.services import get_board_users
 
 MAX_ACTIONS = 20
@@ -232,6 +234,18 @@ TRIGGER_FORMS = {
 }
 
 
+class DuplicateAutomationForm(HelperMixin, forms.Form):
+    board = forms.ModelChoiceField(
+        label=_('Board'), queryset=None, to_field_name='uuid', empty_label=None,
+        help_text=_('Columns and labels with the same names are used in the selected board.'))
+
+    def __init__(self, *args, user, automation, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['board'].queryset = Board.objects.allowing(user, AUTOMATIONS_MANAGE).filter(
+            tenant=automation.tenant).distinct()
+        self.initial['board'] = automation.board.uuid
+
+
 class AutomationForms:
     """The parts of the page of an automation, which are validated and saved together."""
 
@@ -251,6 +265,10 @@ class AutomationForms:
     def is_valid(self):
         is_valid = all([part.is_valid() for part in (self.name, self.trigger, self.conditions, self.actions)])
         return is_valid and self.check_cards()
+
+    def can_preview(self):
+        """The name is not necessary to see the affected cards."""
+        return all([part.is_valid() for part in (self.trigger, self.conditions, self.actions)])
 
     def check_cards(self):
         """A trigger about a column has no card, so the actions that change a card would do nothing."""

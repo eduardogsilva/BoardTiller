@@ -1,0 +1,18 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block content %}
+<a href="{% url 'automation_list' automation.board.uuid %}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Automations" %}</a>
+<section class="card mb-3">
+  <div class="card-body">
+    <h2 class="h3">{% translate "Actions" %}</h2>
+    <ol class="mb-3">{% for text in action_texts %}<li>{{ text }}</li>{% endfor %}</ol>
+    <h2 class="h3">{% translate "Affected cards" %}</h2>
+    {% include "automations/includes/preview.html" %}
+  </div>
+</section>
+<div class="d-flex flex-wrap gap-2">
+  {% if can_run %}<form method="post" action="{% url 'automation_run' automation.uuid %}">{% csrf_token %}<button type="submit" class="btn btn-primary"><i class="ti ti-player-play me-2" aria-hidden="true"></i>{% translate "Run now" %}</button></form>{% endif %}
+  <a href="{% url 'automation_list' automation.board.uuid %}" class="btn btn-ghost-secondary">{% translate "Back" %}</a>
+</div>
+{% endblock %}
