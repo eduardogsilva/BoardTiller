@@ -72,6 +72,7 @@ class CardSummaryOut(Schema):
     checklist_items_total: int
     checklist_items_completed: int
     comments_total: int
+    attachments_total: int
     url: str
 
 
@@ -149,10 +150,27 @@ class TableRowsOut(Schema):
     table: TableOut
 
 
+class AttachmentOut(Schema):
+    uuid: UUID
+    name: str
+    size: int = Field(description='In bytes.')
+    content_type: str
+    author_name: str
+    created: datetime
+    download_url: str = Field(description='Requires the API key.')
+
+
+class AttachmentTextOut(Schema):
+    name: str
+    text: str
+    is_complete: bool = Field(description='False if only the beginning of the file was returned.')
+
+
 class CardOut(CardSummaryOut):
     description: str
     checklists: list[ChecklistOut]
     table: TableOut | None = Field(description='Without the rows.')
+    attachments: list[AttachmentOut]
     comments: list[CommentOut]
 
 
@@ -271,6 +289,11 @@ class CardPatch(Schema):
 class CardMoveIn(Schema):
     column: UUID
     position: int | None = Field(None, ge=0, description='Counted from 0. The default is the end of the column.')
+
+
+class AttachmentIn(Schema):
+    name: str = Field(description='File name with its extension, such as report.csv.')
+    content_base64: str = Field(description='Content of the file encoded in Base64. Up to 1.5 MB before encoding.')
 
 
 class ChecklistIn(Schema):

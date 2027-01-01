@@ -1,5 +1,7 @@
 """REST API. Each endpoint reads the request, calls the same service functions as the interface and returns JSON."""
 
+import binascii
+from base64 import b64decode
 from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import Literal
@@ -7,9 +9,10 @@ from uuid import UUID
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.core.files.base import ContentFile
 from django.http import Http404
 from django.utils import timezone
-from ninja import NinjaAPI, Query
+from ninja import File, NinjaAPI, Query, UploadedFile
 from ninja.errors import AuthenticationError
 from ninja.errors import ValidationError as RequestValidationError
 
@@ -18,12 +21,13 @@ from api import schemas, serializers
 from api.auth import ApiKeyAuth
 from api.limits import LimitError
 from api.models import IdempotentRequest
-from boards import services, tables
+from boards import attachments, services, tables
 from boards.forms import DueFilter
 from boards.models import (
-    Board, Card, Checklist, ChecklistItem, Column, Comment, Label, Table, TableColumn, TableRow,
+    Attachment, Board, Card, Checklist, ChecklistItem, Column, Comment, Label, Table, TableColumn, TableRow,
 )
 from boards.queries import filter_cards, with_counts
+from boards.views import send_attachment
 from core.exceptions import ConflictError
 from core.permissions import MEMBERS_MANAGE
 from tenancy.models import Organization
@@ -32,6 +36,8 @@ from tenancy.services import get_board_users
 CHANGES_PAGE_SIZE = 100
 CARDS_PAGE_SIZE = 100
 TABLE_PAGE_SIZE = 200
+# Attachments returned as text, to assistants that cannot download files.
+TEXT_BYTES = 200_000
 # Changes appear in the log only when their transaction ends, so the newest seconds wait for the next query.
 CHANGES_DELAY = timedelta(seconds=2)
 
@@ -126,12 +132,13 @@ def get_card_values(board, payload):
 def create_once(request, model, create, returns_list=False):
     """Runs a creation. With an Idempotency-Key, a repeated request returns what was created the first time.
 
-    Calls of MCP tools have no header of their own, so request.tool_call brings their key and content.
+    Calls of MCP tools and files bring their key and content in request.tool_call.
     """
-    key = request.headers.get('Idempotency-Key', '')
-    content = f'{request.method} {request.path}\n'.encode() + request.body
     if hasattr(request, 'tool_call'):
         key, content = request.tool_call
+    else:
+        key = request.headers.get('Idempotency-Key', '')
+        content = f'{request.method} {request.path}\n'.encode() + request.body
     if not key:
         return create()
     if len(key) > 100:
@@ -525,6 +532,73 @@ def update_table_row(request, uuid: UUID, payload: schemas.TableRowPatch):
             summary='Permanently delete a row')
 def delete_table_row(request, uuid: UUID):
     tables.delete_row(request.actor, get_or_404(request, TableRow, uuid))
+    return 204, None
+
+
+# Attachments
+
+@api.post('/cards/{uuid}/attachments', response={201: schemas.AttachmentOut, **ERRORS}, tags=['Attachments'],
+          summary='Attach a file to a card, sent as multipart/form-data')
+def upload_attachment(request, uuid: UUID, file: UploadedFile = File(None)):
+    card = get_or_404(request, Card, uuid)
+    if file is None:
+        raise ValidationError(attachments.get_too_large_message() if hasattr(request, 'upload_too_large')
+                              else 'Send the file in a form field named file.')
+    digest = sha256(f'{request.path}\n{file.name}\n'.encode())
+    for chunk in file.chunks():
+        digest.update(chunk)
+    # The body of the request is no longer available after reading its files.
+    request.tool_call = (request.headers.get('Idempotency-Key', ''), digest.digest())
+    created = create_once(request, Attachment, lambda: attachments.create_attachment(request.actor, card, file))
+    return 201, serializers.attachment(request, created)
+
+
+@api.post('/cards/{uuid}/attachments/base64', response={201: schemas.AttachmentOut, **ERRORS}, tags=['Attachments'],
+          summary='Attach a small file to a card, sent as JSON')
+def create_attachment(request, uuid: UUID, payload: schemas.AttachmentIn):
+    card = get_or_404(request, Card, uuid)
+    try:
+        file = ContentFile(b64decode(payload.content_base64, validate=True), name='file')
+    except (binascii.Error, ValueError):
+        raise ValidationError({'content_base64': 'The content is not valid Base64.'})
+    if not attachments.clean_name(payload.name):
+        raise ValidationError({'name': 'Enter the name of the file.'})
+    created = create_once(request, Attachment, lambda: attachments.create_attachment(
+        request.actor, card, file, payload.name))
+    return 201, serializers.attachment(request, created)
+
+
+@api.get('/attachments/{uuid}/content', tags=['Attachments'], url_name='download_attachment',
+         summary='Download an attachment')
+def download_attachment(request, uuid: UUID):
+    attachment = get_or_404(request, Attachment, uuid)
+    return send_attachment(attachment, attachment.file_path, attachment.content_type, True)
+
+
+@api.get('/attachments/{uuid}/text', response={200: schemas.AttachmentTextOut, **ERRORS}, tags=['Attachments'],
+         summary='The content of a text attachment')
+def read_attachment(request, uuid: UUID):
+    attachment = get_or_404(request, Attachment, uuid)
+    try:
+        with attachment.file_path.open('rb') as file:
+            content = file.read(TEXT_BYTES)
+    except FileNotFoundError:
+        raise Http404
+    is_complete = attachment.size <= TEXT_BYTES
+    try:
+        # The limit may divide the last character.
+        text = content.decode('utf-8', errors='strict' if is_complete else 'ignore')
+    except UnicodeDecodeError:
+        text = '\0'
+    if '\0' in text:
+        raise ValidationError('This attachment is not a UTF-8 text file.')
+    return {'name': attachment.name, 'text': text, 'is_complete': is_complete}
+
+
+@api.delete('/attachments/{uuid}', response={204: None, **ERRORS}, tags=['Attachments'],
+            summary='Permanently delete an attachment')
+def delete_attachment(request, uuid: UUID):
+    attachments.delete_attachment(request.actor, get_or_404(request, Attachment, uuid))
     return 204, None
 
 

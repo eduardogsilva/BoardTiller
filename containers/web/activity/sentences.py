@@ -37,7 +37,7 @@ NAMED_OBJECTS = {
     'checklist': gettext_lazy('the checklist'),
 }
 # Their sentences mention the card that contains them.
-CARD_PARTS = {'comment', 'checklistitem', 'table', 'tablecolumn', 'tablerow'}
+CARD_PARTS = {'comment', 'attachment', 'checklistitem', 'table', 'tablecolumn', 'tablerow'}
 PHOTO_PREFIX = 'Photo by '
 ACTIONS = {
     'created': gettext_lazy('Created'),
@@ -153,6 +153,9 @@ def describe(entry, values=None):
             'created': _('added "%(name)s" to a checklist on "%(parent)s"'),
             'updated': _('updated "%(name)s" on "%(parent)s"'),
         }.get(entry.action, _('removed "%(name)s" from a checklist on "%(parent)s"')) % values
+    if entry.object_type == 'attachment':
+        return (_('attached "%(name)s" to "%(parent)s"') if entry.action == 'created'
+                else _('deleted the attachment "%(name)s" from "%(parent)s"')) % values
     if entry.object_type == 'table':
         return {
             'created': _('added a table to "%(parent)s"'),

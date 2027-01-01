@@ -39,7 +39,7 @@ progress. When you finish, comment on the result and then move or complete the c
 | Role | Permissions |
 |---|---|
 | `read_only` | View boards |
-| `editor` | Also work with columns, cards, labels, checklists, tables and comments |
+| `editor` | Also work with columns, cards, labels, checklists, tables, attachments and comments |
 | `admin` | Also create and edit boards |
 
 Sharing, members, assistants, API keys and the deletion of boards are available only in the interface.
@@ -58,6 +58,9 @@ Sharing, members, assistants, API keys and the deletion of boards are available 
 | `POST /api/v1/cards/{uuid}/archive` | Archive a card |
 | `POST /api/v1/cards/{uuid}/checklists` | Add a checklist, with its items |
 | `PATCH /api/v1/checklist-items/{uuid}` | Complete or reopen an item |
+| `POST /api/v1/cards/{uuid}/attachments` | Attach a file, sent as `multipart/form-data` in the field `file` |
+| `POST /api/v1/cards/{uuid}/attachments/base64` | Attach a small file, sent as JSON |
+| `GET /api/v1/attachments/{uuid}/content` | Download an attachment. `/text` returns a text file as JSON |
 | `POST /api/v1/cards/{uuid}/comments` | Comment on a card |
 | `GET /api/v1/cards/{uuid}/table` | The table of a card, with its rows |
 | `POST /api/v1/tables/{uuid}/rows` | Add rows to a table |

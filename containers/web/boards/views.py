@@ -1,11 +1,12 @@
 from random import randint
 from urllib.parse import urlsplit
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Q
-from django.http import Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -16,9 +17,11 @@ from django.views.decorators.http import require_POST
 from activity.models import ActivityEntry
 from activity.queries import add_links, get_visible_entries
 from activity.sentences import describe
-from boards import backgrounds, services, unsplash
+from boards import attachments, backgrounds, services, unsplash
 from boards.forms import BackgroundForm, BoardFilterForm, BoardForm, CardForm, CommentForm, LabelForm
-from boards.models import Board, BoardBackground, Card, Checklist, ChecklistItem, Column, Comment, Label
+from boards.models import (
+    Attachment, Board, BoardBackground, Card, Checklist, ChecklistItem, Column, Comment, Label,
+)
 from boards.queries import get_columns, with_counts
 from boards.table_display import display_table, select_sort
 from boards.versions import compare, get_versions
@@ -309,6 +312,7 @@ def card_detail(request, card_uuid):
         'has_versions': len(get_versions(request.user, card)) > 1,
         'table_display': display_table(
             card.table, select_sort(request, card), 'all' in request.GET) if hasattr(card, 'table') else None,
+        'attachments': card.attachments.all(), 'max_file_size': settings.ATTACHMENT_MAX_BYTES,
         'checklists': card.checklists.prefetch_related('items'), 'comments': comments, 'is_active': is_active,
         'can_edit': is_active and user_can(request.user, CARDS_MANAGE, card),
         'can_comment': is_active and user_can(request.user, COMMENTS_MANAGE, card),
@@ -589,6 +593,62 @@ def item_remove(request, item_uuid):
         return redirect('card_detail', card.uuid)
     return render(request, 'generic_delete_confirmation.html', {
         'object_type': _('Checklist item'), 'object_name': item.text,
+        'cancel_url': reverse('card_detail', args=[card.uuid]),
+    })
+
+
+@require_POST
+@login_required
+def attachment_create(request, card_uuid):
+    """The page sends one file at a time and displays the message of each failure."""
+    card = get_card(request, card_uuid)
+    message = ''
+    if 'file' in request.FILES:
+        try:
+            attachments.create_attachment(Actor.from_request(request), card, request.FILES['file'])
+        except ValidationError as error:
+            message = ' '.join(error.messages)
+    else:
+        message = str(attachments.get_too_large_message() if hasattr(request, 'upload_too_large')
+                      else _('Select a file.'))
+    return JsonResponse({'message': message}, status=422 if message else 201)
+
+
+def send_attachment(attachment, path, content_type, is_download):
+    """Files are never run by the browser as part of the site: only images are displayed, the others are downloaded."""
+    try:
+        response = FileResponse(path.open('rb'), as_attachment=is_download, filename=attachment.name)
+    except FileNotFoundError:
+        raise Http404
+    response['Content-Type'] = content_type
+    response['Content-Security-Policy'] = "default-src 'none'; sandbox"
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = 'private, max-age=3600'
+    return response
+
+
+@login_required
+def attachment_download(request, attachment_uuid):
+    attachment = Attachment.objects.get_accessible_or_404(request.user, uuid=attachment_uuid)
+    is_download = not attachment.has_thumbnail or 'download' in request.GET
+    return send_attachment(attachment, attachment.file_path, attachment.content_type, is_download)
+
+
+@login_required
+def attachment_thumbnail(request, attachment_uuid):
+    attachment = Attachment.objects.get_accessible_or_404(request.user, uuid=attachment_uuid)
+    return send_attachment(attachment, attachment.thumbnail_path, 'image/webp', False)
+
+
+@login_required
+def attachment_delete(request, attachment_uuid):
+    attachment = Attachment.objects.get_editable_or_404(request.user, uuid=attachment_uuid)
+    card = attachment.card
+    if request.method == 'POST':
+        run(request, attachments.delete_attachment, attachment, success=_('Attachment deleted.'))
+        return redirect('card_detail', card.uuid)
+    return render(request, 'generic_delete_confirmation.html', {
+        'object_type': _('Attachment'), 'object_name': attachment.name,
         'cancel_url': reverse('card_detail', args=[card.uuid]),
     })
 

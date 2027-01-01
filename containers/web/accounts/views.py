@@ -23,6 +23,7 @@ from accounts.forms import (
 from accounts.models import User
 from accounts.sessions import end_other_sessions, get_active_sessions
 from activity.services import record_account, set_fields
+from boards.attachments import get_used_space
 from boards.models import Board
 from core.actor import Actor
 from tenancy.models import Organization
@@ -221,7 +222,8 @@ def preferences(request):
         return redirect('preferences')
     return render(request, 'accounts/preferences.html', {
         'form': form, 'sessions': get_active_sessions(user), 'current_session': request.session.session_key,
-        'page_title': _('Account'),
+        'page_title': _('Account'), 'used_space': get_used_space(user.tenant),
+        'total_space': settings.ATTACHMENTS_ACCOUNT_BYTES,
     })
 
 

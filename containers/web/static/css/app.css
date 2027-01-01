@@ -1727,3 +1727,75 @@ main:has(.card-view) {
 .form-check-input[type="checkbox"]:not(.form-switch .form-check-input) {
     border-radius: 0.25rem;
 }
+
+/* Attachments */
+.attachment-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.attachment {
+    display: flex;
+    align-items: center;
+    padding: 0.25rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+}
+
+.attachment-link {
+    display: flex;
+    flex: 1;
+    gap: 0.75rem;
+    align-items: center;
+    min-width: 0;
+    color: inherit;
+}
+
+.attachment-link img,
+.attachment-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: calc(var(--tblr-border-radius) - 2px);
+    background: var(--tblr-bg-surface-secondary);
+    font-size: 1.5rem;
+    object-fit: cover;
+}
+
+.attachment-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.attachment-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.attachment-drop {
+    outline: 2px dashed var(--tblr-primary);
+    outline-offset: 0.5rem;
+}
+
+.attachment-camera {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .attachment-camera {
+        display: inline-flex;
+    }
+
+    .attachment-hint {
+        display: none;
+    }
+}

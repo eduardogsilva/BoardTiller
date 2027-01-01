@@ -11,6 +11,7 @@
         <p class="text-secondary mb-1">{% translate "Username" %}: <strong>{{ user.username }}</strong></p>
         <p class="text-secondary text-break">{% translate "Email address" %}: <strong>{{ user.email }}</strong> <a href="{% url 'change_email' %}" class="ms-1">{% translate "Change" %}</a>
           {% if user.pending_email %}<br>{% blocktranslate with address=user.pending_email %}Verification pending for {{ address }}.{% endblocktranslate %}{% endif %}</p>
+        <p class="text-secondary">{% translate "Attachment space" %}: <strong>{{ used_space|filesizeformat }}{% if total_space %} / {{ total_space|filesizeformat }}{% endif %}</strong></p>
         {% crispy form %}
       </div>
       <div class="card-footer d-flex flex-wrap gap-2">

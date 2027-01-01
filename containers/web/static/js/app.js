@@ -160,6 +160,10 @@
 
     function mayRefresh(block) {
         var active = document.activeElement;
+        var upload = document.querySelector('[data-upload-url]');
+        if (upload && upload.isUploading && block.contains(upload)) {
+            return false;
+        }
         return document.visibilityState === 'visible' && !isOffline && !isDragging && !block.isRefreshing
             && !block.querySelector('.dropdown-menu.show, .htmx-request')
             && !(active && block.contains(active) && active.matches('input, textarea, select'))
@@ -630,6 +634,76 @@
         });
     }
 
+    // Attachments. The files are sent one at a time, and then only their section of the card is updated.
+
+    // Returns the message of a failure, or nothing if the file was saved.
+    function sendFile(section, file) {
+        var input = section.querySelector('[data-max-size]');
+        if (file.size > parseInt(input.dataset.maxSize, 10)) {
+            return Promise.resolve(input.dataset.tooLarge);
+        }
+        var content = new FormData();
+        content.append('csrfmiddlewaretoken', section.querySelector('[name=csrfmiddlewaretoken]').value);
+        content.append('file', file);
+        return fetch(section.dataset.uploadUrl, {method: 'POST', body: content}).then(function (response) {
+            if (response.status === 422) {
+                return response.json().then(function (answer) {
+                    return answer.message;
+                });
+            }
+            return response.status === 201 ? '' : text(response.status === 403 ? 'forbidden' : 'error');
+        }, function () {
+            checkConnection();
+            return text('offlineForm');
+        });
+    }
+
+    function uploadFiles(section, files) {
+        files = Array.from(files);
+        if (!files.length || section.isUploading) {
+            return;
+        }
+        section.isUploading = true;
+        var status = section.querySelector('[data-upload-status]');
+        var failures = [];
+        var queue = Promise.resolve();
+        files.forEach(function (file, index) {
+            queue = queue.then(function () {
+                status.hidden = false;
+                status.textContent = status.dataset.text + ' ' + (index + 1) + '/' + files.length;
+                return sendFile(section, file);
+            }).then(function (message) {
+                if (message) {
+                    failures.push(file.name + ': ' + message);
+                }
+            });
+        });
+        queue.then(function () {
+            section.isUploading = false;
+            if (!section.isConnected) {
+                return null;
+            }
+            var board = getBoardBlock();
+            if (board && board.dataset.refreshEvery && !board.contains(section)) {
+                refresh(board);
+            }
+            return window.htmx.ajax('GET', section.dataset.cardUrl, {
+                target: '#card-attachments', select: '#card-attachments', swap: 'outerHTML',
+            });
+        }).finally(function () {
+            // The update of the page replaces the messages, so the failures come after it.
+            failures.forEach(function (message) {
+                showToast(message, true);
+            });
+        });
+    }
+
+    function getDropTarget(event) {
+        var section = document.querySelector('[data-upload-url]');
+        return section && event.dataTransfer && Array.from(event.dataTransfer.types).indexOf('Files') !== -1
+            ? section : null;
+    }
+
     // Names suggested after an @ in a comment.
 
     function getMention(field) {
@@ -895,8 +969,36 @@
         }
     }, true);
 
+    document.addEventListener('dragover', function (event) {
+        var section = getDropTarget(event);
+        if (section) {
+            event.preventDefault();
+            section.classList.add('attachment-drop');
+        }
+    });
+
+    document.addEventListener('dragleave', function (event) {
+        // Only when the files leave the window.
+        if (!event.relatedTarget && document.querySelector('.attachment-drop')) {
+            document.querySelector('.attachment-drop').classList.remove('attachment-drop');
+        }
+    });
+
+    document.addEventListener('drop', function (event) {
+        var section = getDropTarget(event);
+        if (section) {
+            event.preventDefault();
+            section.classList.remove('attachment-drop');
+            uploadFiles(section, event.dataTransfer.files);
+        }
+    });
+
     document.addEventListener('change', function (event) {
-        if (event.target.id === 'theme-select') {
+        if (event.target.matches('[data-upload]')) {
+            uploadFiles(event.target.closest('[data-upload-url]'), event.target.files);
+            // Without this, the same file could not be selected again. It also lets the page refresh.
+            event.target.value = '';
+        } else if (event.target.id === 'theme-select') {
             saveTheme(event.target.value);
         } else if (event.target.matches('[data-suggested-colors]')) {
             // A color selected by the person is kept.

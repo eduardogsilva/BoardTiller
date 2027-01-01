@@ -54,7 +54,7 @@ def card_summary(request, target):
         'labels': [label(item) for item in target.labels.all()],
         'assignees': [member(user) for user in target.assignees.all()], 'version': target.version,
         'checklist_items_total': target.items_total, 'checklist_items_completed': target.items_completed,
-        'comments_total': target.comments_total,
+        'comments_total': target.comments_total, 'attachments_total': target.attachments_total,
         'url': request.build_absolute_uri(reverse('card_detail', args=[target.uuid])),
     }
 
@@ -65,6 +65,14 @@ def checklist_item(target):
 
 def checklist(target):
     return {'uuid': target.uuid, 'title': target.title, 'items': [checklist_item(item) for item in target.items.all()]}
+
+
+def attachment(request, target):
+    return {
+        'uuid': target.uuid, 'name': target.name, 'size': target.size, 'content_type': target.content_type,
+        'author_name': target.author_name, 'created': target.created,
+        'download_url': request.build_absolute_uri(reverse('api:download_attachment', args=[target.uuid])),
+    }
 
 
 def comment(target):
@@ -113,6 +121,7 @@ def card(request, target):
         **card_summary(request, loaded), 'description': loaded.description,
         'checklists': [checklist(item) for item in loaded.checklists.prefetch_related('items')],
         'table': table(loaded.table) if hasattr(loaded, 'table') else None,
+        'attachments': [attachment(request, item) for item in loaded.attachments.all()],
         'comments': [comment(item) for item in loaded.comments.select_related('author')],
     }
 

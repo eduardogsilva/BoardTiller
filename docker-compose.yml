@@ -9,6 +9,8 @@ services:
       - db
     ports:
       - "${WEB_PORT:-127.0.0.1:8000}:8000"
+    volumes:
+      - attachments:/attachments
     environment: &environment
       DEV_MODE: "false"
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
@@ -24,6 +26,8 @@ services:
       API_REQUESTS_PER_MINUTE: ${API_REQUESTS_PER_MINUTE:-120}
       API_CHANGES_PER_MINUTE: ${API_CHANGES_PER_MINUTE:-30}
       API_INVALID_KEYS_PER_MINUTE: ${API_INVALID_KEYS_PER_MINUTE:-20}
+      ATTACHMENT_MAX_MB: ${ATTACHMENT_MAX_MB:-25}
+      ATTACHMENTS_ACCOUNT_GB: ${ATTACHMENTS_ACCOUNT_GB:-2}
       EMAIL_HOST: ${EMAIL_HOST:-}
       EMAIL_PORT: ${EMAIL_PORT:-587}
       EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
@@ -56,4 +60,5 @@ services:
       - database:/var/lib/postgresql
 
 volumes:
+  attachments:
   database:

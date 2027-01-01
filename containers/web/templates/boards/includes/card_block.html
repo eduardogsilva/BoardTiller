@@ -88,6 +88,32 @@
     {% endif %}
   </section>
   {% endfor %}
+  <section id="card-attachments" class="mb-4"{% if can_edit %} data-upload-url="{% url 'attachment_create' card.uuid %}" data-card-url="{% url 'card_detail' card.uuid %}"{% endif %}>
+    {% if attachments %}
+    <h3 class="mb-2"><i class="ti ti-paperclip me-2" aria-hidden="true"></i>{% translate "Attachments" %}</h3>
+    <ul class="attachment-list">
+      {% for attachment in attachments %}
+      <li class="attachment" id="attachment-{{ attachment.uuid }}">
+        <a href="{% url 'attachment_download' attachment.uuid %}" hx-boost="false" class="attachment-link"{% if attachment.has_thumbnail %} target="_blank"{% endif %}>
+          {% if attachment.has_thumbnail %}<img src="{% url 'attachment_thumbnail' attachment.uuid %}" alt="" loading="lazy">{% else %}<span class="attachment-icon"><i class="ti ti-file" aria-hidden="true"></i></span>{% endif %}
+          <span class="attachment-text"><span class="attachment-name">{{ attachment.name }}</span><span class="text-secondary small">{{ attachment.size|filesizeformat }} | {{ attachment.author_name }} | {{ attachment.created|date:"SHORT_DATE_FORMAT" }}</span></span>
+        </a>
+        {% if attachment.has_thumbnail %}<a href="{% url 'attachment_download' attachment.uuid %}?download" hx-boost="false" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=attachment.name %}Download {{ name }}{% endblocktranslate %}"><i class="ti ti-download" aria-hidden="true"></i></a>{% endif %}
+        {% if can_edit %}<a href="{% url 'attachment_delete' attachment.uuid %}" class="btn btn-icon btn-ghost-secondary" aria-label="{% blocktranslate with name=attachment.name %}Delete {{ name }}{% endblocktranslate %}"><i class="ti ti-trash" aria-hidden="true"></i></a>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if can_edit %}
+    <form class="d-flex flex-wrap align-items-center gap-2">
+      {% csrf_token %}
+      <label class="btn"><i class="ti ti-paperclip me-2" aria-hidden="true"></i>{% translate "Attach files" %}<input type="file" class="visually-hidden" multiple data-upload data-max-size="{{ max_file_size }}" data-too-large="{% blocktranslate with size=max_file_size|filesizeformat %}The file exceeds the limit of {{ size }}.{% endblocktranslate %}"></label>
+      <label class="btn attachment-camera"><i class="ti ti-camera me-2" aria-hidden="true"></i>{% translate "Take photo" %}<input type="file" class="visually-hidden" accept="image/*" capture="environment" data-upload></label>
+      <span class="text-secondary small attachment-hint">{% translate "or drop them here" %}</span>
+      <span class="text-secondary" role="status" data-upload-status data-text="{% translate 'Uploading' %}" hidden></span>
+    </form>
+    {% endif %}
+  </section>
   {% if can_edit and not table_display %}
   <form method="post" action="{% url 'table_create' card.uuid %}" class="d-inline-block me-2 mb-2">{% csrf_token %}<button type="submit" class="btn"><i class="ti ti-table me-2" aria-hidden="true"></i>{% translate "Add table" %}</button></form>
   {% endif %}

@@ -226,6 +226,39 @@ class ChecklistItem(BoardItem):
         return self.text
 
 
+class Attachment(BoardItem):
+    card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name='attachments')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='+')
+    # A copy that keeps the name after the author is deleted.
+    author_name = models.CharField(max_length=150, editable=False)
+    name = models.CharField(_('name'), max_length=250)
+    size = models.PositiveBigIntegerField()
+    content_type = models.CharField(max_length=150)
+    has_thumbnail = models.BooleanField(default=False)
+    # Inside the folder of attachments: account, year, month and the uuid of the file.
+    path = models.CharField(max_length=100, editable=False)
+
+    manage_permission = CARDS_MANAGE
+    organization_path = 'card__column__board__organization'
+    board_path = 'card__column__board'
+    activity_parent_field = 'card'
+
+    class Meta:
+        verbose_name = _('attachment')
+        ordering = ['created']
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def file_path(self):
+        return settings.ATTACHMENTS_ROOT / self.path
+
+    @property
+    def thumbnail_path(self):
+        return settings.ATTACHMENTS_ROOT / f'{self.path}.thumbnail'
+
+
 class Table(BoardItem):
     """The table of a card. Its rows are described by typed columns."""
 

@@ -5,7 +5,7 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from boards.forms import DueFilter
-from boards.models import Card, ChecklistItem, Column, Comment
+from boards.models import Attachment, Card, ChecklistItem, Column, Comment
 
 
 def count_subquery(queryset):
@@ -15,9 +15,10 @@ def count_subquery(queryset):
 def with_counts(cards):
     items = ChecklistItem.objects.filter(checklist__card=OuterRef('pk')).annotate(card_reference=OuterRef('pk'))
     comments = Comment.objects.filter(card=OuterRef('pk')).annotate(card_reference=OuterRef('pk'))
+    attachments = Attachment.objects.filter(card=OuterRef('pk')).annotate(card_reference=OuterRef('pk'))
     return cards.annotate(
         items_total=count_subquery(items), items_completed=count_subquery(items.filter(completed=True)),
-        comments_total=count_subquery(comments),
+        comments_total=count_subquery(comments), attachments_total=count_subquery(attachments),
     ).select_related('table').prefetch_related('labels', 'assignees', 'table__columns')
 
 

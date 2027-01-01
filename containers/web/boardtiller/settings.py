@@ -123,6 +123,17 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+# Outside the public files. In the containers, it is a volume.
+ATTACHMENTS_ROOT = Path(os.environ.get('ATTACHMENTS_ROOT') or '/attachments')
+ATTACHMENT_MAX_BYTES = int(os.environ.get('ATTACHMENT_MAX_MB') or 25) * 1024 ** 2
+# Zero removes the limit.
+ATTACHMENTS_ACCOUNT_BYTES = int(float(os.environ.get('ATTACHMENTS_ACCOUNT_GB') or 2) * 1024 ** 3)
+FILE_UPLOAD_HANDLERS = [
+    'core.uploads.SizeLimitHandler',
+    'django.core.files.uploadhandler.MemoryFileUploadHandler',
+    'django.core.files.uploadhandler.TemporaryFileUploadHandler',
+]
+
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {
