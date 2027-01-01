@@ -137,7 +137,6 @@ def display_timeline(query, preference, cards):
         'today_offset': to_percentage((today - start).days, days) if start <= today <= end else None,
         'selected_date': selected,
         'selected_offset': to_percentage((selected - start).days, days) if selected != today else None,
-        'after_percentage': 100 - preference.timeline_before,
         'period_name': f'{date_format(start, "SHORT_DATE_FORMAT")} - {date_format(end, "SHORT_DATE_FORMAT")}',
         'undated_total': sum(not (card.start_date or card.due_date) for card in cards),
         'previous_query': change_query(query, date=selected - timedelta(days=days // 2)),

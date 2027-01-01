@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 10:26-0300\n"
+"POT-Creation-Date: 2027-01-01 10:29-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -1919,15 +1919,15 @@ msgstr "O arquivo ultrapassa o limite de %(size)s."
 msgid "The file is empty."
 msgstr "O arquivo está vazio."
 
-#: boards/display.py:173
+#: boards/display.py:172
 msgid "Unassigned"
 msgstr "Sem responsável"
 
-#: boards/display.py:176
+#: boards/display.py:175
 msgid "No epic"
 msgstr "Sem épico"
 
-#: boards/display.py:180
+#: boards/display.py:179
 msgid "No label"
 msgstr "Sem etiqueta"
 
@@ -3973,7 +3973,7 @@ msgstr "Anterior"
 
 #: templates/boards/background.html:53
 #: templates/boards/includes/period_bar.html:5
-#: templates/boards/includes/timeline_bar.html:31
+#: templates/boards/includes/timeline_bar.html:27
 #: templates/includes/pagination.html:5
 msgid "Next"
 msgstr "Próxima"
@@ -4423,16 +4423,6 @@ msgstr "Data e posição"
 #: templates/boards/includes/timeline_bar.html:23
 msgid "Position on the screen"
 msgstr "Posição na tela"
-
-#: templates/boards/includes/timeline_bar.html:26
-#, python-format
-msgid "<span data-share=\"before\">%(percentage)s</span>%% before"
-msgstr "<span data-share=\"before\">%(percentage)s</span>%% antes"
-
-#: templates/boards/includes/timeline_bar.html:27
-#, python-format
-msgid "<span data-share=\"after\">%(percentage)s</span>%% after"
-msgstr "<span data-share=\"after\">%(percentage)s</span>%% depois"
 
 #: templates/boards/includes/timeline_view.html:9
 msgid "Selected date"

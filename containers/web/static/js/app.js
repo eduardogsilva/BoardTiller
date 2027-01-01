@@ -1146,14 +1146,6 @@
         document.getElementById('loading-bar').classList.add('active');
     });
 
-    document.addEventListener('input', function (event) {
-        if (event.target.matches('#timeline-before-field')) {
-            var before = Number(event.target.value);
-            document.querySelector('[data-share=before]').textContent = before;
-            document.querySelector('[data-share=after]').textContent = 100 - before;
-        }
-    });
-
     document.addEventListener('htmx:afterRequest', function (event) {
         if (event.detail.elt.id === 'timeline-position' && event.detail.successful) {
             keepTimelinePosition(event.detail.elt);
