@@ -3,6 +3,12 @@
   <a href="{% url 'home' %}" class="board-bar-back" aria-label="{% translate 'Boards' %}"><i class="ti ti-arrow-left" aria-hidden="true"></i></a>
   <a href="{% url 'organization_detail' board.organization.uuid %}" class="board-bar-organization d-none d-md-block">{{ board.organization }}</a>
   <h1 class="board-bar-title" title="{{ board.name }}">{{ board.name }}</h1>
+  <form method="post" action="{% url 'board_favorite' board.uuid %}" class="d-none d-md-block">
+    {% csrf_token %}
+    <input type="hidden" name="favorite" value="{% if preference.is_favorite %}false{% else %}true{% endif %}">
+    {% if preference.is_favorite %}<button type="submit" class="btn btn-icon" aria-label="{% translate 'Remove from favorites' %}" title="{% translate 'Remove from favorites' %}"><i class="ti ti-star-filled" aria-hidden="true"></i></button>
+    {% else %}<button type="submit" class="btn btn-icon" aria-label="{% translate 'Add to favorites' %}" title="{% translate 'Add to favorites' %}"><i class="ti ti-star" aria-hidden="true"></i></button>{% endif %}
+  </form>
   {% if board.description %}
   <div class="dropdown d-none d-md-block">
     <button type="button" class="btn btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Description' %}" title="{% translate 'Description' %}"><i class="ti ti-info-circle" aria-hidden="true"></i></button>
@@ -45,6 +51,11 @@
       </div>
       {% if can_edit_columns %}<a class="dropdown-item" href="{% url 'column_create' board.uuid %}" data-dialog data-add-column><i class="ti ti-column-insert-right me-2" aria-hidden="true"></i>{% translate "New column" %}</a>{% endif %}
       {% if can_manage %}<a class="dropdown-item" href="{% url 'board_manage' board.uuid %}" data-dialog><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit board" %}</a>{% endif %}
+      <form method="post" action="{% url 'board_favorite' board.uuid %}" class="d-md-none">
+        {% csrf_token %}
+        <input type="hidden" name="favorite" value="{% if preference.is_favorite %}false{% else %}true{% endif %}">
+        <button type="submit" class="dropdown-item"><i class="ti ti-star{% if preference.is_favorite %}-filled{% endif %} me-2" aria-hidden="true"></i>{% if preference.is_favorite %}{% translate "Remove from favorites" %}{% else %}{% translate "Add to favorites" %}{% endif %}</button>
+      </form>
       {% if can_manage %}<a class="dropdown-item" href="{% url 'board_background' board.uuid %}" data-dialog><i class="ti ti-palette me-2" aria-hidden="true"></i>{% translate "Appearance" %}</a>{% endif %}
       {% if board.is_scrum %}
       <a class="dropdown-item" href="{% url 'backlog' board.uuid %}"><i class="ti ti-stack-2 me-2" aria-hidden="true"></i>{% translate "Backlog" %}</a>

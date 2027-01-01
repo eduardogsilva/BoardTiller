@@ -8,6 +8,8 @@
   </div>
 </div>
 {% endfor %}
+{% if favorites %}<section class="mb-4"><h2 class="h3 mb-2"><i class="ti ti-star-filled me-2" aria-hidden="true"></i>{% translate "Favorites" %}</h2>{% include "tenancy/includes/board_grid.html" with boards=favorites can_create=False %}</section>{% endif %}
+{% if recent_boards %}<section class="mb-4"><h2 class="h3 mb-2"><i class="ti ti-clock me-2" aria-hidden="true"></i>{% translate "Recent boards" %}</h2>{% include "tenancy/includes/board_grid.html" with boards=recent_boards can_create=False %}</section>{% endif %}
 {% for group in own_groups %}{% include "tenancy/includes/home_group.html" %}{% endfor %}
 {% if shared_groups %}
   <p class="shared-heading"><i class="ti ti-users me-2" aria-hidden="true"></i>{% translate "Shared with me" %}</p>

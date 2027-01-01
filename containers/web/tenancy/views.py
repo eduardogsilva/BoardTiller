@@ -15,7 +15,8 @@ from accounts.forms import InvitedSignUpForm
 from accounts.protection import check_form, get_refused_values, get_status
 from accounts.services import find_verified
 from assistants.models import Assistant
-from boards.models import Board, Card
+from boards.finding import get_highlights
+from boards.models import Board, BoardPreference, Card
 from core.actor import Actor
 from core.forms import add_validation_errors
 from core.http import redirect_page
@@ -40,7 +41,7 @@ def home(request):
     boards = Board.objects.accessible_by(request.user).select_related('organization__tenant__owner', 'background')
     auto_refresh = AutoRefresh(request, AutoRefresh.UPDATED, querysets=[
         organizations, boards, RoleAssignment.objects.filter(user=request.user),
-        transfers.get_received_transfers(request.user),
+        transfers.get_received_transfers(request.user), BoardPreference.objects.filter(user=request.user),
     ])
     creatable = set(Organization.objects.allowing(request.user, BOARDS_CREATE).values_list('uuid', flat=True))
     groups = {
@@ -54,7 +55,9 @@ def home(request):
             'organization': board.organization, 'boards': [], 'can_open': False, 'can_create': False, 'is_own': False,
         })
         group['boards'].append(board)
+    favorites, recent_boards = get_highlights(request.user, boards)
     return auto_refresh.render('tenancy/home.html', 'tenancy/includes/home_block.html', {
+        'favorites': favorites, 'recent_boards': recent_boards,
         'page_title': _('Boards'), 'transfers': transfers.get_received_transfers(request.user),
         'own_groups': [group for group in groups.values() if group['is_own']],
         'shared_groups': [group for group in groups.values() if not group['is_own']],

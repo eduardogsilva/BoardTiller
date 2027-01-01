@@ -1,0 +1,9 @@
+{% load i18n %}
+{% for group in groups %}
+<section class="mb-4">
+  <h2 class="h3 mb-2{% if group.is_overdue %} text-danger{% endif %}">{{ group.name }} <span class="badge badge-pill">{{ group.cards|length }}</span></h2>
+  <div class="card"><div class="list-group list-group-flush">{% for card in group.cards %}{% include "boards/includes/card_row.html" %}{% endfor %}</div></div>
+</section>
+{% empty %}
+<div class="card">{% include "includes/empty.html" with icon="ti-checks" title=_("No cards assigned to you") text=_("Cards appear here when you are one of their assignees.") %}</div>
+{% endfor %}

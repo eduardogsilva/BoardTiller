@@ -82,6 +82,8 @@ class BoardPreference(BaseModel):
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='board_preferences')
     board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name='preferences')
+    is_favorite = models.BooleanField(default=False)
+    opened_at = models.DateTimeField(null=True, blank=True)
     view = models.CharField(max_length=10, choices=View, default=View.BOARD)
     group = models.CharField(max_length=10, choices=Group, blank=True)
     timeline_titles = models.CharField(max_length=10, choices=TimelineTitles, default=TimelineTitles.BARS)

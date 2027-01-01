@@ -1362,6 +1362,12 @@
             event.stopPropagation();
             return;
         }
+        var search = document.getElementById('search-link');
+        if (event.key === '/' && search && !event.target.closest('input, textarea, select, .modal')) {
+            event.preventDefault();
+            search.click();
+            return;
+        }
         var mentions = document.getElementById('mention-list');
         if (mentions && (event.key === 'Escape' || event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
             event.preventDefault();

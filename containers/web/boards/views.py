@@ -23,6 +23,7 @@ from activity.sentences import describe, translate_author
 from automations.models import Automation
 from boards import attachments, backgrounds, scrum, services, unsplash
 from boards.display import VIEW_ICONS, display, parse_start
+from boards.finding import save_opened
 from boards.forms import (
     BackgroundForm, BoardFilterForm, BoardForm, CardForm, ColumnForm, CommentForm, DisplayForm, FunctionsForm,
     LabelForm, NewColumnForm, PLANNING_FIELDS,
@@ -138,6 +139,8 @@ def get_filters(board, values, users):
 @login_required
 def board_detail(request, board_uuid):
     board = get_board(request, board_uuid)
+    if 'X-Refresh-Version' not in request.headers:
+        save_opened(request.user, board)
     auto_refresh = AutoRefresh(request, AutoRefresh.UPDATED, every=BOARD_REFRESH_SECONDS, querysets=[
         *get_refresh_querysets(board), BoardPreference.objects.filter(user=request.user, board=board)])
     if auto_refresh.is_unchanged:

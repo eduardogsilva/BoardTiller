@@ -1,0 +1,20 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block content %}
+<form method="get" action="{% url 'search' %}" class="d-flex gap-2 mb-3" role="search"{% if not search %} data-focus-first{% endif %}>
+  <input type="search" name="q" class="form-control" value="{{ search }}" maxlength="200" required placeholder="{% translate 'Search boards and cards' %}" aria-label="{% translate 'Search boards and cards' %}" autocomplete="off">
+  <button type="submit" class="btn btn-primary">{% translate "Search" %}</button>
+</form>
+{% if search %}
+{% if boards %}
+<h2 class="h3 mb-2">{% translate "Boards" %}</h2>
+<div class="card mb-3"><div class="list-group list-group-flush">{% for board in boards %}<a href="{% url 'board_detail' board.uuid %}" class="list-group-item list-group-item-action card-row" hx-boost="false"><span class="color-dot color-solid color-{{ board.color }}" aria-hidden="true"></span><span class="flex-fill text-break">{{ board.name }}<span class="d-block text-secondary small">{{ board.organization }}</span></span></a>{% endfor %}</div></div>
+{% endif %}
+{% if cards %}
+<h2 class="h3 mb-2">{% translate "Cards" %} <span class="badge badge-pill">{{ total }}</span></h2>
+<div class="card"><div class="list-group list-group-flush">{% for card in cards %}{% include "boards/includes/card_row.html" %}{% endfor %}</div></div>
+{% if total > cards|length %}<p class="text-secondary mt-2 mb-0">{% blocktranslate with count=cards|length %}Showing the {{ count }} most recently updated cards. Add words to narrow the search.{% endblocktranslate %}</p>{% endif %}
+{% elif not boards %}{% include "includes/empty.html" with icon="ti-search" title=_("No results") text=_("Try other words.") %}{% endif %}
+{% endif %}
+{% endblock %}

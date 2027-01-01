@@ -1,0 +1,10 @@
+{% load i18n core_tags %}{# A card outside its board. #}
+<div class="list-group-item list-group-item-action card-row">
+  <span class="color-dot color-solid color-{{ card.column.board.color }}" aria-hidden="true"></span>
+  <span class="flex-fill text-break">
+    <a href="{% url 'card_detail' card.uuid %}" data-dialog class="text-reset text-decoration-none stretched-link">{% if card.completed %}<i class="ti ti-circle-check-filled text-success me-1" aria-hidden="true"></i><span class="visually-hidden">{% translate "Completed" %}</span>{% endif %}{{ card.title }}</a>
+    <span class="d-block text-secondary small">{{ card.column.board.name }} | {{ card.column.name }}</span>
+    {% if card.labels.all %}<span class="d-flex flex-wrap gap-1 mt-1">{% for label in card.labels.all %}<span class="badge label-badge color-solid color-{{ label.color }}">{{ label.name }}</span>{% endfor %}</span>{% endif %}
+  </span>
+  {% if card.due_date %}<span class="due due-{{ card.due_status }}">{{ card.due_date|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}
+</div>

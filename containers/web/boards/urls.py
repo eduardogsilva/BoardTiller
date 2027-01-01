@@ -1,8 +1,11 @@
 from django.urls import path
 
-from boards import people, table_views, views
+from boards import finding_views, people, table_views, views
 
 urlpatterns = [
+    path('search/', finding_views.search, name='search'),
+    path('my-cards/', finding_views.my_cards, name='my_cards'),
+    path('boards/<uuid:board_uuid>/favorite/', finding_views.board_favorite, name='board_favorite'),
     path('boards/manage/', views.board_manage, name='board_create'),
     path('boards/manage/<uuid:board_uuid>/', views.board_manage, name='board_manage'),
     path('boards/delete/<uuid:board_uuid>/', views.board_delete, name='board_delete'),

@@ -15,10 +15,12 @@
       </a>
       {% if user.is_authenticated %}
       <nav class="navbar-nav me-auto" aria-label="{% translate 'Main menu' %}">
-        <a class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="{% url 'home' %}">{% translate "Boards" %}</a>
-        <a class="nav-link{% if request.resolver_match.url_name == 'activity_log' %} active{% endif %}" href="{% url 'activity_log' %}">{% translate "Activity" %}</a>
+        <a class="nav-link d-none d-sm-flex{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="{% url 'home' %}">{% translate "Boards" %}</a>
+        <a class="nav-link text-nowrap{% if request.resolver_match.url_name == 'my_cards' %} active{% endif %}" href="{% url 'my_cards' %}">{% translate "My cards" %}</a>
+        <a class="nav-link d-none d-sm-flex{% if request.resolver_match.url_name == 'activity_log' %} active{% endif %}" href="{% url 'activity_log' %}">{% translate "Activity" %}</a>
         <a class="nav-link d-none d-sm-flex{% if request.resolver_match.url_name == 'assistant_list' or request.resolver_match.url_name == 'assistant_detail' %} active{% endif %}" href="{% url 'assistant_list' %}">{% translate "AI assistants" %}</a>
       </nav>
+      <a href="{% url 'search' %}" class="btn btn-ghost-secondary btn-icon" id="search-link" data-dialog aria-label="{% translate 'Search' %}" aria-keyshortcuts="/" title="{% translate 'Search' %} (/)"><i class="ti ti-search" aria-hidden="true"></i></a>
       {% block navbar_actions %}{% endblock %}
       <a href="{% url 'notification_list' %}" class="btn btn-ghost-secondary btn-icon notification-bell" data-dialog aria-label="{% translate 'Notifications' %}" title="{% translate 'Notifications' %}"><i class="ti ti-bell" aria-hidden="true"></i><span class="badge bg-red text-red-fg notification-count" data-notification-count hidden></span></a>
       <div class="dropdown d-none d-md-block">
@@ -35,6 +37,7 @@
         </button>
         <div class="dropdown-menu dropdown-menu-end">
           <div class="dropdown-header">{{ user }}<br><span class="text-secondary">@{{ user.username }}</span></div>
+          <a class="dropdown-item d-sm-none" href="{% url 'activity_log' %}"><i class="ti ti-history me-2" aria-hidden="true"></i>{% translate "Activity" %}</a>
           <a class="dropdown-item d-sm-none" href="{% url 'assistant_list' %}"><i class="ti ti-robot me-2" aria-hidden="true"></i>{% translate "AI assistants" %}</a>
           <a class="dropdown-item" href="{% url 'preferences' %}"><i class="ti ti-user-cog me-2" aria-hidden="true"></i>{% translate "Account" %}</a>
           <a class="dropdown-item" href="{% url 'notification_settings' %}"><i class="ti ti-bell-cog me-2" aria-hidden="true"></i>{% translate "Notification settings" %}</a>

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block page_description %}<p class="text-secondary mb-0">{% translate "Open cards assigned to you in all boards." %}</p>{% endblock %}
+
+{% block content %}{{ auto_refresh_block }}{% endblock %}

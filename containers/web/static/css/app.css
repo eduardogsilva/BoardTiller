@@ -3107,3 +3107,11 @@ button.avatar:focus-visible,
     outline: 2px solid var(--tblr-body-color);
     outline-offset: 2px;
 }
+
+/* A card or board outside its page */
+.card-row {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 2.75rem;
+}
