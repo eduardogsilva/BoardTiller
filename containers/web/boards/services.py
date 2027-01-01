@@ -40,10 +40,15 @@ def begin(actor, permission, target):
         raise Http404
 
 
-def save_new(actor, target, permission, fields):
+def describe_source(source):
+    """The change recorded in a copy. The name remains after the original is deleted."""
+    return [{'field': 'copied_from', 'label': 'Copied from', 'after': str(source)}] if source else []
+
+
+def save_new(actor, target, permission, fields, source=None):
     target.full_clean()
     target.save()
-    record(actor, 'created', target, permission, describe_fields(target, fields, 'after'))
+    record(actor, 'created', target, permission, describe_fields(target, fields, 'after') + describe_source(source))
     return target
 
 
@@ -85,13 +90,13 @@ def suggest_color(organization):
 
 
 @transaction.atomic
-def create_board(actor, organization, name, description='', color=None):
+def create_board(actor, organization, name, description='', color=None, source=None, **values):
     require_permission(actor.user, BOARDS_CREATE, organization)
     board = Board(
         tenant=organization.tenant, organization=organization, name=name, description=description,
-        color=color or suggest_color(organization),
+        color=color or suggest_color(organization), **values,
     )
-    return save_new(actor, board, BOARDS_CREATE, BOARD_FIELDS)
+    return save_new(actor, board, BOARDS_CREATE, BOARD_FIELDS, source)
 
 
 @transaction.atomic
@@ -169,12 +174,12 @@ def active_columns(board):
 
 
 @transaction.atomic
-def create_column(actor, board, name, card_limit=None):
+def create_column(actor, board, name, card_limit=None, source=None):
     begin(actor, COLUMNS_MANAGE, board)
     column = Column(
         tenant=board.tenant, board=board, name=name, card_limit=card_limit,
         position=next_position(active_columns(board)))
-    return save_new(actor, column, COLUMNS_MANAGE, ['name', 'card_limit'])
+    return save_new(actor, column, COLUMNS_MANAGE, ['name', 'card_limit'], source)
 
 
 @transaction.atomic
@@ -243,7 +248,7 @@ def check_card_relations(board, values):
 
 
 @transaction.atomic
-def create_card(actor, column, title, position=None, **values):
+def create_card(actor, column, title, position=None, source=None, **values):
     begin(actor, CARDS_MANAGE, column)
     require_active(column)
     check_card_relations(column.board, values)
@@ -259,7 +264,8 @@ def create_card(actor, column, title, position=None, **values):
     if position is not None:
         place(card, list(active_cards(column)), position)
     changes = describe_fields(card, ['column', *get_card_fields(column.board)], 'after')
-    record(actor, 'created', card, CARDS_MANAGE, [change for change in changes if change['after'] != 'No'],
+    changes = [change for change in changes if change['after'] != 'No'] + describe_source(source)
+    record(actor, 'created', card, CARDS_MANAGE, changes,
            added_labels=labels, added_assignees=assignees)
     return card
 

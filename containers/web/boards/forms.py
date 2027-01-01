@@ -9,6 +9,7 @@ from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 
 from boards.backgrounds import MAX_SEED
+from boards.copying import BOARD_TEMPLATES
 from boards.models import (
     Board, BoardBackground, BoardPreference, Card, Column, Comment, Epic, Label, Sprint, Table, TableColumn,
 )
@@ -27,6 +28,9 @@ PLANNING_FIELDS = ('type', 'points', 'epic', 'sprint')
 class BoardForm(HelperMixin, forms.ModelForm):
     organization = forms.ModelChoiceField(
         label=_('Organization'), queryset=None, to_field_name='uuid', empty_label=None)
+    source = forms.ChoiceField(
+        label=_('Start from'), required=False,
+        help_text=_('Another board provides its columns, labels, appearance and functions, without its cards.'))
 
     class Meta:
         model = Board
@@ -47,9 +51,30 @@ class BoardForm(HelperMixin, forms.ModelForm):
             selected = str(self.initial.get('organization') or next(iter(suggestions), ''))
             self.initial['color'] = suggestions.get(selected, DEFAULT_COLOR)
             self.fields['organization'].widget.attrs['data-suggested-colors'] = json.dumps(suggestions)
-        self.helper.layout = Layout(
-            'name', 'organization', 'color', 'description',
-        )
+            boards = [(str(board.uuid), board.name) for board in Board.objects.accessible_by(user)]
+            self.fields['source'].choices = [*BOARD_TEMPLATES, *([(_('Your boards'), boards)] if boards else [])]
+        else:
+            del self.fields['source']
+        self.helper.layout = Layout(*[
+            name for name in ('name', 'source', 'organization', 'color', 'description') if name in self.fields])
+
+
+class DuplicateBoardForm(HelperMixin, forms.ModelForm):
+    organization = forms.ModelChoiceField(
+        label=_('Organization'), queryset=None, to_field_name='uuid', empty_label=None)
+    include_cards = forms.BooleanField(
+        label=_('Copy the cards'), required=False,
+        help_text=_('Comments, attachments and assignees are not copied.'))
+
+    class Meta:
+        model = Board
+        fields = ['name', 'organization', 'color']
+        widgets = {'color': ColorInput()}
+
+    def __init__(self, *args, user, board, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['organization'].queryset = Organization.objects.allowing(user, BOARDS_CREATE).filter(
+            tenant=board.tenant).distinct()
 
 
 class NewColumnForm(HelperMixin, forms.ModelForm):

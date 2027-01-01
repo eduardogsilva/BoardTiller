@@ -285,6 +285,12 @@ class BoardIn(InputSchema):
     color: Color = Field(None, description='The default is a color no board of the organization uses yet.')
 
 
+class BoardDuplicateIn(InputSchema):
+    name: str = Field(None, description='The default is the name of the original followed by "(copy)".')
+    organization: UUID = Field(None, description='An organization of the same account. The default is the same one.')
+    include_cards: bool = Field(False, description='Copies up to 500 cards, without comments, attachments and assignees.')
+
+
 class BoardPatch(InputSchema):
     name: str = None
     description: str = None

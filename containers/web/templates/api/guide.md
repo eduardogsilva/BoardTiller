@@ -53,6 +53,7 @@ Sharing, members, assistants, API keys and the deletion of boards are available 
 | `GET /api/v1/cards?search=text` | Cards of all your boards |
 | `POST /api/v1/boards/{uuid}/columns` | Add a column |
 | `POST /api/v1/columns/{uuid}/cards` | Create a card |
+| `POST /api/v1/cards/{uuid}/duplicate` | Copy a card. Boards and columns have the same action |
 | `PATCH /api/v1/cards/{uuid}` | Edit a card |
 | `POST /api/v1/cards/{uuid}/move` | Move a card |
 | `POST /api/v1/cards/{uuid}/archive` | Archive a card |

@@ -22,6 +22,10 @@
               <button type="submit" name="direction" value="left" class="btn flex-fill"{% if forloop.first %} disabled{% endif %}><i class="ti ti-arrow-left me-1" aria-hidden="true"></i>{% translate "Move left" %}</button>
               <button type="submit" name="direction" value="right" class="btn flex-fill"{% if forloop.last %} disabled{% endif %}>{% translate "Move right" %}<i class="ti ti-arrow-right ms-1" aria-hidden="true"></i></button>
             </form>
+            <form method="post" action="{% url 'column_duplicate' column.uuid %}">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item"><i class="ti ti-copy me-2" aria-hidden="true"></i>{% translate "Duplicate column" %}</button>
+            </form>
             <form method="post" action="{% url 'item_archive' 'column' column.uuid %}">
               {% csrf_token %}
               <button type="submit" class="dropdown-item"><i class="ti ti-archive me-2" aria-hidden="true"></i>{% translate "Archive column" %}</button>

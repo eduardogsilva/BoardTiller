@@ -9,6 +9,7 @@ from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from boards import tables
+from boards.copying import get_table_columns
 from boards.forms import TableColumnForm, TableForm, TableRowForm
 from boards.models import Table, TableColumn, TableRow
 from boards.views import get_card, run
@@ -20,9 +21,9 @@ from core.forms import add_validation_errors
 @require_POST
 @login_required
 def table_create(request, card_uuid):
-    """Starts with one column. The next page defines the others."""
+    """Starts with the columns of a template. The next page changes them."""
     card = get_card(request, card_uuid)
-    if run(request, tables.create_table, card, [{'name': _('Item')}]):
+    if run(request, tables.create_table, card, get_table_columns(request.POST.get('template', ''))):
         return redirect('table_manage', card.table.uuid)
     return redirect('card_detail', card.uuid)
 

@@ -21,7 +21,7 @@ from api import schemas, serializers
 from api.auth import ApiKeyAuth
 from api.limits import LimitError
 from api.models import IdempotentRequest
-from boards import attachments, scrum, services, tables
+from boards import attachments, copying, scrum, services, tables
 from boards.forms import DueFilter
 from boards.models import (
     Attachment, Board, Card, Checklist, ChecklistItem, Column, Comment, Epic, Label, Sprint, Table, TableColumn,
@@ -232,6 +232,17 @@ def create_board(request, payload: schemas.BoardIn):
     return 201, serializers.board(request, board)
 
 
+@api.post('/boards/{uuid}/duplicate', response={201: schemas.BoardOut, **ERRORS}, tags=['Boards'],
+          summary='Create a board with the columns, labels, appearance and functions of another')
+def duplicate_board(request, uuid: UUID, payload: schemas.BoardDuplicateIn):
+    source = get_or_404(request, Board, uuid)
+    values = payload.dict(exclude_unset=True)
+    if 'organization' in values:
+        values['organization'] = get_or_404(request, Organization, values['organization'])
+    board = create_once(request, Board, lambda: copying.duplicate_board(request.actor, source, **values))
+    return 201, serializers.board(request, board)
+
+
 @api.get('/boards/{uuid}', response={200: schemas.BoardOut, **ERRORS}, tags=['Boards'],
          summary='A board with its columns, cards, labels and members')
 def get_board(request, uuid: UUID, search: str = '', label: UUID = None, assignee: UUID = None,
@@ -280,6 +291,14 @@ def create_column(request, uuid: UUID, payload: schemas.ColumnIn):
     return 201, serializers.column(column)
 
 
+@api.post('/columns/{uuid}/duplicate', response={201: schemas.ColumnOut, **ERRORS}, tags=['Columns'],
+          summary='Copy a column and its cards')
+def duplicate_column(request, uuid: UUID):
+    source = get_or_404(request, Column, uuid)
+    return 201, serializers.column(create_once(
+        request, Column, lambda: copying.duplicate_column(request.actor, source)))
+
+
 @api.patch('/columns/{uuid}', response={200: schemas.ColumnOut, **ERRORS}, tags=['Columns'],
            summary='Edit a column')
 def update_column(request, uuid: UUID, payload: schemas.ColumnPatch):
@@ -323,6 +342,14 @@ def get_backlog(request, uuid: UUID, sprint: UUID = None, offset: int = Query(0,
     cards = scrum.get_plan_cards(board, found)
     page = with_counts(cards).select_related('column__board')[offset:offset + CARDS_PAGE_SIZE]
     return {'total': cards.count(), 'cards': [serializers.card_summary(request, card) for card in page]}
+
+
+@api.post('/cards/{uuid}/duplicate', response={201: schemas.CardOut, **ERRORS}, tags=['Cards'],
+          summary='Copy a card, just below the original')
+def duplicate_card(request, uuid: UUID):
+    source = get_or_404(request, Card, uuid)
+    return 201, serializers.card(request, create_once(
+        request, Card, lambda: copying.duplicate_card(request.actor, source)))
 
 
 @api.post('/cards/{uuid}/plan', response={200: schemas.CardOut, **ERRORS}, tags=['Scrum'],

@@ -27,6 +27,10 @@
       <input type="hidden" name="completed" value="{% if card.completed %}false{% else %}true{% endif %}">
       <button type="submit" class="btn">{% if card.completed %}<i class="ti ti-rotate me-2" aria-hidden="true"></i>{% translate "Reopen" %}{% else %}<i class="ti ti-check me-2" aria-hidden="true"></i>{% translate "Complete" %}{% endif %}</button>
     </form>
+    <form method="post" action="{% url 'card_duplicate' card.uuid %}">
+      {% csrf_token %}
+      <button type="submit" class="btn"><i class="ti ti-copy me-2" aria-hidden="true"></i>{% translate "Duplicate" %}</button>
+    </form>
     <form method="post" action="{% url 'item_archive' 'card' card.uuid %}">
       {% csrf_token %}
       <button type="submit" class="btn"><i class="ti ti-archive me-2" aria-hidden="true"></i>{% translate "Archive" %}</button>
@@ -141,7 +145,13 @@
     {% endif %}
   </section>
   {% if can_edit and not table_display %}
-  <form method="post" action="{% url 'table_create' card.uuid %}" class="d-inline-block me-2 mb-2">{% csrf_token %}<button type="submit" class="btn"><i class="ti ti-table me-2" aria-hidden="true"></i>{% translate "Add table" %}</button></form>
+  <div class="dropdown d-inline-block me-2 mb-2">
+    <button type="button" class="btn" data-bs-toggle="dropdown" aria-expanded="false"><i class="ti ti-table me-2" aria-hidden="true"></i>{% translate "Add table" %}</button>
+    <form method="post" action="{% url 'table_create' card.uuid %}" class="dropdown-menu">
+      {% csrf_token %}
+      {% for value, label, icon in table_templates %}<button type="submit" name="template" value="{{ value }}" class="dropdown-item"><i class="ti {{ icon }} me-2" aria-hidden="true"></i>{{ label }}</button>{% endfor %}
+    </form>
+  </div>
   {% endif %}
   {% if can_edit %}
   <details class="mb-4" id="new-checklist">

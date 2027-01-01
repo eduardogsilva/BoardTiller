@@ -140,7 +140,10 @@ TOOLS = {tool.name: tool for tool in [
     Tool(endpoints.list_archived, 'The archived columns and cards of a board.', 'board'),
     Tool(endpoints.create_board, 'Creates a board in an organization where you are an administrator.'),
     Tool(endpoints.update_board, 'Changes the name, description or color of a board.', 'board'),
+    Tool(endpoints.duplicate_board, 'Creates a board with the columns, labels, appearance and functions of another '
+                                    'and, if requested, its cards.', 'board'),
     Tool(endpoints.create_column, 'Adds a column to the end of a board.', 'board'),
+    Tool(endpoints.duplicate_column, 'Copies a column and its cards, just after the original.', 'column'),
     Tool(endpoints.update_column, 'Changes the name or the card limit of a column.', 'column'),
     Tool(endpoints.move_column, 'Changes the position of a column in its board.', 'column'),
     Tool(endpoints.archive_column, 'Archives a column. Its cards are no longer displayed until it is restored.',
@@ -153,6 +156,8 @@ TOOLS = {tool.name: tool for tool in [
                              'its table.', 'card'),
     Tool(endpoints.create_card, 'Creates a card in a column. Labels and assignees are the uuids returned by '
                                 'get_board.', 'column'),
+    Tool(endpoints.duplicate_card, 'Copies a card with its checklists and table, just below the original. Comments and '
+                                   'attachments are not copied.', 'card'),
     Tool(endpoints.update_card, 'Changes the fields sent and keeps the others. Labels and assignees replace the '
                                 'current ones.', 'card'),
     Tool(endpoints.move_card, 'Moves a card to a column or position of the same board.', 'card'),

@@ -21,12 +21,12 @@ from activity.models import ActivityEntry
 from activity.queries import add_links, get_visible_entries
 from activity.sentences import describe, translate_author
 from automations.models import Automation
-from boards import attachments, backgrounds, scrum, services, unsplash
+from boards import attachments, backgrounds, copying, scrum, services, unsplash
 from boards.display import VIEW_ICONS, display, parse_start
 from boards.finding import save_opened
 from boards.forms import (
-    BackgroundForm, BoardFilterForm, BoardForm, CardForm, ColumnForm, CommentForm, DisplayForm, FunctionsForm,
-    LabelForm, NewColumnForm, PLANNING_FIELDS,
+    BackgroundForm, BoardFilterForm, BoardForm, CardForm, ColumnForm, CommentForm, DisplayForm, DuplicateBoardForm,
+    FunctionsForm, LabelForm, NewColumnForm, PLANNING_FIELDS,
 )
 from boards.models import (
     Attachment, Board, BoardBackground, BoardPreference, Card, Checklist, ChecklistItem, Column, Comment, Label,
@@ -168,6 +168,7 @@ def board_detail(request, board_uuid):
         'matches': [column for column in columns if column.active_cards] if any(filters.values()) else [],
         'matches_total': sum(len(column.active_cards) for column in columns),
         'can_manage': user_can(request.user, BOARDS_MANAGE, board),
+        'can_duplicate': Organization.objects.allowing(request.user, BOARDS_CREATE).filter(tenant=board.tenant).exists(),
         'can_share': user_can(request.user, MEMBERS_MANAGE, board),
         'can_edit_columns': user_can(request.user, COLUMNS_MANAGE, board),
         'can_edit_labels': user_can(request.user, LABELS_MANAGE, board),
@@ -193,6 +194,54 @@ def board_display(request, board_uuid):
     return redirect_to_board(request, board)
 
 
+def create_board(request, actor, values):
+    source = values.pop('source')
+    if source in dict(copying.BOARD_TEMPLATES):
+        return copying.create_from_template(actor, template=source, **values)
+    return copying.duplicate_board(actor, get_board(request, source), **values)
+
+
+@login_required
+def board_duplicate(request, board_uuid):
+    board = get_board(request, board_uuid)
+    form = DuplicateBoardForm(request.POST or None, user=request.user, board=board, initial={
+        'name': copying.get_copy_name(board.name, 100), 'organization': board.organization.uuid,
+        'color': services.suggest_color(board.organization)})
+    if form.is_valid():
+        try:
+            new = copying.duplicate_board(Actor.from_request(request), board, **form.cleaned_data)
+        except ValidationError as error:
+            add_validation_errors(form, error)
+        else:
+            messages.success(request, _('Board duplicated.'))
+            return redirect_page(request, 'board_detail', new.uuid)
+    return render(request, 'generic_form.html', {
+        'form': form, 'page_title': _('Duplicate board'), 'submit_label': _('Duplicate'), 'closes_dialog': True,
+        'focus_first': True, 'cancel_url': reverse('board_detail', args=[board.uuid]),
+    })
+
+
+@require_POST
+@login_required
+def column_duplicate(request, column_uuid):
+    column = Column.objects.get_accessible_or_404(request.user, uuid=column_uuid)
+    run(request, copying.duplicate_column, column, success=_('Column duplicated.'))
+    return redirect_to_board(request, column.board)
+
+
+@require_POST
+@login_required
+def card_duplicate(request, card_uuid):
+    card = get_card(request, card_uuid)
+    try:
+        card = copying.duplicate_card(Actor.from_request(request), card)
+    except ValidationError as error:
+        messages.error(request, ' '.join(error.messages))
+    else:
+        messages.success(request, _('Card duplicated. This is the copy.'))
+    return redirect('card_detail', card.uuid)
+
+
 @login_required
 def board_manage(request, board_uuid=None):
     board = Board.objects.get_editable_or_404(request.user, uuid=board_uuid) if board_uuid else None
@@ -213,7 +262,7 @@ def board_manage(request, board_uuid=None):
                     scrum.set_functions(actor, get_board(request, board.uuid), functions_form.cleaned_data)
                     board = services.update_board(actor, get_board(request, board.uuid), form.cleaned_data)
             else:
-                board = services.create_board(actor, **form.cleaned_data)
+                board = create_board(request, actor, dict(form.cleaned_data))
         except ValidationError as error:
             add_validation_errors(form, error)
         else:
@@ -404,6 +453,7 @@ def card_detail(request, card_uuid):
     return auto_refresh.render('boards/card.html', 'boards/includes/card_block.html', {
         'page_title': card.title, 'card': with_counts(Card.objects.filter(uuid=card.uuid)).get(), 'board': board,
         'has_versions': len(get_versions(request.user, card)) > 1,
+        'table_templates': copying.TABLE_TEMPLATES,
         'table_display': display_table(
             card.table, select_sort(request, card), 'all' in request.GET) if hasattr(card, 'table') else None,
         'card_buttons': board.automations.filter(type=Automation.Type.CARD_BUTTON, is_enabled=True),
