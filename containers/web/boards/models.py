@@ -86,7 +86,8 @@ class BoardPreference(BaseModel):
     opened_at = models.DateTimeField(null=True, blank=True)
     view = models.CharField(max_length=10, choices=View, default=View.BOARD)
     group = models.CharField(max_length=10, choices=Group, blank=True)
-    timeline_titles = models.CharField(max_length=10, choices=TimelineTitles, default=TimelineTitles.BARS)
+    # Empty until the person chooses: the title column on phones and the bars on computers.
+    timeline_titles = models.CharField(max_length=10, choices=TimelineTitles, blank=True)
     timeline_period = models.CharField(max_length=2, choices=TimelinePeriod, default=TimelinePeriod.EIGHT_WEEKS)
     # How much of the period is before the selected date.
     timeline_before = models.PositiveSmallIntegerField(choices=TIMELINE_BEFORE_CHOICES, default=20)

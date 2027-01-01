@@ -2,6 +2,7 @@
 the values and record the activity."""
 
 from collections import Counter
+from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -299,6 +300,22 @@ def update_card(actor, card, values, version=None):
         card.save()
         record(actor, 'updated', card, CARDS_MANAGE, changes, **details)
     return card
+
+
+def reschedule_card(actor, card, part, days):
+    """Moves the dates of a card by some days: both of them, or only its start or its end."""
+    shift = timedelta(days=days)
+    start, due = card.start_date, card.due_date
+    try:
+        if part == 'start':
+            values = {'start_date': (start or due) + shift}
+        elif part == 'end':
+            values = {'due_date': (due or start) + shift}
+        else:
+            values = {name: value + shift for name, value in (('start_date', start), ('due_date', due)) if value}
+    except (OverflowError, TypeError):
+        raise ValidationError(_('Select valid dates.'))
+    return update_card(actor, card, values)
 
 
 @transaction.atomic

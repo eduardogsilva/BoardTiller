@@ -3,5 +3,6 @@
   <a href="?{{ previous_query }}" class="btn btn-icon" aria-label="{% translate 'Previous' %}" title="{% translate 'Previous' %}"><i class="ti ti-chevron-left" aria-hidden="true"></i></a>
   <a href="?{{ today_query }}" class="btn">{% translate "Today" %}</a>
   <a href="?{{ next_query }}" class="btn btn-icon" aria-label="{% translate 'Next' %}" title="{% translate 'Next' %}"><i class="ti ti-chevron-right" aria-hidden="true"></i></a>
+  {% include "boards/includes/new_card.html" %}
   {% include "boards/includes/close_view.html" %}
 </div>

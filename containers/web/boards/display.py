@@ -133,7 +133,7 @@ def display_timeline(query, preference, cards):
     rows.sort(key=lambda row: (row['start'], row['end']))
     return {
         'title_options': TITLE_ICONS, 'period_options': Period.choices,
-        'timeline_rows': rows, 'timeline_marks': get_marks(start, days, days > 100),
+        'timeline_days': days, 'timeline_rows': rows, 'timeline_marks': get_marks(start, days, days > 100),
         'today_offset': to_percentage((today - start).days, days) if start <= today <= end else None,
         'selected_date': selected,
         'selected_offset': to_percentage((selected - start).days, days) if selected != today else None,

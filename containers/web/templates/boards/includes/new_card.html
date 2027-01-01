@@ -1,0 +1,1 @@
+{% load i18n %}{% if can_edit_cards and columns %}<a href="{% url 'card_add' board.uuid %}" class="btn btn-primary" data-dialog><i class="ti ti-plus me-md-2" aria-hidden="true"></i><span class="d-none d-md-inline">{% translate "New card" %}</span><span class="d-md-none visually-hidden">{% translate "New card" %}</span></a>{% endif %}

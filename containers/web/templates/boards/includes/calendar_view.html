@@ -1,12 +1,12 @@
 {% load i18n %}
 <div class="board-panel" id="board-calendar">
   {% include "boards/includes/period_bar.html" %}
-  <div class="month-grid">
+  <div class="month-grid" hx-select-oob="#toasts" hx-push-url="false">
     {% for day in weeks.0 %}<div class="month-weekday" aria-hidden="true">{{ day.date|date:"D" }}</div>{% endfor %}
     {% for week in weeks %}{% for day in week %}
-    <section class="month-day{% if not day.is_current_month %} is-other-month{% endif %}{% if day.is_today %} is-today{% endif %}{% if not day.cards %} is-empty{% endif %}" aria-label="{{ day.date|date:'DATE_FORMAT' }}">
-      <h3 class="month-date"><span class="month-date-long">{{ day.date|date:"D" }}, {{ day.date|date:"SHORT_DATE_FORMAT" }}</span><span class="month-date-short">{{ day.date.day }}</span></h3>
-      {% for card in day.cards %}<a href="{% url 'card_detail' card.uuid %}" class="month-card due-{{ card.due_status }}{% if card.completed %} is-completed{% endif %}" data-dialog title="{{ card.title }}">{{ card.title }}</a>{% endfor %}
+    <section class="month-day{% if not day.is_current_month %} is-other-month{% endif %}{% if day.is_today %} is-today{% endif %}{% if not day.cards %} is-empty{% endif %}" aria-label="{{ day.date|date:'DATE_FORMAT' }}"{% if can_edit_cards %} data-sort-days="{{ day.date|date:'Y-m-d' }}"{% endif %}>
+      <h3 class="month-date"><span class="month-date-long">{{ day.date|date:"D" }}, {{ day.date|date:"SHORT_DATE_FORMAT" }}</span><span class="month-date-short">{{ day.date.day }}</span>{% if can_edit_cards and columns %}<a href="{% url 'card_add' board.uuid %}?due={{ day.date|date:'Y-m-d' }}" class="month-add" data-dialog aria-label="{% blocktranslate with date=day.date|date:'DATE_FORMAT' %}Add a card on {{ date }}{% endblocktranslate %}"><i class="ti ti-plus" aria-hidden="true"></i></a>{% endif %}</h3>
+      {% for card in day.cards %}<a href="{% url 'card_detail' card.uuid %}" class="month-card due-{{ card.due_status }}{% if card.completed %} is-completed{% endif %}" data-dialog data-uuid="{{ card.uuid }}" data-move-url="{% url 'card_reschedule' card.uuid %}" draggable="false" title="{{ card.title }}">{{ card.title }}</a>{% endfor %}
     </section>
     {% endfor %}{% endfor %}
   </div>

@@ -319,6 +319,22 @@ class TableColumnForm(HelperMixin, forms.ModelForm):
         return values
 
 
+class NewCardForm(HelperMixin, forms.ModelForm):
+    column = forms.ModelChoiceField(
+        label=_('Column'), queryset=None, to_field_name='uuid', empty_label=None)
+
+    class Meta:
+        model = Card
+        fields = ['title', 'column', 'start_date', 'due_date']
+        widgets = {'start_date': DateInput(), 'due_date': DateInput()}
+
+    def __init__(self, *args, columns, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['column'].queryset = columns
+        self.helper.layout = Layout('title', 'column', Row(
+            LayoutColumn('start_date', css_class='col-6'), LayoutColumn('due_date', css_class='col-6')))
+
+
 class TableImportForm(HelperMixin, forms.Form):
     text = forms.CharField(
         label=_('Rows'), required=False, strip=False, max_length=MAX_FILE_SIZE,

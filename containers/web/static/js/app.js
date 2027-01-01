@@ -525,7 +525,7 @@
             values.before = next.dataset.uuid;
         }
         var origin = {parent: event.from, next: event.originalNext};
-        var columns = event.item.closest('.board-columns, .board-lanes, .backlog');
+        var columns = event.item.closest('.board-columns, .board-lanes, .backlog, .month-grid');
         columns.revertMove = function () {
             origin.parent.insertBefore(event.item, origin.next);
         };
@@ -580,6 +580,14 @@
                 },
             });
         });
+        document.querySelectorAll('[data-sort-days]').forEach(function (element) {
+            createSorting(element, {
+                sortable: {group: 'days', draggable: '.month-card', sort: false},
+                getValues: function (event) {
+                    return {due_date: event.to.dataset.sortDays};
+                },
+            });
+        });
         document.querySelectorAll('[data-sort-columns]').forEach(function (element) {
             createSorting(element, {
                 sortable: {draggable: '.board-column[data-uuid]', handle: '.drag-handle'},
@@ -589,6 +597,105 @@
             });
         });
     }
+
+    // Dates in the timeline: the bar moves both, and each edge moves one. On phones, the card has the dates.
+
+    var EDGE_WIDTH = 8;
+    var dateDrag = null;
+    var hasDraggedDates = false;
+
+    function startDateDrag(event) {
+        var item = event.target.closest('[data-drag-dates] .timeline-item');
+        if (!item || event.pointerType !== 'mouse' || event.button !== 0) {
+            return;
+        }
+        // The title may cover the bar or be beside it.
+        var bar = item.querySelector('.timeline-bar');
+        var box = bar.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right) {
+            return;
+        }
+        var timeline = bar.closest('[data-drag-dates]');
+        // A short bar keeps most of its width to be moved.
+        var edge = Math.min(EDGE_WIDTH, box.width / 4);
+        dateDrag = {
+            item: item, x: event.clientX, days: 0,
+            part: event.clientX - box.left <= edge ? 'start' : box.right - event.clientX <= edge ? 'end' : 'all',
+            dayWidth: bar.parentElement.getBoundingClientRect().width / Number(timeline.dataset.dragDates),
+            daySize: 100 / Number(timeline.dataset.dragDates),
+        };
+        dateDrag.start = parseFloat(dateDrag.item.style.getPropertyValue('--bar-start'));
+        dateDrag.width = parseFloat(dateDrag.item.style.getPropertyValue('--bar-width'));
+        isDragging = true;
+    }
+
+    function showDateDrag(days) {
+        var change = days * dateDrag.daySize;
+        var start = dateDrag.part === 'end' ? 0 : change;
+        var width = dateDrag.part === 'end' ? change : dateDrag.part === 'start' ? -change : 0;
+        dateDrag.item.style.setProperty('--bar-start', dateDrag.start + start + '%');
+        dateDrag.item.style.setProperty('--bar-width', dateDrag.width + width + '%');
+    }
+
+    function moveDateDrag(event) {
+        if (!dateDrag) {
+            return;
+        }
+        event.preventDefault();
+        var days = Math.round((event.clientX - dateDrag.x) / dateDrag.dayWidth);
+        var length = Math.round(dateDrag.width / dateDrag.daySize) - 1;
+        // The start is never after the end.
+        days = dateDrag.part === 'start' ? Math.min(days, length) : dateDrag.part === 'end' ? Math.max(days, -length) : days;
+        if (days !== dateDrag.days) {
+            dateDrag.days = days;
+            dateDrag.hasMoved = true;
+            showDateDrag(days);
+        }
+    }
+
+    function endDateDrag(isCanceled) {
+        if (!dateDrag) {
+            return;
+        }
+        var drag = dateDrag;
+        if (isCanceled || !drag.days) {
+            showDateDrag(0);
+        }
+        dateDrag = null;
+        isDragging = false;
+        hasDraggedDates = Boolean(drag.hasMoved);
+        if (drag.days && !isCanceled) {
+            var timeline = drag.item.closest('.timeline');
+            timeline.revertMove = function () {
+                drag.item.style.setProperty('--bar-start', drag.start + '%');
+                drag.item.style.setProperty('--bar-width', drag.width + '%');
+            };
+            window.htmx.ajax('POST', drag.item.dataset.moveUrl, {
+                source: timeline, target: '#auto-refresh', select: '#auto-refresh', swap: 'morph:outerHTML',
+                values: {part: drag.part, days: drag.days},
+            });
+        }
+    }
+
+    // The click at the end of a drag would open the card.
+    window.addEventListener('click', function (event) {
+        if (hasDraggedDates) {
+            hasDraggedDates = false;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }, true);
+    document.addEventListener('pointerdown', function (event) {
+        hasDraggedDates = false;
+        startDateDrag(event);
+    });
+    document.addEventListener('pointermove', moveDateDrag);
+    document.addEventListener('pointerup', function () {
+        endDateDrag(false);
+    });
+    document.addEventListener('pointercancel', function () {
+        endDateDrag(true);
+    });
 
     // Dialog
 

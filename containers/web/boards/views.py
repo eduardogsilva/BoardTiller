@@ -26,7 +26,7 @@ from boards.display import VIEW_ICONS, display, parse_start
 from boards.finding import save_opened
 from boards.forms import (
     BackgroundForm, BoardFilterForm, BoardForm, CardForm, ColumnForm, CommentForm, DisplayForm, DuplicateBoardForm,
-    FunctionsForm, LabelForm, NewColumnForm, PLANNING_FIELDS,
+    FunctionsForm, LabelForm, NewCardForm, NewColumnForm, PLANNING_FIELDS,
 )
 from boards.models import (
     Attachment, Board, BoardBackground, BoardPreference, Card, Checklist, ChecklistItem, Column, Comment, Label,
@@ -150,6 +150,9 @@ def board_detail(request, board_uuid):
     entries = ActivityEntry.objects.filter(board_uuid=board.uuid).exclude(permission=MEMBERS_MANAGE)
     background = BoardBackground.objects.accessible_by(request.user).filter(board=board).first()
     preference = get_preference(request.user, board)
+    if not preference.timeline_titles:
+        is_phone = 'Mobi' in request.headers.get('User-Agent', '')
+        preference.timeline_titles = preference.TimelineTitles.COLUMN if is_phone else preference.TimelineTitles.BARS
     columns = list(get_columns(board, **filters))
     groups = BoardPreference.Group.choices
     if board.is_scrum:
@@ -622,6 +625,55 @@ def card_move(request, card_uuid):
     return render(request, 'boards/card_move.html', {
         'card': card, 'columns': services.active_columns(board), 'page_title': _('Move card'),
         'back_url': reverse('card_detail', args=[card.uuid]),
+    })
+
+
+@require_POST
+@login_required
+def card_reschedule(request, card_uuid):
+    """Changes the dates after dragging a card in the calendar or in the timeline. Undo sends the former dates."""
+    card = get_card(request, card_uuid)
+    board = card.scope_board
+    if 'undo' in request.GET:
+        values = {name: parse_start(request.GET, name, None) for name in ('start_date', 'due_date')}
+        run(request, services.update_card, card, values, success=_('Dates restored.'))
+        return redirect_to_board(request, board)
+    due_date = parse_start(request.POST, 'due_date', None)
+    if due_date and card.due_date:
+        days = (due_date - card.due_date).days
+    else:
+        try:
+            days = int(request.POST.get('days', ''))
+        except ValueError:
+            raise Http404
+    if days:
+        former = urlencode({
+            'undo': 1, **{name: getattr(card, name) or '' for name in ('start_date', 'due_date')}})
+        run(request, services.reschedule_card, card, request.POST.get('part', ''), days,
+            success=_('Dates changed.'), undo=f'{reverse("card_reschedule", args=[card.uuid])}?{former}')
+    return redirect_to_board(request, board)
+
+
+@login_required
+def card_add(request, board_uuid):
+    """The form of the views without columns. It may receive the due date of a day of the calendar."""
+    board = get_board(request, board_uuid)
+    require_permission(request.user, CARDS_MANAGE, board)
+    form = NewCardForm(request.POST or None, columns=services.active_columns(board), initial={
+        'due_date': parse_start(request.GET, 'due', None)})
+    if form.is_valid():
+        values = dict(form.cleaned_data)
+        try:
+            services.create_card(
+                Actor.from_request(request), values.pop('column'), sprint=services.get_active_sprint(board), **values)
+        except ValidationError as error:
+            add_validation_errors(form, error)
+        else:
+            messages.success(request, _('Card added.'))
+            return redirect_page(request, 'board_detail', board.uuid)
+    return render(request, 'generic_form.html', {
+        'form': form, 'page_title': _('New card'), 'closes_dialog': True, 'focus_first': True,
+        'submit_label': _('Add card'), 'cancel_url': reverse('board_detail', args=[board.uuid]),
     })
 
 

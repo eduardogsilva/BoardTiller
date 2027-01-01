@@ -2123,6 +2123,7 @@ main:has(.card-view) {
 }
 
 .month-date {
+    display: flex;
     margin-bottom: .25rem;
     font-size: .8125rem;
     font-weight: 600;
@@ -3114,4 +3115,46 @@ button.avatar:focus-visible,
     align-items: center;
     gap: .75rem;
     min-height: 2.75rem;
+}
+
+.month-add {
+    margin-left: auto;
+    color: var(--tblr-secondary);
+}
+
+@media (max-width: 767.98px) {
+    .month-add {
+        padding: .5rem 1rem;
+        margin: -.5rem -.5rem -.5rem auto;
+    }
+}
+
+@media (hover: hover) {
+    .month-add {
+        opacity: 0;
+    }
+
+    .month-day:hover .month-add,
+    .month-add:focus-visible {
+        opacity: 1;
+    }
+
+    [data-drag-dates] .timeline-bar {
+        cursor: grab;
+    }
+
+    [data-drag-dates] .timeline-bar::before,
+    [data-drag-dates] .timeline-bar::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: min(.5rem, 25%);
+        /* Above the title, which may cover the bar. */
+        z-index: 1;
+        cursor: ew-resize;
+    }
+
+    [data-drag-dates] .timeline-bar::after {
+        inset: 0 0 0 auto;
+    }
 }
