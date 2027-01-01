@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 19:18-0300\n"
+"POT-Creation-Date: 2027-01-01 20:45-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -3427,7 +3427,8 @@ msgstr "Editar comentário"
 msgid "Comment deleted."
 msgstr "Comentário excluído."
 
-#: boardtiller/settings.py:201 templates/base_head.html:3
+#: boardtiller/settings.py:227 templates/base_head.html:3
+#: templates/base_head.html:15
 msgid "Boards for people and AI assistants"
 msgstr "Quadros para pessoas e assistentes de IA"
 
@@ -3491,11 +3492,11 @@ msgstr "Editor"
 msgid "Admin"
 msgstr "Admin"
 
-#: core/views.py:68
+#: core/views.py:69
 msgid "Offline"
 msgstr "Sem conexão"
 
-#: core/views.py:81
+#: core/views.py:82
 msgid "Updates"
 msgstr "Atualizações"
 
@@ -3658,7 +3659,7 @@ msgstr "Notificações deste quadro ativadas."
 msgid "Access denied"
 msgstr "Acesso negado"
 
-#: templates/403.html:10 templates/includes/shared_body.html:52
+#: templates/403.html:10 templates/includes/shared_body.html:53
 msgid "You do not have permission to do this."
 msgstr "Você não tem permissão para fazer isso."
 
@@ -4798,8 +4799,8 @@ msgstr "Nenhum cartão encontrado"
 #: templates/boards/includes/board_block.html:24
 #: templates/boards/person_card.html:9 templates/dialog.html:4
 #: templates/includes/shared_body.html:18
-#: templates/includes/shared_body.html:38
-#: templates/includes/shared_body.html:48 templates/includes/toasts.html:8
+#: templates/includes/shared_body.html:39
+#: templates/includes/shared_body.html:49 templates/includes/toasts.html:8
 msgid "Close"
 msgstr "Fechar"
 
@@ -5466,81 +5467,92 @@ msgid "Open this page in Safari."
 msgstr "Abra esta página no Safari."
 
 #: templates/includes/shared_body.html:23
-msgid "Tap the Share button."
-msgstr "Toque no botão Compartilhar."
+msgid ""
+"Tap the Share button. In recent versions of iOS, it is in the menu with "
+"three dots."
+msgstr ""
+"Toque no botão Compartilhar. Nas versões recentes do iOS, ele fica no menu "
+"com três pontos."
 
 #: templates/includes/shared_body.html:24
-msgid "Select Add to Home Screen, then tap Add."
-msgstr "Selecione Adicionar à Tela de Início e toque em Adicionar."
+msgid ""
+"Select Add to Home Screen. If it is not displayed, scroll down the list."
+msgstr ""
+"Selecione Adicionar à Tela de Início. Se não aparecer, role a lista para "
+"baixo."
 
-#: templates/includes/shared_body.html:31
+#: templates/includes/shared_body.html:25
+msgid "Keep Open as Web App enabled, and tap Add."
+msgstr "Mantenha Abrir como App da Web ativado e toque em Adicionar."
+
+#: templates/includes/shared_body.html:32
 msgid "Image viewer"
 msgstr "Visualizador de imagens"
 
-#: templates/includes/shared_body.html:35
+#: templates/includes/shared_body.html:36
 msgid "Open in new tab"
 msgstr "Abrir em nova aba"
 
-#: templates/includes/shared_body.html:36
+#: templates/includes/shared_body.html:37
 msgid "Download"
 msgstr "Baixar"
 
-#: templates/includes/shared_body.html:37
+#: templates/includes/shared_body.html:38
 msgid "Full screen"
 msgstr "Tela cheia"
 
-#: templates/includes/shared_body.html:41
+#: templates/includes/shared_body.html:42
 msgid "Previous image"
 msgstr "Imagem anterior"
 
-#: templates/includes/shared_body.html:43
+#: templates/includes/shared_body.html:44
 msgid "Next image"
 msgstr "Próxima imagem"
 
-#: templates/includes/shared_body.html:49
+#: templates/includes/shared_body.html:50
 msgid "You are offline. This page stays open until the connection returns."
 msgstr ""
 "Você está sem conexão. Esta página continua aberta até a conexão voltar."
 
-#: templates/includes/shared_body.html:50
+#: templates/includes/shared_body.html:51
 msgid "Not saved. You are offline. Try again when the connection returns."
 msgstr ""
 "Não foi salvo. Você está sem conexão. Tente novamente quando a conexão "
 "voltar."
 
-#: templates/includes/shared_body.html:51
+#: templates/includes/shared_body.html:52
 msgid "The request failed. Try again."
 msgstr "A solicitação falhou. Tente novamente."
 
-#: templates/includes/shared_body.html:53
+#: templates/includes/shared_body.html:54
 msgid "This item is no longer available."
 msgstr "Este item não está mais disponível."
 
-#: templates/includes/shared_body.html:54
+#: templates/includes/shared_body.html:55
 msgid "A new version is available."
 msgstr "Uma nova versão está disponível."
 
-#: templates/includes/shared_body.html:55
+#: templates/includes/shared_body.html:56
 msgid "Update"
 msgstr "Atualizar"
 
-#: templates/includes/shared_body.html:56
+#: templates/includes/shared_body.html:57
 msgid "Not added:"
 msgstr "Não adicionados:"
 
-#: templates/includes/shared_body.html:57
+#: templates/includes/shared_body.html:58
 msgid "Discard unsaved changes?"
 msgstr "Descartar as alterações não salvas?"
 
-#: templates/includes/shared_body.html:58
+#: templates/includes/shared_body.html:59
 msgid "Keep editing"
 msgstr "Continuar editando"
 
-#: templates/includes/shared_body.html:59
+#: templates/includes/shared_body.html:60
 msgid "Discard"
 msgstr "Descartar"
 
-#: templates/includes/shared_body.html:60
+#: templates/includes/shared_body.html:61
 msgid "Copied."
 msgstr "Copiado."
 
@@ -5832,6 +5844,22 @@ msgstr "Continue de onde parou ou comece um novo quadro."
 #: templates/tenancy/home.html:7 tenancy/views.py:107
 msgid "New organization"
 msgstr "Nova organização"
+
+#: templates/tenancy/home.html:14
+msgid "Install BoardTiller"
+msgstr "Instalar o BoardTiller"
+
+#: templates/tenancy/home.html:15
+msgid "Open your boards from the home screen, in full screen."
+msgstr "Abra seus quadros pela tela de início, em tela cheia."
+
+#: templates/tenancy/home.html:17
+msgid "Install"
+msgstr "Instalar"
+
+#: templates/tenancy/home.html:18
+msgid "Dismiss"
+msgstr "Dispensar"
 
 #: templates/tenancy/includes/board_grid.html:19
 msgid "No boards yet."

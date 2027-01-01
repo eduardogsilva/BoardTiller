@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load static i18n %}
 
 {% block page_title %}{% blocktranslate with name=user %}Hello, {{ name }}{% endblocktranslate %}{% endblock %}
 {% block page_description %}<p class="text-secondary mb-0">{% translate "Continue where you left off, or start a new board." %}</p>{% endblock %}
@@ -7,4 +7,15 @@
 <a href="{% url 'organization_create' %}" class="btn" data-dialog><i class="ti ti-building-plus me-2" aria-hidden="true"></i>{% translate "New organization" %}</a>
 {% endblock %}
 
-{% block content %}{{ auto_refresh_block }}{% endblock %}
+{% block content %}
+<div class="install-offer" id="install-offer" hidden>
+  <img src="{% static 'img/icon.svg' %}" alt="" width="40" height="40">
+  <div class="flex-fill">
+    <div class="fw-bold">{% translate "Install BoardTiller" %}</div>
+    <div class="text-secondary d-none d-sm-block">{% translate "Open your boards from the home screen, in full screen." %}</div>
+  </div>
+  <button type="button" class="btn btn-primary" data-install>{% translate "Install" %}</button>
+  <button type="button" class="btn btn-icon btn-ghost-secondary" data-install-dismiss aria-label="{% translate 'Dismiss' %}" title="{% translate 'Dismiss' %}"><i class="ti ti-x" aria-hidden="true"></i></button>
+</div>
+{{ auto_refresh_block }}
+{% endblock %}

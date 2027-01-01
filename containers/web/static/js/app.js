@@ -11,6 +11,7 @@
     var loadedAt = new Date();
     var isOffline = false;
     var isDragging = false;
+    var INSTALL_DISMISSED_KEY = 'boardtiller-install-dismissed';
     var installPrompt = null;
     var completedCards = {};
     var bootstrap = window.bootstrap || window.tabler;
@@ -931,7 +932,8 @@
     }
 
     function displayNotice(notice) {
-        var options = {body: notice.body, tag: notice.tag, icon: '/static/img/icon-192.png'};
+        var options = {body: notice.body, tag: notice.tag, icon: '/static/img/icon-192.png',
+            badge: '/static/img/notification-badge.png'};
         try {
             var shown = new Notification(notice.title, options);
             shown.onclick = function () {
@@ -1267,9 +1269,16 @@
     }
 
     function setupInstallButton() {
+        var isAvailable = !isInstalled() && Boolean(installPrompt || isIos());
         var button = document.getElementById('install-button');
+        var offer = document.getElementById('install-offer');
         if (button) {
-            button.hidden = isInstalled() || !(installPrompt || isIos());
+            button.hidden = !isAvailable;
+        }
+        // Only on phones and tablets, until the person dismisses it. The menu always has the option.
+        if (offer) {
+            offer.hidden = !isAvailable || readSetting(INSTALL_DISMISSED_KEY) === 'true'
+                || !window.matchMedia('(pointer: coarse)').matches;
         }
     }
 
@@ -1633,8 +1642,12 @@
         if (row && !event.target.closest('a') && !String(window.getSelection())) {
             row.querySelector('a').click();
         }
-        if (event.target.closest('#install-button')) {
+        if (event.target.closest('#install-button, [data-install]')) {
             install();
+        }
+        if (event.target.closest('[data-install-dismiss]')) {
+            writeSetting(INSTALL_DISMISSED_KEY, 'true');
+            document.getElementById('install-offer').hidden = true;
         }
         if (event.target.closest('#retry-button')) {
             retry();

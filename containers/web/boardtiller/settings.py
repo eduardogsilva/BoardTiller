@@ -155,6 +155,8 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+# Icons that browsers look for at the root of the site, such as /apple-touch-icon.png.
+WHITENOISE_ROOT = BASE_DIR / 'root_files'
 # Outside the public files. In the containers, it is a volume.
 ATTACHMENTS_ROOT = Path(os.environ.get('ATTACHMENTS_ROOT') or '/attachments')
 ATTACHMENT_MAX_BYTES = int(os.environ.get('ATTACHMENT_MAX_MB') or 25) * 1024 ** 2

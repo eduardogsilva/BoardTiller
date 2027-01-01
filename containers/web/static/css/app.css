@@ -3299,3 +3299,28 @@ button.avatar:focus-visible,
     min-height: 1.75rem;
     cursor: pointer;
 }
+
+/* Offer to install the app, on phones and tablets */
+
+.install-offer {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1rem;
+    padding: .5rem .5rem .5rem 1rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius-lg);
+    background: var(--tblr-bg-surface);
+}
+
+.install-offer[hidden] {
+    display: none;
+}
+
+.install-offer .btn {
+    min-height: 2.75rem;
+}
+
+.install-offer .btn-icon {
+    min-width: 2.75rem;
+}
