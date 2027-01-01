@@ -550,6 +550,12 @@ img.board-backdrop {
         scrollbar-width: thin;
     }
 
+    .board-page .board-column > .board-cards:not(:has(> *)) {
+        min-height: 0;
+        padding-block: 0;
+        margin-block: 0;
+    }
+
     .board-page .board-cards > *,
     .board-page .board-column > :not(.board-cards) {
         flex-shrink: 0;
@@ -869,6 +875,15 @@ img.board-backdrop {
     display: flex;
     gap: .5rem;
     margin-top: .5rem;
+}
+
+/* In a column without cards, the form is in the place of the first card. */
+.board-column > .board-cards:not(:has(> *)) {
+    min-height: 0;
+}
+
+.board-column > .board-cards:not(:has(> *)) + .board-add {
+    margin-top: 0;
 }
 
 .card-tile {

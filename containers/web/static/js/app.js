@@ -546,6 +546,8 @@
             delay: 250,
             delayOnTouchOnly: true,
             touchStartThreshold: 5,
+            // A column without cards has no height, so cards can be dropped around it.
+            emptyInsertThreshold: 60,
             onStart: function (event) {
                 isDragging = true;
                 originalNext = event.item.nextElementSibling;
