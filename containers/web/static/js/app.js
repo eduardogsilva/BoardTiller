@@ -250,6 +250,7 @@
         syncActivityPanel();
         syncFilters();
         syncTables();
+        syncTimeline();
     }
 
     function refresh(block) {
@@ -905,6 +906,27 @@
         });
     }
 
+    /* On narrow screens the timeline is scrolled, so the selected date is placed where the person chose. */
+    function positionTimeline() {
+        var area = document.querySelector('.timeline-scroll');
+        if (area && area.position !== area.dataset.position) {
+            area.position = area.dataset.position;
+            area.scrollLeft = (area.scrollWidth - area.clientWidth) * area.dataset.before / 100;
+        }
+    }
+
+    function syncTimeline() {
+        placeTimelineTitles();
+        positionTimeline();
+    }
+
+    /* The values were already saved, so they no longer prevent the automatic refresh. */
+    function keepTimelinePosition(form) {
+        Array.from(form.querySelectorAll('[name=date], [name=timeline_before]')).forEach(function (field) {
+            field.setAttribute('value', field.value);
+        });
+    }
+
     function setupContent() {
         setupToasts();
         setupSorting();
@@ -916,7 +938,7 @@
         syncBell();
         syncBrowserBox();
         celebrateCompletedCards();
-        placeTimelineTitles();
+        syncTimeline();
         applyTheme();
     }
 
@@ -1118,7 +1140,18 @@
         document.getElementById('loading-bar').classList.add('active');
     });
 
+    document.addEventListener('input', function (event) {
+        if (event.target.matches('#timeline-before-field')) {
+            var before = Number(event.target.value);
+            document.querySelector('[data-share=before]').textContent = before;
+            document.querySelector('[data-share=after]').textContent = 100 - before;
+        }
+    });
+
     document.addEventListener('htmx:afterRequest', function (event) {
+        if (event.detail.elt.id === 'timeline-position' && event.detail.successful) {
+            keepTimelinePosition(event.detail.elt);
+        }
         var bar = document.getElementById('loading-bar');
         if (bar) {
             bar.classList.remove('active');

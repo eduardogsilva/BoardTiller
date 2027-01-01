@@ -1,11 +1,5 @@
 {% load i18n %}<div class="board-period">
   <h2 class="h3 mb-0">{{ period_name }}</h2>
-  {% if title_options %}
-  <form method="post" action="{% url 'board_display' board.uuid %}" class="btn-group">
-    {% csrf_token %}
-    {% for value, label, icon in title_options %}<button type="submit" name="timeline_titles" value="{{ value }}" class="btn{% if value == preference.timeline_titles %} active{% endif %}" aria-pressed="{% if value == preference.timeline_titles %}true{% else %}false{% endif %}" aria-label="{{ label }}" title="{{ label }}"><i class="ti {{ icon }}" aria-hidden="true"></i><span class="d-none d-lg-inline ms-2">{{ label }}</span></button>{% endfor %}
-  </form>
-  {% endif %}
   <a href="?{{ previous_query }}" class="btn btn-icon" aria-label="{% translate 'Previous' %}" title="{% translate 'Previous' %}"><i class="ti ti-chevron-left" aria-hidden="true"></i></a>
   <a href="?{{ today_query }}" class="btn">{% translate "Today" %}</a>
   <a href="?{{ next_query }}" class="btn btn-icon" aria-label="{% translate 'Next' %}" title="{% translate 'Next' %}"><i class="ti ti-chevron-right" aria-hidden="true"></i></a>

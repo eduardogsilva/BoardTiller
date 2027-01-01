@@ -71,11 +71,22 @@ class BoardPreference(BaseModel):
         BARS = 'bars', _('Titles on bars')
         COLUMN = 'column', _('Title column')
 
+    class TimelinePeriod(models.TextChoices):
+        FOUR_WEEKS = '4w', _('4 weeks')
+        EIGHT_WEEKS = '8w', _('8 weeks')
+        SIX_MONTHS = '6m', _('6 months')
+        ONE_YEAR = '1y', _('1 year')
+
+    TIMELINE_BEFORE_CHOICES = [(percentage, f'{percentage}%') for percentage in range(0, 101, 10)]
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='board_preferences')
     board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name='preferences')
     view = models.CharField(max_length=10, choices=View, default=View.BOARD)
     group = models.CharField(max_length=10, choices=Group, blank=True)
     timeline_titles = models.CharField(max_length=10, choices=TimelineTitles, default=TimelineTitles.BARS)
+    timeline_period = models.CharField(max_length=2, choices=TimelinePeriod, default=TimelinePeriod.EIGHT_WEEKS)
+    # How much of the period is before the selected date.
+    timeline_before = models.PositiveSmallIntegerField(choices=TIMELINE_BEFORE_CHOICES, default=20)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['user', 'board'], name='unique_board_preference')]

@@ -22,7 +22,8 @@ VIEW_ICONS = [
     (View.CALENDAR, View.CALENDAR.label, 'ti-calendar'), (View.TIMELINE, View.TIMELINE.label, 'ti-timeline'),
 ]
 FILTER_NAMES = ['q', 'label', 'assignee', 'due', 'epic']
-TIMELINE_WEEKS = 8
+Period = BoardPreference.TimelinePeriod
+TIMELINE_DAYS = {Period.FOUR_WEEKS: 28, Period.EIGHT_WEEKS: 56, Period.SIX_MONTHS: 182, Period.ONE_YEAR: 364}
 SORTS = {
     'title': (_('Title'), lambda card: card.title.lower()),
     'column': (_('Column'), lambda card: (card.column.position, card.position)),
@@ -44,15 +45,17 @@ def display(query, preference, columns):
     if preference.view == View.CALENDAR:
         return display_calendar(query, cards)
     if preference.view == View.TIMELINE:
-        return display_timeline(query, cards)
+        return display_timeline(query, preference, cards)
     return display_lanes(query, preference, columns, cards) if preference.group else {}
 
 
 def change_query(query, **values):
-    """The address of the same page with other values, which keeps the filters."""
+    """The address of the same page with other values, which keeps the filters. None removes a value."""
     query = query.copy()
     for name, value in values.items():
-        query[name] = value
+        query.pop(name, None)
+        if value is not None:
+            query[name] = value
     return query.urlencode()
 
 
@@ -109,11 +112,12 @@ def display_calendar(query, cards):
     }
 
 
-def display_timeline(query, cards):
+def display_timeline(query, preference, cards):
     today = timezone.localdate()
-    days = TIMELINE_WEEKS * 7
-    default = today - timedelta(days=today.weekday() + 7)
-    start = parse_start(query, 'start', default)
+    days = TIMELINE_DAYS[preference.timeline_period]
+    selected = parse_start(query, 'date', today)
+    # The selected date is always inside the period.
+    start = selected - timedelta(days=min(round(days * preference.timeline_before / 100), days - 1))
     end = start + timedelta(days=days - 1)
     rows = []
     for card in cards:
@@ -125,20 +129,37 @@ def display_timeline(query, cards):
         right = min((dates[-1] - start).days, days - 1)
         rows.append({
             'card': card, 'start': dates[0], 'end': dates[-1], 'left': to_percentage(left, days),
-            'width': to_percentage(right - left + 1, days), 'bar_end': to_percentage(right + 1, days),
+            'width': to_percentage(right - left + 1, days),
             # Where the title is displayed when it does not fit inside the bar: on the side with more space.
             'title_side': 'after' if days - right - 1 >= left else 'before'})
     rows.sort(key=lambda row: (row['start'], row['end']))
     return {
-        'title_options': TITLE_ICONS,
-        'timeline_rows': rows, 'timeline_weeks': [start + timedelta(weeks=week) for week in range(TIMELINE_WEEKS)],
+        'title_options': TITLE_ICONS, 'period_options': Period.choices,
+        'timeline_rows': rows, 'timeline_marks': get_marks(start, days, days > 100),
         'today_offset': to_percentage((today - start).days, days) if start <= today <= end else None,
+        'selected_date': selected,
+        'selected_offset': to_percentage((selected - start).days, days) if selected != today else None,
+        'after_percentage': 100 - preference.timeline_before,
         'period_name': f'{date_format(start, "SHORT_DATE_FORMAT")} - {date_format(end, "SHORT_DATE_FORMAT")}',
         'undated_total': sum(not (card.start_date or card.due_date) for card in cards),
-        'previous_query': change_query(query, start=start - timedelta(weeks=TIMELINE_WEEKS // 2)),
-        'next_query': change_query(query, start=start + timedelta(weeks=TIMELINE_WEEKS // 2)),
-        'today_query': change_query(query, start=default),
+        'previous_query': change_query(query, date=selected - timedelta(days=days // 2)),
+        'next_query': change_query(query, date=selected + timedelta(days=days // 2)),
+        'today_query': change_query(query, date=None),
     }
+
+
+def get_marks(start, days, is_monthly):
+    """The first day of each week or month, with the space until the next one."""
+    dates = [start + timedelta(days=day) for day in range(days)]
+    marks = [value for value in dates if (value.day == 1 if is_monthly else value.weekday() == 0)]
+    # The first part of the period is named only when there is space for its name.
+    if (marks[0] - start).days >= (20 if is_monthly else 5):
+        marks.insert(0, start)
+    ends = [*marks[1:], start + timedelta(days=days)]
+    return [{
+        'name': date_format(value, 'M Y' if is_monthly else 'SHORT_DATE_FORMAT'),
+        'left': to_percentage((value - start).days, days), 'width': to_percentage((next_value - value).days, days),
+    } for value, next_value in zip(marks, ends)]
 
 
 def to_percentage(part, total):

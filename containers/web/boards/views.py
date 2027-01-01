@@ -6,9 +6,11 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Q
-from django.http import FileResponse, Http404, HttpResponse, JsonResponse
+from django.forms.models import model_to_dict
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse, QueryDict
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.cache import cache_control
@@ -19,7 +21,7 @@ from activity.queries import add_links, get_visible_entries
 from activity.sentences import describe, translate_author
 from automations.models import Automation
 from boards import attachments, backgrounds, scrum, services, unsplash
-from boards.display import VIEW_ICONS, display
+from boards.display import VIEW_ICONS, display, parse_start
 from boards.forms import (
     BackgroundForm, BoardFilterForm, BoardForm, CardForm, ColumnForm, CommentForm, DisplayForm, FunctionsForm,
     LabelForm,
@@ -69,7 +71,15 @@ def redirect_to_board(request, board):
     """Back to the board, keeping the filters of the page that sent the change."""
     url = reverse('board_detail', args=[board.uuid])
     origin = urlsplit(request.headers.get('HX-Current-URL') or request.headers.get('Referer', ''))
-    return redirect(f'{url}?{origin.query}' if origin.path == url and origin.query else url)
+    query = QueryDict(origin.query if origin.path == url else '', mutable=True)
+    if 'date' in request.POST:
+        # The current day has no date in the address, so the page opens on the current day tomorrow too.
+        today = timezone.localdate()
+        selected = parse_start(request.POST, 'date', today)
+        query.pop('date', None)
+        if selected != today:
+            query['date'] = selected
+    return redirect(f'{url}?{query.urlencode()}' if query else url)
 
 
 def get_board(request, board_uuid):
@@ -155,9 +165,8 @@ def board_display(request, board_uuid):
     """The view and the grouping selected by this person."""
     board = get_board(request, board_uuid)
     preference = get_preference(request.user, board)
-    form = DisplayForm({
-        'view': preference.view, 'group': preference.group, 'timeline_titles': preference.timeline_titles,
-        **request.POST.dict()}, instance=preference)
+    values = {**model_to_dict(preference, fields=DisplayForm.Meta.fields), **request.POST.dict()}
+    form = DisplayForm(values, instance=preference)
     if form.is_valid():
         form.save()
     return redirect_to_board(request, board)

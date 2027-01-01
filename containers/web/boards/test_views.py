@@ -59,7 +59,7 @@ class ViewTests(BoardTestCase):
         self.select(view='timeline')
         row = self.client.get(self.url).context['timeline_rows'][0]
         self.assertEqual((row['left'], row['width']), ('0.000', '100.000'))
-        later = self.client.get(self.url, {'start': (self.today + timedelta(days=400)).isoformat()})
+        later = self.client.get(self.url, {'date': (self.today + timedelta(days=400)).isoformat()})
         self.assertEqual(later.context['timeline_rows'], [])
 
     def test_groups_repeat_cards_with_two_labels(self):
