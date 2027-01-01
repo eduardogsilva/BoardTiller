@@ -2697,3 +2697,17 @@ button.avatar:focus-visible,
         display: none;
     }
 }
+
+/* Forms and confirmations inside a dialog */
+
+.dialog-footer {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--tblr-border-color);
+}
+
+.form-section {
+    margin: 1.5rem 0 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--tblr-border-color);
+}

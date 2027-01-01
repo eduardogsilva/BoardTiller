@@ -11,7 +11,6 @@ urlpatterns = [
     path('boards/<uuid:board_uuid>/background/', views.board_background, name='board_background'),
     path('backgrounds/<str:style>/<int:seed>.svg', views.background_image, name='background_image'),
     path('boards/<uuid:board_uuid>/display/', views.board_display, name='board_display'),
-    path('boards/<uuid:board_uuid>/functions/', views.board_functions, name='board_functions'),
     path('boards/<uuid:board_uuid>/archive/', views.board_archive, name='board_archive'),
     path('boards/<uuid:board_uuid>/labels/', views.label_manage, name='label_list'),
     path('boards/<uuid:board_uuid>/labels/<uuid:label_uuid>/', views.label_manage, name='label_manage'),

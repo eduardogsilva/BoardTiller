@@ -84,7 +84,9 @@ class ViewTests(BoardTestCase):
         moment = timezone.now() - timedelta(days=5)
         Card.objects.update(entered_column_at=moment)
         self.assertNotContains(self.client.get(self.url), '5 days')
-        self.client.post(reverse('board_functions', args=[self.board.uuid]), {'mode': 'kanban', 'shows_column_age': 'on'})
+        self.client.post(reverse('board_manage', args=[self.board.uuid]), {
+            'name': 'Website', 'organization': self.organization.uuid, 'color': 'blue', 'mode': 'kanban',
+            'shows_column_age': 'on'})
         self.assertContains(self.client.get(self.url), '5 days')
         card = Card.objects.get(uuid=self.card.uuid)
         services.move_card(self.actor, card, self.todo, position=0)
@@ -95,4 +97,4 @@ class ViewTests(BoardTestCase):
     def test_functions_require_admin(self):
         self.share(self.board, self.bruno, 'editor')
         self.client.force_login(self.bruno)
-        self.assertEqual(self.client.get(reverse('board_functions', args=[self.board.uuid])).status_code, 403)
+        self.assertEqual(self.client.get(reverse('board_manage', args=[self.board.uuid])).status_code, 403)

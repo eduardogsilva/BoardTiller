@@ -3,13 +3,19 @@
 
 {% block content %}
 <div class="row justify-content-center g-3">
-  <div class="col-12 col-lg-8">
-    <form method="post" action="{{ request.get_full_path }}" class="card" novalidate>
+  <div class="col-12{% if not is_dialog %} col-lg-8{% endif %}">
+    <form method="post" action="{{ request.get_full_path }}"{% if not is_dialog %} class="card"{% endif %} novalidate>
       {% csrf_token %}
-      <div class="card-body">{% crispy form %}</div>
-      <div class="card-footer d-flex flex-wrap gap-2">
+      <div{% if not is_dialog %} class="card-body"{% endif %}>
+        {% crispy form %}
+        {% if extra_form %}
+        <h3 class="form-section">{{ extra_title }}</h3>
+        {% crispy extra_form %}
+        {% endif %}
+      </div>
+      <div class="{% if is_dialog %}dialog-footer{% else %}card-footer{% endif %} d-flex flex-wrap gap-2">
         <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{{ submit_label|default:_("Save") }}</button>
-        {% if cancel_url %}<a href="{{ cancel_url }}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>{% endif %}
+        {% if cancel_url %}{% include "includes/cancel.html" %}{% endif %}
         {% if delete_url %}<a href="{{ delete_url }}" class="btn btn-ghost-danger ms-auto"><i class="ti ti-trash me-2" aria-hidden="true"></i>{% translate "Delete" %}</a>{% endif %}
       </div>
     </form>

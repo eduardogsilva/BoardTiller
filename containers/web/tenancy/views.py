@@ -393,9 +393,9 @@ def leave(request, scope_type, scope_uuid):
     if request.method == 'POST':
         revoke_role(Actor.from_request(request), scope, assignment)
         messages.success(request, _('You left %(name)s.') % {'name': scope})
-        return redirect('home')
+        return redirect_page(request, 'home')
     return render(request, 'generic_delete_confirmation.html', {
         'object_type': _('Board') if scope_type == 'board' else _('Organization'), 'object_name': str(scope),
-        'cancel_url': reverse('home'), 'confirm_label': _('Leave'), 'confirm_icon': 'ti-logout',
+        'cancel_url': reverse('home'), 'closes_dialog': True, 'confirm_label': _('Leave'), 'confirm_icon': 'ti-logout',
         'warning': _('You will lose access until someone shares it with you again.'),
     })

@@ -1,0 +1,1 @@
+{% load i18n %}{% if is_dialog and closes_dialog %}<button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>{% else %}<a href="{{ cancel_url }}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>{% endif %}

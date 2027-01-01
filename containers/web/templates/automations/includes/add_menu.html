@@ -1,0 +1,6 @@
+{% load i18n %}<div class="dropdown{% if is_dialog %} ms-auto{% endif %}">
+  <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="ti ti-plus me-2" aria-hidden="true"></i>{% translate "New automation" %}</button>
+  <div class="dropdown-menu dropdown-menu-end">
+    {% for value, label in types %}<a class="dropdown-item" href="{% url 'automation_create' board.uuid value %}">{{ label }}</a>{% endfor %}
+  </div>
+</div>

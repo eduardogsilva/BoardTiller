@@ -161,7 +161,8 @@ class ChartTests(ScrumTestCase):
 
 class PageTests(ScrumTestCase):
     def test_complete_flow(self):
-        self.client.post(reverse('board_functions', args=[self.board.uuid]), {'mode': 'scrum'})
+        self.client.post(reverse('board_manage', args=[self.board.uuid]), {
+            'name': 'Website', 'organization': self.organization.uuid, 'color': 'blue', 'mode': 'scrum'})
         backlog = reverse('backlog', args=[self.board.uuid])
         self.client.post(reverse('backlog_card_create', args=[self.board.uuid]), {'title': 'Sign in', 'type': 'story'})
         story = Card.objects.get(title='Sign in')

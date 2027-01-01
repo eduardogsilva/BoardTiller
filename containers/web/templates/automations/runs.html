@@ -2,7 +2,7 @@
 {% load i18n %}
 
 {% block content %}
-{% if not is_dialog %}<a href="{% url 'automation_list' automation.board.uuid %}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Automations" %}</a>{% endif %}
+<a href="{% url 'automation_list' automation.board.uuid %}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Automations" %}</a>
 <div class="card">
   {% if page.object_list %}
   <ul class="list-group list-group-flush">

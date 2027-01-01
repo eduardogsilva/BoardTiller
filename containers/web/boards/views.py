@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Count, Q
 from django.forms.models import model_to_dict
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse, QueryDict
@@ -173,19 +174,6 @@ def board_display(request, board_uuid):
 
 
 @login_required
-def board_functions(request, board_uuid):
-    """The optional functions of a board."""
-    board = Board.objects.get_editable_or_404(request.user, uuid=board_uuid)
-    form = FunctionsForm(request.POST or None, instance=board)
-    if form.is_valid() and run(request, scrum.set_functions, get_board(request, board.uuid), form.cleaned_data,
-                               success=_('Board saved.')):
-        return redirect_page(request, 'board_detail', board.uuid)
-    return render(request, 'boards/functions.html', {
-        'form': form, 'board': board, 'page_title': _('Functions'),
-        'back_url': reverse('board_detail', args=[board.uuid])})
-
-
-@login_required
 def board_manage(request, board_uuid=None):
     board = Board.objects.get_editable_or_404(request.user, uuid=board_uuid) if board_uuid else None
     initial = {}
@@ -195,21 +183,26 @@ def board_manage(request, board_uuid=None):
         require_permission(request.user, BOARDS_CREATE, organization)
         initial = {'organization': organization.uuid}
     form = BoardForm(request.POST or None, instance=board, initial=initial, user=request.user)
-    if form.is_valid():
+    functions_form = FunctionsForm(request.POST or None, instance=board) if board else None
+    if form.is_valid() and (functions_form is None or functions_form.is_valid()):
         actor = Actor.from_request(request)
         try:
             if board:
                 # The form already changed the object, and the service compares it with the saved values.
-                board = services.update_board(actor, get_board(request, board.uuid), form.cleaned_data)
+                with transaction.atomic():
+                    scrum.set_functions(actor, get_board(request, board.uuid), functions_form.cleaned_data)
+                    board = services.update_board(actor, get_board(request, board.uuid), form.cleaned_data)
             else:
                 board = services.create_board(actor, **form.cleaned_data)
         except ValidationError as error:
             add_validation_errors(form, error)
         else:
             messages.success(request, _('Board saved.'))
-            return redirect('board_detail', board.uuid)
+            return redirect_page(request, 'board_detail', board.uuid)
     return render(request, 'generic_form.html', {
-        'form': form, 'page_title': _('Edit board') if board_uuid else _('New board'),
+        'form': form, 'extra_form': functions_form, 'extra_title': _('Functions'),
+        'closes_dialog': True,
+        'page_title': _('Edit board') if board_uuid else _('New board'),
         'cancel_url': reverse('board_detail', args=[board_uuid]) if board_uuid else reverse('home'),
         'delete_url': reverse('board_delete', args=[board_uuid]) if board_uuid else '',
     })
@@ -221,7 +214,7 @@ def board_delete(request, board_uuid):
     if request.method == 'POST':
         services.delete_board(Actor.from_request(request), board)
         messages.success(request, _('Board deleted.'))
-        return redirect('home')
+        return redirect_page(request, 'home')
     columns = board.columns.count()
     cards = Card.objects.filter(column__board=board).count()
     people = RoleAssignment.objects.filter(board=board).count()

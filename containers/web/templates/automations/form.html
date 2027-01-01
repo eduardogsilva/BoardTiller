@@ -1,16 +1,16 @@
-{% extends "base.html" %}
+{% extends base_template %}
 {% load i18n %}
 
 {% block content %}
 <a href="{% url 'automation_list' board.uuid %}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Automations" %}</a>
-<form method="post" class="automation-form" novalidate>
+<form method="post" action="{{ request.get_full_path }}" class="automation-form" novalidate>
   {% csrf_token %}
   {{ forms.actions.management_form }}
   <section class="card mb-3">
     <div class="card-header"><h2 class="card-title">{{ type_label }}</h2></div>
     <div class="card-body">
       {% for error in forms.name.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
-      <div class="automation-fields">{% for field in forms.name %}{% include "automations/includes/field.html" %}{% endfor %}</div>
+      <div class="automation-name">{% for field in forms.name %}{% include "automations/includes/field.html" %}{% endfor %}</div>
       {% if type == 'card_button' or type == 'board_button' %}<p class="form-hint mb-0">{% if type == 'card_button' %}{% translate "The name is displayed on a button in every card of the board." %}{% else %}{% translate "The name is displayed in the automations menu of the board." %}{% endif %}</p>{% endif %}
     </div>
   </section>
