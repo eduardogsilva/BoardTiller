@@ -18,7 +18,7 @@ from core.exceptions import ConflictError
 from core.permissions import (
     BOARDS_CREATE, BOARDS_MANAGE, CARDS_MANAGE, COLUMNS_MANAGE, COMMENTS_MANAGE, LABELS_MANAGE,
 )
-from tenancy.access import require_permission, user_can
+from tenancy.access import require_actor_permission, require_permission, user_can
 from tenancy.services import get_board_users, remove_lost_assignees
 
 BOARD_FIELDS = ['name', 'description', 'color']
@@ -31,7 +31,7 @@ def lock_board(board):
 
 
 def begin(actor, permission, target):
-    require_permission(actor.user, permission, target)
+    require_actor_permission(actor, permission, target)
     lock_board(target.scope_board)
     try:
         target.refresh_from_db()
@@ -234,7 +234,7 @@ def create_card(actor, column, title, position=None, **values):
         place(card, list(active_cards(column)), position)
     changes = describe_fields(card, ['column', *CARD_FIELDS], 'after')
     record(actor, 'created', card, CARDS_MANAGE, [change for change in changes if change['after'] != 'No'],
-           added_assignees=assignees)
+           added_labels=labels, added_assignees=assignees)
     return card
 
 
@@ -252,8 +252,11 @@ def update_card(actor, card, values, version=None):
     check_card_relations(card.scope_board, values)
     relations = {name: values[name] for name in ('labels', 'assignees') if name in values}
     changes = set_fields(card, {name: value for name, value in values.items() if name not in relations})
-    added_assignees = set(relations.get('assignees', [])) - set(card.assignees.all())
+    details = {}
     for name, related in relations.items():
+        current = set(getattr(card, name).all())
+        details[f'added_{name}'] = set(related) - current
+        details[f'removed_{name}'] = current - set(related)
         if set(getattr(card, name).all()) != set(related):
             before = display_value(card, name)
             getattr(card, name).set(related)
@@ -262,7 +265,7 @@ def update_card(actor, card, values, version=None):
         card.version += 1
         card.full_clean()
         card.save()
-        record(actor, 'updated', card, CARDS_MANAGE, changes, added_assignees)
+        record(actor, 'updated', card, CARDS_MANAGE, changes, **details)
     return card
 
 
@@ -270,17 +273,18 @@ def update_card(actor, card, values, version=None):
 def move_card(actor, card, column, position=None, before=None):
     begin(actor, CARDS_MANAGE, card)
     require_active(card)
-    require_permission(actor.user, CARDS_MANAGE, column)
+    require_actor_permission(actor, CARDS_MANAGE, column)
     if column.board != card.column.board:
         raise ValidationError({'column': _('Select a column of the same board.')})
     require_active(column)
     siblings = list(active_cards(column))
     position = get_position(siblings, card, position, before)
     if column != card.column:
+        from_column = card.column
         changes = set_fields(card, {'column': column})
         card.save()
         place(card, siblings, position)
-        record(actor, 'moved', card, CARDS_MANAGE, changes)
+        record(actor, 'moved', card, CARDS_MANAGE, changes, from_column=from_column)
     else:
         previous = [sibling.uuid for sibling in siblings]
         place(card, siblings, position)
@@ -288,6 +292,19 @@ def move_card(actor, card, column, position=None, before=None):
             record(actor, 'reordered', card, CARDS_MANAGE)
     card.refresh_from_db()
     return card
+
+
+@transaction.atomic
+def sort_cards(actor, column, key):
+    """Changes the order of all cards of a column at once."""
+    begin(actor, CARDS_MANAGE, column)
+    require_active(column)
+    previous = list(active_cards(column))
+    ordered = sorted(previous, key=key)
+    if ordered != previous:
+        for index, card in enumerate(ordered):
+            Card.objects.filter(uuid=card.uuid).update(position=index)
+        record(actor, 'reordered', column, CARDS_MANAGE)
 
 
 # Archive, for columns and cards
@@ -416,8 +433,8 @@ def create_comment(actor, card, text):
     begin(actor, COMMENTS_MANAGE, card)
     require_active(card)
     comment = Comment(
-        tenant=card.tenant, card=card, author=actor.user, author_name=str(actor.user),
-        author_is_assistant=actor.user.is_assistant, text=text,
+        tenant=card.tenant, card=card, author=actor.user, author_name=actor.name,
+        author_is_assistant=actor.is_assistant, text=text,
     )
     return save_new(actor, comment, COMMENTS_MANAGE, ['text'])
 

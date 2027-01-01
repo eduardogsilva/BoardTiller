@@ -87,7 +87,7 @@ def create_attachment(actor, card, file, name=''):
     check_space(card.tenant, file.size)
     uuid = uuid4()
     attachment = Attachment(
-        uuid=uuid, tenant=card.tenant, card=card, author=actor.user, author_name=str(actor.user),
+        uuid=uuid, tenant=card.tenant, card=card, author=actor.user, author_name=actor.name,
         name=clean_name(name or file.name), size=file.size,
         path=f'{card.tenant.uuid}/{timezone.now():%Y/%m}/{uuid}',
     )

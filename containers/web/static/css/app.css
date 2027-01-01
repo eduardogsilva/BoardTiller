@@ -1799,3 +1799,48 @@ main:has(.card-view) {
         display: none;
     }
 }
+
+/* Automations */
+.automation-form {
+    max-width: 60rem;
+}
+
+.automation-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0.75rem;
+}
+
+.automation-field:has(textarea) {
+    grid-column: 1 / -1;
+}
+
+.automation-actions {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.automation-action {
+    padding: 0.75rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+}
+
+.automation-summary {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+    margin: 0.75rem 0 0;
+}
+
+.automation-summary dt {
+    font-weight: 400;
+    color: var(--tblr-secondary);
+}
+
+.automation-summary dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}

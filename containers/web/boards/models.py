@@ -365,7 +365,9 @@ class TableRow(BoardItem):
 
 class Comment(BoardItem):
     card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name='comments')
-    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='+')
+    # Empty for comments of automations.
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     # Copies that keep the comment readable after the author is deleted.
     author_name = models.CharField(max_length=150, editable=False)
     author_is_assistant = models.BooleanField(default=False, editable=False)

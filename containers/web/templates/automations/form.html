@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<a href="{% url 'automation_list' board.uuid %}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Automations" %}</a>
+<form method="post" class="automation-form" novalidate>
+  {% csrf_token %}
+  {{ forms.actions.management_form }}
+  <section class="card mb-3">
+    <div class="card-header"><h2 class="card-title">{{ type_label }}</h2></div>
+    <div class="card-body">
+      {% for error in forms.name.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+      <div class="automation-fields">{% for field in forms.name %}{% include "automations/includes/field.html" %}{% endfor %}</div>
+      {% if type == 'card_button' or type == 'board_button' %}<p class="form-hint mb-0">{% if type == 'card_button' %}{% translate "The name is displayed on a button in every card of the board." %}{% else %}{% translate "The name is displayed in the automations menu of the board." %}{% endif %}</p>{% endif %}
+    </div>
+  </section>
+  {% if forms.trigger.fields %}
+  <section class="card mb-3" data-type-scope>
+    <div class="card-header"><h2 class="card-title"><i class="ti ti-bolt me-2" aria-hidden="true"></i>{% translate "Trigger" %}</h2></div>
+    <div class="card-body">
+      <div class="automation-fields">{% for field in forms.trigger %}{% include "automations/includes/field.html" %}{% endfor %}</div>
+      {% if type != 'rule' %}<p class="form-hint mb-0">{% blocktranslate %}Time zone: {{ zone }}.{% endblocktranslate %}{% if type == 'due' %} {% translate "Completed cards are ignored." %}{% endif %}</p>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+  <section class="card mb-3">
+    <div class="card-header"><div><h2 class="card-title"><i class="ti ti-filter me-2" aria-hidden="true"></i>{% translate "Conditions" %}</h2><p class="card-subtitle mb-0">{% if uses_all_cards %}{% translate "The card actions apply to every card that meets all conditions, up to 200." %}{% else %}{% translate "The automation runs only if the card meets all conditions." %}{% endif %}</p></div></div>
+    <div class="card-body"><div class="automation-fields">{% for field in forms.conditions %}{% include "automations/includes/field.html" %}{% endfor %}</div></div>
+  </section>
+  <section class="card mb-3">
+    <div class="card-header"><h2 class="card-title"><i class="ti ti-list-check me-2" aria-hidden="true"></i>{% translate "Actions" %}</h2></div>
+    <div class="card-body">
+      {% for error in forms.actions.non_form_errors %}<div class="text-danger mb-2" role="alert">{{ error }}</div>{% endfor %}
+      <ol class="automation-actions" id="automation-actions">
+        {% for form in forms.actions %}{% include "automations/includes/action.html" %}{% endfor %}
+      </ol>
+      <template id="automation-action">{% include "automations/includes/action.html" with form=forms.actions.empty_form %}</template>
+      <button type="button" class="btn" data-action-add><i class="ti ti-plus me-2" aria-hidden="true"></i>{% translate "Add action" %}</button>
+      <p class="form-hint mt-3 mb-0">{% translate "Variables for titles and texts:" %} {% for name in variables %}<code>{{ "{" }}{{ name }}{{ "}" }}</code> {% endfor %}</p>
+    </div>
+  </section>
+  <div class="d-flex flex-wrap gap-2">
+    <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{% translate "Save" %}</button>
+    <a href="{% url 'automation_list' board.uuid %}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>
+    {% if automation %}<a href="{% url 'automation_delete' automation.uuid %}" class="btn btn-ghost-danger ms-auto"><i class="ti ti-trash me-2" aria-hidden="true"></i>{% translate "Delete" %}</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

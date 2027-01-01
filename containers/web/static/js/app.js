@@ -443,14 +443,17 @@
 
     // Displays only the fields and the summaries of the selected type of column.
     function syncColumnType() {
-        var type = document.querySelector('[data-type-select]');
-        if (!type) {
-            return;
-        }
-        type.form.querySelectorAll('[data-types]').forEach(function (element) {
+        document.querySelectorAll('[data-type-select]').forEach(syncTypeFields);
+    }
+
+    function syncTypeFields(type) {
+        (type.closest('[data-type-scope]') || type.form).querySelectorAll('[data-types]').forEach(function (element) {
             element.hidden = element.dataset.types.split(' ').indexOf(type.value) === -1;
         });
         var summary = type.form.elements.summary;
+        if (!summary) {
+            return;
+        }
         var allowed = JSON.parse(summary.dataset.summaries)[type.value] || [];
         Array.from(summary.options).forEach(function (option) {
             option.hidden = option.disabled = option.value !== '' && allowed.indexOf(option.value) === -1;
@@ -704,6 +707,42 @@
             ? section : null;
     }
 
+    // Actions of an automation. The numbers of the fields follow the order of the page.
+
+    function numberActions() {
+        var actions = document.querySelectorAll('#automation-actions > [data-action]');
+        actions.forEach(function (action, index) {
+            action.querySelectorAll('[name], [for]').forEach(function (element) {
+                ['name', 'id', 'for'].forEach(function (attribute) {
+                    if (element.hasAttribute(attribute)) {
+                        element.setAttribute(attribute, element.getAttribute(attribute).replace(
+                            /actions-(\d+|__prefix__)-/, 'actions-' + index + '-'));
+                    }
+                });
+            });
+        });
+        document.querySelector('[name="actions-TOTAL_FORMS"]').value = actions.length;
+        document.querySelector('[data-action-add]').disabled =
+            actions.length >= parseInt(document.querySelector('[name="actions-MAX_NUM_FORMS"]').value, 10);
+    }
+
+    function changeActions(target) {
+        var list = document.getElementById('automation-actions');
+        var action = target.closest('[data-action]');
+        if (target.closest('[data-action-add]')) {
+            list.append(document.getElementById('automation-action').content.cloneNode(true));
+            syncColumnType();
+            list.lastElementChild.querySelector('select').focus();
+        } else if (target.closest('[data-action-remove]')) {
+            action.remove();
+        } else if (target.closest('[data-action-move="up"]') && action.previousElementSibling) {
+            action.previousElementSibling.before(action);
+        } else if (target.closest('[data-action-move="down"]') && action.nextElementSibling) {
+            action.nextElementSibling.after(action);
+        }
+        numberActions();
+    }
+
     // Names suggested after an @ in a comment.
 
     function getMention(field) {
@@ -906,6 +945,9 @@
         }
         if (event.target.closest('[data-table-layout]')) {
             toggleTables();
+        }
+        if (event.target.closest('[data-action-add], [data-action-remove], [data-action-move]')) {
+            changeActions(event.target);
         }
         var mention = event.target.closest('[data-mention]');
         if (mention) {

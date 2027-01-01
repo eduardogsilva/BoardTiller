@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if can_manage %}
+<div class="dropdown">
+  <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="ti ti-plus me-2" aria-hidden="true"></i>{% translate "New automation" %}</button>
+  <div class="dropdown-menu dropdown-menu-end">
+    {% for value, label in types %}<a class="dropdown-item" href="{% url 'automation_create' board.uuid value %}">{{ label }}</a>{% endfor %}
+  </div>
+</div>
+{% endif %}{% endblock %}
+
+{% block content %}
+<a href="{% url 'board_detail' board.uuid %}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{{ board.name }}</a>
+{% for automation in automations %}
+<section class="card mb-2" id="automation-{{ automation.uuid }}">
+  <div class="card-body">
+    <div class="d-flex align-items-start gap-2">
+      <div class="flex-fill">
+        <h2 class="h3 mb-1 text-break">{% if can_manage %}<a href="{% url 'automation_manage' automation.uuid %}">{{ automation.name }}</a>{% else %}{{ automation.name }}{% endif %}</h2>
+        <span class="badge">{{ automation.get_type_display }}</span>
+        {% if not automation.is_enabled %}<span class="badge bg-yellow-lt">{% translate "Disabled" %}</span>{% endif %}
+      </div>
+      {% if can_manage %}
+      <div class="dropdown">
+        <button type="button" class="btn btn-icon btn-ghost-secondary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% blocktranslate with name=automation.name %}Menu of {{ name }}{% endblocktranslate %}"><i class="ti ti-dots" aria-hidden="true"></i></button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <a class="dropdown-item" href="{% url 'automation_manage' automation.uuid %}"><i class="ti ti-pencil me-2" aria-hidden="true"></i>{% translate "Edit" %}</a>
+          <form method="post" action="{% url 'automation_toggle' automation.uuid %}">{% csrf_token %}<button type="submit" class="dropdown-item"><i class="ti ti-power me-2" aria-hidden="true"></i>{% if automation.is_enabled %}{% translate "Disable" %}{% else %}{% translate "Enable" %}{% endif %}</button></form>
+          {% if automation.type == 'schedule' %}<form method="post" action="{% url 'automation_run' automation.uuid %}">{% csrf_token %}<button type="submit" class="dropdown-item"><i class="ti ti-player-play me-2" aria-hidden="true"></i>{% translate "Run now" %}</button></form>{% endif %}
+          <form method="post" action="{% url 'automation_duplicate' automation.uuid %}">{% csrf_token %}<button type="submit" class="dropdown-item"><i class="ti ti-copy me-2" aria-hidden="true"></i>{% translate "Duplicate" %}</button></form>
+          <a class="dropdown-item text-danger" href="{% url 'automation_delete' automation.uuid %}"><i class="ti ti-trash me-2" aria-hidden="true"></i>{% translate "Delete" %}</a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <dl class="automation-summary">
+      {% if automation.trigger %}<dt>{% translate "Trigger" %}</dt><dd>{{ automation.trigger_text }}</dd>{% endif %}
+      {% if automation.condition_texts %}<dt>{% translate "Conditions" %}</dt><dd>{{ automation.condition_texts|join:"; " }}</dd>{% endif %}
+      <dt>{% translate "Actions" %}</dt><dd>{% for text in automation.action_texts %}<span class="d-block">{{ text }}</span>{% endfor %}</dd>
+      <dt>{% translate "Last run" %}</dt><dd>{% if automation.last_run %}<a href="{% url 'automation_runs' automation.uuid %}" data-dialog>{{ automation.last_run.created|date:"SHORT_DATETIME_FORMAT" }}</a> {% include "automations/includes/status.html" with run=automation.last_run %}{% else %}{% translate "Never" %}{% endif %}</dd>
+      {% if automation.is_enabled and automation.next_run_at %}<dt>{% translate "Next run" %}</dt><dd>{{ automation.next_run_at|date:"SHORT_DATETIME_FORMAT" }}</dd>{% endif %}
+    </dl>
+  </div>
+</section>
+{% empty %}
+<div class="card mb-3">{% include "includes/empty.html" with title=_("No automations yet") text=_("Automations change the cards when something happens, at a set time or with a button.") %}</div>
+{% endfor %}
+{% if suggestions %}
+<h2 class="h3 mt-4">{% translate "Suggestions" %}</h2>
+<div class="list-group">
+  {% for key, suggestion in suggestions.items %}<a href="{% url 'automation_create' board.uuid suggestion.type %}?suggestion={{ key }}" class="list-group-item list-group-item-action"><i class="ti ti-bolt me-2" aria-hidden="true"></i>{{ suggestion.name }}</a>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

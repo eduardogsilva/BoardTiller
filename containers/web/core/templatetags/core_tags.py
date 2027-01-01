@@ -4,7 +4,7 @@ from django.utils.formats import date_format
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
-from activity.sentences import OBJECT_TYPES, describe_html, translate_background
+from activity.sentences import OBJECT_TYPES, describe_html, translate_author, translate_background
 from boards.table_display import display_tile
 from boards.unsplash import get_website_url
 from core.markdown import render_markdown
@@ -64,6 +64,11 @@ def unsplash_url():
 @register.filter
 def translate_text(text):
     return _(text) if text else ''
+
+
+@register.filter
+def author_name(name):
+    return translate_author(name)
 
 
 @register.filter

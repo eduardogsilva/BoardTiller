@@ -19,12 +19,12 @@
   {% if page.object_list %}
   <div class="list-group list-group-flush">
     {% for notification in page %}
-    <a href="{% url 'card_detail' notification.card.uuid %}" class="list-group-item list-group-item-action notification{% if not notification.read_at %} notification-unread{% endif %}">
-      {% if notification.entry and notification.entry.user %}{% avatar notification.entry.user %}{% else %}<span class="avatar avatar-sm rounded-circle"><i class="ti {% if notification.entry %}ti-user{% else %}ti-calendar-due{% endif %}" aria-hidden="true"></i></span>{% endif %}
+    <a href="{{ notification.get_absolute_url }}"{% if not notification.card %} hx-boost="false"{% endif %} class="list-group-item list-group-item-action notification{% if not notification.read_at %} notification-unread{% endif %}">
+      {% if notification.entry and notification.entry.user %}{% avatar notification.entry.user %}{% else %}<span class="avatar avatar-sm rounded-circle"><i class="ti {% if notification.entry or notification.kind == 'automation' %}ti-bolt{% else %}ti-calendar-due{% endif %}" aria-hidden="true"></i></span>{% endif %}
       <span class="flex-fill text-break">
         <span class="d-block">{{ notification.sentence }}</span>
         {% if notification.excerpt %}<span class="d-block text-secondary">{{ notification.excerpt }}</span>{% endif %}
-        <span class="d-block text-secondary small">{{ notification.card.column.board }} | {{ notification.updated|date:"SHORT_DATETIME_FORMAT" }}</span>
+        <span class="d-block text-secondary small">{{ notification.board }} | {{ notification.updated|date:"SHORT_DATETIME_FORMAT" }}</span>
       </span>
       {% if not notification.read_at %}<span class="notification-dot"><span class="visually-hidden">{% translate "Unread" %}</span></span>{% endif %}
     </a>

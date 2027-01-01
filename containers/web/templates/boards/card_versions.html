@@ -3,12 +3,12 @@
 
 {% block content %}
 {% if version %}
-<p class="mb-3"><strong>{{ version.user_name|translate_text }}</strong>{% if version.user_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %} <span class="text-secondary">{{ version.created|date:"SHORT_DATETIME_FORMAT" }}</span></p>
+<p class="mb-3"><strong>{{ version.user_name|author_name }}</strong>{% if version.user_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %} <span class="text-secondary">{{ version.created|date:"SHORT_DATETIME_FORMAT" }}</span></p>
 {% if others %}
 <form method="get" action="{% url 'card_version' card.uuid version.uuid %}" class="mb-3">
   <label class="form-label" for="compare">{% translate "Compare with" %}</label>
   <select name="compare" id="compare" class="form-select" data-submit-on-change>
-    {% for item in others %}<option value="{{ item.uuid }}"{% if item == other %} selected{% endif %}>{{ item.created|date:"SHORT_DATETIME_FORMAT" }} | {{ item.user_name|translate_text }}</option>{% endfor %}
+    {% for item in others %}<option value="{{ item.uuid }}"{% if item == other %} selected{% endif %}>{{ item.created|date:"SHORT_DATETIME_FORMAT" }} | {{ item.user_name|author_name }}</option>{% endfor %}
   </select>
 </form>
 <p class="d-flex flex-wrap gap-3 text-secondary small mb-2">
@@ -27,7 +27,7 @@
 <ul class="list-unstyled mb-3">
   {% for item in versions %}
   <li class="member-row">
-    <span class="flex-fill text-break"><strong>{{ item.user_name|translate_text }}</strong>{% if item.user_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}{% if forloop.first %} <span class="badge">{% translate "Current" %}</span>{% endif %}<br><span class="text-secondary">{{ item.created|date:"SHORT_DATETIME_FORMAT" }}</span></span>
+    <span class="flex-fill text-break"><strong>{{ item.user_name|author_name }}</strong>{% if item.user_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}{% if forloop.first %} <span class="badge">{% translate "Current" %}</span>{% endif %}<br><span class="text-secondary">{{ item.created|date:"SHORT_DATETIME_FORMAT" }}</span></span>
     <a href="{% url 'card_version' card.uuid item.uuid %}" class="btn">{% translate "View" %}</a>
   </li>
   {% empty %}

@@ -16,7 +16,8 @@ from django.views.decorators.http import require_POST
 
 from activity.models import ActivityEntry
 from activity.queries import add_links, get_visible_entries
-from activity.sentences import describe
+from activity.sentences import describe, translate_author
+from automations.models import Automation
 from boards import attachments, backgrounds, services, unsplash
 from boards.forms import BackgroundForm, BoardFilterForm, BoardForm, CardForm, CommentForm, LabelForm
 from boards.models import (
@@ -88,8 +89,8 @@ def get_notice(request, auto_refresh, entries):
     if not recent:
         return ''
     if len(recent) == 1:
-        return f'{recent[0].user_name} {describe(recent[0])}.'
-    names = ', '.join(sorted({entry.user_name for entry in recent}))
+        return f'{translate_author(recent[0].user_name)} {describe(recent[0])}.'
+    names = ', '.join(sorted({translate_author(entry.user_name) for entry in recent}))
     return _('%(count)d changes by %(names)s.') % {'count': len(recent), 'names': names}
 
 
@@ -119,6 +120,7 @@ def board_detail(request, board_uuid):
         'can_edit_cards': user_can(request.user, CARDS_MANAGE, board),
         'recent_activity': add_links(request.user, get_visible_entries(
             request.user, board, Q(board_uuid=board.uuid))[:RECENT_ACTIVITY_SIZE]),
+        'board_buttons': board.automations.filter(type=Automation.Type.BOARD_BUTTON, is_enabled=True),
         'is_muted': MutedBoard.objects.filter(user=request.user, board=board).exists(),
         'can_leave': RoleAssignment.objects.filter(board=board, user=request.user).exists(),
     }, notice=get_notice(request, auto_refresh, entries))
@@ -312,6 +314,7 @@ def card_detail(request, card_uuid):
         'has_versions': len(get_versions(request.user, card)) > 1,
         'table_display': display_table(
             card.table, select_sort(request, card), 'all' in request.GET) if hasattr(card, 'table') else None,
+        'card_buttons': board.automations.filter(type=Automation.Type.CARD_BUTTON, is_enabled=True),
         'attachments': card.attachments.all(), 'max_file_size': settings.ATTACHMENT_MAX_BYTES,
         'checklists': card.checklists.prefetch_related('items'), 'comments': comments, 'is_active': is_active,
         'can_edit': is_active and user_can(request.user, CARDS_MANAGE, card),

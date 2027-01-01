@@ -23,6 +23,8 @@ class ActivityEntry(TenantModel):
         'tenancy.Organization', on_delete=models.SET_NULL, null=True, related_name='+')
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='+')
     user_name = models.CharField(max_length=150)
+    # Only for changes made by an automation.
+    started_by_name = models.CharField(max_length=150, blank=True)
     user_is_assistant = models.BooleanField(default=False)
     origin = models.CharField(max_length=10, choices=Origin)
     api_key_name = models.CharField(max_length=100, blank=True)

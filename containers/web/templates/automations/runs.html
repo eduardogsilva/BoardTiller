@@ -1,0 +1,18 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block content %}
+{% if not is_dialog %}<a href="{% url 'automation_list' automation.board.uuid %}" class="page-back mb-2"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Automations" %}</a>{% endif %}
+<div class="card">
+  {% if page.object_list %}
+  <ul class="list-group list-group-flush">
+    {% for run in page %}
+    <li class="list-group-item text-break">{% include "automations/includes/status.html" %}{% if run.card_name %} {{ run.card_name }}{% endif %}
+      <div class="text-secondary small">{{ run.created|date:"SHORT_DATETIME_FORMAT" }}{% if run.started_by_name %} | {% blocktranslate with name=run.started_by_name %}Started by {{ name }}{% endblocktranslate %}{% endif %}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% include "includes/pagination.html" %}
+  {% else %}{% include "includes/empty.html" with title=_("No runs yet") %}{% endif %}
+</div>
+{% endblock %}

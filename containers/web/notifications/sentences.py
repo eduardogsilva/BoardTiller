@@ -3,12 +3,14 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
-from activity.sentences import describe
+from activity.sentences import describe, translate_author
 from notifications.models import Kind
 
 
 def describe_notification(notification):
     """One sentence in the current language, which begins with the name of the author of the change."""
+    if notification.kind == Kind.AUTOMATION:
+        return notification.message
     card = notification.card.title
     if notification.kind == Kind.DUE:
         days = (notification.due_date - timezone.localdate()).days
@@ -17,12 +19,13 @@ def describe_notification(notification):
             return _('"%(card)s" is due tomorrow.') % values
         return (_('"%(card)s" is due today.') if days == 0 else _('"%(card)s" was due on %(date)s.')) % values
     entry = notification.entry
-    values = {'name': entry.user_name, 'card': card}
+    name = translate_author(entry.user_name)
+    values = {'name': name, 'card': card}
     if notification.kind == Kind.ASSIGNED:
         return _('%(name)s assigned you to "%(card)s".') % values
     if notification.kind == Kind.MENTION:
         return _('%(name)s mentioned you on "%(card)s".') % values
-    sentence = f'{entry.user_name} {describe(entry)}.'
+    sentence = f'{name} {describe(entry)}.'
     others = notification.total - 1
     if others:
         sentence += ' ' + ngettext(

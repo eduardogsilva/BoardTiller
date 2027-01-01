@@ -21,6 +21,13 @@
       {% csrf_token %}
       <button type="submit" class="btn"><i class="ti ti-archive me-2" aria-hidden="true"></i>{% translate "Archive" %}</button>
     </form>
+    {% for automation in card_buttons %}
+    <form method="post" action="{% url 'automation_run' automation.uuid %}">
+      {% csrf_token %}
+      <input type="hidden" name="card" value="{{ card.uuid }}">
+      <button type="submit" class="btn"><i class="ti ti-bolt me-2" aria-hidden="true"></i>{{ automation.name }}</button>
+    </form>
+    {% endfor %}
   </div>
   {% endif %}
   </div>
@@ -139,7 +146,7 @@
         {% if comment.author %}{% avatar comment.author %}{% else %}<span class="avatar avatar-sm rounded-circle"><i class="ti ti-user" aria-hidden="true"></i></span>{% endif %}
         <div class="flex-fill comment-body">
           <div class="d-flex flex-wrap align-items-center gap-1">
-            <strong>{% firstof comment.author comment.author_name %}</strong>{% if comment.author_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}
+            <strong>{% if comment.author %}{{ comment.author }}{% else %}{{ comment.author_name|author_name }}{% endif %}</strong>{% if comment.author_is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}
             <span class="text-secondary small">{{ comment.created|date:"SHORT_DATETIME_FORMAT" }}{% if comment.edited_at %} ({% translate "edited" %}){% endif %}</span>
             {% if can_comment %}<span class="ms-auto">
               {% if comment.author == user %}<a href="{% url 'comment_manage' comment.uuid %}" class="btn btn-icon btn-ghost-secondary" aria-label="{% translate 'Edit comment' %}"><i class="ti ti-pencil" aria-hidden="true"></i></a>{% endif %}

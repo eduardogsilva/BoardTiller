@@ -10,4 +10,5 @@ urlpatterns = [
     path('', include('api.urls')),
     path('', include('mcp.urls')),
     path('', include('notifications.urls')),
+    path('', include('automations.urls')),
 ]

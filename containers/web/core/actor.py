@@ -21,10 +21,22 @@ def get_client_ip(request):
 class Actor:
     """Who performs an action and through which channel. Every service function receives one."""
 
+    # Empty for automations, which have their own name and permissions.
     user: object
     origin: str = ORIGIN_INTERFACE
     api_key_name: str = ''
     ip_address: str = ''
+    automation: object = None
+    # Who made the change that started the automation.
+    starter: object = None
+
+    @property
+    def name(self):
+        return f'Automation: {self.automation}' if self.automation else str(self.user)
+
+    @property
+    def is_assistant(self):
+        return bool(self.user and self.user.is_assistant)
 
     @classmethod
     def from_request(cls, request):

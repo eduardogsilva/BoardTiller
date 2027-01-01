@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'api',
     'mcp',
     'notifications',
+    'automations',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',

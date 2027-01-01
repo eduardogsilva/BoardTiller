@@ -3,7 +3,8 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_noop
 
 from activity.models import ActivityEntry
-from notifications.services import notify
+from automations.events import capture
+from notifications.services import get_mentioned, notify
 
 
 def display_value(target, name):
@@ -55,17 +56,19 @@ def set_fields(target, values):
     return changes
 
 
-def record(actor, action, target, permission, changes=(), added_assignees=()):
+def record(actor, action, target, permission, changes=(), **details):
     """Writes the activity entry of an action. Call it in the same transaction as the change.
 
-    It also marks the board as updated, so open pages notice the change, and notifies the people involved.
+    It also marks the board as updated, so open pages notice the change, notifies the people involved and starts the
+    automations. The details are related objects, such as the added labels, which the entry stores only by name.
     """
     board = target.scope_board
     parent = target.follow_path(target.activity_parent_field)
     organization = target.scope_organization
     entry = ActivityEntry(
         tenant=target.tenant, organization=organization,
-        user=actor.user, user_name=str(actor.user), user_is_assistant=actor.user.is_assistant,
+        user=actor.user, user_name=actor.name, user_is_assistant=actor.is_assistant,
+        started_by_name=str(actor.starter or '') if actor.automation else '',
         origin=actor.origin, api_key_name=actor.api_key_name, ip_address=actor.ip_address or None,
         action=action, permission=permission, object_type=target._meta.model_name, object_uuid=target.uuid,
         object_name=str(target)[:250], changes=list(changes),
@@ -79,7 +82,11 @@ def record(actor, action, target, permission, changes=(), added_assignees=()):
         entry.board_name = board.name
         type(board).objects.filter(uuid=board.uuid).update(updated=timezone.now())
     entry.save()
-    notify(entry, target, added_assignees)
+    if target._meta.model_name == 'comment':
+        details['mentioned'] = get_mentioned(entry, target)
+    notify(entry, target, details, actor.starter)
+    if board:
+        capture(actor, action, target, details, entry.changes)
     return entry
 
 

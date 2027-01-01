@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from core.models import BaseModel
@@ -13,6 +14,7 @@ class Kind(models.TextChoices):
     COMMENT = 'comment', _('Comments on my cards')
     DUE = 'due', _('Due dates of my cards')
     CHANGE = 'change', _('Other changes to my cards')
+    AUTOMATION = 'automation', _('Messages from automations')
 
 
 def get_all_kinds():
@@ -25,9 +27,8 @@ def get_important_kinds():
 
 class NotificationQuerySet(TenantQuerySet):
     def accessible_by(self, user):
-        """Only the ones of the user, and only while the user can see the card."""
-        cards = self.model._meta.get_field('card').related_model.objects.accessible_by(user)
-        return self.filter(user=user, card__in=cards)
+        """Only the ones of the user, and only while the user can see the board."""
+        return super().accessible_by(user).filter(user=user)
 
     def editable_by(self, user):
         return self.accessible_by(user)
@@ -35,9 +36,13 @@ class NotificationQuerySet(TenantQuerySet):
 
 class Notification(TenantModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications')
-    card = models.ForeignKey('boards.Card', on_delete=models.CASCADE, related_name='+')
+    board = models.ForeignKey('boards.Board', on_delete=models.CASCADE, related_name='+')
+    # Empty for messages about the board.
+    card = models.ForeignKey('boards.Card', on_delete=models.CASCADE, null=True, related_name='+')
     kind = models.CharField(max_length=10, choices=Kind)
-    # The most recent change. Empty for due dates.
+    # Only for messages from automations.
+    message = models.TextField(blank=True)
+    # The most recent change. Empty for due dates and automations.
     entry = models.ForeignKey('activity.ActivityEntry', on_delete=models.CASCADE, null=True, related_name='+')
     # Changes of the same person in the same card, in sequence, share one notification.
     total = models.PositiveIntegerField(default=1)
@@ -47,8 +52,8 @@ class Notification(TenantModel):
 
     view_permission = BOARDS_VIEW
     manage_permission = BOARDS_VIEW
-    organization_path = 'card__column__board__organization'
-    board_path = 'card__column__board'
+    organization_path = 'board__organization'
+    board_path = 'board'
 
     objects = NotificationQuerySet.as_manager()
 
@@ -60,7 +65,12 @@ class Notification(TenantModel):
             fields=['user', 'card', 'due_date'], name='unique_due_notification', condition=models.Q(kind='due'))]
 
     def __str__(self):
-        return f'{self.get_kind_display()}: {self.card}'
+        return f'{self.get_kind_display()}: {self.card or self.board}'
+
+    def get_absolute_url(self):
+        if self.card:
+            return reverse('card_detail', args=[self.card.uuid])
+        return reverse('automation_list', args=[self.board.uuid])
 
 
 class NotificationSettings(BaseModel):

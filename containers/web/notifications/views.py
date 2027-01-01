@@ -5,7 +5,6 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -28,12 +27,12 @@ def get_bell(user):
 
 @login_required
 def notification_list(request):
-    notifications = get_bell(request.user).select_related('card__column__board', 'entry__user')
-    boards = Board.objects.filter(uuid__in=notifications.order_by().values('card__column__board__uuid')).order_by('name')
+    notifications = get_bell(request.user).select_related('board', 'card', 'entry__user')
+    boards = Board.objects.filter(uuid__in=notifications.order_by().values('board__uuid')).order_by('name')
     board = request.GET.get('board', '')
     only_unread = request.GET.get('unread') == '1'
     if board:
-        notifications = notifications.filter(card__column__board__uuid=parse_uuid(board))
+        notifications = notifications.filter(board__uuid=parse_uuid(board))
     if only_unread:
         notifications = notifications.filter(read_at=None)
     page = paginate(request, notifications)
@@ -70,11 +69,11 @@ def notification_status(request):
         if after and timezone.is_aware(after):
             new = Notification.objects.accessible_by(request.user).filter(
                 kind__in=get_settings(request.user).browser, read_at=None, updated__gt=after, updated__lte=until,
-            ).select_related('card__column__board', 'entry')[:MAX_BROWSER_NOTICES]
+            ).select_related('board', 'card', 'entry')[:MAX_BROWSER_NOTICES]
             answer['notices'] = [{
-                'title': notification.card.column.board.name,
+                'title': notification.board.name,
                 'body': '\n'.join(filter(None, [describe_notification(notification), get_excerpt(notification)])),
-                'url': reverse('card_detail', args=[notification.card.uuid]), 'tag': str(notification.uuid),
+                'url': notification.get_absolute_url(), 'tag': str(notification.uuid),
             } for notification in reversed(new)]
     return JsonResponse(answer)
 

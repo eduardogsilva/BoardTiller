@@ -40,16 +40,16 @@ def send_summaries():
 
 
 def send_summary(user, pending):
-    notifications = list(pending.select_related('card__column__board', 'entry').order_by(
-        'card__column__board__name', 'card__column__board__uuid', '-updated'))
+    notifications = list(pending.select_related('board', 'card', 'entry').order_by(
+        'board__name', 'board__uuid', '-updated'))
     with use_language_of(user), timezone.override(ZoneInfo(user.timezone or settings.TIME_ZONE)):
         sections = [{
             'title': board.name,
             'items_list': [{
                 'text': describe_notification(item), 'detail': get_excerpt(item),
-                'url': settings.SITE_URL + reverse('card_detail', args=[item.card.uuid]),
+                'url': settings.SITE_URL + item.get_absolute_url(),
             } for item in items],
-        } for board, items in groupby(notifications[:MAX_ITEMS], key=lambda item: item.card.column.board)]
+        } for board, items in groupby(notifications[:MAX_ITEMS], key=lambda item: item.board)]
         total = len(notifications)
         message = build_message(
             user, user.email,

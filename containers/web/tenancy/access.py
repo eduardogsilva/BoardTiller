@@ -6,7 +6,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 
 from core.models import BaseModel
-from core.permissions import ASSISTANT_DENIED_PERMISSIONS, roles_granting
+from core.permissions import ASSISTANT_DENIED_PERMISSIONS, AUTOMATION_PERMISSIONS, roles_granting
 
 
 class TenantQuerySet(models.QuerySet):
@@ -58,6 +58,14 @@ def require_permission(user, permission, target):
     if not user_can(user, target.view_permission, target):
         raise Http404
     raise PermissionDenied
+
+
+def require_actor_permission(actor, permission, target):
+    """The same check for the author of a change, which may be an automation."""
+    if actor.automation is None:
+        require_permission(actor.user, permission, target)
+    elif target.scope_board != actor.automation.board or permission not in AUTOMATION_PERMISSIONS:
+        raise PermissionDenied
 
 
 class TenantModel(BaseModel):

@@ -46,9 +46,9 @@ def get_followers(card):
     return set(card.assignees.all()) | creator
 
 
-def is_reachable(user, card):
-    return (not user.is_assistant and user.is_active and user_can(user, BOARDS_VIEW, card)
-            and not MutedBoard.objects.filter(user=user, board=card.scope_board).exists())
+def is_reachable(user, board):
+    return (not user.is_assistant and user.is_active and user_can(user, BOARDS_VIEW, board)
+            and not MutedBoard.objects.filter(user=user, board=board).exists())
 
 
 def add_notification(user, card, kind, entry):
@@ -61,10 +61,20 @@ def add_notification(user, card, kind, entry):
         recent.total = F('total') + 1
         recent.save()
     else:
-        Notification.objects.create(tenant=card.tenant, user=user, card=card, kind=kind, entry=entry)
+        Notification.objects.create(
+            tenant=card.tenant, user=user, board=card.scope_board, card=card, kind=kind, entry=entry)
 
 
-def notify(entry, target, added_assignees=()):
+def get_mentioned(entry, comment):
+    """Who is mentioned in a new comment, or who was added to an edited one."""
+    mentioned = find_mentions(comment.text, get_board_people(comment.card))
+    if entry.action == 'created':
+        return mentioned
+    previous = next((change.get('before', '') for change in entry.changes if change['field'] == 'text'), '')
+    return mentioned - find_mentions(previous, mentioned)
+
+
+def notify(entry, target, details, starter=None):
     """Called for every activity entry, in the same transaction."""
     if target._meta.model_name == 'card':
         card = target
@@ -76,19 +86,22 @@ def notify(entry, target, added_assignees=()):
         return
     kinds = dict.fromkeys(get_followers(card), Kind.CHANGE)
     if target._meta.model_name == 'comment':
-        mentioned = find_mentions(target.text, get_board_people(card))
-        if entry.action == 'created':
-            kinds = dict.fromkeys(kinds, Kind.COMMENT)
-        else:
-            previous = next((change.get('before', '') for change in entry.changes if change['field'] == 'text'), '')
-            mentioned -= find_mentions(previous, mentioned)
-            kinds = {}
-        kinds.update(dict.fromkeys(mentioned, Kind.MENTION))
-    kinds.update(dict.fromkeys(added_assignees, Kind.ASSIGNED))
-    kinds.pop(entry.user, None)
+        kinds = dict.fromkeys(kinds, Kind.COMMENT) if entry.action == 'created' else {}
+        kinds.update(dict.fromkeys(details['mentioned'], Kind.MENTION))
+    kinds.update(dict.fromkeys(details.get('added_assignees', ()), Kind.ASSIGNED))
+    # Nobody is notified of what they did, nor of the automations they started.
+    for author in (entry.user, starter):
+        kinds.pop(author, None)
     for user, kind in kinds.items():
-        if is_reachable(user, card):
+        if is_reachable(user, card.scope_board):
             add_notification(user, card, kind, entry)
+
+
+def notify_automation(users, board, card, message):
+    for user in users:
+        if is_reachable(user, board):
+            Notification.objects.create(
+                tenant=board.tenant, user=user, board=board, card=card, kind=Kind.AUTOMATION, message=message)
 
 
 def get_board_people(card):
@@ -135,7 +148,8 @@ def notify_due_cards():
         for user in get_followers(card):
             local = now.astimezone(zoneinfo.ZoneInfo(user.timezone)) if user.timezone else timezone.localtime(now)
             days = (card.due_date - local.date()).days
-            if days not in (0, 1) or local.hour < DUE_NOTICE_HOUR or not is_reachable(user, card):
+            if days not in (0, 1) or local.hour < DUE_NOTICE_HOUR or not is_reachable(user, card.scope_board):
                 continue
             Notification.objects.get_or_create(
-                user=user, card=card, kind=Kind.DUE, due_date=card.due_date, defaults={'tenant': card.tenant})
+                user=user, card=card, kind=Kind.DUE, due_date=card.due_date, defaults={
+                    'tenant': card.tenant, 'board': card.scope_board})

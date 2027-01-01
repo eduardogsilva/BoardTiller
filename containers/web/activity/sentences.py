@@ -31,6 +31,7 @@ NAMED_OBJECTS = {
     'apikey': gettext_lazy('the API key'),
     'connection': gettext_lazy('the application'),
     'board': gettext_lazy('the board'),
+    'automation': gettext_lazy('the automation'),
     'column': gettext_lazy('the column'),
     'card': gettext_lazy('the card'),
     'label': gettext_lazy('the label'),
@@ -39,6 +40,7 @@ NAMED_OBJECTS = {
 # Their sentences mention the card that contains them.
 CARD_PARTS = {'comment', 'attachment', 'checklistitem', 'table', 'tablecolumn', 'tablerow'}
 PHOTO_PREFIX = 'Photo by '
+AUTOMATION_PREFIX = 'Automation: '
 ACTIONS = {
     'created': gettext_lazy('Created'),
     'updated': gettext_lazy('Updated'),
@@ -64,6 +66,13 @@ ACTIONS = {
     'password_reset': gettext_lazy('Password reset'),
     'email_verified': gettext_lazy('Verified email address'),
 }
+
+
+def translate_author(name):
+    """People have their own names. The system and the automations are stored in English."""
+    if name.startswith(AUTOMATION_PREFIX):
+        return _('Automation: %(name)s') % {'name': name.removeprefix(AUTOMATION_PREFIX)}
+    return _(name) if name == 'Unknown user' else name
 
 
 def get_change(entry, field, key):
