@@ -21,8 +21,11 @@
     {% if data.search %}<span class="text-secondary text-nowrap" role="status">{% blocktranslate with found=data.found total=data.total %}{{ found }} of {{ total }}{% endblocktranslate %}</span>{% endif %}
   </form>
   {% endif %}
+  {% if data.revealed_columns %}
+  <p class="text-secondary text-break mb-2">{% blocktranslate with names=data.revealed_columns|join:", " count total=data.revealed_columns|length %}Hidden column displayed for this search result: {{ names }}{% plural %}Hidden columns displayed for this search result: {{ names }}{% endblocktranslate %}</p>
+  {% endif %}
   {% if data.removed_search %}
-  <p class="d-flex flex-wrap align-items-center gap-2 mb-2"><span class="text-secondary text-break">{% blocktranslate with filter=data.removed_search %}Filter "{{ filter }}" removed to display the search result.{% endblocktranslate %}</span> <a href="{% url 'card_detail' card.uuid %}?find={{ data.removed_search|urlencode:'' }}" class="btn btn-sm">{% translate "Restore filter" %}</a></p>
+  <p class="d-flex flex-wrap align-items-center gap-2 mb-2"><span class="text-secondary text-break">{% blocktranslate with filter=data.removed_search %}Filter "{{ filter }}" temporarily removed.{% endblocktranslate %}</span> <a href="{% url 'card_detail' card.uuid %}?find={{ data.removed_search|urlencode:'' }}" class="btn btn-sm">{% translate "Restore filter" %}</a></p>
   {% endif %}
   {% if data.rows %}
   {% if data.total > 1 %}
@@ -44,7 +47,7 @@
       </thead>
       <tbody>
         {% for item in data.rows %}
-        <tr id="row-{{ item.row.uuid }}"{% if can_edit %} data-row{% endif %}>
+        <tr id="row-{{ item.row.uuid }}"{% if item.row.uuid|stringformat:"s" == selected_row %} class="is-selected" data-selected-row{% endif %}{% if can_edit %} data-row{% endif %}>
           <th scope="row" class="cell-{{ data.title_column.type }}">{% if can_edit %}<a href="{% url 'table_row_manage' table.uuid item.row.uuid %}">{{ item.title|default:_("Untitled row") }}</a>{% else %}{{ item.title|default:_("Untitled row") }}{% endif %}</th>
           {% for cell in item.cells %}<td class="cell-{{ cell.column.type }}" data-label="{{ cell.column.name }}">{% if cell.text %}{% if cell.column.type == 'checkbox' %}<i class="ti ti-square-check-filled text-primary" aria-hidden="true"></i><span class="visually-hidden">{{ cell.text }}</span>{% elif cell.column.type == 'link' %}<a href="{{ cell.value }}" target="_blank" rel="noopener noreferrer nofollow">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}{% endif %}</td>
           {% endfor %}

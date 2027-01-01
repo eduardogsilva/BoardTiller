@@ -5,9 +5,10 @@ from django.utils import translation
 from activity.models import ActivityEntry
 from activity.sentences import describe
 from boards import services, tables
+from boards.cell_matching import parse_local_number
 from boards.forms import TableRowForm
 from boards.models import TableColumn, TableRow
-from boards.table_display import parse_local_number, sort_rows
+from boards.table_display import sort_rows
 from core.actor import Actor
 from core.exceptions import ConflictError
 from core.testing import BoardTestCase

@@ -302,11 +302,34 @@
     }
 
     // What the person is typing is kept when the response to another action replaces the page or the dialog.
-    // Fields with data-draft are also kept while the dialog is closed, until they are sent.
+    // Fields with data-draft are also kept while the dialog is closed and when the page changes, until they are sent.
+    // They stay only in this tab, and signing out removes them.
 
     var TYPED = 'input[type="text"], input[type="number"], input[type="date"], input[type="url"], [data-live-filter], textarea';
-    var drafts = {};
+    var DRAFTS_KEY = 'drafts';
+    var drafts = readDrafts();
     var typed = [];
+
+    function readDrafts() {
+        try {
+            return JSON.parse(sessionStorage.getItem(DRAFTS_KEY)) || {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function saveDraft(field, value) {
+        if (value) {
+            drafts[getFieldKey(field)] = value;
+        } else {
+            delete drafts[getFieldKey(field)];
+        }
+        try {
+            sessionStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts));
+        } catch (error) {
+            // Without storage, the drafts last until the page changes.
+        }
+    }
 
     function getFieldKey(field) {
         return field.form && field.name ? field.form.getAttribute('action') + ' ' + field.name : '';
@@ -335,7 +358,7 @@
         });
         event.detail.target.querySelectorAll('[data-draft]').forEach(function (field) {
             if (wasSent(field, event)) {
-                delete drafts[getFieldKey(field)];
+                saveDraft(field, '');
             }
         });
     }
@@ -395,6 +418,11 @@
     }
 
     function restoreDrafts() {
+        if (!document.querySelector('[data-sign-out]')) {
+            drafts = {};
+            sessionStorage.removeItem(DRAFTS_KEY);
+            return;
+        }
         document.querySelectorAll('[data-draft]').forEach(function (field) {
             if (!field.value && drafts[getFieldKey(field)]) {
                 field.value = drafts[getFieldKey(field)];
@@ -1390,7 +1418,8 @@
             CSS.highlights.set('search-match', new Highlight(...ranges));
         }
         var card = document.querySelector('[data-scroll-to-match]');
-        var key = card && card.dataset.cardTitle + ' ' + card.dataset.match;
+        var row = card && card.querySelector('[data-selected-row]');
+        var key = card && card.dataset.cardTitle + ' ' + card.dataset.match + (row ? row.id : '');
         // The dialog opens after its content is ready. Until then there is nothing to scroll.
         if (card && !card.getClientRects().length) {
             return;
@@ -1400,7 +1429,10 @@
             var inTitle = ranges.some(function (range) {
                 return title.contains(range.startContainer);
             });
-            var first = ranges.find(function (range) {
+            if (row) {
+                row.scrollIntoView({block: 'center'});
+            }
+            var first = !row && ranges.find(function (range) {
                 return card.contains(range.startContainer);
             });
             if (first && !inTitle) {
@@ -1411,6 +1443,7 @@
     }
 
     function setupContent() {
+        restoreDrafts();
         highlightMatches();
         setupToasts();
         setupSorting();
@@ -1559,7 +1592,7 @@
             }
         }
         if (event.target.matches('[data-draft]')) {
-            drafts[getFieldKey(event.target)] = event.target.value;
+            saveDraft(event.target, event.target.value);
         }
     });
 

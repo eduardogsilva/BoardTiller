@@ -10,8 +10,9 @@ from django.db.models import Count, Q
 from django.forms.models import model_to_dict
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse, QueryDict
 from django.shortcuts import redirect, render
-from django.urls import reverse
+from django.urls import Resolver404, resolve, reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.cache import cache_control
@@ -64,10 +65,10 @@ CARD_FIELDS = {
 }
 
 
-def run(request, service, *args, success='', undo='', **kwargs):
+def run(request, service, *args, success='', action='', **kwargs):
     """Runs a change sent by a button or a short form, and shows validation errors as a message.
 
-    The message has an Undo button when undo has the address that reverts the change.
+    The action of the message is the address of its Undo button, or a link in the format "label|address".
     """
     try:
         service(Actor.from_request(request), *args, **kwargs)
@@ -75,7 +76,7 @@ def run(request, service, *args, success='', undo='', **kwargs):
         messages.error(request, ' '.join(error.messages))
         return False
     if success:
-        messages.success(request, success, extra_tags=undo)
+        messages.success(request, success, extra_tags=action)
     return True
 
 
@@ -92,6 +93,19 @@ def redirect_to_board(request, board):
         if selected != today:
             query['date'] = selected
     return redirect(f'{url}?{query.urlencode()}' if query else url)
+
+
+def get_origin(request, board):
+    """The page that sent the change, such as the backlog or a search, or the board when it was the page of a card."""
+    origin = urlsplit(request.headers.get('HX-Current-URL') or request.headers.get('Referer', ''))
+    address = f'{origin.path}?{origin.query}' if origin.query else origin.path
+    try:
+        is_page = not resolve(origin.path).url_name.startswith('card_')
+    except Resolver404:
+        is_page = False
+    if is_page and origin.netloc == request.get_host() and url_has_allowed_host_and_scheme(address, allowed_hosts=None):
+        return address
+    return reverse('board_detail', args=[board.uuid])
 
 
 def get_board(request, board_uuid):
@@ -460,10 +474,10 @@ def card_detail(request, card_uuid):
         'page_title': card.title, 'card': with_counts(Card.objects.filter(uuid=card.uuid)).get(), 'board': board,
         'has_versions': len(get_versions(request.user, card)) > 1,
         'table_templates': copying.TABLE_TEMPLATES,
-        'match': match,
+        'match': match, 'selected_row': request.GET.get('row', ''),
         'table_display': display_table(
-            card.table, select_option(request, card, 'sort'), bool(match) or 'all' in request.GET,
-            *select_filter(request, card)) if hasattr(card, 'table') else None,
+            card.table, select_option(request, card, 'sort'), bool(match) or bool({'all', 'row'} & request.GET.keys()),
+            *select_filter(request, card), match) if hasattr(card, 'table') else None,
         'card_buttons': board.automations.filter(type=Automation.Type.CARD_BUTTON, is_enabled=True),
         'attachments': card.attachments.all(), 'max_file_size': settings.ATTACHMENT_MAX_BYTES,
         'checklists': card.checklists.prefetch_related('items'), 'comments': comments, 'is_active': is_active,
@@ -628,7 +642,7 @@ def card_move(request, card_uuid):
         elif placement:
             success = _('Card moved.')
         moved = run(
-            request, services.move_card, card, column, position=position, before=before, success=success, undo=undo)
+            request, services.move_card, card, column, position=position, before=before, success=success, action=undo)
         if not placement:
             return redirect_to_board(request, board)
         return redirect('card_detail', card.uuid) if moved else redirect('card_move', card.uuid)
@@ -660,7 +674,7 @@ def card_reschedule(request, card_uuid):
         former = urlencode({
             'undo': 1, **{name: getattr(card, name) or '' for name in ('start_date', 'due_date')}})
         run(request, services.reschedule_card, card, request.POST.get('part', ''), days,
-            success=_('Dates changed.'), undo=f'{reverse("card_reschedule", args=[card.uuid])}?{former}')
+            success=_('Dates changed.'), action=f'{reverse("card_reschedule", args=[card.uuid])}?{former}')
     return redirect_to_board(request, board)
 
 
@@ -747,11 +761,11 @@ def item_archive(request, object_type, object_uuid):
     target = get_archivable(request, object_type, object_uuid)
     success = _('Card archived.') if object_type == 'card' else _('Column archived.')
     siblings = services.active_cards(target.column) if object_type == 'card' else services.active_columns(target.board)
-    undo = urlencode({'board': 1, 'before': get_next(target, siblings) or ''})
+    undo = urlencode({'undo': 1, 'before': get_next(target, siblings) or ''})
     run(request, services.archive, target, success=success,
-        undo=f'{reverse("item_restore", args=[object_type, object_uuid])}?{undo}')
+        action=f'{reverse("item_restore", args=[object_type, object_uuid])}?{undo}')
     if object_type == 'card':
-        return redirect_page(request, 'board_detail', target.scope_board.uuid)
+        return redirect_page(request, get_origin(request, target.scope_board))
     return redirect_to_board(request, target.scope_board)
 
 
@@ -760,10 +774,12 @@ def item_archive(request, object_type, object_uuid):
 def item_restore(request, object_type, object_uuid):
     target = get_archivable(request, object_type, object_uuid)
     before = parse_uuid(request.GET['before']) if request.GET.get('before') else None
-    run(request, services.restore, target, before=before, success=_('Card restored.') if object_type == 'card' else _(
-        'Column restored.'))
-    # From the Undo button, the page is the board.
-    return redirect('board_detail' if 'board' in request.GET else 'board_archive', target.scope_board.uuid)
+    is_card = object_type == 'card'
+    run(request, services.restore, target, before=before, success=_('Card restored.') if is_card else _(
+        'Column restored.'), action=f'{_("Open card")}|{reverse("card_detail", args=[object_uuid])}' if is_card else '')
+    if 'undo' in request.GET:
+        return redirect(get_origin(request, target.scope_board))
+    return redirect('board_archive', target.scope_board.uuid)
 
 
 @login_required

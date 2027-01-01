@@ -13,6 +13,7 @@ from boards import tables
 from boards.copying import get_copy_name, get_table_columns
 from boards.forms import TableColumnForm, TableForm, TableImportForm, TableRowForm
 from boards.models import Table, TableColumn, TableRow
+from boards.table_display import is_hidden_by_filter
 from boards.table_files import export_rows, import_rows, read_file
 from boards.views import get_card, run
 from core.actor import Actor
@@ -168,9 +169,9 @@ def table_row_manage(request, table_uuid, row_uuid=None):
         actor = Actor.from_request(request)
         try:
             if row:
-                tables.update_row(actor, row, form.get_values(), form.cleaned_data['version'])
+                saved = tables.update_row(actor, row, form.get_values(), form.cleaned_data['version'])
             else:
-                tables.create_rows(actor, table, [form.get_values()])
+                saved = tables.create_rows(actor, table, [form.get_values()])[0]
         except ConflictError as error:
             conflict = error
             # Saving again after the warning replaces the newer version.
@@ -179,7 +180,12 @@ def table_row_manage(request, table_uuid, row_uuid=None):
         except ValidationError as error:
             form.add_service_errors(error)
         else:
-            messages.success(request, _('Row saved.'))
+            if is_hidden_by_filter(request, table, saved):
+                messages.success(
+                    request, _('Row saved. The current filter hides it.'),
+                    extra_tags=f'{_("View row")}|{reverse("card_detail", args=[table.card.uuid])}?row={saved.uuid}')
+            else:
+                messages.success(request, _('Row saved.'))
             if 'add_another' in request.POST:
                 return redirect('table_row_create', table.uuid)
             return redirect('card_detail', table.card.uuid)

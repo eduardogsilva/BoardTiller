@@ -17,6 +17,13 @@ TRANSLATED_FIELDS = {
     'completed', 'color', 'role', 'type', 'summary', 'show_row_summary', 'in_row_summary'}
 
 
+@register.simple_tag
+def toast_action(message):
+    """The button of a message. Its extra tags have the address of an undo, or the label and the address of a link."""
+    label, _separator, url = message.extra_tags.rpartition('|')
+    return {'label': label, 'url': url} if url else None
+
+
 @register.filter
 def markdown(text):
     return render_markdown(text)

@@ -7,9 +7,10 @@ from django.utils import timezone
 from django.utils.html import strip_tags
 from django.utils.translation import gettext as _
 
+from boards.cell_matching import simplify
 from boards.models import Board, BoardPreference, Card
 from boards.queries import search_cards, with_counts
-from boards.table_display import format_value, simplify
+from boards.table_display import format_value, get_displayed_words
 from core.markdown import render_markdown
 
 RESULTS_SIZE = 50
@@ -35,19 +36,19 @@ def get_row_text(columns, row):
         for column, value in values)
 
 
-def get_texts(card):
-    """The texts of a card, besides its title, with the name of the place where each one is."""
-    yield _('Description'), html.unescape(strip_tags(render_markdown(card.description)))
+def get_texts(card, words):
+    """The texts of a card, besides its title: the place of each one, and numbers and dates found in other formats."""
+    yield _('Description'), html.unescape(strip_tags(render_markdown(card.description))), []
     for checklist in card.checklists.all():
         for item in checklist.items.all():
-            yield checklist.title, item.text
+            yield checklist.title, item.text, []
     for comment in card.comments.all():
         yield _('Comment by %(name)s') % {'name': comment.author_name}, html.unescape(
-            strip_tags(render_markdown(comment.text)))
+            strip_tags(render_markdown(comment.text))), []
     if hasattr(card, 'table'):
         columns = list(card.table.columns.all())
         for row in card.table.rows.all():
-            yield _('Table'), get_row_text(columns, row)
+            yield _('Table'), get_row_text(columns, row), get_displayed_words(words, columns, row)
 
 
 def cut(text, words):
@@ -69,11 +70,14 @@ def add_excerpts(cards, text):
     prefetch_related_objects(
         incomplete, 'checklists__items', 'comments', 'table__columns', 'table__rows')
     for card in incomplete:
-        def count_words(item):
-            return sum(word in simplify(item[1]) for word in missing[card.uuid])
-        best = max(get_texts(card), key=count_words)
-        if count_words(best):
-            card.excerpt_place, card.excerpt = best[0], cut(best[1], missing[card.uuid])
+        found = []
+        for place, content, displayed in get_texts(card, missing[card.uuid]):
+            simplified = simplify(content)
+            matches = [word for word in missing[card.uuid] if word in simplified] + displayed
+            if len(matches) > len(found):
+                found = matches
+                card.excerpt_place, card.excerpt = place, cut(content, [simplify(word) for word in matches])
+                card.excerpt_match = ' '.join(matches)
     return cards
 
 

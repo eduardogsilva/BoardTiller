@@ -1,13 +1,13 @@
 """Prepares the table of a card for the interface, in the language and formats of the reader."""
 
-import re
 import unicodedata
 from datetime import date
 from decimal import Decimal
 
-from django.utils.formats import date_format, get_format, number_format
+from django.utils.formats import date_format, number_format
 from django.utils.translation import gettext as _
 
+from boards.cell_matching import is_in_cell, simplify
 from boards.models import TableColumn
 from boards.tables import get_columns, get_summarized_columns, summarize_cells, summarize_column
 
@@ -24,20 +24,6 @@ def format_number(value, decimal_places, symbol=''):
         return text
     is_currency = any(unicodedata.category(character) == 'Sc' for character in symbol)
     return f'{symbol} {text}' if is_currency else f'{text} {symbol}'
-
-
-def parse_local_number(text):
-    """A number typed in the format of the reader, as text with a decimal point."""
-    text = re.sub(r'\s', '', text)
-    thousands = re.escape(get_format('THOUSAND_SEPARATOR'))
-    separators = [character for character in text if character in '.,']
-    if len(set(separators)) == 2:
-        # The last one separates the decimal places.
-        grouping = ',' if separators[-1] == '.' else '.'
-        text = text.replace(grouping, '')
-    elif re.fullmatch(rf'[+-]?\d{{1,3}}({thousands}\d{{3}})+', text):
-        return re.sub(thousands, '', text)
-    return text.replace(',', '.')
 
 
 def format_value(column, value):
@@ -127,35 +113,61 @@ def select_option(request, card, name):
 def select_filter(request, card):
     """The filter of the rows, and the one that was removed because the card was opened from a search.
 
-    The row found by the search could be hidden by the filter that the person used before.
+    The row found by the search, or the one just saved, could be hidden by the filter that the person used before.
     """
     if 'find' in request.GET:
         save_option(request, card, 'removed', '')
-    elif request.GET.get('match') and get_option(request, card, 'find'):
+    elif (request.GET.get('match') or 'row' in request.GET) and get_option(request, card, 'find'):
         save_option(request, card, 'removed', get_option(request, card, 'find'))
         save_option(request, card, 'find', '')
     return select_option(request, card, 'find'), get_option(request, card, 'removed')
 
 
-def simplify(text):
-    """Without accents and capital letters, to compare."""
-    return ''.join(
-        character for character in unicodedata.normalize('NFKD', text) if not unicodedata.combining(character)).casefold()
+def is_word_in(word, column, row):
+    value = row.values.get(column.key)
+    return is_in_cell(word, value, format_value(column, value))
+
+
+def get_displayed_words(words, columns, row):
+    """Numbers and dates of a row that were searched in another format, as they are displayed."""
+    found = []
+    for column in columns:
+        value = row.values.get(column.key)
+        if value is None or column.type not in (TableColumn.NUMBER, TableColumn.DATE):
+            continue
+        text = format_value(column, value)
+        if any(word not in simplify(text) and is_in_cell(word, value, text) for word in words):
+            found.append(format_number(value, column.decimal_places) if column.type == TableColumn.NUMBER else text)
+    return found
 
 
 def filter_rows(rows, columns, search):
     """The rows with all the words, in any of their cells, as they are displayed."""
     words = simplify(search).split()
     return [row for row in rows if all(
-        word in simplify(' '.join(format_value(column, row.values.get(column.key)) for column in columns))
-        for word in words)]
+        any(is_word_in(word, column, row) for column in columns) for word in words)]
 
 
-def display_table(table, sort='', show_all=False, search='', removed_search=''):
+def get_visible_columns(table):
+    title, *others = get_columns(table)
+    return [title, *(column for column in others if not column.is_hidden)]
+
+
+def is_hidden_by_filter(request, table, row):
+    search = get_option(request, table.card, 'find')
+    return bool(search.strip()) and not filter_rows([row], get_visible_columns(table), search)
+
+
+def display_table(table, sort='', show_all=False, search='', removed_search='', match=''):
     every_column = get_columns(table)
-    columns = [every_column[0], *(column for column in every_column[1:] if not column.is_hidden)]
-    included = get_summarized_columns(table, every_column)
     rows = sort_rows(list(table.rows.all()), every_column, sort)
+    words = simplify(match).split()
+    # A hidden column that has what the person searched is displayed while the card is open.
+    revealed = [column for column in every_column[1:] if column.is_hidden and any(
+        is_word_in(word, column, row) for word in words for row in rows)]
+    columns = [every_column[0], *(
+        column for column in every_column[1:] if not column.is_hidden or column in revealed)]
+    included = get_summarized_columns(table, every_column)
     total = len(rows)
     summaries = table.totals.get('columns', {})
     grand_total = table.totals.get('grand_total', {})
@@ -190,7 +202,9 @@ def display_table(table, sort='', show_all=False, search='', removed_search=''):
         'total': total, 'found': len(rows), 'hidden': len(rows) - len(shown), 'search': search.strip(),
         'removed_search': removed_search,
         'can_filter': total > FILTER_FROM_ROWS or bool(search.strip()),
-        'hidden_columns': len(every_column) - len(columns),
+        'hidden_columns': sum(column.is_hidden for column in every_column[1:]),
+        'revealed_columns': [column.name for column in revealed],
+        'match_words': [text for row in rows for text in get_displayed_words(words, columns, row)],
     }
 
 

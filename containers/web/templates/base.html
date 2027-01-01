@@ -52,7 +52,7 @@
             {% include "includes/language_options.html" %}
           </div>
           <div class="dropdown-divider"></div>
-          <form method="post" action="{% url 'logout' %}" hx-boost="false">
+          <form method="post" action="{% url 'logout' %}" hx-boost="false" data-sign-out>
             {% csrf_token %}
             <button type="submit" class="dropdown-item"><i class="ti ti-logout me-2" aria-hidden="true"></i>{% translate "Sign out" %}</button>
           </form>

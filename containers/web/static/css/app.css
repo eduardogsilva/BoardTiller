@@ -1593,6 +1593,10 @@ main:has(.card-view) {
     border-bottom: 0;
 }
 
+.data-table tr.is-selected > * {
+    background: color-mix(in srgb, var(--tblr-primary) 14%, var(--tblr-bg-surface)) !important;
+}
+
 .data-table tr > :first-child {
     position: sticky;
     z-index: 1;

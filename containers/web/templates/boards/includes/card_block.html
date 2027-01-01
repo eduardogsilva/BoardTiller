@@ -1,5 +1,5 @@
 {% load i18n core_tags %}
-<div class="card-view" data-card-title="{{ card.title }}"{% if match %} data-match="{{ match }}" data-scroll-to-match{% endif %}>
+<div class="card-view" data-card-title="{{ card.title }}"{% if match %} data-match="{{ match }}{% for word in table_display.match_words %} {{ word }}{% endfor %}"{% endif %}{% if match or selected_row %} data-scroll-to-match{% endif %}>
   <div class="card-view-head">
   {% if not is_active %}
     <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="status">

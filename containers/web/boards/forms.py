@@ -9,12 +9,12 @@ from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 
 from boards.backgrounds import MAX_SEED
+from boards.cell_matching import parse_local_number
 from boards.copying import BOARD_TEMPLATES
 from boards.models import (
     Board, BoardBackground, BoardPreference, Card, Column, Comment, Epic, Label, Sprint, Table, TableColumn,
 )
 from boards.services import suggest_color
-from boards.table_display import parse_local_number
 from boards.table_files import MAX_FILE_SIZE
 from core.colors import COLOR_CHOICES, DEFAULT_COLOR
 from core.forms import ColorInput, DateInput, HelperMixin
@@ -296,7 +296,7 @@ class TableColumnForm(HelperMixin, forms.ModelForm):
         help_texts = {
             'symbol': _('Currency or unit, such as $ or kg.'),
             'summary': _('Displayed at the end of the table.'),
-            'is_hidden': _('The values are kept and still count in the row summary.'),
+            'is_hidden': _('The values are kept, count in the row summary and can be found by a search.'),
         }
 
     def __init__(self, *args, can_hide=True, **kwargs):

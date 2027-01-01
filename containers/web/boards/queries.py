@@ -4,8 +4,9 @@ from django.db.models import Count, Exists, F, Func, OuterRef, Prefetch, Q, Subq
 from django.db.models.functions import Cast, Coalesce
 from django.utils import timezone
 
+from boards.cell_matching import get_stored_pattern
 from boards.forms import DueFilter
-from boards.models import Attachment, Card, ChecklistItem, Column, Comment, Sprint, TableRow
+from boards.models import Attachment, Card, ChecklistItem, Column, Comment, Sprint, TableColumn, TableRow
 
 MAX_SEARCH = 200
 MAX_SEARCH_WORDS = 10
@@ -37,6 +38,11 @@ def search_cards(cards, search):
         found = Q(title__unaccent__icontains=word) | Q(description__unaccent__icontains=word)
         for queryset, field in related:
             found |= Q(Exists(queryset.filter(**{f'{field}__unaccent__icontains': word})))
+        # Numbers and dates of tables are stored in a single format, and searched as the person reads them.
+        pattern = get_stored_pattern(word)
+        if pattern:
+            found |= Q(Exists(related[-1][0].filter(cells__regex=pattern)))
+        found |= Q(Exists(TableColumn.objects.filter(table__card=OuterRef('pk'), symbol__iexact=word)))
         cards = cards.filter(found)
     return cards
 

@@ -13,8 +13,8 @@ from django.utils.formats import date_format, get_format, number_format
 from django.utils.translation import gettext as _
 
 from boards import tables
+from boards.cell_matching import parse_local_number
 from boards.models import TableColumn
-from boards.table_display import parse_local_number
 
 MAX_FILE_SIZE = 2 * 1024 * 1024
 MAX_ERRORS = 10
