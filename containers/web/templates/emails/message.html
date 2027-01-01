@@ -26,6 +26,13 @@
               <p style="margin: 24px 0; padding: 16px; background: #f1f5f4; border-radius: 8px; font-size: 32px; font-weight: 700; letter-spacing: 8px; text-align: center; color: #1c2533;">{{ code }}</p>
               {% endif %}
               {% endfor %}
+              {% for section in sections %}
+              <h2 style="margin: 24px 0 8px; font-size: 16px;">{{ section.title }}</h2>
+              {% for item in section.items_list %}
+              <p style="margin: 0 0 12px;"><a href="{{ item.url }}" style="color: #0f766e;">{{ item.text }}</a>{% if item.detail %}<br><span style="font-size: 14px; color: #5b6675;">{{ item.detail }}</span>{% endif %}</p>
+              {% endfor %}
+              {% endfor %}
+              {% if footer %}<p style="margin: 24px 0 0; font-size: 13px;"><a href="{{ footer.url }}" style="color: #5b6675;">{{ footer.text }}</a></p>{% endif %}
             </td>
           </tr>
         </table>

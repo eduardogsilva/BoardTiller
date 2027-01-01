@@ -27,6 +27,10 @@
       {% if can_manage %}<a class="dropdown-item" href="{% url 'board_background' board.uuid %}" data-dialog><i class="ti ti-palette me-2" aria-hidden="true"></i>{% translate "Appearance" %}</a>{% endif %}
       {% if can_edit_labels %}<a class="dropdown-item" href="{% url 'label_list' board.uuid %}" data-dialog><i class="ti ti-tags me-2" aria-hidden="true"></i>{% translate "Labels" %}</a>{% endif %}
       <a class="dropdown-item" href="{% url 'board_archive' board.uuid %}" data-dialog><i class="ti ti-archive me-2" aria-hidden="true"></i>{% translate "Archived items" %}</a>
+      <form method="post" action="{% url 'board_mute' board.uuid %}">
+        {% csrf_token %}
+        <button type="submit" class="dropdown-item"><i class="ti {% if is_muted %}ti-bell{% else %}ti-bell-off{% endif %} me-2" aria-hidden="true"></i>{% if is_muted %}{% translate "Unmute notifications" %}{% else %}{% translate "Mute notifications" %}{% endif %}</button>
+      </form>
       {% if can_leave %}<a class="dropdown-item text-danger" href="{% url 'leave' 'board' board.uuid %}"><i class="ti ti-logout me-2" aria-hidden="true"></i>{% translate "Leave board" %}</a>{% endif %}
     </div>
   </div>

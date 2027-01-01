@@ -5,6 +5,14 @@
 {{ button }}: {{ url }}
 {% endif %}{% if forloop.first and code %}
 {{ code }}
-{% endif %}{% endfor %}
+{% endif %}{% endfor %}{% for section in sections %}
+{{ section.title }}
+{% for item in section.items_list %}
+- {{ item.text }}{% if item.detail %}
+  {{ item.detail }}{% endif %}
+  {{ item.url }}
+{% endfor %}{% endfor %}{% if footer %}
+{{ footer.text }}: {{ footer.url }}
+{% endif %}
 {{ app_name }}
 {% endautoescape %}

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 21:43-0300\n"
+"POT-Creation-Date: 2026-12-31 21:52-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -13,22 +13,22 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: accounts/emails.py:59
+#: accounts/emails.py:61
 #, python-format
 msgid "Hello, %(name)s."
 msgstr "Olá, %(name)s."
 
-#: accounts/emails.py:59
+#: accounts/emails.py:61
 msgid "Hello."
 msgstr "Olá."
 
-#: accounts/emails.py:74 accounts/views.py:83 accounts/views.py:99
+#: accounts/emails.py:81 accounts/views.py:83 accounts/views.py:99
 #: templates/accounts/unverified_email.html:7
 #: templates/accounts/verify_email.html:8
 msgid "Verify your email address"
 msgstr "Confirme seu e-mail"
 
-#: accounts/emails.py:75
+#: accounts/emails.py:82
 msgid ""
 "Use the button below to verify the email address of your account. The link "
 "is valid for 24 hours."
@@ -36,19 +36,19 @@ msgstr ""
 "Use o botão abaixo para confirmar o e-mail da sua conta. O link vale por 24 "
 "horas."
 
-#: accounts/emails.py:76
+#: accounts/emails.py:83
 msgid "If you did not request this message, ignore it."
 msgstr "Se você não pediu esta mensagem, ignore-a."
 
-#: accounts/emails.py:77 templates/accounts/verify_email.html:12
+#: accounts/emails.py:84 templates/accounts/verify_email.html:12
 msgid "Verify email"
 msgstr "Confirmar e-mail"
 
-#: accounts/emails.py:82
+#: accounts/emails.py:89
 msgid "You already have a BoardTiller account"
 msgstr "Você já tem uma conta no BoardTiller"
 
-#: accounts/emails.py:83
+#: accounts/emails.py:90
 #, python-format
 msgid ""
 "Someone tried to use this email address in another account, but it already "
@@ -57,11 +57,11 @@ msgstr ""
 "Alguém tentou usar este e-mail em outra conta, mas ele já pertence à sua. "
 "Seu nome de usuário é %(username)s."
 
-#: accounts/emails.py:85
+#: accounts/emails.py:92
 msgid "If this was not you, no action is needed."
 msgstr "Se não foi você, não é preciso fazer nada."
 
-#: accounts/emails.py:86 accounts/views.py:106
+#: accounts/emails.py:93 accounts/views.py:106
 #: templates/accounts/sign_in.html:7 templates/accounts/sign_in.html:14
 #: templates/accounts/sign_in_code.html:13 templates/accounts/sign_up.html:18
 #: templates/accounts/verify_email.html:17 templates/tenancy/invitation.html:26
@@ -69,11 +69,11 @@ msgstr "Se não foi você, não é preciso fazer nada."
 msgid "Sign in"
 msgstr "Entrar"
 
-#: accounts/emails.py:91
+#: accounts/emails.py:98
 msgid "Reset your password"
 msgstr "Redefina sua senha"
 
-#: accounts/emails.py:92
+#: accounts/emails.py:99
 #, python-format
 msgid ""
 "Use the button below to choose a new password for %(username)s. The link is "
@@ -82,35 +82,35 @@ msgstr ""
 "Use o botão abaixo para escolher uma nova senha para %(username)s. O link "
 "vale por 1 hora e só pode ser usado uma vez."
 
-#: accounts/emails.py:94
+#: accounts/emails.py:101
 msgid ""
 "If you did not request this message, ignore it. Your password will not "
 "change."
 msgstr ""
 "Se você não pediu esta mensagem, ignore-a. Sua senha não será alterada."
 
-#: accounts/emails.py:95 accounts/views.py:185 accounts/views.py:198
+#: accounts/emails.py:102 accounts/views.py:185 accounts/views.py:198
 #: templates/accounts/recover_password.html:7
 msgid "Reset password"
 msgstr "Redefinir senha"
 
-#: accounts/emails.py:107 templates/tenancy/invitation.html:12
+#: accounts/emails.py:114 templates/tenancy/invitation.html:12
 #, python-format
 msgid "%(name)s invited you to BoardTiller"
 msgstr "%(name)s convidou você para o BoardTiller"
 
-#: accounts/emails.py:108
+#: accounts/emails.py:115
 #, python-format
 msgid "%(name)s (@%(username)s) invited you to create a BoardTiller account."
 msgstr ""
 "%(name)s (@%(username)s) convidou você para criar uma conta no BoardTiller."
 
-#: accounts/emails.py:110
+#: accounts/emails.py:117
 #, python-format
 msgid "%(name)s invited you to \"%(place)s\" on BoardTiller"
 msgstr "%(name)s convidou você para \"%(place)s\" no BoardTiller"
 
-#: accounts/emails.py:112
+#: accounts/emails.py:119
 #, python-format
 msgid ""
 "%(name)s (@%(username)s) invited you to the board \"%(place)s\" with the "
@@ -119,7 +119,7 @@ msgstr ""
 "%(name)s (@%(username)s) convidou você para o quadro \"%(place)s\" com o "
 "papel %(role)s."
 
-#: accounts/emails.py:114
+#: accounts/emails.py:121
 #, python-format
 msgid ""
 "%(name)s (@%(username)s) invited you to the organization \"%(place)s\" with "
@@ -128,23 +128,23 @@ msgstr ""
 "%(name)s (@%(username)s) convidou você para a organização \"%(place)s\" com "
 "o papel %(role)s."
 
-#: accounts/emails.py:117
+#: accounts/emails.py:124
 msgid "The invitation is valid for 24 hours and can be used once."
 msgstr "O convite vale por 24 horas e pode ser usado uma vez."
 
-#: accounts/emails.py:118
+#: accounts/emails.py:125
 msgid "If you do not know this person, ignore this message."
 msgstr "Se você não conhece esta pessoa, ignore esta mensagem."
 
-#: accounts/emails.py:119 templates/tenancy/invitation.html:19
+#: accounts/emails.py:126 templates/tenancy/invitation.html:19
 msgid "Accept invitation"
 msgstr "Aceitar convite"
 
-#: accounts/emails.py:124
+#: accounts/emails.py:131
 msgid "Your sign-in code"
 msgstr "Seu código de entrada"
 
-#: accounts/emails.py:125
+#: accounts/emails.py:132
 #, python-format
 msgid ""
 "Enter this code to sign in as %(username)s. It is valid for 10 minutes and "
@@ -153,7 +153,7 @@ msgstr ""
 "Digite este código para entrar como %(username)s. Ele vale por 10 minutos e "
 "pode ser usado uma vez."
 
-#: accounts/emails.py:127
+#: accounts/emails.py:134
 msgid ""
 "If you did not try to sign in, someone else knows your password. Change it "
 "immediately."
@@ -161,25 +161,25 @@ msgstr ""
 "Se você não tentou entrar, outra pessoa sabe sua senha. Troque-a "
 "imediatamente."
 
-#: accounts/emails.py:134
+#: accounts/emails.py:141
 msgid "Your password was changed"
 msgstr "Sua senha foi alterada"
 
-#: accounts/emails.py:135
+#: accounts/emails.py:142
 #, python-format
 msgid "The password of your account, %(username)s, was changed."
 msgstr "A senha da sua conta, %(username)s, foi alterada."
 
-#: accounts/emails.py:136
+#: accounts/emails.py:143
 msgid ""
 "If this was not you, reset your password immediately from the sign-in page."
 msgstr "Se não foi você, redefina sua senha imediatamente na tela de entrada."
 
-#: accounts/emails.py:142
+#: accounts/emails.py:149
 msgid "Your email address was changed"
 msgstr "Seu e-mail foi alterado"
 
-#: accounts/emails.py:143
+#: accounts/emails.py:150
 #, python-format
 msgid ""
 "The email address of your account, %(username)s, was changed. This address "
@@ -188,7 +188,7 @@ msgstr ""
 "O e-mail da sua conta, %(username)s, foi alterado. Este endereço não recebe "
 "mais as mensagens dela."
 
-#: accounts/emails.py:145
+#: accounts/emails.py:152
 msgid "If this was not you, contact the administrator of this installation."
 msgstr "Se não foi você, fale com o administrador desta instalação."
 
@@ -355,7 +355,7 @@ msgstr "Senha alterada. Entre com a nova senha."
 msgid "Preferences saved."
 msgstr "Preferências salvas."
 
-#: accounts/views.py:224 accounts/views.py:300 templates/base.html:37
+#: accounts/views.py:224 accounts/views.py:300 templates/base.html:39
 msgid "Account"
 msgstr "Conta"
 
@@ -399,7 +399,7 @@ msgstr[0] "%(count)d quadro será excluído."
 msgstr[1] "%(count)d quadros serão excluídos."
 
 #: activity/forms.py:10 templates/boards/background.html:32
-#: templates/boards/includes/board_bar.html:41
+#: templates/boards/includes/board_bar.html:45
 msgid "Search"
 msgstr "Buscar"
 
@@ -893,7 +893,7 @@ msgstr "conectou %(object)s \"%(name)s\""
 msgid "deleted %(object)s \"%(name)s\""
 msgstr "excluiu %(object)s \"%(name)s\""
 
-#: activity/services.py:87
+#: activity/services.py:89
 msgid "Unknown user"
 msgstr "Usuário desconhecido"
 
@@ -958,7 +958,8 @@ msgid "expiration date"
 msgstr "data de validade"
 
 #: assistants/views.py:26 templates/assistants/detail.html:4
-#: templates/base.html:20 templates/tenancy/includes/organization_block.html:31
+#: templates/base.html:20 templates/base.html:38
+#: templates/tenancy/includes/organization_block.html:31
 #: templates/tenancy/members.html:28
 msgid "AI assistants"
 msgstr "Assistentes de IA"
@@ -1042,11 +1043,11 @@ msgstr "%(name)s perde o acesso à API por esta chave."
 msgid "Organization"
 msgstr "Organização"
 
-#: boards/forms.py:64 boards/views.py:211
+#: boards/forms.py:64 boards/views.py:214
 msgid "Select a background."
 msgstr "Selecione um fundo."
 
-#: boards/forms.py:70 boards/views.py:499
+#: boards/forms.py:70 boards/views.py:504
 #: templates/boards/includes/board_bar.html:28
 #: templates/boards/includes/card_block.html:30
 msgid "Labels"
@@ -1073,11 +1074,11 @@ msgstr "Próximos 7 dias"
 msgid "No due date"
 msgstr "Sem prazo"
 
-#: boards/forms.py:123 templates/boards/includes/board_bar.html:36
+#: boards/forms.py:123 templates/boards/includes/board_bar.html:40
 msgid "Search cards"
 msgstr "Buscar cartões"
 
-#: boards/forms.py:125 boards/views.py:512
+#: boards/forms.py:125 boards/views.py:517
 msgid "Label"
 msgstr "Etiqueta"
 
@@ -1317,7 +1318,7 @@ msgstr "Selecione uma organização da mesma conta."
 msgid "Archived items cannot be changed. Restore the item first."
 msgstr "Itens arquivados não podem ser alterados. Restaure o item primeiro."
 
-#: boards/services.py:200 boards/services.py:310
+#: boards/services.py:200 boards/services.py:312
 msgid "This card is in an archived column. Restore the column first."
 msgstr "Este cartão está em uma coluna arquivada. Restaure a coluna primeiro."
 
@@ -1333,28 +1334,28 @@ msgstr "Selecione etiquetas deste quadro."
 msgid "Select people or assistants with access to this board."
 msgstr "Selecione pessoas ou assistentes com acesso a este quadro."
 
-#: boards/services.py:248
+#: boards/services.py:249
 #, python-format
 msgid "%(name)s changed this card while you were editing it."
 msgstr "%(name)s alterou este cartão enquanto você o editava."
 
-#: boards/services.py:248 boards/tables.py:232
+#: boards/services.py:249 boards/tables.py:232
 msgid "Someone"
 msgstr "Alguém"
 
-#: boards/services.py:273
+#: boards/services.py:275
 msgid "Select a column of the same board."
 msgstr "Selecione uma coluna do mesmo quadro."
 
-#: boards/services.py:325
+#: boards/services.py:327
 msgid "Archive the item before deleting it."
 msgstr "Arquive o item antes de excluí-lo."
 
-#: boards/services.py:432
+#: boards/services.py:434
 msgid "Only the author can edit a comment."
 msgstr "Somente o autor pode editar um comentário."
 
-#: boards/services.py:442
+#: boards/services.py:444
 msgid "Only the author or an Admin can delete a comment."
 msgstr "Somente o autor ou um Admin pode excluir um comentário."
 
@@ -1398,7 +1399,7 @@ msgstr "Tabela excluída."
 msgid "Table"
 msgstr "Tabela"
 
-#: boards/table_views.py:56 boards/views.py:164
+#: boards/table_views.py:56 boards/views.py:167
 #, python-format
 msgid "%(count)d column will be deleted."
 msgid_plural "%(count)d columns will be deleted."
@@ -1425,11 +1426,11 @@ msgstr "Editar coluna"
 msgid "Add column"
 msgstr "Adicionar coluna"
 
-#: boards/table_views.py:105 boards/views.py:460
+#: boards/table_views.py:105 boards/views.py:465
 msgid "Column deleted."
 msgstr "Coluna excluída."
 
-#: boards/table_views.py:109 boards/views.py:473
+#: boards/table_views.py:109 boards/views.py:478
 #: templates/boards/card_move.html:10
 msgid "Column"
 msgstr "Coluna"
@@ -1607,174 +1608,174 @@ msgstr "As fotos não estão disponíveis. Tente novamente mais tarde."
 msgid "This photo is not available."
 msgstr "Esta foto não está disponível."
 
-#: boards/views.py:88
+#: boards/views.py:90
 #, python-format
 msgid "%(count)d changes by %(names)s."
 msgstr "%(count)d alterações por %(names)s."
 
-#: boards/views.py:142
+#: boards/views.py:145
 msgid "Board saved."
 msgstr "Quadro salvo."
 
-#: boards/views.py:145 templates/boards/includes/board_bar.html:26
+#: boards/views.py:148 templates/boards/includes/board_bar.html:26
 msgid "Edit board"
 msgstr "Editar quadro"
 
-#: boards/views.py:145 templates/tenancy/includes/board_grid.html:14
+#: boards/views.py:148 templates/tenancy/includes/board_grid.html:14
 msgid "New board"
 msgstr "Novo quadro"
 
-#: boards/views.py:156
+#: boards/views.py:159
 msgid "Board deleted."
 msgstr "Quadro excluído."
 
-#: boards/views.py:167
+#: boards/views.py:170
 #, python-format
 msgid "%(count)d card will be deleted, including archived cards."
 msgid_plural "%(count)d cards will be deleted, including archived cards."
 msgstr[0] "%(count)d cartão será excluído, incluindo os arquivados."
 msgstr[1] "%(count)d cartões serão excluídos, incluindo os arquivados."
 
-#: boards/views.py:171
+#: boards/views.py:174
 #, python-format
 msgid "%(count)d member will lose access."
 msgid_plural "%(count)d members will lose access."
 msgstr[0] "%(count)d membro perderá o acesso."
 msgstr[1] "%(count)d membros perderão o acesso."
 
-#: boards/views.py:173 tenancy/views.py:340
+#: boards/views.py:176 templates/notifications/list.html:7 tenancy/views.py:340
 msgid "Board"
 msgstr "Quadro"
 
-#: boards/views.py:194
+#: boards/views.py:197
 msgid "Background updated."
 msgstr "Fundo atualizado."
 
-#: boards/views.py:206
+#: boards/views.py:209
 msgid "Appearance updated."
 msgstr "Aparência atualizada."
 
-#: boards/views.py:217 templates/boards/includes/board_bar.html:27
+#: boards/views.py:220 templates/boards/includes/board_bar.html:27
 msgid "Appearance"
 msgstr "Aparência"
 
-#: boards/views.py:343
+#: boards/views.py:348
 msgid "Card saved."
 msgstr "Cartão salvo."
 
-#: boards/views.py:346
+#: boards/views.py:351
 msgid "Edit card"
 msgstr "Editar cartão"
 
-#: boards/views.py:361
+#: boards/views.py:366
 msgid "Version restored."
 msgstr "Versão restaurada."
 
-#: boards/views.py:364
+#: boards/views.py:369
 msgid "Description versions"
 msgstr "Versões da descrição"
 
-#: boards/views.py:393
+#: boards/views.py:398
 msgid "Card moved."
 msgstr "Cartão movido."
 
-#: boards/views.py:398
+#: boards/views.py:403
 msgid "Move card"
 msgstr "Mover cartão"
 
-#: boards/views.py:423 templates/boards/includes/board_bar.html:29
+#: boards/views.py:428 templates/boards/includes/board_bar.html:29
 msgid "Archived items"
 msgstr "Itens arquivados"
 
-#: boards/views.py:437
+#: boards/views.py:442
 msgid "Card archived."
 msgstr "Cartão arquivado."
 
-#: boards/views.py:437
+#: boards/views.py:442
 msgid "Column archived."
 msgstr "Coluna arquivada."
 
-#: boards/views.py:448
+#: boards/views.py:453
 msgid "Card restored."
 msgstr "Cartão restaurado."
 
-#: boards/views.py:449
+#: boards/views.py:454
 msgid "Column restored."
 msgstr "Coluna restaurada."
 
-#: boards/views.py:459
+#: boards/views.py:464
 msgid "Card deleted."
 msgstr "Cartão excluído."
 
-#: boards/views.py:466 tenancy/views.py:126
+#: boards/views.py:471 tenancy/views.py:126
 #, python-format
 msgid "%(count)d card will be deleted."
 msgid_plural "%(count)d cards will be deleted."
 msgstr[0] "%(count)d cartão será excluído."
 msgstr[1] "%(count)d cartões serão excluídos."
 
-#: boards/views.py:470
+#: boards/views.py:475
 #, python-format
 msgid "%(count)d comment will be deleted."
 msgid_plural "%(count)d comments will be deleted."
 msgstr[0] "%(count)d comentário será excluído."
 msgstr[1] "%(count)d comentários serão excluídos."
 
-#: boards/views.py:473 templates/boards/card.html:6
+#: boards/views.py:478 templates/boards/card.html:6
 msgid "Card"
 msgstr "Cartão"
 
-#: boards/views.py:495
+#: boards/views.py:500
 msgid "Label saved."
 msgstr "Etiqueta salva."
 
-#: boards/views.py:508
+#: boards/views.py:513
 msgid "Label deleted."
 msgstr "Etiqueta excluída."
 
-#: boards/views.py:514
+#: boards/views.py:519
 #, python-format
 msgid "It will be removed from %(count)d card."
 msgid_plural "It will be removed from %(count)d cards."
 msgstr[0] "Será removida de %(count)d cartão."
 msgstr[1] "Será removida de %(count)d cartões."
 
-#: boards/views.py:542
+#: boards/views.py:547
 msgid "Checklist deleted."
 msgstr "Checklist excluído."
 
-#: boards/views.py:546
+#: boards/views.py:551
 msgid "Checklist"
 msgstr "Checklist"
 
-#: boards/views.py:549
+#: boards/views.py:554
 #, python-format
 msgid "%(count)d item will be deleted."
 msgid_plural "%(count)d items will be deleted."
 msgstr[0] "%(count)d item será excluído."
 msgstr[1] "%(count)d itens serão excluídos."
 
-#: boards/views.py:586
+#: boards/views.py:591
 msgid "Checklist item"
 msgstr "Item de checklist"
 
-#: boards/views.py:605
+#: boards/views.py:610
 msgid "Comment saved."
 msgstr "Comentário salvo."
 
-#: boards/views.py:609 templates/boards/includes/card_block.html:119
+#: boards/views.py:614 templates/boards/includes/card_block.html:119
 msgid "Edit comment"
 msgstr "Editar comentário"
 
-#: boards/views.py:618
+#: boards/views.py:623
 msgid "Comment deleted."
 msgstr "Comentário excluído."
 
-#: boards/views.py:621
+#: boards/views.py:626
 msgid "Comment"
 msgstr "Comentário"
 
-#: boardtiller/settings.py:174 templates/base_head.html:3
+#: boardtiller/settings.py:179 templates/base_head.html:3
 msgid "Boards for people and AI assistants"
 msgstr "Quadros para pessoas e assistentes de IA"
 
@@ -1867,6 +1868,122 @@ msgstr "Desconectar"
 #, python-format
 msgid "It can no longer act as %(name)s."
 msgstr "Ele não poderá mais agir como %(name)s."
+
+#: notifications/emails.py:56
+#, python-format
+msgid "%(count)d unread notification"
+msgid_plural "%(count)d unread notifications"
+msgstr[0] "%(count)d notificação não lida"
+msgstr[1] "%(count)d notificações não lidas"
+
+#: notifications/emails.py:57
+msgid "This is the activity on your cards since the last summary."
+msgstr "Esta é a atividade nos seus cartões desde o último resumo."
+
+#: notifications/emails.py:57
+msgid "Open BoardTiller"
+msgstr "Abrir o BoardTiller"
+
+#: notifications/emails.py:59
+msgid "Change or disable these emails"
+msgstr "Alterar ou desativar estes e-mails"
+
+#: notifications/forms.py:8
+msgid "Bell"
+msgstr "Sino"
+
+#: notifications/forms.py:8
+msgid "Browser"
+msgstr "Navegador"
+
+#: notifications/forms.py:8 templates/notifications/settings.html:40
+msgid "Email"
+msgstr "E-mail"
+
+#: notifications/forms.py:16
+msgid "Enable activity emails"
+msgstr "Ativar e-mails de atividade"
+
+#: notifications/forms.py:19
+msgid "Muted boards"
+msgstr "Quadros silenciados"
+
+#: notifications/models.py:11
+msgid "Assigned to me"
+msgstr "Atribuídos a mim"
+
+#: notifications/models.py:12
+msgid "Mentions"
+msgstr "Menções"
+
+#: notifications/models.py:13
+msgid "Comments on my cards"
+msgstr "Comentários nos meus cartões"
+
+#: notifications/models.py:14
+msgid "Due dates of my cards"
+msgstr "Datas de entrega dos meus cartões"
+
+#: notifications/models.py:15
+msgid "Other changes to my cards"
+msgstr "Outras alterações nos meus cartões"
+
+#: notifications/models.py:56
+msgid "notification"
+msgstr "notificação"
+
+#: notifications/sentences.py:17
+#, python-format
+msgid "\"%(card)s\" is due tomorrow."
+msgstr "\"%(card)s\" vence amanhã."
+
+#: notifications/sentences.py:18
+#, python-format
+msgid "\"%(card)s\" is due today."
+msgstr "\"%(card)s\" vence hoje."
+
+#: notifications/sentences.py:18
+#, python-format
+msgid "\"%(card)s\" was due on %(date)s."
+msgstr "\"%(card)s\" venceu em %(date)s."
+
+#: notifications/sentences.py:22
+#, python-format
+msgid "%(name)s assigned you to \"%(card)s\"."
+msgstr "%(name)s atribuiu \"%(card)s\" a você."
+
+#: notifications/sentences.py:24
+#, python-format
+msgid "%(name)s mentioned you on \"%(card)s\"."
+msgstr "%(name)s mencionou você em \"%(card)s\"."
+
+#: notifications/sentences.py:29
+#, python-format
+msgid "%(count)d more change."
+msgid_plural "%(count)d more changes."
+msgstr[0] "Mais %(count)d alteração."
+msgstr[1] "Mais %(count)d alterações."
+
+#: notifications/views.py:44 templates/base.html:23
+msgid "Notifications"
+msgstr "Notificações"
+
+#: notifications/views.py:89
+msgid "Notification settings saved."
+msgstr "Configurações de notificação salvas."
+
+#: notifications/views.py:92 templates/base.html:40
+#: templates/notifications/list.html:16
+msgid "Notification settings"
+msgstr "Configurações de notificação"
+
+#: notifications/views.py:105
+msgid "Notifications of this board muted."
+msgstr "Notificações deste quadro silenciadas."
+
+#: notifications/views.py:106
+msgid "Notifications of this board enabled."
+msgstr "Notificações deste quadro ativadas."
 
 #: templates/403.html:4
 msgid "Access denied"
@@ -2060,6 +2177,7 @@ msgstr "Confirmação pendente para %(address)s."
 #: templates/boards/table_column_form.html:9
 #: templates/boards/table_manage.html:20
 #: templates/boards/table_row_form.html:15 templates/generic_form.html:11
+#: templates/notifications/settings.html:60
 msgid "Save"
 msgstr "Salvar"
 
@@ -2182,7 +2300,7 @@ msgstr "Salvar e enviar"
 msgid "Sign in to request another message."
 msgstr "Entre para pedir outra mensagem."
 
-#: templates/activity/history.html:5 templates/base.html:64
+#: templates/activity/history.html:5 templates/base.html:67
 msgid "Back"
 msgstr "Voltar"
 
@@ -2211,7 +2329,7 @@ msgstr "Pessoa, assistente ou item"
 msgid "Filter"
 msgstr "Filtrar"
 
-#: templates/activity/log.html:18 templates/boards/includes/board_bar.html:42
+#: templates/activity/log.html:18 templates/boards/includes/board_bar.html:46
 msgid "Clear"
 msgstr "Limpar"
 
@@ -2308,7 +2426,7 @@ msgstr "Compartilhar %(name)s"
 msgid "Share"
 msgstr "Compartilhar"
 
-#: templates/assistants/detail.html:74
+#: templates/assistants/detail.html:74 templates/notifications/list.html:8
 msgid "All boards"
 msgstr "Todos os quadros"
 
@@ -2477,31 +2595,27 @@ msgstr "Menu principal"
 msgid "Boards"
 msgstr "Quadros"
 
-#: templates/base.html:20
-msgid "Assistants"
-msgstr "Assistentes"
-
-#: templates/base.html:24 templates/base.html:42 templates/base_minimal.html:15
+#: templates/base.html:25 templates/base.html:45 templates/base_minimal.html:15
 msgid "Theme"
 msgstr "Tema"
 
-#: templates/base.html:28 templates/base.html:45 templates/base_minimal.html:23
+#: templates/base.html:29 templates/base.html:48 templates/base_minimal.html:23
 msgid "Language"
 msgstr "Idioma"
 
-#: templates/base.html:32
+#: templates/base.html:33
 msgid "Account menu"
 msgstr "Menu da conta"
 
-#: templates/base.html:38 tenancy/views.py:225
+#: templates/base.html:41 tenancy/views.py:225
 msgid "Invite someone"
 msgstr "Convidar alguém"
 
-#: templates/base.html:39
+#: templates/base.html:42
 msgid "Install app"
 msgstr "Instalar aplicativo"
 
-#: templates/base.html:51
+#: templates/base.html:54
 msgid "Sign out"
 msgstr "Sair"
 
@@ -2697,11 +2811,19 @@ msgstr "Excluir %(name)s"
 msgid "Board menu"
 msgstr "Menu do quadro"
 
-#: templates/boards/includes/board_bar.html:30
+#: templates/boards/includes/board_bar.html:32
+msgid "Unmute notifications"
+msgstr "Reativar notificações"
+
+#: templates/boards/includes/board_bar.html:32
+msgid "Mute notifications"
+msgstr "Silenciar notificações"
+
+#: templates/boards/includes/board_bar.html:34
 msgid "Leave board"
 msgstr "Sair do quadro"
 
-#: templates/boards/includes/board_bar.html:45
+#: templates/boards/includes/board_bar.html:49
 msgid "Showing only the cards that match the filters."
 msgstr "Exibindo somente os cartões que atendem aos filtros."
 
@@ -2880,11 +3002,11 @@ msgstr "Nenhum comentário ainda."
 msgid "New comment"
 msgstr "Novo comentário"
 
-#: templates/boards/includes/card_block.html:134
-msgid "Supports Markdown"
-msgstr "Aceita Markdown"
-
 #: templates/boards/includes/card_block.html:135
+msgid "Supports Markdown. Use @ to mention someone."
+msgstr "Aceita Markdown. Use @ para mencionar alguém."
+
+#: templates/boards/includes/card_block.html:136
 msgctxt "button"
 msgid "Comment"
 msgstr "Comentar"
@@ -3137,6 +3259,86 @@ msgstr ""
 #: templates/tenancy/invitation.html:22
 msgid "Go to BoardTiller"
 msgstr "Ir para o BoardTiller"
+
+#: templates/notifications/list.html:11
+msgid "Unread only"
+msgstr "Somente não lidas"
+
+#: templates/notifications/list.html:14
+msgid "Mark all as read"
+msgstr "Marcar todas como lidas"
+
+#: templates/notifications/list.html:29
+msgid "Unread"
+msgstr "Não lida"
+
+#: templates/notifications/list.html:35
+msgid "No notifications"
+msgstr "Nenhuma notificação"
+
+#: templates/notifications/settings.html:10
+msgid "Notify me about"
+msgstr "Notificar sobre"
+
+#: templates/notifications/settings.html:13
+msgid "Type"
+msgstr "Tipo"
+
+#: templates/notifications/settings.html:24
+msgid "Your cards are the ones assigned to you or created by you."
+msgstr "Seus cartões são os atribuídos a você ou criados por você."
+
+#: templates/notifications/settings.html:28
+msgid "This browser does not support notifications."
+msgstr "Este navegador não oferece suporte a notificações."
+
+#: templates/notifications/settings.html:28
+msgid ""
+"Notifications are blocked. Allow them in the browser settings for this site."
+msgstr ""
+"As notificações estão bloqueadas. Permita-as nas configurações do navegador "
+"para este site."
+
+#: templates/notifications/settings.html:29
+msgid "This browser"
+msgstr "Este navegador"
+
+#: templates/notifications/settings.html:31
+msgid "Enable browser notifications"
+msgstr "Ativar notificações do navegador"
+
+#: templates/notifications/settings.html:32
+msgid "Play a sound"
+msgstr "Tocar um som"
+
+#: templates/notifications/settings.html:33
+msgid ""
+"Displayed while BoardTiller is open in a tab, even in the background. Each "
+"browser has its own setting."
+msgstr ""
+"Exibidas enquanto o BoardTiller está aberto em uma aba, mesmo em segundo "
+"plano. Cada navegador tem a sua própria configuração."
+
+#: templates/notifications/settings.html:35
+msgid "Browser notifications enabled."
+msgstr "Notificações do navegador ativadas."
+
+#: templates/notifications/settings.html:35
+msgid "Send a test notification"
+msgstr "Enviar uma notificação de teste"
+
+#: templates/notifications/settings.html:43
+#, python-format
+msgid "Unread notifications are grouped and sent after %(hours)s hour."
+msgid_plural "Unread notifications are grouped and sent after %(hours)s hours."
+msgstr[0] ""
+"As notificações não lidas são agrupadas e enviadas após %(hours)s hora."
+msgstr[1] ""
+"As notificações não lidas são agrupadas e enviadas após %(hours)s horas."
+
+#: templates/notifications/settings.html:51
+msgid "You receive no notifications from the selected boards."
+msgstr "Você não recebe notificações dos quadros selecionados."
 
 #: templates/tenancy/home.html:4
 #, python-format

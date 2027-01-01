@@ -1,0 +1,38 @@
+{% extends base_template %}
+{% load i18n core_tags %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <form method="get" class="d-flex flex-wrap align-items-center gap-3 me-auto">
+    <select name="board" class="form-select w-auto mw-100" data-submit-on-change aria-label="{% translate 'Board' %}">
+      <option value="">{% translate "All boards" %}</option>
+      {% for board in boards %}<option value="{{ board.uuid }}"{% if board.uuid|stringformat:"s" == selected_board %} selected{% endif %}>{{ board.name }}</option>{% endfor %}
+    </select>
+    <label class="form-check form-switch mb-0"><input type="checkbox" name="unread" value="1" class="form-check-input" data-submit-on-change{% if only_unread %} checked{% endif %}><span class="form-check-label">{% translate "Unread only" %}</span></label>
+  </form>
+  {% if has_unread %}
+  <form method="post" action="{% url 'notification_read_all' %}">{% csrf_token %}<button type="submit" class="btn"><i class="ti ti-checks me-2" aria-hidden="true"></i>{% translate "Mark all as read" %}</button></form>
+  {% endif %}
+  <a href="{% url 'notification_settings' %}" class="btn btn-icon" hx-boost="false" aria-label="{% translate 'Notification settings' %}" title="{% translate 'Notification settings' %}"><i class="ti ti-settings" aria-hidden="true"></i></a>
+</div>
+<div class="card">
+  {% if page.object_list %}
+  <div class="list-group list-group-flush">
+    {% for notification in page %}
+    <a href="{% url 'card_detail' notification.card.uuid %}" class="list-group-item list-group-item-action notification{% if not notification.read_at %} notification-unread{% endif %}">
+      {% if notification.entry and notification.entry.user %}{% avatar notification.entry.user %}{% else %}<span class="avatar avatar-sm rounded-circle"><i class="ti {% if notification.entry %}ti-user{% else %}ti-calendar-due{% endif %}" aria-hidden="true"></i></span>{% endif %}
+      <span class="flex-fill text-break">
+        <span class="d-block">{{ notification.sentence }}</span>
+        {% if notification.excerpt %}<span class="d-block text-secondary">{{ notification.excerpt }}</span>{% endif %}
+        <span class="d-block text-secondary small">{{ notification.card.column.board }} | {{ notification.updated|date:"SHORT_DATETIME_FORMAT" }}</span>
+      </span>
+      {% if not notification.read_at %}<span class="notification-dot"><span class="visually-hidden">{% translate "Unread" %}</span></span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+  {% else %}
+  {% include "includes/empty.html" with icon="ti-bell" title=_("No notifications") %}
+  {% endif %}
+</div>
+{% endblock %}

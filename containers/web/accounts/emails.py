@@ -45,23 +45,30 @@ def allow_request(address, ip_address):
 
 
 def deliver(message, kind):
-    """The log never includes the address or the content of the message."""
+    """Returns whether it was sent. The log never includes the address or the content of the message."""
     try:
         message.send()
+        return True
     except Exception as error:
         code = f' {error.smtp_code}' if isinstance(error, SMTPResponseException) else ''
         logger.error('The %s email was not sent: %s%s', kind, type(error).__name__, code)
+        return False
 
 
-def send(kind, user, address, subject, paragraphs, button='', url='', code=''):
+def build_message(user, address, subject, paragraphs, button='', url='', code='', sections=(), footer=None):
     context = {
         'app_name': settings.APP_NAME, 'subject': subject,
         'greeting': _('Hello, %(name)s.') % {'name': user} if user else _('Hello.'),
-        'paragraphs': paragraphs, 'button': button, 'url': url, 'code': code,
+        'paragraphs': paragraphs, 'button': button, 'url': url, 'code': code, 'sections': sections, 'footer': footer,
         'language': translation.get_language(),
     }
     message = EmailMultiAlternatives(subject, render_to_string('emails/message.txt', context), to=[address])
     message.attach_alternative(render_to_string('emails/message.html', context), 'text/html')
+    return message
+
+
+def send(kind, *args, **kwargs):
+    message = build_message(*args, **kwargs)
     transaction.on_commit(lambda: Thread(target=deliver, args=(message, kind)).start())
 
 

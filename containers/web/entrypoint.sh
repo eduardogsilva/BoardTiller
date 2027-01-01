@@ -2,6 +2,13 @@
 set -e
 
 python manage.py wait_for_database
+
+if [ "$1" = "worker" ]; then
+    # The web container applies the migrations.
+    until python manage.py migrate --check > /dev/null 2>&1; do sleep 3; done
+    exec python manage.py run_worker
+fi
+
 python manage.py migrate --noinput
 
 if [ "$DEV_MODE" = "true" ]; then

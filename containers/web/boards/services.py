@@ -233,7 +233,8 @@ def create_card(actor, column, title, position=None, **values):
     if position is not None:
         place(card, list(active_cards(column)), position)
     changes = describe_fields(card, ['column', *CARD_FIELDS], 'after')
-    record(actor, 'created', card, CARDS_MANAGE, [change for change in changes if change['after'] != 'No'])
+    record(actor, 'created', card, CARDS_MANAGE, [change for change in changes if change['after'] != 'No'],
+           added_assignees=assignees)
     return card
 
 
@@ -251,6 +252,7 @@ def update_card(actor, card, values, version=None):
     check_card_relations(card.scope_board, values)
     relations = {name: values[name] for name in ('labels', 'assignees') if name in values}
     changes = set_fields(card, {name: value for name, value in values.items() if name not in relations})
+    added_assignees = set(relations.get('assignees', [])) - set(card.assignees.all())
     for name, related in relations.items():
         if set(getattr(card, name).all()) != set(related):
             before = display_value(card, name)
@@ -260,7 +262,7 @@ def update_card(actor, card, values, version=None):
         card.version += 1
         card.full_clean()
         card.save()
-        record(actor, 'updated', card, CARDS_MANAGE, changes)
+        record(actor, 'updated', card, CARDS_MANAGE, changes, added_assignees)
     return card
 
 

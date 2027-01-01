@@ -23,6 +23,8 @@ else:
     CSRF_TRUSTED_ORIGINS = [f'https://{SITE_HOST}']
     TRUSTED_PROXY_COUNT = int(os.environ.get('TRUSTED_PROXY_COUNT') or 1)
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# For links created outside a request.
+SITE_URL = f'https://{SITE_HOST}' if SITE_HOST and not DEV_MODE else 'http://localhost:8000'
 SESSION_COOKIE_SECURE = not DEV_MODE
 CSRF_COOKIE_SECURE = not DEV_MODE
 X_FRAME_OPTIONS = 'DENY'
@@ -36,6 +38,7 @@ INSTALLED_APPS = [
     'boards',
     'api',
     'mcp',
+    'notifications',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -164,6 +167,8 @@ EMAIL_CERTIFICATE_SHA256 = os.environ.get('EMAIL_CERTIFICATE_SHA256', '').replac
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '')
 # Without a server and a sender, there is no email verification or password recovery.
 EMAILS_ENABLED = bool(EMAIL_HOST and DEFAULT_FROM_EMAIL)
+# Hours that unread notifications wait, to be sent together. Zero disables the activity emails.
+NOTIFICATION_EMAIL_HOURS = int(os.environ.get('NOTIFICATION_EMAIL_HOURS') or 6)
 EMAIL_2FA_ENABLED = os.environ.get('EMAIL_2FA_ENABLED', '').lower() == 'true'
 if EMAIL_2FA_ENABLED and not EMAILS_ENABLED:
     raise ImproperlyConfigured('EMAIL_2FA_ENABLED requires EMAIL_HOST and DEFAULT_FROM_EMAIL.')

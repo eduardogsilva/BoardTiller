@@ -176,6 +176,7 @@ body {
 }
 
 .navbar-brand {
+    flex: none;
     font-weight: 800;
 }
 
@@ -1665,4 +1666,64 @@ main:has(.card-view) {
     .form-check > .form-check-label {
         flex: 1 1 0;
     }
+}
+
+/* Notifications */
+.notification-bell {
+    position: relative;
+}
+
+.notification-count {
+    position: absolute;
+    top: 0;
+    left: 55%;
+    min-width: 1rem;
+    padding: 0.125rem 0.25rem;
+    font-size: 0.625rem;
+}
+
+.notification {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+
+.notification-unread {
+    background: var(--tblr-primary-lt);
+}
+
+.notification-dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.5rem;
+    border-radius: 50%;
+    background: var(--tblr-primary);
+}
+
+.notification-table td,
+.notification-table th[scope="row"] {
+    vertical-align: middle;
+}
+
+.notification-table th[scope="row"] {
+    font-weight: 400;
+    white-space: normal;
+}
+
+.notification-table td label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+}
+
+.mention-list {
+    margin-bottom: 0.25rem;
+}
+
+/* The rounded corners of the theme would make checkboxes look like radio buttons. */
+.form-check-input[type="checkbox"]:not(.form-switch .form-check-input) {
+    border-radius: 0.25rem;
 }

@@ -3,6 +3,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_noop
 
 from activity.models import ActivityEntry
+from notifications.services import notify
 
 
 def display_value(target, name):
@@ -54,10 +55,10 @@ def set_fields(target, values):
     return changes
 
 
-def record(actor, action, target, permission, changes=()):
+def record(actor, action, target, permission, changes=(), added_assignees=()):
     """Writes the activity entry of an action. Call it in the same transaction as the change.
 
-    It also marks the board as updated, so open pages notice the change.
+    It also marks the board as updated, so open pages notice the change, and notifies the people involved.
     """
     board = target.scope_board
     parent = target.follow_path(target.activity_parent_field)
@@ -78,6 +79,7 @@ def record(actor, action, target, permission, changes=()):
         entry.board_name = board.name
         type(board).objects.filter(uuid=board.uuid).update(updated=timezone.now())
     entry.save()
+    notify(entry, target, added_assignees)
     return entry
 
 

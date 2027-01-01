@@ -46,3 +46,12 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_URL)));
     }
 });
+
+// Notifications displayed by the page through this worker, as Android requires.
+self.addEventListener('notificationclick', function (event) {
+    event.notification.close();
+    var url = event.notification.data && event.notification.data.url;
+    if (url) {
+        event.waitUntil(self.clients.openWindow(url));
+    }
+});

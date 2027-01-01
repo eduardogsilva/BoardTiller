@@ -31,9 +31,11 @@ from core.permissions import (
     BOARDS_CREATE, BOARDS_MANAGE, CARDS_MANAGE, COLUMNS_MANAGE, COMMENTS_MANAGE, LABELS_MANAGE, MEMBERS_MANAGE,
 )
 from core.refresh import AutoRefresh
+from notifications.models import MutedBoard
+from notifications.services import mark_read
 from tenancy.access import require_permission, user_can
 from tenancy.models import Organization, RoleAssignment
-from tenancy.services import get_members
+from tenancy.services import get_board_users, get_members
 
 # People and assistants work on a board at the same time, so it follows a faster pace than other pages.
 BOARD_REFRESH_SECONDS = 5
@@ -114,6 +116,7 @@ def board_detail(request, board_uuid):
         'can_edit_cards': user_can(request.user, CARDS_MANAGE, board),
         'recent_activity': add_links(request.user, get_visible_entries(
             request.user, board, Q(board_uuid=board.uuid))[:RECENT_ACTIVITY_SIZE]),
+        'is_muted': MutedBoard.objects.filter(user=request.user, board=board).exists(),
         'can_leave': RoleAssignment.objects.filter(board=board, user=request.user).exists(),
     }, notice=get_notice(request, auto_refresh, entries))
 
@@ -295,6 +298,7 @@ def card_detail(request, card_uuid):
         request, AutoRefresh.UPDATED, every=BOARD_REFRESH_SECONDS, querysets=get_refresh_querysets(board))
     if auto_refresh.is_unchanged:
         return HttpResponse(status=204)
+    mark_read(request.user, card)
     comments = [
         {'comment': comment, 'can_delete': services.can_delete_comment(request.user, comment)}
         for comment in card.comments.select_related('author')
@@ -308,6 +312,7 @@ def card_detail(request, card_uuid):
         'checklists': card.checklists.prefetch_related('items'), 'comments': comments, 'is_active': is_active,
         'can_edit': is_active and user_can(request.user, CARDS_MANAGE, card),
         'can_comment': is_active and user_can(request.user, COMMENTS_MANAGE, card),
+        'mention_names': sorted({str(user) for user in get_board_users(board)} - {str(request.user)}),
         'can_restore': user_can(request.user, CARDS_MANAGE, card),
     })
 

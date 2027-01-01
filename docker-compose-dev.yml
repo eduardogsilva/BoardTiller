@@ -11,7 +11,7 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - ./containers/web:/app
-    environment:
+    environment: &environment
       DEV_MODE: "true"
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
@@ -31,8 +31,20 @@ services:
       EMAIL_SECURITY: ${EMAIL_SECURITY:-starttls}
       EMAIL_CERTIFICATE_SHA256: ${EMAIL_CERTIFICATE_SHA256:-}
       EMAIL_2FA_ENABLED: ${EMAIL_2FA_ENABLED:-false}
+      NOTIFICATION_EMAIL_HOURS: ${NOTIFICATION_EMAIL_HOURS:-6}
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
       TZ: ${TZ:-America/Sao_Paulo}
+
+  # Periodic tasks: due dates and email summaries.
+  worker:
+    build: ./containers/web
+    command: worker
+    restart: unless-stopped
+    depends_on:
+      - db
+    volumes:
+      - ./containers/web:/app
+    environment: *environment
 
   db:
     image: postgres:19-alpine

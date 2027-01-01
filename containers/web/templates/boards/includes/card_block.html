@@ -131,7 +131,8 @@
     <form method="post" action="{% url 'comment_create' card.uuid %}" id="add-comment">
       {% csrf_token %}
       <label class="form-label" for="new-comment">{% translate "New comment" %}</label>
-      <textarea name="text" id="new-comment" class="form-control mb-2" rows="3" maxlength="10000" required placeholder="{% translate 'Supports Markdown' %}"></textarea>
+      {{ mention_names|json_script:"mention-names" }}
+      <textarea name="text" id="new-comment" data-mentions class="form-control mb-2" rows="3" maxlength="10000" required placeholder="{% translate 'Supports Markdown. Use @ to mention someone.' %}"></textarea>
       <button type="submit" class="btn btn-primary">{% translate "Comment" context "button" %}</button>
     </form>
     {% endif %}

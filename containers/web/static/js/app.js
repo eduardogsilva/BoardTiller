@@ -466,6 +466,221 @@
         });
     }
 
+    // Notifications. One request updates the number of the bell and, in a single tab, displays the new ones.
+
+    var NOTICES_KEY = 'boardtiller-browser-notifications';
+    var NOTICES_SOUND_KEY = 'boardtiller-notification-sound';
+    var NOTICES_CURSOR_KEY = 'boardtiller-notification-cursor';
+    var audio = null;
+    var unread = 0;
+
+    function readSetting(key) {
+        try {
+            return localStorage.getItem(key);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function writeSetting(key, value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch (error) {
+            // Storage blocked: browser notifications stay disabled.
+        }
+    }
+
+    function hasBrowserNotices() {
+        return 'Notification' in window && Notification.permission === 'granted'
+            && readSetting(NOTICES_KEY) === 'true';
+    }
+
+    function syncBell() {
+        document.querySelectorAll('[data-notification-count]').forEach(function (badge) {
+            badge.hidden = !unread;
+            badge.textContent = unread > 99 ? '99+' : unread;
+            var bell = badge.closest('a');
+            bell.setAttribute('aria-label', unread ? bell.title + ' (' + unread + ')' : bell.title);
+        });
+    }
+
+    function playSound() {
+        if (!audio || audio.state !== 'running') {
+            return;
+        }
+        [[880, 0], [1320, 0.12]].forEach(function (note) {
+            var start = audio.currentTime + note[1];
+            var oscillator = audio.createOscillator();
+            var gain = audio.createGain();
+            oscillator.frequency.value = note[0];
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.2, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.25);
+            oscillator.connect(gain).connect(audio.destination);
+            oscillator.start(start);
+            oscillator.stop(start + 0.3);
+        });
+    }
+
+    // Browsers only allow sound after the person interacts with the page.
+    function unlockAudio() {
+        var Context = window.AudioContext || window.webkitAudioContext;
+        if (Context && readSetting(NOTICES_SOUND_KEY) === 'true') {
+            audio = audio || new Context();
+            audio.resume();
+        }
+    }
+
+    function displayNotice(notice) {
+        var options = {body: notice.body, tag: notice.tag, icon: '/static/img/icon-192.png'};
+        try {
+            var shown = new Notification(notice.title, options);
+            shown.onclick = function () {
+                window.focus();
+                shown.close();
+                if (notice.url) {
+                    openDialog(notice.url);
+                }
+            };
+        } catch (error) {
+            // Android only accepts notifications created by the service worker, which opens the address.
+            navigator.serviceWorker.ready.then(function (registration) {
+                options.data = {url: notice.url};
+                registration.showNotification(notice.title, options);
+            });
+        }
+    }
+
+    function requestStatus(after) {
+        var url = document.body.dataset.notifications;
+        if (!url || isOffline) {
+            return Promise.resolve();
+        }
+        return fetch(url + (after === null ? '' : '?after=' + encodeURIComponent(after)), {
+            cache: 'no-store', headers: {'HX-Request': 'true'}, signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
+        }).then(function (response) {
+            return response.ok && !response.redirected && !response.headers.get('HX-Redirect') ? response.json() : null;
+        }).then(function (answer) {
+            if (!answer) {
+                return;
+            }
+            unread = answer.unread;
+            syncBell();
+            if (answer.cursor) {
+                writeSetting(NOTICES_CURSOR_KEY, answer.cursor);
+                answer.notices.forEach(displayNotice);
+                if (answer.notices.length) {
+                    playSound();
+                }
+            }
+        }).catch(function () {
+            // The next attempt is at the usual time.
+        });
+    }
+
+    function checkNotifications() {
+        if (hasBrowserNotices() && navigator.locks) {
+            // Without a cursor, the answer brings only the starting point.
+            navigator.locks.request('boardtiller-notifications', {ifAvailable: true}, function (lock) {
+                return requestStatus(lock ? readSetting(NOTICES_CURSOR_KEY) || '' : null);
+            });
+        } else if (document.visibilityState === 'visible') {
+            requestStatus(null);
+        }
+    }
+
+    function setupNotifications() {
+        var every = parseInt(document.body.dataset.notificationsEvery, 10);
+        if (every) {
+            checkNotifications();
+            window.setInterval(checkNotifications, every * 1000);
+        }
+    }
+
+    function syncBrowserBox() {
+        var box = document.querySelector('[data-browser-box]');
+        if (!box) {
+            return;
+        }
+        var isSupported = 'Notification' in window;
+        var isDenied = isSupported && Notification.permission === 'denied';
+        var isOn = hasBrowserNotices();
+        box.querySelector('[data-browser-toggle]').checked = isOn;
+        box.querySelector('[data-browser-toggle]').disabled = !isSupported;
+        box.querySelector('[data-browser-sound]').checked = readSetting(NOTICES_SOUND_KEY) === 'true';
+        box.querySelector('[data-browser-sound]').disabled = !isOn;
+        box.querySelector('[data-browser-test]').disabled = !isOn;
+        var note = box.querySelector('[data-browser-note]');
+        note.textContent = isSupported ? box.dataset.denied : box.dataset.unsupported;
+        note.hidden = isSupported && !isDenied;
+    }
+
+    function toggleBrowserNotices(isOn) {
+        if (!isOn) {
+            writeSetting(NOTICES_KEY, 'false');
+            syncBrowserBox();
+            return;
+        }
+        Notification.requestPermission().then(function (permission) {
+            writeSetting(NOTICES_KEY, String(permission === 'granted'));
+            // Only what happens from now on is displayed.
+            writeSetting(NOTICES_CURSOR_KEY, '');
+            syncBrowserBox();
+            checkNotifications();
+        });
+    }
+
+    // Names suggested after an @ in a comment.
+
+    function getMention(field) {
+        var before = field.value.slice(0, field.selectionStart);
+        var match = /(^|[^\w@])@([^@\n]{0,40})$/.exec(before);
+        return match && match[2];
+    }
+
+    function closeMentions() {
+        var list = document.getElementById('mention-list');
+        if (list) {
+            list.remove();
+        }
+    }
+
+    function suggestMentions(field) {
+        closeMentions();
+        var typed = getMention(field);
+        var source = document.getElementById('mention-names');
+        if (typed === null || !source) {
+            return;
+        }
+        var names = JSON.parse(source.textContent).filter(function (name) {
+            return name.toLowerCase().indexOf(typed.toLowerCase()) === 0;
+        }).slice(0, 6);
+        if (!names.length) {
+            return;
+        }
+        var list = document.createElement('div');
+        list.id = 'mention-list';
+        list.className = 'list-group mention-list';
+        names.forEach(function (name) {
+            var option = document.createElement('button');
+            option.type = 'button';
+            option.className = 'list-group-item list-group-item-action';
+            option.dataset.mention = name;
+            option.textContent = name;
+            list.append(option);
+        });
+        field.before(list);
+    }
+
+    function insertMention(name) {
+        var field = document.querySelector('[data-mentions]');
+        var end = field.selectionStart;
+        var start = end - getMention(field).length;
+        field.setRangeText(name + ' ', start, end, 'end');
+        closeMentions();
+        field.focus();
+    }
+
     function getBoardBlock() {
         return document.getElementById('auto-refresh');
     }
@@ -561,6 +776,8 @@
         syncFilters();
         syncTables();
         syncColumnType();
+        syncBell();
+        syncBrowserBox();
         celebrateCompletedCards();
         applyTheme();
     }
@@ -616,6 +833,18 @@
         if (event.target.closest('[data-table-layout]')) {
             toggleTables();
         }
+        var mention = event.target.closest('[data-mention]');
+        if (mention) {
+            insertMention(mention.dataset.mention);
+        } else if (!event.target.closest('[data-mentions]')) {
+            closeMentions();
+        }
+        var test = event.target.closest('[data-browser-test]');
+        if (test) {
+            unlockAudio();
+            displayNotice({title: test.dataset.title, body: test.dataset.body, tag: 'test-' + Date.now()});
+            playSound();
+        }
         var row = event.target.closest('[data-row]');
         if (row && !event.target.closest('a') && !String(window.getSelection())) {
             row.querySelector('a').click();
@@ -628,7 +857,30 @@
         }
     }, true);
 
+    document.addEventListener('pointerdown', unlockAudio);
+
+    document.addEventListener('input', function (event) {
+        if (event.target.matches('[data-mentions]')) {
+            suggestMentions(event.target);
+        }
+    });
+
     document.addEventListener('keydown', function (event) {
+        var mentions = document.getElementById('mention-list');
+        if (mentions && (event.key === 'Escape' || event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (event.key === 'Escape') {
+                document.querySelector('[data-mentions]').focus();
+                closeMentions();
+                return;
+            }
+            var options = Array.from(mentions.children);
+            var step = event.key === 'ArrowDown' ? 1 : -1;
+            var current = options.indexOf(document.activeElement);
+            options[(current + step + options.length + (current < 0 && step < 0 ? 1 : 0)) % options.length].focus();
+            return;
+        }
         // Escape cancels an edited text without closing the dialog.
         if (event.key === 'Escape' && event.target.closest('.inline-edit-form')) {
             event.preventDefault();
@@ -652,6 +904,11 @@
             if (!color.dataset.selected) {
                 color.value = JSON.parse(event.target.dataset.suggestedColors)[event.target.value];
             }
+        } else if (event.target.matches('[data-browser-toggle]')) {
+            toggleBrowserNotices(event.target.checked);
+        } else if (event.target.matches('[data-browser-sound]')) {
+            writeSetting(NOTICES_SOUND_KEY, String(event.target.checked));
+            unlockAudio();
         } else if (event.target.matches('[data-type-select]')) {
             syncColumnType();
         } else if (event.target.matches('[name=color]')) {
@@ -719,6 +976,8 @@
     document.addEventListener('htmx:afterSwap', function (event) {
         if (event.detail.target.id === 'dialog-content') {
             var body = document.querySelector('#dialog-content .modal-body');
+            // Opening a card or the list changes what is unread.
+            checkNotifications();
             syncExpanded();
             if (event.detail.requestConfig.verb === 'get' && body) {
                 body.scrollTop = 0;
@@ -765,12 +1024,14 @@
         installPrompt = event;
         setupInstallButton();
     });
+    window.addEventListener('storage', syncBrowserBox);
     window.addEventListener('appinstalled', setupInstallButton);
     darkQuery.addEventListener('change', applyTheme);
 
     function start() {
         setupContent();
         setupServiceWorker();
+        setupNotifications();
         window.setInterval(refreshDue, 1000);
         if (document.getElementById('offline-page')) {
             // This page is shown in place of another one, so reloading opens the original address.
