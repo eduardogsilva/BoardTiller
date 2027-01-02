@@ -15,6 +15,7 @@ from django.conf import settings
 from django.db import connection, transaction
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from boards.models import Card
 from integrations.catalog import WebhookEvent
@@ -101,7 +102,7 @@ def attempt(delivery):
     is_final = not integration.webhook_url or (
         not can_receive(integration, delivery.card) if delivery.card else not integration.is_active)
     if is_final:
-        error = 'Canceled: the webhook or the access was removed.'
+        error = gettext_noop('Canceled: the webhook or the access was removed.')
     else:
         body = json.dumps({
             'event': delivery.event, 'delivery': str(delivery.uuid), 'created': delivery.created.isoformat(),
@@ -114,13 +115,13 @@ def attempt(delivery):
                 'X-BoardTiller-Timestamp': timestamp,
                 'X-BoardTiller-Signature': sign(integration.webhook_secret, timestamp, body)})
         except ClientError:
-            error = 'The address is not public.'
+            error = gettext_noop('The address is not public.')
         except TimeoutError:
-            error = 'The connection timed out.'
+            error = gettext_noop('The connection timed out.')
         except ssl.SSLError:
-            error = 'The TLS certificate is invalid.'
+            error = gettext_noop('The TLS certificate is invalid.')
         except (OSError, ValueError, http.client.HTTPException):
-            error = 'The connection failed.'
+            error = gettext_noop('The connection failed.')
     delivery.attempts += 1
     delivery.response_status, delivery.error = status, error
     if status is not None and 200 <= status < 300:

@@ -85,7 +85,7 @@
         <li class="list-group-item request-row">
           <span class="badge {% if delivery.status == 'delivered' %}bg-green-lt{% elif delivery.status == 'failed' %}bg-red-lt{% else %}bg-yellow-lt{% endif %}">{{ delivery.get_status_display }}</span>
           <div class="flex-fill">{{ delivery.event_label }}{% if delivery.card %}: <span class="text-break">{{ delivery.card }}</span>{% endif %}
-            <div class="text-secondary small">{{ delivery.created|date:"SHORT_DATETIME_FORMAT" }} | {% blocktranslate count total=delivery.attempts %}{{ total }} attempt{% plural %}{{ total }} attempts{% endblocktranslate %}{% if delivery.response_status %} | HTTP {{ delivery.response_status }}{% endif %}{% if delivery.error %} | {{ delivery.error }}{% endif %}</div>
+            <div class="text-secondary small">{{ delivery.created|date:"SHORT_DATETIME_FORMAT" }} | {% blocktranslate count total=delivery.attempts %}{{ total }} attempt{% plural %}{{ total }} attempts{% endblocktranslate %}{% if delivery.response_status %} | HTTP {{ delivery.response_status }}{% endif %}{% if delivery.error %} | {% translate delivery.error %}{% endif %}</div>
           </div>
         </li>
         {% endfor %}
