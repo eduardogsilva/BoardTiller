@@ -20,7 +20,7 @@
   <div class="list-group list-group-flush">
     {% for notification in page %}
     <div class="list-group-item list-group-item-action notification{% if not notification.read_at %} notification-unread{% endif %}">
-      {% if notification.entry and notification.entry.user %}{% avatar notification.entry.user opens=True board=notification.board.uuid %}{% else %}<span class="avatar avatar-sm rounded-circle"><i class="ti {% if notification.entry or notification.kind == 'automation' %}ti-bolt{% else %}ti-calendar-due{% endif %}" aria-hidden="true"></i></span>{% endif %}
+      {% if notification.entry and notification.entry.user %}{% avatar notification.entry.user opens=True board=notification.board.uuid %}{% else %}<span class="avatar avatar-sm rounded-circle"><i class="ti {% if notification.kind == 'integration' %}ti-plug{% elif notification.entry or notification.kind == 'automation' %}ti-bolt{% else %}ti-calendar-due{% endif %}" aria-hidden="true"></i></span>{% endif %}
       <span class="flex-fill text-break">
         <a href="{{ notification.get_absolute_url }}"{% if not notification.card %} hx-boost="false"{% endif %} class="d-block text-reset text-decoration-none stretched-link">{{ notification.sentence }}</a>
         {% if notification.excerpt %}<span class="d-block text-secondary">{{ notification.excerpt }}</span>{% endif %}

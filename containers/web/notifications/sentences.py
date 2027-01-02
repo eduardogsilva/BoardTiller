@@ -11,6 +11,13 @@ def describe_notification(notification):
     """One sentence in the current language, which begins with the name of the author of the change."""
     if notification.kind == Kind.AUTOMATION:
         return notification.message
+    if notification.kind == Kind.INTEGRATION:
+        integration = notification.integration
+        # The warnings are created by a module that uses the notifications.
+        from integrations.notices import Notice
+        return Notice(notification.message).label % {
+            'name': integration, 'date': date_format(integration.expires_at, 'SHORT_DATE_FORMAT')
+            if integration.expires_at else ''}
     card = notification.card.title
     if notification.kind == Kind.DUE:
         days = (notification.due_date - timezone.localdate()).days

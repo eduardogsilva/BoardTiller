@@ -16,6 +16,7 @@ class Kind(models.TextChoices):
     DUE = 'due', _('Due dates of my cards')
     CHANGE = 'change', _('Other changes to my cards')
     AUTOMATION = 'automation', _('Messages from automations')
+    INTEGRATION = 'integration', _('Integrations of my boards')
 
 
 def get_all_kinds():
@@ -40,8 +41,11 @@ class Notification(TenantModel):
     board = models.ForeignKey('boards.Board', on_delete=models.CASCADE, related_name='+')
     # Empty for messages about the board.
     card = models.ForeignKey('boards.Card', on_delete=models.CASCADE, null=True, related_name='+')
-    kind = models.CharField(max_length=10, choices=Kind)
-    # Only for messages from automations.
+    kind = models.CharField(max_length=20, choices=Kind)
+    # Only for the warnings about an integration.
+    integration = models.ForeignKey(
+        'integrations.Integration', on_delete=models.CASCADE, null=True, related_name='+')
+    # The text of an automation, or the code of the warning about an integration.
     message = models.TextField(blank=True)
     # The most recent change. Empty for due dates and automations.
     entry = models.ForeignKey('activity.ActivityEntry', on_delete=models.CASCADE, null=True, related_name='+')
@@ -69,6 +73,8 @@ class Notification(TenantModel):
         return f'{self.get_kind_display()}: {self.card or self.board}'
 
     def get_absolute_url(self):
+        if self.integration:
+            return reverse('integration_detail', args=[self.integration.uuid])
         if self.card:
             return reverse('card_detail', args=[self.card.uuid])
         return reverse('automation_list', args=[self.board.uuid])

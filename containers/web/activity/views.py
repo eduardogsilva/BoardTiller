@@ -13,10 +13,12 @@ from boards.models import Board, Card
 from core.http import parse_uuid
 from core.pagination import paginate
 from core.permissions import ACTIVITY_VIEW
+from integrations.models import Integration
 from tenancy.access import require_permission
 from tenancy.models import Organization
 
-HISTORY_MODELS = {'board': Board, 'card': Card, 'organization': Organization, 'assistant': Assistant}
+HISTORY_MODELS = {'board': Board, 'card': Card, 'organization': Organization, 'assistant': Assistant,
+                  'integration': Integration}
 
 
 @login_required
@@ -55,7 +57,7 @@ def history(request, object_type, object_uuid):
     target = HISTORY_MODELS[object_type].objects.get_accessible_or_404(request.user, uuid=object_uuid)
     if object_type == 'board':
         condition = Q(board_uuid=target.uuid)
-    elif object_type == 'assistant':
+    elif object_type in ('assistant', 'integration'):
         condition = Q(user=target.user) | Q(object_uuid=target.uuid) | Q(
             parent_uuid=target.uuid)
     elif object_type == 'organization':
@@ -75,7 +77,7 @@ def history(request, object_type, object_uuid):
     if field:
         entries = entries.filter(changes__changes_field=field)
     urls = {'board': 'board_detail', 'card': 'card_detail', 'organization': 'organization_detail',
-            'assistant': 'assistant_detail'}
+            'assistant': 'assistant_detail', 'integration': 'integration_detail'}
     page = paginate(request, entries)
     page.object_list = add_links(request.user, page)
     return render(request, 'activity/history.html', {

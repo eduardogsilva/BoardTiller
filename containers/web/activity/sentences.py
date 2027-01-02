@@ -10,6 +10,7 @@ OBJECT_TYPES = {
     'roleassignment': gettext_lazy('access'),
     'invitation': gettext_lazy('invitation'),
     'assistant': gettext_lazy('assistant'),
+    'integration': gettext_lazy('integration'),
     'apikey': gettext_lazy('API key'),
     'connection': gettext_lazy('connected application'),
     'board': gettext_lazy('board'),
@@ -32,6 +33,7 @@ OBJECT_TYPES = {
 NAMED_OBJECTS = {
     'organization': gettext_lazy('the organization'),
     'assistant': gettext_lazy('the assistant'),
+    'integration': gettext_lazy('the integration'),
     'apikey': gettext_lazy('the API key'),
     'connection': gettext_lazy('the application'),
     'board': gettext_lazy('the board'),
@@ -60,6 +62,7 @@ ACTIONS = {
     'started': gettext_lazy('Started'),
     'completed': gettext_lazy('Completed'),
     'revoked': gettext_lazy('Revoked'),
+    'regenerated': gettext_lazy('Replaced the key'),
     'connected': gettext_lazy('Connected'),
     'invited': gettext_lazy('Invited'),
     'resent': gettext_lazy('Resent'),
@@ -101,7 +104,7 @@ def translate_background(value):
 
 def get_field_name(change):
     """Labels are stored capitalized, and the names of the fields are translated in lowercase."""
-    if change['field'].startswith('cell:'):
+    if change['field'].startswith(('cell:', 'column:')):
         return change['label']
     return _(change['label'][:1].lower() + change['label'][1:])
 
@@ -224,5 +227,6 @@ def describe(entry, values=None):
         'started': _('started %(object)s "%(name)s"'),
         'completed': _('completed %(object)s "%(name)s"'),
         'revoked': _('revoked %(object)s "%(name)s"'),
+        'regenerated': _('replaced the key of %(object)s "%(name)s"'),
         'connected': _('connected %(object)s "%(name)s"'),
     }.get(entry.action, _('deleted %(object)s "%(name)s"')) % values

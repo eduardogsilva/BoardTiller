@@ -29,6 +29,8 @@ class Actor:
     automation: object = None
     # Who made the change that started the automation.
     starter: object = None
+    # What a request of an integration does, in the codes of its permissions.
+    integration_action: str = ''
 
     @property
     def name(self):

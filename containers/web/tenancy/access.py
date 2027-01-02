@@ -6,7 +6,11 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 
 from core.models import BaseModel
-from core.permissions import ASSISTANT_DENIED_PERMISSIONS, AUTOMATION_PERMISSIONS, roles_granting
+from core.permissions import (
+    ASSISTANT_DENIED_PERMISSIONS, AUTOMATION_PERMISSIONS, BOARDS_VIEW, CARDS_MANAGE, COMMENTS_MANAGE, roles_granting,
+)
+
+COLUMN_PATH = 'column__board'
 
 
 class TenantQuerySet(models.QuerySet):
@@ -17,6 +21,8 @@ class TenantQuerySet(models.QuerySet):
         roles = roles_granting(permission)
         if not user.is_authenticated or not user.is_active:
             return self.none()
+        if user.is_integration:
+            return self.visible_to_integration(user.integration, permission)
         if user.is_assistant and permission in ASSISTANT_DENIED_PERMISSIONS:
             return self.none()
         assignments = apps.get_model('tenancy', 'RoleAssignment').objects.filter(user=user, role__in=roles)
@@ -26,6 +32,24 @@ class TenantQuerySet(models.QuerySet):
         if self.model.board_path:
             condition |= Exists(assignments.filter(board=OuterRef(self.model.board_path)))
         return self.filter(condition)
+
+    def visible_to_integration(self, integration, permission):
+        """An integration has no role: it reads what its own permissions include, and nothing else."""
+        if permission != BOARDS_VIEW:
+            return self.none()
+        path = self.model.board_path or ''
+        if path.endswith(COLUMN_PATH):
+            columns = integration.get_columns('read')
+            return self.filter(**{f'{path.removesuffix("__board")}__in': columns})
+        can_read_board = 'board.read' in integration.permissions
+        name = self.model._meta.model_name
+        if name == 'column':
+            # A column where it can only create cards is also visible.
+            return self.filter(board=integration.board) if can_read_board else self.filter(
+                pk__in=integration.get_columns())
+        if can_read_board and name in ('board', 'boardbackground', 'label', 'epic', 'sprint'):
+            return self.filter(**{path: integration.board.pk})
+        return self.none()
 
     def accessible_by(self, user):
         if self.model.view_permission is None:
@@ -62,9 +86,30 @@ def require_permission(user, permission, target):
 
 def require_actor_permission(actor, permission, target):
     """The same check for the author of a change, which may be an automation."""
-    if actor.automation is None:
+    if actor.automation is None and actor.user.is_integration:
+        require_integration_permission(actor, permission, target)
+    elif actor.automation is None:
         require_permission(actor.user, permission, target)
     elif target.scope_board != actor.automation.board or permission not in AUTOMATION_PERMISSIONS:
+        raise PermissionDenied
+
+
+def require_integration_permission(actor, permission, target):
+    """The action of the request must be allowed in the column of the card, or in the column that receives it."""
+    integration = actor.user.integration
+    if target.scope_board != integration.board:
+        raise Http404
+    path = target.board_path
+    is_column = target._meta.model_name == 'column'
+    column = target if is_column else target.follow_path(path.removesuffix('__board')) if path.endswith(
+        COLUMN_PATH) else None
+    if column is None or permission not in (CARDS_MANAGE, COMMENTS_MANAGE):
+        raise PermissionDenied
+    if is_column and actor.integration_action == 'cards.move':
+        is_allowed = 'move_in' in integration.grants.get(column.pk, ())
+    else:
+        is_allowed = integration.allows_in(actor.integration_action, column.pk)
+    if not is_allowed:
         raise PermissionDenied
 
 

@@ -15,6 +15,8 @@ from core.updates import get_new_version
 register = template.Library()
 
 DATE_FIELDS = {'start_date', 'due_date', 'expires_at'}
+# Options separated by commas.
+LIST_FIELDS = {'permissions', 'webhook_events'}
 TRANSLATED_FIELDS = {
     'completed', 'color', 'role', 'type', 'summary', 'show_row_summary', 'in_row_summary'}
 
@@ -57,6 +59,8 @@ def change_value(change, key):
     value = change.get(key, '')
     if change['field'].startswith('cell:'):
         return format_cell(change, value)
+    if change['field'] in LIST_FIELDS or change['field'].startswith('column:'):
+        return ', '.join(_(option) for option in value.split(', ')) if value else ''
     if change['field'] in DATE_FIELDS and value:
         return date_format(parse_date(value), 'SHORT_DATE_FORMAT')
     if change['field'] == 'background':

@@ -5,6 +5,7 @@ urlpatterns = [
     path('', include('accounts.urls')),
     path('', include('tenancy.urls')),
     path('', include('assistants.urls')),
+    path('', include('integrations.urls')),
     path('', include('activity.urls')),
     path('', include('boards.urls')),
     path('', include('boards.scrum_urls')),

@@ -3324,3 +3324,139 @@ button.avatar:focus-visible,
 .install-offer .btn-icon {
     min-width: 2.75rem;
 }
+
+/* Integrations */
+
+.permission-list .form-check {
+    display: block;
+    min-height: 2.75rem;
+    margin-bottom: .75rem;
+}
+
+.permission-list .form-check-description {
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+
+@media (min-width: 768px) {
+    .permission-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 1.5rem;
+    }
+}
+
+.permission-grid td label {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+}
+
+.permission-grid .form-check-input {
+    flex: none;
+    margin: 0;
+}
+
+.permission-grid-all {
+    background: var(--tblr-bg-surface-secondary);
+}
+
+@media (min-width: 768px) {
+    .permission-grid td,
+    .permission-grid th {
+        vertical-align: middle;
+    }
+
+    .permission-grid td,
+    .permission-grid thead th:not(:first-child) {
+        text-align: center;
+    }
+
+    .permission-grid td label {
+        justify-content: center;
+    }
+
+    .permission-grid-label {
+        display: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .permission-grid thead {
+        display: none;
+    }
+
+    .permission-grid,
+    .permission-grid tbody {
+        display: block;
+    }
+
+    .permission-grid tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: .75rem 1rem;
+        border-bottom: 1px solid var(--tblr-border-color);
+    }
+
+    .permission-grid th {
+        grid-column: 1 / -1;
+    }
+
+    .permission-grid.card-table tr > td,
+    .permission-grid.card-table tr > th {
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .permission-grid td label {
+        width: 100%;
+    }
+}
+
+.integration-facts {
+    margin: 0;
+}
+
+.integration-facts > div {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: .25rem 0;
+}
+
+.integration-facts dt {
+    flex: none;
+    font-weight: 400;
+    color: var(--tblr-secondary);
+}
+
+.integration-facts dd {
+    min-width: 0;
+    margin: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.request-row {
+    display: flex;
+    gap: .75rem;
+    align-items: flex-start;
+}
+
+.request-row > .flex-fill {
+    min-width: 0;
+}
+
+.integration-details > summary {
+    min-height: 2.75rem;
+    padding: .625rem 0;
+    cursor: pointer;
+}
+
+.request-row > .badge {
+    flex: none;
+}

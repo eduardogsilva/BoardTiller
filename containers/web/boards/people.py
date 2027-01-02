@@ -11,6 +11,7 @@ from activity.queries import get_visible_entries
 from assistants.models import Assistant
 from boards.models import Board, Card, Sprint
 from core.http import parse_uuid
+from integrations.models import Integration
 from tenancy.services import get_members
 
 COMMON_BOARDS_SIZE = 5
@@ -39,6 +40,7 @@ def person_card(request, user_uuid):
         'assistant': Assistant.objects.filter(user=person).select_related('tenant__owner').first(),
         'can_manage_assistant': Assistant.objects.accessible_by(request.user).filter(user=person).exists(),
     }
+    context['managed_integration'] = Integration.objects.accessible_by(request.user).filter(user=person).first()
     if request.GET.get('board'):
         board = Board.objects.get_accessible_or_404(request.user, uuid=parse_uuid(request.GET['board']))
         member = get_member(board, person)

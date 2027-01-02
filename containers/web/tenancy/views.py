@@ -21,10 +21,11 @@ from core.actor import Actor
 from core.forms import add_validation_errors
 from core.http import redirect_page
 from core.permissions import (
-    ACTIVITY_VIEW, ASSISTANTS_MANAGE, BOARDS_CREATE, MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, ORGANIZATIONS_TRANSFER,
-    RoleChoices,
+    ACTIVITY_VIEW, ASSISTANTS_MANAGE, BOARDS_CREATE, INTEGRATIONS_MANAGE, MEMBERS_MANAGE, ORGANIZATIONS_MANAGE,
+    ORGANIZATIONS_TRANSFER, RoleChoices,
 )
 from core.refresh import AutoRefresh
+from integrations.models import Integration
 from tenancy import invitations as invitation_services
 from tenancy import transfers
 from tenancy.access import require_permission, user_can
@@ -236,8 +237,11 @@ def render_members(request, scope_type, scope, **forms):
         'invitation_form': InvitationForm(scope=scope), **forms,
         'invitations': invitation_services.get_pending_invitations(request.user, scope),
         'scope': scope, 'scope_type': scope_type, 'roles': RoleChoices,
-        'people': [member for member in found if not member['user'].is_assistant],
+        'people': [member for member in found if member['user'].is_person],
         'assistants': [member for member in found if member['user'].is_assistant],
+        'can_manage_integrations': scope_type == 'board' and user_can(request.user, INTEGRATIONS_MANAGE, scope),
+        'integrations': Integration.objects.accessible_by(request.user).filter(
+            board=scope).select_related('user') if scope_type == 'board' else [],
         'can_manage_assistants': user_can(request.user, ASSISTANTS_MANAGE, scope),
         'page_title': _('Share %(name)s') % {'name': scope},
         'back_url': reverse('board_detail' if scope_type == 'board' else 'organization_detail', args=[scope.uuid]),

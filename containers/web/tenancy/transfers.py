@@ -23,6 +23,7 @@ from activity.services import describe_fields, record
 from boards.attachments import get_used_space, move_to_account, remove_files
 from boards.models import Attachment, Board
 from core.permissions import MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, ORGANIZATIONS_TRANSFER
+from integrations.services import revoke_for_transfer
 from tenancy.access import TenantModel, require_permission
 from tenancy.models import TRANSFER_DAYS, Organization, OwnershipTransfer, RoleAssignment, Tenant
 from tenancy.services import DEFAULT_ORGANIZATION_NAME, remove_lost_assignees
@@ -128,6 +129,7 @@ def move_organization(actor, transfer, created):
     for assignment in removed.filter(user__assistant__isnull=False).select_related('user', 'organization', 'board'):
         record(actor, 'unshared', assignment, MEMBERS_MANAGE, describe_fields(assignment, ['role'], 'before'))
     removed.delete()
+    revoke_for_transfer(actor, organization)
     name = get_free_name(new, organization.name, previous.owner)
     change_tenant(organization, boards, new)
     Organization.objects.filter(uuid=organization.uuid).update(tenant=new, name=name, updated=timezone.now())

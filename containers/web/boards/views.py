@@ -20,7 +20,7 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 
 from activity.models import ActivityEntry
-from activity.queries import add_links, get_visible_entries
+from activity.queries import RESTRICTED_PERMISSIONS, add_links, get_visible_entries
 from activity.sentences import describe, translate_author
 from automations.models import Automation
 from boards import attachments, backgrounds, copying, scrum, services, unsplash
@@ -162,7 +162,7 @@ def board_detail(request, board_uuid):
         return HttpResponse(status=204)
     members = get_members(board)
     form, filters = get_filters(board, request.GET, [member['user'] for member in members])
-    entries = ActivityEntry.objects.filter(board_uuid=board.uuid).exclude(permission=MEMBERS_MANAGE)
+    entries = ActivityEntry.objects.filter(board_uuid=board.uuid).exclude(permission__in=RESTRICTED_PERMISSIONS)
     background = BoardBackground.objects.accessible_by(request.user).filter(board=board).first()
     preference = get_preference(request.user, board)
     if not preference.timeline_titles:

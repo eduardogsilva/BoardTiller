@@ -10,6 +10,9 @@ from automations.engine import run_due, run_scheduled
 from boards.scrum import save_sprint_days
 from core.database import try_process_lock
 from core.updates import check_updates
+from integrations.notices import notify_expiring_keys
+from integrations.requests import delete_old_logs
+from integrations.webhooks import send_pending
 from notifications.emails import send_summaries
 from notifications.services import notify_due_cards
 
@@ -18,11 +21,13 @@ logger = logging.getLogger(__name__)
 INTERVAL_SECONDS = 60
 # Any fixed number, used only for this purpose in the database.
 LOCK_NUMBER = 7236401
-TASKS = [notify_due_cards, run_due, run_scheduled, save_sprint_days, send_summaries, check_updates]
+TASKS = [
+    notify_due_cards, run_due, run_scheduled, save_sprint_days, send_summaries, check_updates, notify_expiring_keys,
+    send_pending, delete_old_logs]
 
 
 class Command(BaseCommand):
-    help = 'Run the periodic tasks: due dates, scheduled automations, sprint charts, email summaries and update check.'
+    help = 'Run the periodic tasks: due dates, scheduled automations, sprint charts, email summaries, update check and webhooks.'
 
     def add_arguments(self, parser):
         parser.add_argument('--once', action='store_true', help='Run each task once and exit.')

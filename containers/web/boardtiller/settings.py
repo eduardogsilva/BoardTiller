@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'tenancy',
     'activity',
     'assistants',
+    'integrations',
     'boards',
     'api',
     'mcp',
@@ -77,6 +78,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'core.middleware.UserPreferencesMiddleware',
     'core.middleware.HtmxMiddleware',
+    'integrations.middleware.RequestLogMiddleware',
 ]
 
 ROOT_URLCONF = 'boardtiller.urls'

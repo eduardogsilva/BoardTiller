@@ -8,7 +8,7 @@ from automations.models import Automation
 from boards.models import Board, Column, Label
 from core.forms import HelperMixin
 from core.permissions import AUTOMATIONS_MANAGE
-from tenancy.services import get_board_users
+from tenancy.services import get_assignable_users, get_board_users
 
 MAX_ACTIONS = 20
 NONE = [('', _('Any'))]
@@ -32,8 +32,9 @@ class BoardChoices:
         self.columns = [(str(item.uuid), item.name) for item in Column.objects.filter(board=board, archived_at=None)]
         self.labels = [(str(item.uuid), item.name) for item in Label.objects.filter(board=board)]
         users = get_board_users(board)
-        self.members = [(str(user.uuid), str(user)) for user in users]
-        self.people = [(str(user.uuid), str(user)) for user in users if not user.is_assistant]
+        self.authors = [(str(user.uuid), str(user)) for user in users]
+        self.members = [(str(user.uuid), str(user)) for user in get_assignable_users(board)]
+        self.people = [(str(user.uuid), str(user)) for user in users if user.is_person]
 
 
 class StyledForm(forms.Form):
@@ -161,7 +162,7 @@ class ConditionForm(StyledForm):
         })
         if has_author:
             self.fields['author'] = select(
-                _('Changed by'), [*NONE, *CHOICES['author'].items(), *choices.members])
+                _('Changed by'), [*NONE, *CHOICES['author'].items(), *choices.authors])
         self.style()
 
     def get_conditions(self):

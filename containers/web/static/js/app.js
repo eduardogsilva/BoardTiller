@@ -829,6 +829,37 @@
         syncTables();
     }
 
+    // The first row selects an action in all columns. Edit and Move out need Read in the same column.
+    function syncPermissionGrid(changed) {
+        var grid = changed.closest('[data-permission-grid]');
+        var action = changed.dataset.gridAll || changed.dataset.gridAction;
+        var rows = changed.dataset.gridAll ? grid.querySelectorAll('tbody tr:not(.permission-grid-all)') : [changed.closest('tr')];
+        rows.forEach(function (row) {
+            var find = function (name) {
+                return row.querySelector('[data-grid-action="' + name + '"]');
+            };
+            find(action).checked = changed.checked;
+            if (changed.checked && (action === 'edit' || action === 'move_out')) {
+                find('read').checked = true;
+            } else if (!changed.checked && action === 'read') {
+                find('edit').checked = false;
+                find('move_out').checked = false;
+            }
+        });
+        updatePermissionGrid(grid);
+    }
+
+    function updatePermissionGrid(grid) {
+        grid.querySelectorAll('[data-grid-all]').forEach(function (box) {
+            var boxes = Array.from(grid.querySelectorAll('[data-grid-action="' + box.dataset.gridAll + '"]'));
+            var total = boxes.filter(function (item) {
+                return item.checked;
+            }).length;
+            box.checked = total === boxes.length;
+            box.indeterminate = total > 0 && total < boxes.length;
+        });
+    }
+
     // Displays only the fields and the summaries of the selected type of column.
     function syncColumnType() {
         document.querySelectorAll('[data-type-select]').forEach(syncTypeFields);
@@ -1598,6 +1629,7 @@
         syncFilterResults();
         syncTables();
         syncColumnType();
+        document.querySelectorAll('[data-permission-grid]').forEach(updatePermissionGrid);
         syncBell();
         syncBrowserBox();
         celebrateCompletedCards();
@@ -1918,6 +1950,8 @@
             syncColumnType();
         } else if (event.target.matches('[name=color]')) {
             event.target.form.dataset.colorSelected = 'true';
+        } else if (event.target.closest('[data-permission-grid]')) {
+            syncPermissionGrid(event.target);
         } else if (event.target.matches('[data-live-filter]')) {
             applyFilter();
         } else if (event.target.matches('[data-submit-on-change]')) {

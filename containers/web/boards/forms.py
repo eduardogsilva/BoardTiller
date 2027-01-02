@@ -20,7 +20,7 @@ from core.colors import COLOR_CHOICES, DEFAULT_COLOR
 from core.forms import ColorInput, DateInput, HelperMixin
 from core.permissions import BOARDS_CREATE
 from tenancy.models import Organization
-from tenancy.services import get_board_users
+from tenancy.services import get_assignable_users
 
 
 PLANNING_FIELDS = ('type', 'points', 'epic', 'sprint')
@@ -182,7 +182,7 @@ class CardForm(HelperMixin, forms.ModelForm):
         """With only, the form has just these fields, to change them in the page of the card."""
         super().__init__(*args, **kwargs)
         self.fields['labels'].queryset = Label.objects.filter(board=board)
-        users = get_board_users(board)
+        users = get_assignable_users(board)
         self.fields['assignees'].queryset = get_user_model().objects.filter(uuid__in=[user.uuid for user in users])
         if self.instance.pk:
             self.initial['version'] = self.instance.version

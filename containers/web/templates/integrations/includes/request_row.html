@@ -1,0 +1,7 @@
+{% load i18n %}<li class="list-group-item request-row">
+  <span class="badge {% if item.status < 400 %}bg-green-lt{% elif item.was_refused %}bg-red-lt{% else %}bg-yellow-lt{% endif %}">{{ item.status }}</span>
+  <div class="flex-fill">
+    <code class="text-break">{{ item.method }} {{ item.path }}</code>
+    <div class="text-secondary small">{{ item.created|date:"SHORT_DATETIME_FORMAT" }}{% if item.ip_address %} | {{ item.ip_address }}{% endif %}{% if item.was_refused %} | {% translate "Refused" %}{% endif %}</div>
+  </div>
+</li>

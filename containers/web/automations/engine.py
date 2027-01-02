@@ -96,8 +96,8 @@ def meets_author(automation, starter):
         return True
     if starter is None:
         return False
-    if author in ('person', 'assistant'):
-        return starter.is_assistant == (author == 'assistant')
+    if author in starter.Kind.values:
+        return starter.kind == author
     return str(starter.uuid) == author
 
 
@@ -162,14 +162,14 @@ class Execution:
         return found
 
     def get_recipients(self, recipient):
-        """Only people: assistants do not receive notifications or emails."""
+        """Only people: assistants and integrations do not receive notifications or emails."""
         if recipient == 'everyone':
             users = get_board_users(self.board)
         elif recipient == 'assignees':
             users = self.card.assignees.all() if self.card else []
         else:
             users = self.get_users(recipient)
-        return [user for user in users if not user.is_assistant]
+        return [user for user in users if user.is_person]
 
     def get_date(self, values):
         if values['day'] == 'days':
@@ -372,7 +372,7 @@ def disable(automation):
     record(actor, 'updated', automation, AUTOMATIONS_MANAGE, changes)
     administrators = [
         member['user'] for member in get_members(automation.board)
-        if (member.get('is_owner') or member['role'] == 'admin') and not member['user'].is_assistant]
+        if (member.get('is_owner') or member['role'] == 'admin') and member['user'].is_person]
     for user in administrators:
         with emails.use_language_of(user):
             notify_automation([user], automation.board, None, _(

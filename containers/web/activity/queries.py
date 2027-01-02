@@ -4,11 +4,12 @@ from django.urls import reverse
 from activity.models import ActivityEntry
 from assistants.models import Assistant
 from boards.models import Board, Card
-from core.permissions import ASSISTANTS_MANAGE, MEMBERS_MANAGE, ORGANIZATIONS_TRANSFER
+from core.permissions import ASSISTANTS_MANAGE, INTEGRATIONS_MANAGE, MEMBERS_MANAGE, ORGANIZATIONS_TRANSFER
+from integrations.models import Integration
 from tenancy.access import user_can
 from tenancy.models import Organization
 
-RESTRICTED_PERMISSIONS = [MEMBERS_MANAGE, ASSISTANTS_MANAGE, ORGANIZATIONS_TRANSFER]
+RESTRICTED_PERMISSIONS = [MEMBERS_MANAGE, ASSISTANTS_MANAGE, INTEGRATIONS_MANAGE, ORGANIZATIONS_TRANSFER]
 
 
 def get_visible_entries(user, target, condition):
@@ -30,6 +31,8 @@ def add_links(user, entries):
     boards = get_accessible(Board, user, {entry.board_uuid for entry in entries})
     organizations = get_accessible(
         Organization, user, {entry.organization.uuid for entry in entries if entry.organization})
+    integrations = get_accessible(
+        Integration, user, {entry.object_uuid for entry in entries if entry.object_type == 'integration'})
     assistants = Assistant.objects.accessible_by(user).filter(
         Q(uuid__in={entry.assistant_uuid for entry in entries} - {None})
         | Q(user__in={entry.user for entry in entries if entry.user_is_assistant and entry.user})).select_related('user')
@@ -48,6 +51,8 @@ def add_links(user, entries):
         entry.object_url = {
             'organization': organization_url, 'assistant': assistant_url, 'apikey': assistant_url,
             'connection': assistant_url,
+            'integration': (
+                reverse('integration_detail', args=[entry.object_uuid]) if entry.object_uuid in integrations else ''),
             'board': entry.board_url, 'label': entry.board_url, 'epic': entry.board_url, 'sprint': entry.board_url,
             'column': f'{entry.board_url}#column-{entry.object_uuid}' if entry.board_url else '',
         }.get(entry.object_type, '')

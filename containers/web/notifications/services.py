@@ -47,14 +47,14 @@ def get_followers(card):
 def get_deciders(card, authors):
     """The people who follow the card or, without any, the administrators of the board."""
     from tenancy.services import get_members
-    people = {user for user in get_followers(card) if not user.is_assistant} - authors
+    people = {user for user in get_followers(card) if user.is_person} - authors
     return people or {
         member['user'] for member in get_members(card.scope_board)
         if member.get('is_owner') or member['role'] == 'admin'} - authors
 
 
 def is_reachable(user, board):
-    return (not user.is_assistant and user.is_active and user_can(user, BOARDS_VIEW, board)
+    return (user.is_person and user.is_active and user_can(user, BOARDS_VIEW, board)
             and not MutedBoard.objects.filter(user=user, board=board).exists())
 
 
@@ -103,7 +103,11 @@ def notify(entry, target, details, starter=None):
     for author in (entry.user, starter):
         kinds.pop(author, None)
     for user, kind in kinds.items():
-        if is_reachable(user, card.scope_board):
+        if user.is_integration:
+            # The webhooks use this module to warn about failures.
+            from integrations.webhooks import queue_event
+            queue_event(user.integration, kind, card, entry)
+        elif is_reachable(user, card.scope_board):
             add_notification(user, card, kind, entry)
 
 
@@ -112,6 +116,14 @@ def notify_automation(users, board, card, message):
         if is_reachable(user, board):
             schedule(Notification.objects.create(
                 tenant=board.tenant, user=user, board=board, card=card, kind=Kind.AUTOMATION, message=message))
+
+
+def notify_integration(users, integration, notice):
+    for user in users:
+        if is_reachable(user, integration.board):
+            schedule(Notification.objects.create(
+                tenant=integration.tenant, user=user, board=integration.board, integration=integration,
+                kind=Kind.INTEGRATION, message=notice))
 
 
 def get_board_people(card):

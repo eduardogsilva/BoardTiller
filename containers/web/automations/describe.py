@@ -21,7 +21,8 @@ CHOICES = {
         'week': gettext_lazy('Due in the next 7 days'), 'any': gettext_lazy('With a due date'),
         'none': gettext_lazy('Without a due date')},
     'status': {'completed': gettext_lazy('Completed'), 'open': gettext_lazy('Not completed')},
-    'author': {'person': gettext_lazy('A person'), 'assistant': gettext_lazy('An assistant')},
+    'author': {'person': gettext_lazy('A person'), 'assistant': gettext_lazy('An assistant'),
+               'integration': gettext_lazy('An integration')},
     'every': {
         'day': gettext_lazy('Every day'), 'workday': gettext_lazy('Monday to Friday'),
         'week': gettext_lazy('Every week'), 'month': gettext_lazy('Every month')},

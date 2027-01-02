@@ -5,7 +5,7 @@ from collections import Counter
 from datetime import timedelta
 from uuid import uuid4
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import F, Max
 from django.http import Http404
@@ -20,8 +20,9 @@ from core.exceptions import ConflictError
 from core.permissions import (
     BOARDS_CREATE, BOARDS_MANAGE, CARDS_MANAGE, COLUMNS_MANAGE, COMMENTS_MANAGE, LABELS_MANAGE,
 )
+from integrations.catalog import BoardPermission
 from tenancy.access import require_actor_permission, require_permission, user_can
-from tenancy.services import get_board_users, remove_lost_assignees
+from tenancy.services import get_assignable_users, get_board_users, remove_lost_assignees
 
 BOARD_FIELDS = ['name', 'description', 'color', 'assistant_instructions']
 SCRUM_FIELDS = ['type', 'points', 'epic', 'sprint']
@@ -235,10 +236,13 @@ def get_position(siblings, target, position, before):
     return uuids.index(before)
 
 
-def check_card_relations(board, values):
+def check_card_relations(actor, board, values):
+    if 'assignees' in values and actor.user and actor.user.is_integration and not actor.user.integration.allows(
+            BoardPermission.ASSIGN):
+        raise PermissionDenied
     if 'labels' in values and any(label.board != board for label in values['labels']):
         raise ValidationError({'labels': _('Select labels of this board.')})
-    if 'assignees' in values and not set(values['assignees']) <= set(get_board_users(board)):
+    if 'assignees' in values and not set(values['assignees']) <= set(get_assignable_users(board)):
         raise ValidationError({'assignees': _('Select people or assistants with access to this board.')})
     if values.get('epic') and values['epic'].board != board:
         raise ValidationError({'epic': _('Select an epic of this board.')})
@@ -253,7 +257,7 @@ def check_card_relations(board, values):
 def create_card(actor, column, title, position=None, source=None, **values):
     begin(actor, CARDS_MANAGE, column)
     require_active(column)
-    check_card_relations(column.board, values)
+    check_card_relations(actor, column.board, values)
     labels = values.pop('labels', [])
     assignees = values.pop('assignees', [])
     card = Card(
@@ -283,7 +287,7 @@ def update_card(actor, card, values, version=None):
             _('%(name)s changed this card while you were editing it.') % {'name': latest.user_name if latest else _('Someone')},
             card,
         )
-    check_card_relations(card.scope_board, values)
+    check_card_relations(actor, card.scope_board, values)
     relations = {name: values[name] for name in ('labels', 'assignees') if name in values}
     changes = set_fields(card, {name: value for name, value in values.items() if name not in relations})
     details = {}

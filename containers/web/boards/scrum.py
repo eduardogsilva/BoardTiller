@@ -186,7 +186,7 @@ def plan_card(actor, card, sprint, position=None, before=None):
     require_active(card)
     board = card.scope_board
     require_scrum(board)
-    check_card_relations(board, {'sprint': sprint})
+    check_card_relations(actor, board, {'sprint': sprint})
     siblings = list(get_plan_cards(board, sprint))
     previous = [sibling.uuid for sibling in siblings]
     position = get_position(siblings, card, position, before)

@@ -30,9 +30,10 @@ from boards.models import (
 from boards.queries import filter_cards, with_counts
 from boards.views import send_attachment
 from core.exceptions import ConflictError
-from core.permissions import MEMBERS_MANAGE
+from core.permissions import INTEGRATIONS_MANAGE, MEMBERS_MANAGE
+from integrations.models import Integration
 from tenancy.models import Organization
-from tenancy.services import get_board_users
+from tenancy.services import get_assignable_users, get_board_users
 
 CHANGES_PAGE_SIZE = 100
 CARDS_PAGE_SIZE = 100
@@ -80,7 +81,9 @@ def handle_not_found(request, exception):
 
 @api.exception_handler(PermissionDenied)
 def handle_permission(request, exception):
-    return error(request, 403, 'forbidden', 'Your role does not allow this action.')
+    default = ('The permissions of this key do not allow this action.' if hasattr(request, 'integration')
+               else 'Your role does not allow this action.')
+    return error(request, 403, 'forbidden', str(exception) or default)
 
 
 @api.exception_handler(ConflictError)
@@ -123,7 +126,7 @@ def get_card_values(board, payload):
     if 'labels' in values:
         values['labels'] = select_related_objects(Label.objects.filter(board=board), values['labels'], 'labels')
     if 'assignees' in values:
-        users = {user.uuid: user for user in get_board_users(board)}
+        users = {user.uuid: user for user in get_assignable_users(board)}
         if not set(values['assignees']) <= set(users):
             raise ValidationError({'assignees': 'One or more items are not members of this board.'})
         values['assignees'] = [users[uuid] for uuid in set(values['assignees'])]
@@ -148,13 +151,19 @@ def create_once(request, model, create, returns_list=False):
         return create()
     if len(key) > 100:
         raise ValidationError('The Idempotency-Key must have at most 100 characters.')
-    assistant = request.auth.assistant
+    if isinstance(request.auth, Integration):
+        sender, tenant = {'integration': request.auth}, request.auth.tenant
+    else:
+        sender, tenant = {'assistant': request.auth.assistant}, request.auth.assistant.tenant
     fingerprint = sha256(content).hexdigest()
     saved, is_new = IdempotentRequest.objects.get_or_create(
-        assistant=assistant, key=key, defaults={'tenant': assistant.tenant, 'fingerprint': fingerprint})
+        **sender, key=key, defaults={'tenant': tenant, 'fingerprint': fingerprint})
     if not is_new:
         if saved.fingerprint != fingerprint:
             raise ValidationError('This Idempotency-Key was already used with a different request.')
+        if model is Card and request.user.is_integration:
+            # It may not have access to read what it created.
+            return Card(uuid=UUID(saved.object_uuids[0]))
         found = [get_or_404(request, model, uuid) for uuid in saved.object_uuids]
         return found if returns_list else found[0]
     created = create()
@@ -163,10 +172,21 @@ def create_once(request, model, create, returns_list=False):
     return created
 
 
+def respond_with_card(request, card, status=200):
+    """An integration without access to read the column of the card receives only the identifier."""
+    if not request.user.is_integration:
+        return status, serializers.card(request, card)
+    found = Card.objects.accessible_by(request.user).filter(uuid=card.uuid).first()
+    content = serializers.card(request, found) if found else {'uuid': card.uuid}
+    return api.create_response(request, content, status=status)
+
+
 # Identity
 
 @api.get('/me', response={200: schemas.MeOut, **ERRORS}, tags=['Identity'], summary='Your identity')
 def get_me(request):
+    if isinstance(request.auth, Integration):
+        return serializers.me_integration(request.auth)
     return serializers.me(request.auth.assistant)
 
 
@@ -204,7 +224,7 @@ def list_changes(request, since: datetime, board: UUID = None, include_own: bool
         boards = boards.filter(uuid=get_or_404(request, Board, board).uuid)
     entries = ActivityEntry.objects.filter(
         board_uuid__in=boards.values('uuid'), created__gt=since, created__lte=until,
-    ).exclude(permission=MEMBERS_MANAGE).select_related('organization').order_by('created')
+    ).exclude(permission__in=[MEMBERS_MANAGE, INTEGRATIONS_MANAGE]).select_related('organization').order_by('created')
     if not include_own:
         entries = entries.exclude(user=request.user)
     page = list(entries[:CHANGES_PAGE_SIZE + 1])
@@ -455,7 +475,7 @@ def create_card(request, uuid: UUID, payload: schemas.CardIn):
     column = get_or_404(request, Column, uuid)
     card = create_once(request, Card, lambda: services.create_card(
         request.actor, column, **get_card_values(column.board, payload)))
-    return 201, serializers.card(request, card)
+    return respond_with_card(request, card, 201)
 
 
 @api.get('/cards/{uuid}', response={200: schemas.CardOut, **ERRORS}, tags=['Cards'],
@@ -477,7 +497,7 @@ def update_card(request, uuid: UUID, payload: schemas.CardPatch):
 def move_card(request, uuid: UUID, payload: schemas.CardMoveIn):
     card = get_or_404(request, Card, uuid)
     column = get_or_404(request, Column, payload.column)
-    return serializers.card(request, services.move_card(request.actor, card, column, position=payload.position))
+    return respond_with_card(request, services.move_card(request.actor, card, column, position=payload.position))
 
 
 @api.post('/cards/{uuid}/archive', response={200: schemas.CardOut, **ERRORS}, tags=['Cards'],

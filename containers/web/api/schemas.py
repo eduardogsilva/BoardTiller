@@ -11,7 +11,7 @@ from core.colors import COLOR_CHOICES
 Color = Literal[tuple(value for value, label in COLOR_CHOICES)]
 ColumnType = Literal[tuple(value for value, label in TableColumn.TYPE_CHOICES)]
 ColumnSummary = Literal[tuple(value for value, label in TableColumn.SUMMARY_CHOICES)]
-Role = Literal['owner', 'admin', 'editor', 'read_only']
+Role = Literal['owner', 'admin', 'editor', 'read_only', 'integration']
 
 
 class InputSchema(Schema):
@@ -29,7 +29,7 @@ class ErrorOut(Schema):
 class MemberOut(Schema):
     uuid: UUID
     name: str
-    kind: Literal['person', 'assistant']
+    kind: Literal['person', 'assistant', 'integration']
 
 
 class BoardMemberOut(MemberOut):

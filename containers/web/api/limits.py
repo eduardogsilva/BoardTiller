@@ -10,6 +10,7 @@ from django.utils.timezone import now
 from accounts.attempts import get_network
 from api.models import ApiUsage
 from assistants.models import Assistant
+from integrations.models import Integration
 
 logger = logging.getLogger(__name__)
 
@@ -47,15 +48,24 @@ def get_current_minute():
 
 def check_assistant(assistant, method):
     """Counts by assistant, so more keys do not increase the limit."""
+    check_member(Assistant, assistant, method)
+
+
+def check_integration(integration, method):
+    check_member(Integration, integration, method)
+
+
+def check_member(model, member, method):
+    kind = model._meta.model_name
     minute, seconds = get_current_minute()
     is_allowed, is_first = count_request(
-        f'assistant:{assistant.uuid}', minute, settings.API_REQUESTS_PER_MINUTE, settings.API_CHANGES_PER_MINUTE,
+        f'{kind}:{member.uuid}', minute, settings.API_REQUESTS_PER_MINUTE, settings.API_CHANGES_PER_MINUTE,
         method not in READING_METHODS)
     if is_allowed:
         return
     if is_first:
-        logger.warning('The assistant %s reached the request limit.', assistant.uuid)
-        Assistant.objects.filter(uuid=assistant.uuid).update(limited_at=now())
+        logger.warning('The %s %s reached the request limit.', kind, member.uuid)
+        model.objects.filter(uuid=member.uuid).update(limited_at=now(), updated=now())
     raise LimitError(seconds)
 
 

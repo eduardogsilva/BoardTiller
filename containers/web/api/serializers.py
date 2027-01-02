@@ -23,6 +23,10 @@ def organization(target):
     return {'uuid': target.uuid, 'name': target.name}
 
 
+def me_integration(integration):
+    return {**member(integration.user), 'description': integration.description, 'organizations': []}
+
+
 def me(assistant):
     shared = {assignment.organization for assignment in assistant.user.role_assignments.select_related('organization')}
     return {
@@ -142,6 +146,8 @@ def card(request, target):
 
 
 def get_role(user, board):
+    if user.is_integration:
+        return 'integration'
     roles = RoleAssignment.objects.filter(user=user, board=board) | RoleAssignment.objects.filter(
         user=user, organization=board.organization)
     return max((assignment.role for assignment in roles), key=ROLE_ORDER.index)
@@ -165,9 +171,11 @@ def board_summary(request, target):
 
 def board(request, target, **filters):
     columns = []
+    user = request.user
+    readable = user.integration.get_columns('read') if user.is_integration else None
     for item in get_columns(target, **filters):
         cards = []
-        for item_card in item.active_cards:
+        for item_card in item.active_cards if readable is None or item.pk in readable else []:
             item_card.column = item
             cards.append(card_summary(request, item_card))
         columns.append({**column(item), 'cards': cards})

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load i18n crispy_forms_tags %}
+
+{% block breadcrumb %}<a href="{{ cancel_url }}" class="page-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% translate "Back" %}</a>{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="row g-3">
+    <div class="col-12 col-lg-5">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i class="ti ti-plug me-2" aria-hidden="true"></i>{% translate "Integration" %}</h2></div>
+        <div class="card-body">{% crispy form %}</div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-7">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i class="ti ti-shield-check me-2" aria-hidden="true"></i>{% translate "Board permissions" %}</h2></div>
+        <div class="card-body permission-list">
+          {% for permission in form.get_permissions %}
+          <label class="form-check">
+            <input type="checkbox" class="form-check-input" name="permissions" value="{{ permission.value }}"{% if permission.is_checked %} checked{% endif %}>
+            <span class="form-check-label">{{ permission.label }}</span>
+            <span class="form-check-description">{{ permission.help }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title"><i class="ti ti-layout-columns me-2" aria-hidden="true"></i>{% translate "Column permissions" %}</h2>
+            <p class="card-subtitle mb-0">{% translate 'To move a card, allow "Move out" in its current column and "Move in" in the destination column.' %}</p>
+          </div>
+        </div>
+        {% with grid=form.get_grid %}
+        {% if grid.rows %}
+        <table class="table card-table permission-grid" data-permission-grid>
+          <thead><tr><th scope="col">{% translate "Column" %}</th>{% for value, label in grid.actions %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            <tr class="permission-grid-all">
+              <th scope="row">{% translate "All columns" %}</th>
+              {% for value, label in grid.actions %}<td><label><input type="checkbox" class="form-check-input" data-grid-all="{{ value }}" aria-label="{% translate 'All columns' %}: {{ label }}"><span class="permission-grid-label" aria-hidden="true">{{ label }}</span></label></td>{% endfor %}
+            </tr>
+            {% for row in grid.rows %}
+            <tr>
+              <th scope="row" class="text-break">{{ row.column.name }}{% for error in row.errors %}<div class="text-danger small" role="alert">{{ error }}</div>{% endfor %}</th>
+              {% for cell in row.cells %}<td><label><input type="checkbox" class="form-check-input" name="{{ row.name }}" value="{{ cell.value }}" data-grid-action="{{ cell.value }}"{% if cell.is_checked %} checked{% endif %} aria-label="{{ row.column.name }}: {{ cell.label }}"><span class="permission-grid-label" aria-hidden="true">{{ cell.label }}</span></label></td>{% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="card-footer text-secondary small">{% translate "New columns start without access." %}</div>
+        {% else %}
+        <div class="card-body text-secondary">{% translate "This board has no columns." %}</div>
+        {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{{ submit_label }}</button>
+    <a href="{{ cancel_url }}" class="btn btn-ghost-secondary">{% translate "Cancel" %}</a>
+    {% if delete_url %}<a href="{{ delete_url }}" class="btn btn-ghost-danger ms-auto"><i class="ti ti-trash me-2" aria-hidden="true"></i>{% translate "Delete" %}</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

@@ -3,8 +3,8 @@
   <div class="d-flex align-items-center gap-2">
     {% avatar person 'md' %}
     <div class="flex-fill text-break">
-      <strong>{{ person }}</strong>{% if person.is_assistant %} {% include "includes/ai_badge.html" %}{% endif %}
-      <div class="text-secondary small">{% if assistant %}{% blocktranslate with name=assistant.tenant.owner %}Assistant of {{ name }}{% endblocktranslate %}{% else %}@{{ person.username }}{% endif %}</div>
+      <strong>{{ person }}</strong>{% if person.is_assistant %} {% include "includes/ai_badge.html" %}{% elif person.is_integration %} {% include "includes/integration_badge.html" %}{% endif %}
+      <div class="text-secondary small">{% if assistant %}{% blocktranslate with name=assistant.tenant.owner %}Assistant of {{ name }}{% endblocktranslate %}{% elif person.is_person %}@{{ person.username }}{% endif %}</div>
     </div>
     <button type="button" class="btn-close" data-person-close aria-label="{% translate 'Close' %}"></button>
   </div>
@@ -26,4 +26,5 @@
   </ul>
   {% endif %}
   {% if can_manage_assistant %}<a href="{% url 'assistant_detail' assistant.uuid %}" class="d-inline-block mt-2">{% translate "Manage assistant" %}</a>{% endif %}
+  {% if managed_integration %}<a href="{% url 'integration_detail' managed_integration.uuid %}" class="d-inline-block mt-2">{% translate "Manage integration" %}</a>{% endif %}
 </div>

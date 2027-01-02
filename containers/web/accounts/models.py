@@ -23,6 +23,7 @@ class User(AbstractUser, BaseModel):
     class Kind(models.TextChoices):
         PERSON = 'person', _('Person')
         ASSISTANT = 'assistant', _('Assistant')
+        INTEGRATION = 'integration', _('Integration')
 
     class Theme(models.TextChoices):
         LIGHT = 'light', _('Light')
@@ -31,7 +32,7 @@ class User(AbstractUser, BaseModel):
     first_name = None
     last_name = None
     name = models.CharField(_('name'), max_length=80, blank=True)
-    kind = models.CharField(max_length=10, choices=Kind, default=Kind.PERSON, editable=False)
+    kind = models.CharField(max_length=20, choices=Kind, default=Kind.PERSON, editable=False)
     color = models.CharField(_('color'), max_length=10, choices=COLOR_CHOICES, default=DEFAULT_COLOR)
     # Blank means automatic.
     language = models.CharField(_('language'), max_length=10, choices=language_choices, blank=True)
@@ -53,6 +54,14 @@ class User(AbstractUser, BaseModel):
     @property
     def is_assistant(self):
         return self.kind == self.Kind.ASSISTANT
+
+    @property
+    def is_integration(self):
+        return self.kind == self.Kind.INTEGRATION
+
+    @property
+    def is_person(self):
+        return self.kind == self.Kind.PERSON
 
     @property
     def initials(self):

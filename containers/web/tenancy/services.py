@@ -10,6 +10,8 @@ from boards.models import Board, Card
 from core.permissions import (
     ASSISTANTS_MANAGE, BOARDS_VIEW, MEMBERS_MANAGE, ORGANIZATIONS_MANAGE, ROLE_ORDER, RoleChoices,
 )
+from integrations.catalog import BoardPermission
+from integrations.models import Integration
 from tenancy.access import require_permission, user_can
 from tenancy.models import Organization, RoleAssignment, Tenant
 
@@ -89,11 +91,23 @@ def get_members(scope):
                 'user': assignment.user, 'role': assignment.role, 'role_label': assignment.get_role_display(),
                 'assignment': assignment, 'is_inherited': False,
             }
+        for integration in Integration.objects.filter(board=scope, revoked_at=None).select_related('user'):
+            members[integration.user.uuid] = {
+                'user': integration.user, 'role': 'integration', 'role_label': _('Integration'),
+                'integration': integration, 'is_inherited': False,
+            }
     return sorted(members.values(), key=lambda member: (not member.get('is_owner'), str(member['user']).lower()))
 
 
 def get_board_users(board):
     return [member['user'] for member in get_members(board)]
+
+
+def get_assignable_users(board):
+    """An integration can only be assigned to cards if its permissions include it."""
+    return [
+        member['user'] for member in get_members(board)
+        if 'integration' not in member or BoardPermission.ASSIGNABLE in member['integration'].permissions]
 
 
 @transaction.atomic
@@ -140,15 +154,19 @@ def remove_lost_assignees(actor, boards, users):
     """Unassigns users from the cards of boards they can no longer see."""
     for board in boards:
         for user in users:
-            if user_can(user, BOARDS_VIEW, board):
-                continue
-            for card in Card.objects.filter(column__board=board, assignees=user):
-                before = describe_fields(card, ['assignees'], 'before')[0]
-                card.assignees.remove(user)
-                card.version += 1
-                card.save()
-                after = describe_fields(card, ['assignees'], 'after')
-                record(actor, 'updated', card, MEMBERS_MANAGE, [{**before, **(after[0] if after else {})}])
+            # An integration never leaves its board.
+            if not user.is_integration and not user_can(user, BOARDS_VIEW, board):
+                unassign(actor, board, user, MEMBERS_MANAGE)
+
+
+def unassign(actor, board, user, permission):
+    for card in Card.objects.filter(column__board=board, assignees=user):
+        before = describe_fields(card, ['assignees'], 'before')[0]
+        card.assignees.remove(user)
+        card.version += 1
+        card.save()
+        after = describe_fields(card, ['assignees'], 'after')
+        record(actor, 'updated', card, permission, [{**before, **(after[0] if after else {})}])
 
 
 def get_shareable_assistants(user, scope):

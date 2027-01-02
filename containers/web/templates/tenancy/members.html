@@ -44,4 +44,23 @@
   </ul>
 </section>
 {% endif %}
+{% if can_manage_integrations %}
+<section class="share-section" aria-labelledby="share-integrations">
+  <h3 id="share-integrations"><i class="ti ti-plug me-2" aria-hidden="true"></i>{% translate "Integrations" %}</h3>
+  {% if not integrations %}<p class="text-secondary">{% translate "Connect a form, script or system to this board through the API." %}</p>{% endif %}
+  <ul class="list-unstyled mb-3">
+    {% for integration in integrations %}
+    <li class="member-row">
+      {% avatar integration.user %}
+      <div class="flex-fill text-break">
+        <a href="{% url 'integration_detail' integration.uuid %}" hx-boost="false">{{ integration }}</a>
+        <div class="text-secondary small">{% if integration.last_used_at %}{% blocktranslate with date=integration.last_used_at|date:"SHORT_DATETIME_FORMAT" %}Last used {{ date }}{% endblocktranslate %}{% else %}{% translate "Never used" %}{% endif %}</div>
+      </div>
+      {% if integration.revoked_at %}<span class="badge bg-red-lt flex-shrink-0">{% translate "Revoked" %}</span>{% elif integration.is_expired %}<span class="badge bg-yellow-lt flex-shrink-0">{% translate "Expired" %}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <a href="{% url 'integration_create' scope.uuid %}" class="btn" hx-boost="false"><i class="ti ti-plus me-2" aria-hidden="true"></i>{% translate "New integration" %}</a>
+</section>
+{% endif %}
 {% endblock %}

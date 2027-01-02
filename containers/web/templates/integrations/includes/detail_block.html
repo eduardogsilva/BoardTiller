@@ -1,0 +1,113 @@
+{% load i18n core_tags %}
+{% if integration.limited_at %}
+<div class="alert alert-warning" role="status"><i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>{% blocktranslate with date=integration.limited_at|date:"SHORT_DATETIME_FORMAT" %}Request limit last reached on {{ date }}.{% endblocktranslate %}</div>
+{% endif %}
+{% if integration.description %}<p class="text-secondary">{{ integration.description }}</p>{% endif %}
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">{% translate "Key" %}</h2>
+        <div class="card-actions">{% if integration.revoked_at %}<span class="badge bg-red-lt">{% translate "Revoked" %}</span>{% elif integration.is_expired %}<span class="badge bg-yellow-lt">{% translate "Expired" %}</span>{% else %}<span class="badge bg-green-lt">{% translate "Active" %}</span>{% endif %}</div>
+      </div>
+      <div class="card-body">
+        <dl class="integration-facts">
+          <div><dt>{% translate "Prefix" %}</dt><dd><code>{{ integration.prefix }}...</code></dd></div>
+          <div><dt>{% translate "Created" %}</dt><dd>{{ integration.key_created_at|date:"SHORT_DATETIME_FORMAT" }}</dd></div>
+          <div><dt>{% translate "Created by" %}</dt><dd>{{ integration.created_by|default:_("Unknown") }}</dd></div>
+          <div><dt>{% translate "Expiration date" %}</dt><dd>{{ integration.expires_at|date:"SHORT_DATE_FORMAT"|default:_("No expiration") }}</dd></div>
+          <div><dt>{% translate "Last used" %}</dt><dd>{% if integration.last_used_at %}{{ integration.last_used_at|date:"SHORT_DATETIME_FORMAT" }}{% else %}{% translate "Never used" %}{% endif %}</dd></div>
+          {% if integration.last_address %}<div><dt>{% translate "Last IP address" %}</dt><dd>{{ integration.last_address }}</dd></div>{% endif %}
+          <div><dt>{% translate "Allowed IP addresses" %}</dt><dd>{{ integration.allowed_addresses|join:", "|default:_("Any") }}</dd></div>
+        </dl>
+      </div>
+      <div class="card-footer d-flex flex-wrap gap-2">
+        <a href="{% url 'integration_key_replace' integration.uuid %}" class="btn"><i class="ti ti-refresh me-2" aria-hidden="true"></i>{% if integration.revoked_at %}{% translate "Create new key" %}{% else %}{% translate "Replace key" %}{% endif %}</a>
+        {% if not integration.revoked_at %}<a href="{% url 'integration_revoke' integration.uuid %}" class="btn btn-ghost-danger"><i class="ti ti-ban me-2" aria-hidden="true"></i>{% translate "Revoke" %}</a>{% endif %}
+      </div>
+    </section>
+    <section class="card mt-3">
+      <div class="card-header"><h2 class="card-title">{% translate "Permissions" %}</h2></div>
+      <div class="list-group list-group-flush">
+        {% for grant in grants %}
+        <div class="list-group-item"><strong class="text-break">{{ grant.column.name }}</strong>{% if grant.column.archived_at %} <span class="badge badge-pill">{% translate "Archived" %}</span>{% endif %}<div class="text-secondary">{{ grant.action_labels }}</div></div>
+        {% empty %}
+        <div class="list-group-item text-secondary">{% translate "No access to any column." %}</div>
+        {% endfor %}
+        {% if permissions %}<div class="list-group-item"><strong>{% translate "Board" %}</strong><div class="text-secondary">{{ permissions|join:", " }}</div></div>{% endif %}
+      </div>
+    </section>
+    <section class="card mt-3">
+      <div class="card-header"><h2 class="card-title">{% translate "API" %}</h2></div>
+      <div class="card-body">
+        {% if creating_column %}
+        <label class="form-label" for="create-address">{% blocktranslate with name=creating_column.name %}Create a card in {{ name }}{% endblocktranslate %}</label>
+        <div class="input-group mb-3">
+          <input type="text" id="create-address" class="form-control font-monospace" value="{{ server_url }}/api/v1/columns/{{ creating_column.uuid }}/cards" readonly>
+          <button type="button" class="btn btn-icon" data-copy="#create-address" aria-label="{% translate 'Copy the address' %}"><i class="ti ti-copy" aria-hidden="true"></i></button>
+        </div>
+        {% endif %}
+        <details class="integration-details">
+          <summary>{% translate "Allowed requests" %} <span class="badge badge-pill">{{ available_requests|length }}</span></summary>
+          <ul class="list-unstyled mt-2 mb-0">{% for method, path in available_requests %}<li><code class="text-break">{{ method }} {{ path }}</code></li>{% endfor %}</ul>
+        </details>
+        {% if grants %}
+        <details class="integration-details">
+          <summary>{% translate "Column identifiers" %}</summary>
+          <ul class="list-unstyled mt-2 mb-0">{% for grant in grants %}<li class="text-break">{{ grant.column.name }}: <code>{{ grant.column.uuid }}</code></li>{% endfor %}</ul>
+        </details>
+        {% endif %}
+      </div>
+      <div class="card-footer d-flex flex-wrap gap-2">
+        <a href="{% url 'integration_guide' %}" class="btn" target="_blank" rel="noopener"><i class="ti ti-book me-2" aria-hidden="true"></i>{% translate "API guide" %}</a>
+        <a href="{{ server_url }}/api/v1/openapi.json" class="btn" target="_blank" rel="noopener"><i class="ti ti-file-code me-2" aria-hidden="true"></i>{% translate "OpenAPI specification" %}</a>
+      </div>
+    </section>
+  </div>
+  <div class="col-12 col-lg-6">
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">{% translate "Webhook" %}</h2>
+        <div class="card-actions"><a href="{% url 'integration_webhook' integration.uuid %}" class="btn btn-sm">{% if integration.webhook_url %}{% translate "Edit webhook" %}{% else %}{% translate "Add webhook" %}{% endif %}</a></div>
+      </div>
+      {% if integration.webhook_url %}
+      <div class="card-body">
+        <code class="text-break">{{ integration.webhook_url }}</code>
+        <div class="text-secondary mt-1">{{ events|join:", " }}</div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          {% if integration.is_active %}<form method="post" action="{% url 'integration_webhook_test' integration.uuid %}">{% csrf_token %}<button type="submit" class="btn"><i class="ti ti-send me-2" aria-hidden="true"></i>{% translate "Send test" %}</button></form>{% endif %}
+          <a href="{% url 'integration_webhook_secret' integration.uuid %}" class="btn">{% translate "Replace signing secret" %}</a>
+        </div>
+      </div>
+      {% if deliveries %}
+      <ul class="list-group list-group-flush" aria-label="{% translate 'Latest deliveries' %}">
+        {% for delivery in deliveries %}
+        <li class="list-group-item request-row">
+          <span class="badge {% if delivery.status == 'delivered' %}bg-green-lt{% elif delivery.status == 'failed' %}bg-red-lt{% else %}bg-yellow-lt{% endif %}">{{ delivery.get_status_display }}</span>
+          <div class="flex-fill">{{ delivery.event_label }}{% if delivery.card %}: <span class="text-break">{{ delivery.card }}</span>{% endif %}
+            <div class="text-secondary small">{{ delivery.created|date:"SHORT_DATETIME_FORMAT" }} | {% blocktranslate count total=delivery.attempts %}{{ total }} attempt{% plural %}{{ total }} attempts{% endblocktranslate %}{% if delivery.response_status %} | HTTP {{ delivery.response_status }}{% endif %}{% if delivery.error %} | {{ delivery.error }}{% endif %}</div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% else %}
+      <div class="card-body text-secondary">{% translate "Sends an event to another system when the integration is mentioned or its cards change." %}</div>
+      {% endif %}
+    </section>
+    <section class="card mt-3">
+      <div class="card-header">
+        <h2 class="card-title">{% translate "Latest changes" %}</h2>
+        <div class="card-actions"><a href="{% url 'history' 'integration' integration.uuid %}" class="btn btn-sm">{% translate "View all" %}</a></div>
+      </div>
+      {% if entries %}<ul class="activity-list">{% for entry in entries %}{% include "activity/includes/entry.html" %}{% endfor %}</ul>{% else %}<div class="card-body text-secondary">{% translate "No activity yet" %}</div>{% endif %}
+    </section>
+    <section class="card mt-3">
+      <div class="card-header">
+        <h2 class="card-title">{% translate "Latest requests" %}</h2>
+        {% if requests %}<div class="card-actions"><a href="{% url 'integration_requests' integration.uuid %}" class="btn btn-sm">{% translate "View all" %}</a></div>{% endif %}
+      </div>
+      {% if requests %}<ul class="list-group list-group-flush">{% for item in requests %}{% include "integrations/includes/request_row.html" %}{% endfor %}</ul>{% else %}<div class="card-body text-secondary">{% translate "No requests" %}</div>{% endif %}
+    </section>
+  </div>
+</div>
