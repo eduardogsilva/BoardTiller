@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from django.contrib.sessions.models import Session
 from django.core.management import call_command
 from django.test import Client, override_settings
 from django.urls import reverse
@@ -167,6 +168,21 @@ class SessionTests(BoardTestCase):
         self.assertEqual(second.get(reverse('home')).status_code, 302)
         first.post(reverse('session_end', args=[UserSession.objects.get(ip_address='192.0.2.10').uuid]))
         self.assertEqual(first.get(reverse('home')).status_code, 200)
+
+    def test_use_renews_the_session(self):
+        client = self.sign_in()
+        key = client.session.session_key
+        now = timezone.now()
+        session = client.session
+        session['signed_in_at'] = (now - timedelta(days=20)).isoformat()
+        session.save()
+        Session.objects.filter(session_key=key).update(expire_date=now + timedelta(days=10))
+        UserSession.objects.update(last_activity=now - timedelta(hours=1))
+        client.get(reverse('home'), headers={'X-Refresh-Version': '1'})
+        self.assertEqual(Session.objects.get(session_key=key).expire_date, now + timedelta(days=10))
+        response = client.get(reverse('home'))
+        self.assertGreater(Session.objects.get(session_key=key).expire_date, now + timedelta(days=29))
+        self.assertEqual(response.cookies['sessionid']['max-age'], 30 * 24 * 60 * 60)
 
     def test_automatic_refresh_is_not_an_activity(self):
         client = self.sign_in()
