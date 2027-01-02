@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BoardTiller\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 20:45-0300\n"
+"POT-Creation-Date: 2027-01-01 21:06-0300\n"
 "PO-Revision-Date: 2026-12-31 16:10-0300\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
@@ -3318,7 +3318,7 @@ msgstr "Pedir decisão"
 #: templates/boards/table_column_form.html:9
 #: templates/boards/table_manage.html:20
 #: templates/boards/table_row_form.html:15 templates/generic_form.html:17
-#: templates/notifications/settings.html:60
+#: templates/notifications/settings.html:85
 msgid "Save"
 msgstr "Salvar"
 
@@ -3427,7 +3427,7 @@ msgstr "Editar comentário"
 msgid "Comment deleted."
 msgstr "Comentário excluído."
 
-#: boardtiller/settings.py:227 templates/base_head.html:3
+#: boardtiller/settings.py:231 templates/base_head.html:3
 #: templates/base_head.html:15
 msgid "Boards for people and AI assistants"
 msgstr "Quadros para pessoas e assistentes de IA"
@@ -3549,11 +3549,11 @@ msgstr "Alterar ou desativar estes e-mails"
 msgid "Bell"
 msgstr "Sino"
 
-#: notifications/forms.py:8
-msgid "Browser"
-msgstr "Navegador"
+#: notifications/forms.py:8 templates/notifications/settings.html:44
+msgid "Devices"
+msgstr "Dispositivos"
 
-#: notifications/forms.py:8 templates/notifications/settings.html:40
+#: notifications/forms.py:8 templates/notifications/settings.html:65
 msgid "Email"
 msgstr "E-mail"
 
@@ -3597,6 +3597,10 @@ msgstr "Mensagens de automações"
 msgid "notification"
 msgstr "notificação"
 
+#: notifications/push.py:205 templates/notifications/settings.html:36
+msgid "Notifications enabled on this device."
+msgstr "Notificações ativadas neste dispositivo."
+
 #: notifications/sentences.py:19
 #, python-format
 msgid "\"%(card)s\" is due tomorrow."
@@ -3634,7 +3638,7 @@ msgid_plural "%(count)d more changes."
 msgstr[0] "Mais %(count)d alteração."
 msgstr[1] "Mais %(count)d alterações."
 
-#: notifications/views.py:43 templates/base.html:27
+#: notifications/views.py:42 templates/base.html:27
 msgid "Notifications"
 msgstr "Notificações"
 
@@ -3647,11 +3651,15 @@ msgstr "Configurações de notificação salvas."
 msgid "Notification settings"
 msgstr "Configurações de notificação"
 
-#: notifications/views.py:104
+#: notifications/views.py:128
+msgid "Device removed."
+msgstr "Dispositivo removido."
+
+#: notifications/views.py:138
 msgid "Notifications of this board muted."
 msgstr "Notificações deste quadro silenciadas."
 
-#: notifications/views.py:105
+#: notifications/views.py:139
 msgid "Notifications of this board enabled."
 msgstr "Notificações deste quadro ativadas."
 
@@ -3858,6 +3866,7 @@ msgid "If you do not recognize a session, end it and change your password."
 msgstr "Se você não reconhecer uma sessão, encerre-a e altere sua senha."
 
 #: templates/accounts/preferences.html:35
+#: templates/notifications/settings.html:52
 msgid "Unknown browser"
 msgstr "Navegador desconhecido"
 
@@ -5647,40 +5656,67 @@ msgstr "Este navegador não oferece suporte a notificações."
 
 #: templates/notifications/settings.html:28
 msgid ""
+"Install BoardTiller on the home screen to receive notifications on this "
+"device."
+msgstr ""
+"Instale o BoardTiller na tela de início para receber notificações neste "
+"dispositivo."
+
+#: templates/notifications/settings.html:28
+msgid "The test notification could not be sent. Try again later."
+msgstr ""
+"Não foi possível enviar a notificação de teste. Tente novamente mais tarde."
+
+#: templates/notifications/settings.html:28
+msgid ""
 "Notifications are blocked. Allow them in the browser settings for this site."
 msgstr ""
 "As notificações estão bloqueadas. Permita-as nas configurações do navegador "
 "para este site."
 
 #: templates/notifications/settings.html:29
-msgid "This browser"
-msgstr "Este navegador"
+#: templates/notifications/settings.html:53
+msgid "This device"
+msgstr "Este dispositivo"
 
 #: templates/notifications/settings.html:31
-msgid "Enable browser notifications"
-msgstr "Ativar notificações do navegador"
+msgid "Enable notifications on this device"
+msgstr "Ativar notificações neste dispositivo"
 
 #: templates/notifications/settings.html:32
-msgid "Play a sound"
-msgstr "Tocar um som"
+msgid "Play a sound while BoardTiller is open"
+msgstr "Tocar um som com o BoardTiller aberto"
 
 #: templates/notifications/settings.html:33
 msgid ""
-"Displayed while BoardTiller is open in a tab, even in the background. Each "
-"browser has its own setting."
+"Notifications also arrive while BoardTiller is closed, if the browser "
+"supports it."
 msgstr ""
-"Exibidas enquanto o BoardTiller está aberto em uma aba, mesmo em segundo "
-"plano. Cada navegador tem a sua própria configuração."
+"As notificações também chegam com o BoardTiller fechado, se o navegador "
+"permitir."
 
-#: templates/notifications/settings.html:35
-msgid "Browser notifications enabled."
-msgstr "Notificações do navegador ativadas."
+#: templates/notifications/settings.html:35 templates/tenancy/home.html:17
+msgid "Install"
+msgstr "Instalar"
 
-#: templates/notifications/settings.html:35
+#: templates/notifications/settings.html:36
 msgid "Send a test notification"
 msgstr "Enviar uma notificação de teste"
 
-#: templates/notifications/settings.html:43
+#: templates/notifications/settings.html:45
+msgid "These devices receive notifications while BoardTiller is closed."
+msgstr "Estes dispositivos recebem notificações com o BoardTiller fechado."
+
+#: templates/notifications/settings.html:54
+#, python-format
+msgid "Enabled on %(date)s"
+msgstr "Ativado em %(date)s"
+
+#: templates/notifications/settings.html:56
+msgid "Remove"
+msgstr "Remover"
+
+#: templates/notifications/settings.html:68
 #, python-format
 msgid "Unread notifications are grouped and sent after %(hours)s hour."
 msgid_plural "Unread notifications are grouped and sent after %(hours)s hours."
@@ -5689,7 +5725,7 @@ msgstr[0] ""
 msgstr[1] ""
 "As notificações não lidas são agrupadas e enviadas após %(hours)s horas."
 
-#: templates/notifications/settings.html:51
+#: templates/notifications/settings.html:76
 msgid "You receive no notifications from the selected boards."
 msgstr "Você não recebe notificações dos quadros selecionados."
 
@@ -5852,10 +5888,6 @@ msgstr "Instalar o BoardTiller"
 #: templates/tenancy/home.html:15
 msgid "Open your boards from the home screen, in full screen."
 msgstr "Abra seus quadros pela tela de início, em tela cheia."
-
-#: templates/tenancy/home.html:17
-msgid "Install"
-msgstr "Instalar"
 
 #: templates/tenancy/home.html:18
 msgid "Dismiss"

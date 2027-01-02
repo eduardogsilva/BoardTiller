@@ -88,6 +88,29 @@ class NotificationSettings(BaseModel):
         return str(self.user)
 
 
+class PushDevice(BaseModel):
+    """A browser that receives notifications while the application is closed. It is deleted with the session."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='push_devices')
+    session = models.OneToOneField('sessions.Session', on_delete=models.CASCADE, related_name='push_device')
+    # Private: whoever has the address and the keys can send messages to the device.
+    endpoint = models.CharField(max_length=1000, unique=True)
+    public_key = models.CharField(max_length=100)
+    auth_secret = models.CharField(max_length=50)
+    browser = models.CharField(max_length=100, blank=True)
+    # For a person who has not chosen a language, the one of the browser.
+    language = models.CharField(max_length=10, blank=True)
+    delivered_at = models.DateTimeField(null=True)
+    # Kept until the session ends, so that the browser does not register itself again.
+    removed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ['-created']
+
+    def __str__(self):
+        return self.browser
+
+
 class MutedBoard(BaseModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='muted_boards')
     board = models.ForeignKey('boards.Board', on_delete=models.CASCADE, related_name='muted_by')

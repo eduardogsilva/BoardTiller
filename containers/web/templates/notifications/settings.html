@@ -25,15 +25,40 @@
       </div>
     </div>
     <div class="col-12 col-lg-5">
-      <div class="card mb-3" data-browser-box data-unsupported="{% translate 'This browser does not support notifications.' %}" data-denied="{% translate 'Notifications are blocked. Allow them in the browser settings for this site.' %}">
-        <div class="card-header"><h2 class="card-title"><i class="ti ti-browser me-2" aria-hidden="true"></i>{% translate "This browser" %}</h2></div>
+      <div class="card mb-3" data-browser-box data-unsupported="{% translate 'This browser does not support notifications.' %}" data-install-first="{% translate 'Install BoardTiller on the home screen to receive notifications on this device.' %}" data-failed="{% translate 'The test notification could not be sent. Try again later.' %}" data-test-url="{% url 'device_test' %}" data-disable-url="{% url 'device_disable' %}" data-denied="{% translate 'Notifications are blocked. Allow them in the browser settings for this site.' %}">
+        <div class="card-header"><h2 class="card-title"><i class="ti ti-device-mobile me-2" aria-hidden="true"></i>{% translate "This device" %}</h2></div>
         <div class="card-body">
-          <label class="form-check form-switch"><input type="checkbox" class="form-check-input" data-browser-toggle><span class="form-check-label">{% translate "Enable browser notifications" %}</span></label>
-          <label class="form-check form-switch"><input type="checkbox" class="form-check-input" data-browser-sound disabled><span class="form-check-label">{% translate "Play a sound" %}</span></label>
-          <p class="form-hint">{% translate "Displayed while BoardTiller is open in a tab, even in the background. Each browser has its own setting." %}</p>
+          <label class="form-check form-switch"><input type="checkbox" class="form-check-input" data-browser-toggle><span class="form-check-label">{% translate "Enable notifications on this device" %}</span></label>
+          <label class="form-check form-switch"><input type="checkbox" class="form-check-input" data-browser-sound disabled><span class="form-check-label">{% translate "Play a sound while BoardTiller is open" %}</span></label>
+          <p class="form-hint">{% translate "Notifications also arrive while BoardTiller is closed, if the browser supports it." %}</p>
           <p class="text-danger" role="alert" data-browser-note hidden></p>
-          <button type="button" class="btn" data-browser-test data-title="BoardTiller" data-body="{% translate 'Browser notifications enabled.' %}" disabled>{% translate "Send a test notification" %}</button>
+          <button type="button" class="btn btn-primary" data-install data-browser-install hidden>{% translate "Install" %}</button>
+          <button type="button" class="btn" data-browser-test data-title="BoardTiller" data-body="{% translate 'Notifications enabled on this device.' %}" disabled>{% translate "Send a test notification" %}</button>
         </div>
+      </div>
+      <div id="notification-devices">
+        {% if devices %}
+        <div class="card mb-3">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">{% translate "Devices" %}</h2>
+              <p class="card-subtitle mb-0">{% translate "These devices receive notifications while BoardTiller is closed." %}</p>
+            </div>
+          </div>
+          <ul class="list-group list-group-flush">
+            {% for device in devices %}
+            <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+              <div class="flex-fill">
+                <strong class="text-break">{{ device.browser|default:_("Unknown browser") }}</strong>
+                {% if device.session_id == current_session %}<span class="badge bg-primary-lt">{% translate "This device" %}</span>{% endif %}
+                <div class="text-secondary small">{% blocktranslate with date=device.created|date:"SHORT_DATETIME_FORMAT" %}Enabled on {{ date }}{% endblocktranslate %}</div>
+              </div>
+              <button type="submit" class="btn btn-sm" form="device-form" formaction="{% url 'device_remove' device.uuid %}">{% translate "Remove" %}</button>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
       </div>
       {% if form.emails_enabled %}
       <div class="card mb-3">
@@ -59,4 +84,5 @@
   </div>
   <button type="submit" class="btn btn-primary mt-3"><i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{% translate "Save" %}</button>
 </form>
+<form method="post" id="device-form" hx-boost="false">{% csrf_token %}</form>
 {% endblock %}

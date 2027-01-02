@@ -867,6 +867,7 @@
     var PERSON_CLOSE_TIME = 300;
     var NOTICES_KEY = 'boardtiller-browser-notifications';
     var NOTICES_SOUND_KEY = 'boardtiller-notification-sound';
+    var PUSH_KEY = 'boardtiller-push';
     var NOTICES_CURSOR_KEY = 'boardtiller-notification-cursor';
     var person = null;
     var personRequest = 0;
@@ -902,6 +903,9 @@
             var bell = badge.closest('a');
             bell.setAttribute('aria-label', unread ? bell.title + ' (' + unread + ')' : bell.title);
         });
+        if (navigator.setAppBadge && isInstalled()) {
+            navigator.setAppBadge(unread).catch(function () {});
+        }
     }
 
     function playSound() {
@@ -929,6 +933,117 @@
             audio = audio || new Context();
             audio.resume();
         }
+    }
+
+    // Web Push: where it exists, the server sends the notifications and the page does not display them again.
+
+    function supportsPush() {
+        return Boolean(document.body.dataset.pushKey) && 'serviceWorker' in navigator && 'PushManager' in window;
+    }
+
+    function usesPush() {
+        return hasBrowserNotices() && readSetting(PUSH_KEY) === 'true';
+    }
+
+    function encodeKey(content) {
+        return btoa(String.fromCharCode.apply(null, new Uint8Array(content)))
+            .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function sendDevice(url, values) {
+        var content = new FormData();
+        Object.keys(values).forEach(function (name) {
+            content.append(name, values[name]);
+        });
+        var token = JSON.parse(document.body.getAttribute('hx-headers'));
+        return fetch(url, {method: 'POST', body: content, headers: token});
+    }
+
+    function getSubscription() {
+        return navigator.serviceWorker.ready.then(function (registration) {
+            return registration.pushManager.getSubscription().then(function (found) {
+                var key = document.body.dataset.pushKey;
+                if (found && encodeKey(found.options.applicationServerKey) !== key) {
+                    // The keys of the server changed.
+                    return found.unsubscribe().then(function () {
+                        return null;
+                    });
+                }
+                return found;
+            }).then(function (found) {
+                return found || registration.pushManager.subscribe({
+                    userVisibleOnly: true, applicationServerKey: document.body.dataset.pushKey,
+                });
+            });
+        });
+    }
+
+    function registerDevice(isNew) {
+        if (!supportsPush() || !hasBrowserNotices()) {
+            return Promise.resolve();
+        }
+        return getSubscription().then(function (subscription) {
+            return sendDevice(document.body.dataset.pushUrl, {
+                endpoint: subscription.endpoint, public_key: encodeKey(subscription.getKey('p256dh')),
+                auth_secret: encodeKey(subscription.getKey('auth')), is_new: isNew ? '1' : '',
+            });
+        }).then(function (response) {
+            if (!response.ok || response.redirected) {
+                throw new Error('Device not registered');
+            }
+            return response.json();
+        }).then(function (answer) {
+            writeSetting(PUSH_KEY, String(answer.is_enabled));
+            if (!answer.is_enabled) {
+                // Removed from the list of devices.
+                writeSetting(NOTICES_KEY, 'false');
+            }
+        }).catch(function () {
+            // The open page continues to display the notifications.
+            writeSetting(PUSH_KEY, 'false');
+        }).then(syncBrowserBox);
+    }
+
+    function disableDevice(url) {
+        writeSetting(PUSH_KEY, 'false');
+        return sendDevice(url, {}).then(function () {
+            return supportsPush() ? navigator.serviceWorker.ready : null;
+        }).then(function (registration) {
+            return registration && registration.pushManager.getSubscription();
+        }).then(function (subscription) {
+            return subscription && subscription.unsubscribe();
+        }).catch(function () {
+            // Without connection, the device continues in the list and can be removed there.
+        });
+    }
+
+    function refreshDevices() {
+        if (document.getElementById('notification-devices')) {
+            window.htmx.ajax('GET', window.location.pathname, {
+                target: '#notification-devices', select: '#notification-devices', swap: 'outerHTML',
+            });
+        }
+    }
+
+    function sendTestNotice(button) {
+        unlockAudio();
+        if (!usesPush()) {
+            displayNotice({title: button.dataset.title, body: button.dataset.body, tag: 'test-' + Date.now()});
+            playSound();
+            return;
+        }
+        var box = button.closest('[data-browser-box]');
+        button.disabled = true;
+        sendDevice(box.dataset.testUrl, {}).then(function (response) {
+            return response.json();
+        }).then(function (answer) {
+            if (!answer.is_sent) {
+                throw new Error('Not sent');
+            }
+            playSound();
+        }).catch(function () {
+            showToast(box.dataset.failed, true);
+        }).then(syncBrowserBox);
     }
 
     function displayNotice(notice) {
@@ -966,10 +1081,16 @@
                 return;
             }
             unread = answer.unread;
+            if (usesPush() && !answer.is_registered) {
+                // The session changed, or the device was removed from the list.
+                registerDevice(false);
+            }
             syncBell();
             if (answer.cursor) {
                 writeSetting(NOTICES_CURSOR_KEY, answer.cursor);
-                answer.notices.forEach(displayNotice);
+                if (!usesPush()) {
+                    answer.notices.forEach(displayNotice);
+                }
                 if (answer.notices.length) {
                     playSound();
                 }
@@ -993,7 +1114,8 @@
     function setupNotifications() {
         var every = parseInt(document.body.dataset.notificationsEvery, 10);
         if (every) {
-            checkNotifications();
+            // The address of a device can change.
+            registerDevice(false).then(checkNotifications);
             window.setInterval(checkNotifications, every * 1000);
         }
     }
@@ -1011,8 +1133,13 @@
         box.querySelector('[data-browser-sound]').checked = readSetting(NOTICES_SOUND_KEY) === 'true';
         box.querySelector('[data-browser-sound]').disabled = !isOn;
         box.querySelector('[data-browser-test]').disabled = !isOn;
+        var needsInstall = !isSupported && isIos() && !isInstalled();
+        box.querySelector('[data-browser-install]').hidden = !needsInstall;
+        box.querySelector('[data-browser-test]').hidden = needsInstall;
         var note = box.querySelector('[data-browser-note]');
-        note.textContent = isSupported ? box.dataset.denied : box.dataset.unsupported;
+        note.textContent = isSupported ? box.dataset.denied
+            : needsInstall ? box.dataset.installFirst : box.dataset.unsupported;
+        note.classList.toggle('text-danger', !needsInstall);
         note.hidden = isSupported && !isDenied;
     }
 
@@ -1020,6 +1147,7 @@
         if (!isOn) {
             writeSetting(NOTICES_KEY, 'false');
             syncBrowserBox();
+            disableDevice(document.querySelector('[data-browser-box]').dataset.disableUrl).then(refreshDevices);
             return;
         }
         Notification.requestPermission().then(function (permission) {
@@ -1027,7 +1155,10 @@
             // Only what happens from now on is displayed.
             writeSetting(NOTICES_CURSOR_KEY, '');
             syncBrowserBox();
+            return registerDevice(true);
+        }).then(function () {
             checkNotifications();
+            refreshDevices();
         });
     }
 
@@ -1634,9 +1765,7 @@
         }
         var test = event.target.closest('[data-browser-test]');
         if (test) {
-            unlockAudio();
-            displayNotice({title: test.dataset.title, body: test.dataset.body, tag: 'test-' + Date.now()});
-            playSound();
+            sendTestNotice(test);
         }
         var row = event.target.closest('[data-row]');
         if (row && !event.target.closest('a') && !String(window.getSelection())) {

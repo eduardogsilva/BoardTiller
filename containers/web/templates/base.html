@@ -4,7 +4,7 @@
 <head>
   {% include "base_head.html" %}
 </head>
-<body{% if user.is_authenticated %} data-notifications="{% url 'notification_status' %}" data-notifications-every="{{ refresh_seconds }}"{% endif %} hx-boost="true" hx-ext="morph" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body{% if user.is_authenticated %} data-notifications="{% url 'notification_status' %}" data-notifications-every="{{ refresh_seconds }}" data-push-url="{% url 'device_register' %}" data-push-key="{{ push_key }}"{% endif %} hx-boost="true" hx-ext="morph" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 <a href="#main" class="visually-hidden-focusable" hx-boost="false">{% translate "Skip to content" %}</a>
 <div class="page{% block page_class %}{% endblock %}">
   <header class="navbar navbar-expand d-print-none app-navbar">

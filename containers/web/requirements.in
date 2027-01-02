@@ -10,3 +10,5 @@ markdown-it-py
 nh3
 pillow
 requests
+http-ece
+py-vapid

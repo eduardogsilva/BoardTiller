@@ -77,6 +77,19 @@ self.addEventListener('fetch', (event) => {
     }
 });
 
+// Notifications that arrive with the application closed. Every message must display one.
+self.addEventListener('push', function (event) {
+    var message = event.data ? event.data.json().notification : {title: 'BoardTiller'};
+    var work = [self.registration.showNotification(message.title, {
+        body: message.body, tag: message.tag, icon: '/static/img/icon-192.png',
+        badge: '/static/img/notification-badge.png', data: {url: message.navigate},
+    })];
+    if (self.navigator.setAppBadge && message.app_badge) {
+        work.push(self.navigator.setAppBadge(Number(message.app_badge)).catch(function () {}));
+    }
+    event.waitUntil(Promise.all(work));
+});
+
 // Notifications displayed by the page through this worker, as Android requires.
 self.addEventListener('notificationclick', function (event) {
     event.notification.close();

@@ -10,17 +10,15 @@ from django.utils import timezone
 
 from activity.models import ActivityEntry
 from core.permissions import BOARDS_VIEW
-from notifications.models import Kind, MutedBoard, Notification, NotificationSettings
+from notifications.models import Kind, MutedBoard, Notification
+from notifications.push import schedule
+from notifications.queries import get_settings
 from tenancy.access import user_can
 
 GROUPING_TIME = timedelta(minutes=10)
 # Changes that say nothing about the work itself.
 IGNORED_ACTIONS = ('reordered', 'deleted')
 DUE_NOTICE_HOUR = 8
-
-
-def get_settings(user):
-    return NotificationSettings.objects.filter(user=user).first() or NotificationSettings(user=user)
 
 
 def find_mentions(text, users):
@@ -69,9 +67,10 @@ def add_notification(user, card, kind, entry):
         recent.entry = entry
         recent.total = F('total') + 1
         recent.save()
+        schedule(recent)
     else:
-        Notification.objects.create(
-            tenant=card.tenant, user=user, board=card.scope_board, card=card, kind=kind, entry=entry)
+        schedule(Notification.objects.create(
+            tenant=card.tenant, user=user, board=card.scope_board, card=card, kind=kind, entry=entry))
 
 
 def get_mentioned(entry, comment):
@@ -111,8 +110,8 @@ def notify(entry, target, details, starter=None):
 def notify_automation(users, board, card, message):
     for user in users:
         if is_reachable(user, board):
-            Notification.objects.create(
-                tenant=board.tenant, user=user, board=board, card=card, kind=Kind.AUTOMATION, message=message)
+            schedule(Notification.objects.create(
+                tenant=board.tenant, user=user, board=board, card=card, kind=Kind.AUTOMATION, message=message))
 
 
 def get_board_people(card):
@@ -161,6 +160,8 @@ def notify_due_cards():
             days = (card.due_date - local.date()).days
             if days not in (0, 1) or local.hour < DUE_NOTICE_HOUR or not is_reachable(user, card.scope_board):
                 continue
-            Notification.objects.get_or_create(
+            notification, is_new = Notification.objects.get_or_create(
                 user=user, card=card, kind=Kind.DUE, due_date=card.due_date, defaults={
                     'tenant': card.tenant, 'board': card.scope_board})
+            if is_new:
+                schedule(notification)

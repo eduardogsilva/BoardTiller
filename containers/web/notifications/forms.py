@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from boards.models import Board
 from notifications.models import Kind, MutedBoard
 
-CHANNELS = {'bell': _('Bell'), 'browser': _('Browser'), 'email': _('Email')}
+CHANNELS = {'bell': _('Bell'), 'browser': _('Devices'), 'email': _('Email')}
 
 
 class NotificationSettingsForm(forms.Form):

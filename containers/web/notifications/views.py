@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -14,15 +14,14 @@ from boards.models import Board
 from core.http import parse_uuid
 from core.pagination import paginate
 from notifications.forms import NotificationSettingsForm
-from notifications.models import MutedBoard, Notification
+from notifications.models import MutedBoard, Notification, PushDevice
+from notifications.push import (
+    are_valid_keys, describe, get_devices, is_push_address, register_device, send_test)
+from notifications.queries import get_bell, get_settings
 from notifications.sentences import describe_notification, get_excerpt
-from notifications.services import get_settings, mark_read, save_settings, set_muted
+from notifications.services import mark_read, save_settings, set_muted
 
 MAX_BROWSER_NOTICES = 5
-
-
-def get_bell(user):
-    return Notification.objects.accessible_by(user).filter(kind__in=get_settings(user).bell)
 
 
 @login_required
@@ -56,7 +55,10 @@ def notification_read_all(request):
 @login_required
 def notification_status(request):
     """The number for the bell and, for the tab that displays browser notifications, the new ones."""
-    answer = {'unread': get_bell(request.user).filter(read_at=None).count()}
+    answer = {
+        'unread': get_bell(request.user).filter(read_at=None).count(),
+        'is_registered': get_devices(request.user).filter(session_id=request.session.session_key).exists(),
+    }
     if 'after' in request.GET:
         # Changes are visible only after their transaction ends, so the newest seconds wait for the next query.
         until = timezone.now() - timedelta(seconds=2)
@@ -71,10 +73,8 @@ def notification_status(request):
                 kind__in=get_settings(request.user).browser, read_at=None, updated__gt=after, updated__lte=until,
             ).select_related('board', 'card', 'entry')[:MAX_BROWSER_NOTICES]
             answer['notices'] = [{
-                'title': notification.board.name,
-                'body': '\n'.join(filter(None, [describe_notification(notification), get_excerpt(notification)])),
-                'url': notification.get_absolute_url(), 'tag': str(notification.uuid),
-            } for notification in reversed(new)]
+                'title': title, 'body': body, 'url': notification.get_absolute_url(), 'tag': str(notification.uuid),
+            } for notification, (title, body) in ((item, describe(item)) for item in reversed(new))]
     return JsonResponse(answer)
 
 
@@ -92,7 +92,41 @@ def notification_settings(request):
         'email_hours': settings.NOTIFICATION_EMAIL_HOURS,
         'muted': {str(uuid) for uuid in form['muted_boards'].value() or []},
         'boards': form.fields['muted_boards'].queryset,
+        'devices': get_devices(request.user), 'current_session': request.session.session_key,
     })
+
+
+@require_POST
+@login_required
+def device_register(request):
+    """Called by the page when the person enables the notifications, and again every time the application opens."""
+    values = [request.POST.get(name, '') for name in ('endpoint', 'public_key', 'auth_secret')]
+    if not is_push_address(values[0]) or not are_valid_keys(*values[1:]):
+        return JsonResponse({'is_enabled': False}, status=400)
+    return JsonResponse({'is_enabled': register_device(request, *values, is_new=request.POST.get('is_new') == '1')})
+
+
+@require_POST
+@login_required
+def device_disable(request):
+    """The device of this session."""
+    PushDevice.objects.filter(user=request.user, session_id=request.session.session_key).delete()
+    return HttpResponse(status=204)
+
+
+@require_POST
+@login_required
+def device_test(request):
+    return JsonResponse({'is_sent': send_test(request.user, request.session.session_key)})
+
+
+@require_POST
+@login_required
+def device_remove(request, device_uuid):
+    if not get_devices(request.user).filter(uuid=device_uuid).update(removed_at=timezone.now()):
+        raise Http404
+    messages.success(request, _('Device removed.'))
+    return redirect('notification_settings')
 
 
 @require_POST

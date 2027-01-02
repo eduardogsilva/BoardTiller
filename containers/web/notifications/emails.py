@@ -14,7 +14,7 @@ from accounts.emails import build_message, deliver, use_language_of
 from accounts.models import User
 from notifications.models import Kind, Notification
 from notifications.sentences import describe_notification, get_excerpt
-from notifications.services import get_settings
+from notifications.queries import get_settings
 
 MAX_ITEMS = 50
 

@@ -85,12 +85,12 @@ class NotificationTests(NotificationTestCase):
     def test_removed_access_hides_notifications(self):
         self.assign(self.bruno)
         self.remove_access()
-        self.assertEqual(self.get_status(self.bruno), {'unread': 0})
+        self.assertEqual(self.get_status(self.bruno)['unread'], 0)
         self.assertNotContains(self.client.get(reverse('notification_list')), self.card.title)
 
     def test_notifications_of_others_are_not_listed(self):
         self.assign(self.bruno)
-        self.assertEqual(self.get_status(self.ana), {'unread': 0})
+        self.assertEqual(self.get_status(self.ana)['unread'], 0)
 
     def test_opening_the_card_marks_as_read(self):
         self.assign(self.bruno)

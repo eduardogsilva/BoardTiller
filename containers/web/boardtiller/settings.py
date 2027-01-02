@@ -17,6 +17,8 @@ if not SECRET_KEY and SECRET_KEY_FILE.is_file():
     SECRET_KEY = SECRET_KEY_FILE.read_text().strip()
 if not SECRET_KEY:
     raise ImproperlyConfigured('There is no SECRET_KEY. The container creates one in the first start.')
+# Identifies this installation to the push services. Created by entrypoint.sh in the first start, in the same volume.
+PUSH_KEY_FILE = Path('/app_secrets/push_key.pem')
 # The public address, without https://. Production is always behind a reverse proxy with HTTPS.
 SITE_HOST = os.environ.get('SITE_HOST', '').strip()
 if '/' in SITE_HOST or ',' in SITE_HOST:
