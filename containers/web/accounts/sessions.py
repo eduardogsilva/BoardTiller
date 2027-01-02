@@ -13,6 +13,9 @@ from core.actor import get_client_ip
 SIGNED_IN_KEY = 'signed_in_at'
 # How often the last activity is saved.
 ACTIVITY_INTERVAL = timedelta(minutes=1)
+# How often the session of a person who uses the application is renewed.
+RENEWAL_INTERVAL = timedelta(days=1)
+RENEWED_KEY = 'renewed_at'
 
 
 # The first one found is used, because browsers also include the names of the others.
@@ -50,6 +53,11 @@ def track_session(request):
             found.ip_address == address and found.browser == browser
             and found.last_activity > now - ACTIVITY_INTERVAL):
         return
+    renewed_at = datetime.fromisoformat(
+        request.session.get(RENEWED_KEY) or request.session[SIGNED_IN_KEY])
+    if renewed_at < now - RENEWAL_INTERVAL:
+        # Saving the session also starts its duration again.
+        request.session[RENEWED_KEY] = now.isoformat()
     found.ip_address = address or None
     found.browser = browser
     found.last_activity = now

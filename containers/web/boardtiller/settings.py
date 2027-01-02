@@ -32,6 +32,8 @@ else:
 # For links created outside a request.
 SITE_URL = f'https://{SITE_HOST}' if SITE_HOST and not DEV_MODE else 'http://localhost:8000'
 SESSION_COOKIE_SECURE = not DEV_MODE
+# Counted from the last use: accounts/sessions.py renews it.
+SESSION_COOKIE_AGE = 30 * 24 * 60 * 60
 CSRF_COOKIE_SECURE = not DEV_MODE
 X_FRAME_OPTIONS = 'DENY'
 
