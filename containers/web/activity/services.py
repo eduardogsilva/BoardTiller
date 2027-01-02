@@ -13,12 +13,12 @@ def display_value(target, name):
     if field.many_to_many:
         return ', '.join(sorted(str(related) for related in getattr(target, name).all()))
     value = getattr(target, name)
+    if value is None:
+        return ''
     if field.choices:
         return str(getattr(target, f'get_{name}_display')())
     if isinstance(field, models.BooleanField):
         return 'Yes' if value else 'No'
-    if value is None:
-        return ''
     if isinstance(value, list):
         return ', '.join(value)
     return value.isoformat() if hasattr(value, 'isoformat') else str(value)
